@@ -1,0 +1,271 @@
+# Katalog izin admin (dokumen 19 §5). Format kode `modul:aksi` (Phase 1 A §8, cocok dengan CHECK permissions.code).
+# Katalog ini bagian dari kode (daftar kemampuan sistem). Role bawaan di bawah adalah TEMPLATE dari matriks
+# Phase 1 A §8; dibuat sekali saat provisioning dan sesudahnya diubah lewat UI (PRD 13.7).
+
+permissions:
+  dashboard:view: Lihat Overview
+  members:view: Lihat member
+  members:create: Buat member (undangan)
+  members:edit: Ubah data member, kategori
+  members:delete: Nonaktifkan member
+  members:approve: Verifikasi atau tolak member
+  members:export: Ekspor member
+  mappings:view: Lihat pengajuan mapping dan bukti
+  mappings:create: Buat mapping atas nama member
+  mappings:approve: Setujui, tolak, minta dokumen mapping
+  mappings:export: Ekspor mapping
+  mappings.claim:approve: Checker klaim mapping di atas ambang (RM-2)
+  mappings.unlink:create: Ajukan unmapping (maker)
+  mappings.unlink:approve: Setujui unmapping (checker)
+  accurate.account:view: Lihat koneksi akun Accurate
+  accurate.account:configure: Hubungkan, putuskan, atau ganti akun Accurate
+  accurate.databases:view: Lihat database Accurate
+  accurate.databases:configure: Ajukan aktivasi atau nonaktifkan database (maker)
+  accurate.databases:approve: Setujui aktivasi, nonaktifkan, sinkron ulang rentang (checker)
+  accurate.databases:sync: Sinkron sekarang, muat ulang sesi, ajukan sinkron ulang rentang
+  sync_logs:view: Lihat log dan error sinkron
+  sync_logs:sync: Coba ulang error sinkron
+  sync_logs:export: Ekspor log sinkron
+  delivery_orders:view: Lihat DO dan simulasi hitung ulang
+  delivery_orders:export: Ekspor DO
+  delivery_orders:sync: Proses ulang DO
+  unclaimed:view: Lihat transaksi belum diklaim
+  unclaimed:approve: Assign atau tolak transaksi belum diklaim
+  unclaimed:export: Ekspor transaksi belum diklaim
+  eligible_products:view: Lihat produk program
+  eligible_products:edit: Ubah produk program (maker)
+  eligible_products:approve: Setujui perubahan produk program
+  excluded_customers:view: Lihat customer dikecualikan
+  excluded_customers:edit: Ubah customer dikecualikan
+  point_rules:view: Lihat aturan poin
+  point_rules:edit: Ajukan perubahan aturan poin (maker)
+  point_rules:approve: Setujui perubahan aturan poin (checker)
+  point_ledger:view: Lihat ledger poin
+  point_ledger:export: Ekspor ledger poin
+  points.adjustment:create: Ajukan adjustment atau reversal (maker)
+  points.adjustment:approve: Setujui adjustment, reversal, reverse massal (checker)
+  points.bonus:create: Ajukan bonus poin (maker)
+  points.bonus:approve: Setujui bonus poin (checker)
+  points.activation:approve: Validasi faktur atau aktivasi poin manual
+  rewards:view: Lihat katalog reward
+  rewards:edit: Buat dan ubah reward
+  rewards:edit_content: Ubah konten reward (teks, gambar)
+  reward_stock:view: Lihat stok
+  reward_stock:edit: Ubah stok
+  redemptions:view: Lihat redemption
+  redemptions:approve: Setujui atau tolak redemption
+  redemptions:fulfil: Proses, kirim, selesaikan redemption
+  redemptions:export: Ekspor redemption
+  reports:view: Lihat laporan
+  reports:export: Ekspor laporan
+  approvals:view: Lihat pengajuan maker-checker (yang izinnya dimiliki)
+  admin_users:view: Lihat admin, role, izin
+  admin_users:edit: Ubah admin, role, data scope
+  settings:view: Lihat konfigurasi sistem
+  settings:edit: Ubah konfigurasi sistem
+  audit_logs:view: Lihat audit log
+  audit_logs:export: Ekspor audit log
+
+# Izin checker per jenis pengajuan (dokumen 19 §5.2). approve/reject pengajuan memeriksa izin ini.
+approval_checker_permission:
+  POINT_ADJUSTMENT: points.adjustment:approve
+  DO_POINT_ADJUSTMENT: points.adjustment:approve
+  BULK_PENDING_REVERSAL: points.adjustment:approve
+  UNMAPPING: mappings.unlink:approve
+  POINT_RULE_CHANGE: point_rules:approve
+  MAPPING_CLAIM_ABOVE_THRESHOLD: mappings.claim:approve
+  DATABASE_ACTIVATION: accurate.databases:approve
+  DATABASE_DEACTIVATION: accurate.databases:approve
+  DATABASE_RESYNC_RANGE: accurate.databases:approve
+  ACCURATE_ACCOUNT_DISCONNECT: accurate.account:configure  # RAL-2, dokumen 23
+
+# Nama tampilan template role (tahap I-1). Hanya dipakai saat role dibuat pertama kali; sesudahnya diubah lewat A-30.
+role_template_names:
+  SUPER_ADMIN: Super Admin
+  MEMBERSHIP_ADMIN: Admin Membership
+  FINANCE: Finance
+  MARKETING: Marketing
+  REWARD_ADMIN: Admin Reward
+  MANAGEMENT: Manajemen
+
+# Template role dari matriks Phase 1 A §8 (AP-6). SUPER_ADMIN memegang semua izin katalog (I1-4, dokumen 21 §6.2):
+# tanpa itu anti-eskalasi menolak Super Admin memberi role yang memuat izin yang tidak ia pegang.
+# Kolom "Sync Logs & Errors" dan baris lain di luar MVP ikut agar
+# template lengkap. Kode role bukan nama perusahaan.
+role_templates:
+  SUPER_ADMIN:
+    - dashboard:view
+    - members:view
+    - members:create
+    - members:edit
+    - members:delete
+    - members:approve
+    - members:export
+    - mappings:view
+    - mappings:create
+    - mappings:approve
+    - mappings:export
+    - mappings.claim:approve
+    - mappings.unlink:create
+    - mappings.unlink:approve
+    - accurate.account:view
+    - accurate.account:configure
+    - accurate.databases:view
+    - accurate.databases:configure
+    - accurate.databases:approve
+    - accurate.databases:sync
+    - sync_logs:view
+    - sync_logs:sync
+    - sync_logs:export
+    - delivery_orders:view
+    - delivery_orders:export
+    - delivery_orders:sync
+    - unclaimed:view
+    - unclaimed:approve
+    - unclaimed:export
+    - eligible_products:view
+    - eligible_products:edit
+    - eligible_products:approve
+    - excluded_customers:view
+    - excluded_customers:edit
+    - point_rules:view
+    - point_rules:edit
+    - point_rules:approve
+    - point_ledger:view
+    - point_ledger:export
+    - points.adjustment:create
+    - points.adjustment:approve
+    - points.bonus:create
+    - points.bonus:approve
+    - points.activation:approve
+    - rewards:view
+    - rewards:edit
+    - rewards:edit_content
+    - reward_stock:view
+    - reward_stock:edit
+    - redemptions:view
+    - redemptions:approve
+    - redemptions:fulfil
+    - redemptions:export
+    - reports:view
+    - reports:export
+    - approvals:view
+    - admin_users:view
+    - admin_users:edit
+    - settings:view
+    - settings:edit
+    - audit_logs:view
+    - audit_logs:export
+  MEMBERSHIP_ADMIN:
+    - dashboard:view
+    - members:view
+    - members:create
+    - members:edit
+    - members:approve
+    - members:export
+    - mappings:view
+    - mappings:create
+    - mappings:approve
+    - mappings:export
+    - mappings.unlink:create
+    - accurate.databases:view
+    - sync_logs:view
+    - delivery_orders:view
+    - delivery_orders:export
+    - unclaimed:view
+    - unclaimed:approve
+    - unclaimed:export
+    - eligible_products:view
+    - excluded_customers:view
+    - point_rules:view
+    - point_ledger:view
+    - point_ledger:export
+    - points.adjustment:create
+    - points.bonus:create
+    - rewards:view
+    - redemptions:view
+    - redemptions:approve
+    - redemptions:fulfil
+    - redemptions:export
+    - reports:view
+    - reports:export
+    - approvals:view
+    - audit_logs:view
+  FINANCE:
+    - dashboard:view
+    - members:view
+    - mappings:view
+    - accurate.account:view
+    - accurate.databases:view
+    - accurate.databases:sync
+    - sync_logs:view
+    - sync_logs:sync
+    - sync_logs:export
+    - delivery_orders:view
+    - delivery_orders:export
+    - delivery_orders:sync
+    - unclaimed:view
+    - unclaimed:export
+    - eligible_products:view
+    - eligible_products:edit
+    - eligible_products:approve
+    - excluded_customers:view
+    - excluded_customers:edit
+    - point_rules:view
+    - point_rules:edit
+    - point_ledger:view
+    - point_ledger:export
+    - points.adjustment:create
+    - points.adjustment:approve
+    - points.bonus:approve
+    - points.activation:approve
+    - rewards:view
+    - reward_stock:view
+    - redemptions:view
+    - redemptions:export
+    - reports:view
+    - reports:export
+    - approvals:view
+    - audit_logs:view
+  MARKETING:
+    - dashboard:view
+    - delivery_orders:view
+    - point_rules:view
+    - points.bonus:create
+    - rewards:view
+    - rewards:edit_content
+    - reports:view
+    - reports:export
+    - approvals:view
+  REWARD_ADMIN:
+    - dashboard:view
+    - members:view
+    - rewards:view
+    - rewards:edit
+    - reward_stock:view
+    - reward_stock:edit
+    - redemptions:view
+    - redemptions:approve
+    - redemptions:fulfil
+    - redemptions:export
+    - reports:view
+    - reports:export
+  MANAGEMENT:
+    - dashboard:view
+    - members:view
+    - mappings:view
+    - accurate.databases:view
+    - delivery_orders:view
+    - delivery_orders:export
+    - unclaimed:view
+    - eligible_products:view
+    - excluded_customers:view
+    - point_rules:view
+    - point_ledger:view
+    - point_ledger:export
+    - rewards:view
+    - reward_stock:view
+    - redemptions:view
+    - reports:view
+    - reports:export
+    - audit_logs:view

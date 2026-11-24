@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi Admin A-04 Detail Delivery Order (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+<link rel="stylesheet" href="egafood-admin.css">
+<style>
+/* Gaya halaman presentasi */
+.sec-pad{padding:20px 48px 8px;max-width:1376px}
+.frame{position:relative;overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px var(--line-strong),0 24px 48px -24px rgba(42,15,5,.35);width:1280px;height:800px}
+.frame-lbl{font:700 13px/18px Inter,sans-serif;color:var(--br-800);margin:0 0 10px}
+.frame-lbl span{font-weight:500;color:var(--text-2)}
+.fr{margin-bottom:36px}
+.fr .capn{max-width:1100px;margin-top:12px}
+
+/* ---- Komponen detail entitas (awalan d-, kandidat egafood-admin.css) ---- */
+.d-back{display:inline-flex;align-items:center;gap:4px;font:600 13px/18px Inter,sans-serif;color:var(--link);margin-bottom:2px}
+.d-back .i{width:16px;height:16px}
+.d-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font:400 13px/18px Inter,sans-serif;color:var(--text-2)}
+.d-meta .dot{width:3px;height:3px;border-radius:50%;background:var(--text-2);opacity:.6}
+.d-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.d-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.d-hd{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;box-shadow:inset 0 -1px 0 var(--line)}
+.d-hd .a-h3{flex:1}
+.d-bd{padding:12px 16px 16px}
+.d-tbl td .sub{white-space:nowrap}
+.d-tbl td.zero{color:var(--text-2)}
+.d-tbl td.bad{background:var(--err-bg);color:#6E1712;font-weight:600}
+.d-tbl tr.sel td{background:var(--a-row-sel)}
+.d-calc{margin:0;padding:8px 16px 12px;font:400 13px/18px Inter,sans-serif}
+.d-calc div{display:flex;align-items:baseline;gap:12px;padding:5px 0}
+.d-calc dt{flex:1;color:var(--text-2)}
+.d-calc dt small{display:block;font:400 12px/16px Inter,sans-serif}
+.d-calc dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.d-calc .tot{box-shadow:inset 0 1px 0 var(--line);margin-top:4px;padding-top:9px}
+.d-calc .tot dt{color:var(--text);font-weight:600}
+.d-calc .tot dd{font:700 16px/22px Montserrat,sans-serif;color:var(--title)}
+.d-foot{display:flex;align-items:center;gap:6px;padding:10px 16px;box-shadow:inset 0 1px 0 var(--line);font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.d-foot .i{width:14px;height:14px;flex:none}
+.d-sum{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.d-sum .t{flex:1;font:600 13px/18px Inter,sans-serif}
+.d-sum .t small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.d-pts{display:flex;align-items:center;gap:10px;padding:10px 16px 2px}
+.d-pts .a-pnum{font-size:22px;line-height:28px}
+.d-mode{padding:0 16px 8px;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.d-tl{padding:8px 16px 2px}
+.d-tl li{padding-bottom:10px}
+.d-tl li.off::before{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.d-tl li.off{color:var(--text-2)}
+.d-kv{padding:12px 16px 16px;grid-template-columns:112px minmax(0,1fr)}
+.d-kv a{color:var(--link);font-weight:600}
+.d-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-bottom:16px}
+.d-strip>div{padding:12px 16px;box-shadow:inset -1px 0 0 var(--line)}
+.d-strip>div:last-child{box-shadow:none}
+.d-strip .a-xs{display:block}
+.d-strip b{display:block;margin-top:2px;font:700 18px/24px Montserrat,sans-serif;color:var(--title);font-variant-numeric:tabular-nums}
+.d-strip b.ok{color:var(--ok)}
+.d-pos{color:var(--ok);font-weight:600}
+.d-neg{color:var(--err);font-weight:600}
+.d-et{font:500 12px/16px "JetBrains Mono",monospace;color:var(--primary-ink);background:var(--surface-tint);padding:2px 6px;border-radius:4px;white-space:nowrap}
+.d-hash{font:500 12px/16px "JetBrains Mono",monospace;color:var(--text-2);white-space:nowrap}
+.d-ck{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding:4px 16px 12px;list-style:none;margin:0}
+.d-ck li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font:400 13px/18px Inter,sans-serif;box-shadow:inset 0 -1px 0 var(--line)}
+.d-ck li .c{flex:none;width:26px;font:600 12px/18px "JetBrains Mono",monospace;color:var(--text-2)}
+.d-ck li small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.d-ck li.fail{color:#6E1712}
+.d-ck li.fail b{font-weight:600}
+.v-mk{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none}
+.v-mk .i{width:13px;height:13px;stroke-width:2.6}
+.v-mk.ok{background:var(--ok-bg);color:var(--ok)}
+.v-mk.wait{background:var(--wait-bg);color:var(--wait)}
+.v-mk.err{background:var(--err-bg);color:var(--err)}
+.d-raw{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+.d-revs{list-style:none;margin:0;padding:6px}
+.d-revs li{padding:8px 10px;border-radius:8px;font:600 13px/18px Inter,sans-serif}
+.d-revs li small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.d-revs li.on{background:var(--surface-soft);box-shadow:inset 3px 0 0 var(--primary)}
+.d-code{margin:0;padding:12px 0;background:#2A1A10;border-radius:0 0 12px 12px;color:#F3E6D8;font:500 12px/18px "JetBrains Mono",monospace;counter-reset:ln;overflow:hidden}
+.d-code span.l{display:block;padding:0 16px 0 0;white-space:pre}
+.d-code span.l::before{counter-increment:ln;content:counter(ln);display:inline-block;width:36px;margin-right:14px;text-align:right;color:#A8907C}
+.d-code .k{color:#F5B77A}.d-code .s{color:#C9DDA8}.d-code .n{color:#9CC7E8}
+.d-diff td.old{color:var(--text-2);text-decoration:line-through;text-decoration-color:rgba(107,90,78,.5)}
+.d-diff td.new{font-weight:600}
+.d-seg{display:inline-flex;align-self:flex-start;padding:2px;border-radius:8px;background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--line)}
+.d-seg span{height:30px;padding:0 14px;display:inline-flex;align-items:center;border-radius:6px;font:600 13px/1 Inter,sans-serif;color:var(--text-2)}
+.d-seg span.on{background:var(--surface);color:var(--title);box-shadow:0 1px 2px rgba(42,15,5,.18),inset 0 0 0 1px var(--line-strong)}
+.d-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.d-prev{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--line);font:400 13px/18px Inter,sans-serif}
+.d-prev .from{color:var(--text-2);text-decoration:line-through}
+.d-prev b{font:700 15px/20px Montserrat,sans-serif;color:var(--title)}
+.d-lock{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--surface-tint);color:var(--primary-ink)}
+.d-lock .i{width:32px;height:32px}
+.nw{white-space:nowrap}
+</style>
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi Admin A-04 · Detail Delivery Order</h1>
+  <p><b>Disetujui 23 Nov 2026</b> (termasuk RD-1–RD-7).</p>
+  <p>Halaman penuh untuk satu DO: dari mana poin berasal, setiap revisi yang terdeteksi, entri ledger yang dihasilkan, dokumen terkait, dan data mentah dari Accurate. Mengikuti wireframe A-04 (Phase 2.1), urutan validasi V1–V10 (Phase 1 §B6.1), algoritma target-state dan Contoh 2 dan 3 (§B7), aturan revisi dan retur (§2.7), matriks akses Phase 1, dan fondasi desktop yang sudah disetujui. Detail dan hal yang perlu keputusan: <a href="../docs/14-phase-2-2-hifi-admin-do.md">dokumen 14</a>.</p>
+  <p>Data contoh sama dengan aplikasi member: DO-2026-00231 tertunda +453.888 (M-13 tertunda), DO-2026-00098 dikoreksi retur RT-2026-0012 −15.000 (M-13 dikoreksi), dan DO-2026-00071 dibatalkan −80.000 (M-13 dibatalkan). Semua milik Toko Makmur.</p>
+  <div class="chg"><span>11 frame</span><span>Perhitungan per baris barang</span><span>Revisi → hanya selisih yang diposting</span><span>Ledger per DO</span><span>Simulasi tanpa posting</span><span>Adjustment lewat approver kedua</span><span>Cakupan data per admin</span></div>
+</header>
+
+<h2 class="grp-h">A · DO-2026-00231 · poin tertunda</h2>
+<div class="sec-pad" id="gA"></div>
+<h2 class="grp-h">B · DO-2026-00098 · ledger dan retur</h2>
+<div class="sec-pad" id="gB"></div>
+<h2 class="grp-h">C · Kasus khusus dan state</h2>
+<div class="sec-pad" id="gC"></div>
+
+<script>
+(function(){
+var ic=function(id,cls){return '<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"/></svg>'};
+var co=function(n){return '<span class="a-co">'+ic('i-building')+'<span>'+n+'</span></span>'};
+var mk=function(t){var m={ok:'i-check',wait:'i-alert',err:'i-x'};var l={ok:'Lolos',wait:'Perlu dicek',err:'Gagal'};return '<span class="v-mk '+t+'" role="img" aria-label="'+l[t]+'">'+ic(m[t])+'</span>'};
+var mono=function(t){return '<span class="a-mono">'+t+'</span>'};
+
+/* ---------- SHELL ---------- */
+var NAV=[
+  {g:'Overview',i:'i-grid'},
+  {g:'Member',i:'i-user',it:[['Daftar member'],['Verifikasi member',4]]},
+  {g:'Customer mapping',i:'i-link',it:[['Verifikasi mapping',7],['Konflik & duplikat',2],['Customer Accurate'],['Riwayat mapping']]},
+  {g:'Transaksi',i:'i-receipt',it:[['Monitoring DO'],['Belum diklaim'],['Perlu ditinjau',5],['Validasi poin']]},
+  {g:'Poin',i:'i-wallet',it:[['Ledger poin'],['Adjustment & bonus'],['Aturan poin'],['Produk program'],['Pengaturan poin']]},
+  {g:'Reward',i:'i-gift',it:[['Katalog reward'],['Redemption',12]]},
+  {g:'Campaign & banner',i:'i-megaphone'},
+  {g:'Laporan',i:'i-chart'},
+  {g:'Integrasi Accurate',i:'i-server',it:[['Koneksi akun'],['Database'],['Log & error sinkron',3]]},
+  {g:'Sistem',i:'i-shield',it:[['Approval',3],['Pengguna & role'],['Audit log'],['Konfigurasi sistem']]}
+];
+function side(cur){
+  cur=cur||'Monitoring DO';
+  var h='<aside class="a-side"><div class="a-brand"><img src="assets/egafood-logo.webp" alt="Egafood"><span><b>Membership</b><small>Web admin</small></span></div><nav class="a-nav" aria-label="Menu utama">';
+  NAV.forEach(function(n){
+    var open=n.g==='Transaksi';
+    var items=n.it||[];
+    var sum=items.reduce(function(a,x){return a+(x[1]||0)},0);
+    if(!n.it){h+='<a href="#" class="g">'+ic(n.i)+'<span class="lbl">'+n.g+'</span></a>';return;}
+    h+='<button class="g" aria-expanded="'+open+'">'+ic(n.i)+'<span class="lbl">'+n.g+'</span>'+(sum?'<span class="a-cnt'+(open?'':' mute')+'">'+sum+'</span>':'')+ic(open?'i-chev-u':'i-chev-d','chev')+'</button>';
+    if(open)items.forEach(function(x){h+='<a href="#" class="it"'+(x[0]===cur?' aria-current="page"':'')+'><span class="lbl">'+x[0]+'</span>'+(x[1]?'<span class="a-cnt">'+x[1]+'</span>':'')+'</a>';});
+  });
+  return h+'</nav><div class="a-side-ft"><button class="g" style="display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:8px;font:600 13px/1 Inter;color:var(--a-side-muted)">'+ic('i-chev-l','md')+'<span class="lbl">Ciutkan menu</span></button></div></aside>';
+}
+function top(o){
+  var u=o.user||['HW','Hendra Wijaya','Finance'];
+  return '<header class="a-top"><button class="a-btn gho ico" aria-label="Buka atau ciutkan menu">'+ic('i-menu','md')+'</button><div class="a-crumb"><span>Transaksi</span>'+ic('i-chev-r')+'<span>'+(o.sect||'Monitoring DO')+'</span>'+ic('i-chev-r')+'<b class="a-mono" style="font-size:13px">'+o.crumb+'</b></div><span class="a-sp"></span>'+
+    '<button class="a-scope" aria-haspopup="menu">'+ic('i-building','sm')+(o.scope||'Semua perusahaan')+ic('i-chev-d','sm')+'</button>'+
+    '<div class="a-user"><span class="av">'+u[0]+'</span><span><b>'+u[1]+'</b><small>'+u[2]+'</small></span>'+ic('i-chev-d','sm')+'</div></header>';
+}
+function frame(o){
+  return '<div class="a-app">'+side(o.cur)+'<div class="a-main">'+top(o)+o.main+(o.toast?'<div class="a-toast-at">'+o.toast+'</div>':'')+'</div></div>'+(o.dialog?'<div class="a-overlay">'+o.dialog+'</div>':'');
+}
+function put(g,code,title,sub,o,cap){
+  var d=document.createElement('div');d.className='fr';
+  d.innerHTML='<p class="frame-lbl">'+code+' · '+title+' <span>· '+sub+'</span></p><div class="frame">'+frame(o)+'</div><p class="capn">'+cap+'</p>';
+  document.getElementById(g).appendChild(d);
+}
+function toast(t,a){return '<div class="a-toast" role="status">'+ic('i-check-circle')+'<span class="tx">'+t+'</span>'+(a?'<button class="act">'+a+'</button>':'')+'</div>'}
+
+/* ---------- HALAMAN DO ---------- */
+var TABS=['Ringkasan','Revisi','Ledger','Dokumen terkait','Data mentah','Audit'];
+function page(d,tab,body,o){
+  o=o||{};
+  var acts=o.acts||('<button class="a-btn gho"'+(o.noSync?' disabled':'')+'>'+ic('i-refresh')+'Sinkron ulang</button><button class="a-btn sec">'+ic('i-sliders')+'Hitung ulang (simulasi)</button><button class="a-btn sec"'+(o.noAdj?' disabled':'')+'>Ajukan adjustment…</button>');
+  return '<main class="a-content" style="padding-top:14px">'+
+    '<a href="#" class="d-back">'+ic('i-chev-l')+(o.back||'Monitoring DO')+'</a>'+
+    '<div style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><h1 class="a-h1" style="font:600 22px/30px \'JetBrains Mono\',monospace">'+d.no+'</h1>'+d.st+'<span style="flex:1"></span><div class="a-acts">'+acts+'</div></div>'+
+    '<div class="d-meta">'+co(d.co)+'<span class="dot"></span><span>ID internal '+mono(d.iid)+'</span><span class="dot"></span><span>'+d.cust+'</span><span class="dot"></span><span>Dikirim '+d.date+'</span></div></div>'+
+
+    (o.banner||'')+
+    '<div class="a-tabs" role="tablist" style="margin-bottom:14px">'+TABS.map(function(t){var n=d.n&&d.n[t];return '<button role="tab" aria-selected="'+(t===tab)+'">'+t+(n!=null?' <span class="n">'+n+'</span>':'')+'</button>'}).join('')+'</div>'+
+    body+'</main>';
+}
+
+/* Data DO */
+var DO231={no:'DO-2026-00231',st:'<span class="a-st wait">'+ic('i-hourglass')+'Poin tertunda</span>',co:'CV EGAFOOD',iid:'771045',cust:'Toko Makmur · '+mono('C-0441'),date:'12 Nov 2026',n:{'Revisi':2,'Ledger':1,'Dokumen terkait':1}};
+
+function calc231(){
+  return '<div class="a-card"><div class="d-hd"><h2 class="a-h3">Perhitungan poin</h2><span class="a-xs">Revisi 2 · aturan poin Agen versi 1 · 10%</span></div>'+
+    '<table class="a-tbl d-tbl"><thead><tr><th>Barang</th><th class="n">Qty</th><th class="n">Harga</th><th class="n">Diskon baris</th><th class="n">Diskon faktur</th><th class="n">Nilai dihitung</th></tr></thead><tbody>'+
+    '<tr><td><b>Maizenaku 100 gr</b><span class="sub">Produk program</span></td><td class="n">500</td><td class="n">10.000</td><td class="n">−250.000</td><td class="n">−211.111,11</td><td class="n"><b>4.538.888,89</b></td></tr>'+
+    '<tr><td>Produk X<span class="sub">Bukan produk program</span></td><td class="n">100</td><td class="n">20.000</td><td class="n zero">—</td><td class="n zero">−88.888,89</td><td class="n zero">0</td></tr>'+
+    '</tbody></table>'+
+    '<dl class="d-calc">'+
+      '<div><dt>Nilai baris produk program</dt><dd>4.750.000,00</dd></div>'+
+      '<div><dt>Porsi diskon faktur<small>300.000 × 4.750.000 / 6.750.000 (dibagi menurut nilai baris)</small></dt><dd>−211.111,11</dd></div>'+
+      '<div><dt>Nilai dihitung</dt><dd>4.538.888,89</dd></div>'+
+      '<div class="tot"><dt>× 10%, dibulatkan ke bawah sekali per DO</dt><dd>453.888 poin</dd></div></dl>'+
+    '<div class="d-foot">'+ic('i-info')+'<span>PPN tidak masuk basis. DO ini tanpa pajak termasuk; jika ada, nilai pajak diambil dari dokumen, bukan dari tarif (TD-28).</span></div></div>';
+}
+function checkSum(t,s,btn){
+  return '<div class="a-card d-sum">'+mk('ok')+'<span class="t">'+t+'<small>'+s+'</small></span><button class="a-btn gho sm">'+(btn||'Lihat rincian')+ic('i-chev-d')+'</button></div>';
+}
+function status231(){
+  return '<div class="a-card"><div class="d-hd"><h2 class="a-h3">Status poin</h2><span class="a-xs">Aktif saat faktur lunas</span></div>'+
+    '<div class="d-pts"><span class="a-pnum">453.888</span><span class="a-st wait">'+ic('i-hourglass')+'Tertunda</span></div>'+
+    '<ul class="a-tl d-tl">'+
+      '<li class="ok"><b>DO tercatat</b><small>12 Nov 2026 15.10 · V1–V10 lolos</small></li>'+
+      '<li class="ok"><b>Faktur terbit</b><small>14 Nov · '+mono('INV-2026-01187')+'</small></li>'+
+      '<li class="now"><b>Menunggu pelunasan</b><small>Jatuh tempo 14 Des 2026</small></li>'+
+      '<li class="off">Poin siap ditukar<small>Otomatis setelah lunas</small></li></ul></div>';
+}
+function ident(rows){
+  return '<div class="a-card"><div class="d-hd"><h2 class="a-h3">Identitas</h2><span class="a-xs">dari Accurate</span></div><dl class="a-kv d-kv">'+
+    rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'}).join('')+'</dl></div>';
+}
+var ID231=[['ID database','1203360'],['Member','<a href="#">Toko Makmur</a> · '+mono('EGF-7K2M9QX4')],['Status DO','INVOICED · disetujui'],['Terakhir diubah','14 Nov 2026 15.02'],['Disinkron','14 Nov 2026 15.05']];
+
+function ringkasan231(o){
+  o=o||{};
+  return page(DO231,'Ringkasan','<div class="d-grid"><div class="d-col">'+calc231()+checkSum('10 dari 10 pemeriksaan lolos','Dievaluasi pada revisi 2 · 14 Nov 2026 15.05')+'</div><div class="d-col">'+status231()+ident(o.id||ID231)+'</div></div>',o);
+}
+
+put('gA','A-04.1','Ringkasan','DO-2026-00231 · tertunda, menunggu pelunasan',{crumb:'DO-2026-00231',main:ringkasan231()},
+  'Halaman penuh, bukan panel, karena DO adalah entitas besar (keputusan fondasi #8). Identitas DO selalu perusahaan + ID internal; nomor DO hanya label karena dua database boleh punya nomor yang sama. Tabel perhitungan memakai angka Contoh 2 Phase 1 dan sama persis dengan rincian di M-13 aplikasi member, tetapi admin melihat dua desimal dan rumus porsi diskon faktur. Status poin memakai empat tahap yang sama dengan timeline member. Pemeriksaan V1–V10 diringkas menjadi satu baris karena semuanya lolos (dibuka di A-04.9).');
+
+/* Revisi */
+function rev231(){
+  return page(DO231,'Revisi',
+    '<div class="a-card" style="margin-bottom:16px"><div class="a-tbl-wrap"><table class="a-tbl d-tbl"><thead><tr><th>Rev</th><th>Terdeteksi</th><th>Perubahan</th><th class="n">Target poin</th><th class="n">Selisih</th><th>Entri ledger</th><th>payload_hash</th></tr></thead><tbody>'+
+    '<tr class="sel"><td><b>2</b><span class="sub">aktif</span></td><td class="nw">14 Nov 2026 15.05</td><td>Status DO berubah<span class="sub">SENT → INVOICED</span></td><td class="n">453.888</td><td class="n zero">0</td><td class="a-sm">Tidak ada · selisih 0</td><td><span class="d-hash">9f3c…e21a</span></td></tr>'+
+    '<tr><td><b>1</b></td><td class="nw">12 Nov 2026 15.10</td><td>DO dibuat</td><td class="n">453.888</td><td class="n"><span class="d-pos">+453.888</span></td><td><span class="d-et">EARNING</span> <span class="a-sm">Tertunda</span></td><td><span class="d-hash">41ab…07c3</span></td></tr>'+
+    '</tbody></table></div></div>'+
+    '<div class="a-card"><div class="d-hd"><h2 class="a-h3">Revisi 2 dibanding revisi 1</h2><button class="a-btn gho sm">'+ic('i-doc')+'Buka data mentah</button></div>'+
+    '<table class="a-tbl compact d-diff"><thead><tr><th style="width:200px">Field</th><th>Revisi 1</th><th>Revisi 2</th></tr></thead><tbody>'+
+    '<tr><td>'+mono('status')+'</td><td class="old">SENT</td><td class="new">INVOICED</td></tr>'+
+    '<tr><td>'+mono('lastUpdate')+'</td><td class="old">12 Nov 2026 15.08</td><td class="new">14 Nov 2026 15.02</td></tr>'+
+    '</tbody></table>'+
+    '<div class="d-bd"><div class="a-note info">'+ic('i-info')+'<span>Baris barang, harga, diskon, dan customer tidak berubah, jadi target poin tetap <b>453.888</b> dan tidak ada entri ledger baru. Setiap revisi menghitung ulang target; ledger hanya memposting selisihnya (TD-07).</span></div></div></div>');
+}
+put('gA','A-04.2','Revisi','setiap versi DO dari Accurate',{crumb:'DO-2026-00231',main:rev231()},
+  'Setiap kali payload DO dari Accurate berubah, sistem menyimpan revisi baru, menghitung ulang target poin, dan hanya memposting selisihnya. Di contoh ini revisi 2 hanya mengubah status karena faktur terbit, sehingga selisih 0 dan tidak ada entri ledger. Ini koreksi dari wireframe (lihat dokumen 14 §2): perubahan qty 520 → 500 di wireframe akan menghasilkan dua entri tertunda, padahal Riwayat poin member (M-14) yang sudah disetujui hanya menampilkan satu entri +453.888. Pola revisi yang mengubah poin ada di A-04.8.');
+
+/* Simulasi */
+put('gA','A-04.3','Hitung ulang (simulasi)','tidak memposting apa pun',{crumb:'DO-2026-00231',main:ringkasan231(),
+  dialog:'<div class="a-dlg" role="dialog" aria-labelledby="t43" style="width:520px"><div class="hd"><h2 class="a-h2" id="t43">Hasil simulasi DO-2026-00231</h2></div><div class="bd">'+
+    '<p>Dihitung ulang dari revisi 2 (14 Nov 2026 15.05) dengan aturan poin Agen versi 1 yang tercatat saat DO pertama diproses (TD-10).</p>'+
+    '<dl class="d-calc" style="padding:0;margin:0"><div><dt>Target poin hasil simulasi</dt><dd>453.888</dd></div><div><dt>Sudah diposting di ledger</dt><dd>453.888</dd></div><div class="tot"><dt>Selisih</dt><dd>0</dd></div></dl>'+
+    '<div class="a-note ok">'+ic('i-check-circle')+'<span><b>Ledger sudah sesuai.</b> Tidak ada yang perlu diposting.</span></div>'+
+    '<p style="font-size:13px;line-height:18px">Simulasi tidak mengubah poin dan tidak membuat entri ledger. Yang tercatat hanya di audit log: siapa menjalankan dan kapan.</p>'+
+    '</div><div class="ft"><button class="a-btn sec">Tutup</button></div></div>'},
+  'Untuk menjawab "apakah poin DO ini benar?" tanpa risiko. Sistem menjalankan perhitungan yang sama dengan mesin poin pada revisi aktif, lalu membandingkannya dengan yang sudah diposting. Jika ada selisih, dialog menyebut angkanya dan menyarankan penyebab (misalnya aturan berubah), tetapi tetap tidak memposting. Koreksi manual hanya lewat "Ajukan adjustment" (wireframe).');
+
+/* Adjustment */
+put('gA','A-04.4','Ajukan adjustment','maker-checker · approver kedua',{crumb:'DO-2026-00231',main:ringkasan231(),
+  dialog:'<div class="a-dlg" role="dialog" aria-labelledby="t44" style="width:600px"><div class="hd"><h2 class="a-h2" id="t44">Ajukan adjustment untuk DO-2026-00231</h2></div><div class="bd" style="gap:12px">'+
+    '<div class="a-note warn">'+ic('i-alert')+'<span>Jika penyebabnya bisa dicatat di Accurate (edit DO atau buat retur), lakukan di Accurate. Sistem menghitung ulang otomatis dan jejaknya lebih lengkap.</span></div>'+
+    '<div class="d-row2"><div class="a-field"><label>Jenis</label><div class="d-seg" role="radiogroup"><span role="radio" aria-checked="false">Tambah</span><span class="on" role="radio" aria-checked="true">Kurangi</span></div></div>'+
+    '<div class="a-field"><label>Jumlah poin <span class="req">*</span></label><div class="a-in focus"><span style="flex:1;text-align:right;font-variant-numeric:tabular-nums">45.388</span><span class="a-xs" style="margin-left:8px">poin</span></div></div></div>'+
+    '<div class="a-field"><label>Alasan <span class="req">*</span></label><div class="a-in"><span style="flex:1">Retur barang yang tidak dicatat di Accurate</span>'+ic('i-chev-d')+'</div></div>'+
+    '<div class="a-field"><label>Penjelasan <span class="req">*</span></label><div class="a-in area" style="min-height:56px"><span>50 pcs kemasan rusak diganti tanpa dokumen retur, sesuai kesepakatan Sales Manager 20 Nov. Bukti berita acara terlampir.</span></div><span class="hint">Tercatat di audit log. Member hanya melihat "Dikoreksi" dengan alasan umum.</span></div>'+
+    '<div class="d-prev">'+ic('i-receipt')+'<span style="flex:1">Poin DO ini</span><span class="from">453.888</span>'+ic('i-chev-r')+'<b>408.500</b><span class="a-st wait">Tertunda</span></div>'+
+    '<div class="a-note info">'+ic('i-shield')+'<span>Diteruskan ke <b>approver kedua</b> (Finance atau Super Admin lain). Anda tidak bisa menyetujui pengajuan sendiri.</span></div>'+
+    '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn pri">Ajukan adjustment</button></div></div>'},
+  'Bucket mengikuti status poin DO (di sini Tertunda), jadi admin tidak memilih bucket sendiri. Peringatan di atas mengarahkan perubahan yang seharusnya terjadi di Accurate. Pratinjau menunjukkan poin DO setelah adjustment (angka sama dengan Contoh 3 Phase 1: 408.500). Wireframe menyebut adjustment selalu maker-checker, sedangkan Phase 1 memakai ambang (OBD-23); frame ini mengikuti wireframe dan perlu keputusan (RD-2). Penting untuk implementasi: adjustment manual tidak boleh ikut dihitung sebagai "sudah diposting" oleh mesin poin, agar revisi DO berikutnya tidak membatalkannya diam-diam (RD-3).');
+
+/* Data mentah */
+function code(){
+  var L=[
+   '{',
+   '  <i class="k">"id"</i>: <i class="n">771045</i>,',
+   '  <i class="k">"number"</i>: <i class="s">"DO-2026-00231"</i>,',
+   '  <i class="k">"transDate"</i>: <i class="s">"12/11/2026"</i>,',
+   '  <i class="k">"lastUpdate"</i>: <i class="s">"14/11/2026 15:02:11"</i>,',
+   '  <i class="k">"status"</i>: <i class="s">"INVOICED"</i>,',
+   '  <i class="k">"approvalStatus"</i>: <i class="s">"APPROVED"</i>,',
+   '  <i class="k">"customer"</i>: { <i class="k">"id"</i>: <i class="n">20088</i>, <i class="k">"customerNo"</i>: <i class="s">"C-0441"</i> },',
+   '  <i class="k">"inclusiveTax"</i>: <i class="n">false</i>,',
+   '  <i class="k">"cashDiscount"</i>: <i class="n">300000</i>,',
+   '  <i class="k">"detailItem"</i>: [',
+   '    {',
+   '      <i class="k">"item"</i>: { <i class="k">"name"</i>: <i class="s">"MAIZENAKU 100 GR"</i> },',
+   '      <i class="k">"quantity"</i>: <i class="n">500</i>,',
+   '      <i class="k">"unitPrice"</i>: <i class="n">10000</i>,',
+   '      <i class="k">"itemDiscPercent"</i>: <i class="s">"5"</i>',
+   '    },',
+   '    {',
+   '      <i class="k">"item"</i>: { <i class="k">"name"</i>: <i class="s">"PRODUK X"</i> },',
+   '      <i class="k">"quantity"</i>: <i class="n">100</i>,',
+   '      <i class="k">"unitPrice"</i>: <i class="n">20000</i>',
+   '    }',
+   '  ]',
+   '}'];
+  return '<pre class="d-code" aria-label="Payload JSON revisi 2">'+L.map(function(l){return '<span class="l">'+l.replace(/<i class="(\w)">/g,'<span class="$1">').replace(/<\/i>/g,'</span>')+'</span>'}).join('')+'</pre>';
+}
+put('gA','A-04.5','Data mentah','payload Accurate per revisi · hanya baca',{crumb:'DO-2026-00231',main:page(DO231,'Data mentah',
+  '<div class="d-raw"><div class="a-card"><div class="d-hd"><h2 class="a-h3">Revisi</h2></div><ul class="d-revs"><li class="on">Revisi 2<small>14 Nov 2026 15.05</small></li><li>Revisi 1<small>12 Nov 2026 15.10</small></li></ul></div>'+
+  '<div class="a-card"><div class="d-hd"><span class="a-xs" style="flex:1">Sumber '+mono('delivery-order/detail.do')+' · diambil 14 Nov 2026 15.05 · hash <span class="d-hash">9f3c…e21a</span></span><button class="a-btn gho sm">'+ic('i-copy')+'Salin JSON</button><button class="a-btn gho sm">Bandingkan revisi</button></div>'+code()+'</div></div>'+
+  '<p class="a-xs" style="margin-top:10px">Struktur contoh. Nama field final mengikuti hasil POC P-01; tampilan ini menampilkan payload apa adanya.</p>')},
+  'Payload disimpan apa adanya untuk setiap revisi sebagai jejak audit (Phase 1, prinsip 7), lengkap dengan payload_hash. Hanya baca, tidak bisa diedit dari web admin. Nama field di contoh hanya yang sudah disebut di analisis Phase 1 (id, transDate, lastUpdate, customer.id, customerNo, unitPrice, itemDiscPercent, cashDiscount, inclusiveTax); sisanya menunggu P-01. Payload bisa memuat data pribadi customer, jadi tab ini hanya untuk role dengan akses DO.');
+
+/* ---------- B · DO-00098 ---------- */
+var DO98={no:'DO-2026-00098',st:'<span class="a-st ok">'+ic('i-check')+'Siap ditukar</span><span class="a-st neu">'+ic('i-refresh')+'Dikoreksi</span>',co:'PT EGA MULTI CIPTA',iid:'58077',cust:'Toko Makmur · '+mono('CUST-00125'),date:'20 Okt 2026',n:{'Revisi':1,'Ledger':4,'Dokumen terkait':2}};
+put('gB','A-04.6','Ledger','semua entri poin dari DO ini',{crumb:'DO-2026-00098',main:page(DO98,'Ledger',
+  '<div class="a-card d-strip"><div><span class="a-xs">Target poin</span><b>135.000</b></div><div><span class="a-xs">Tertunda</span><b>0</b></div><div><span class="a-xs">Siap ditukar</span><b>135.000</b></div><div><span class="a-xs">Selisih target − ledger</span><b class="ok">0 · sesuai</b></div></div>'+
+  '<div class="a-card"><div class="a-tbl-wrap"><table class="a-tbl compact d-tbl"><thead><tr><th>Waktu</th><th>Jenis entri</th><th>Bucket</th><th class="n">Poin</th><th>Sumber</th><th>Oleh</th><th class="n">ID entri</th></tr></thead><tbody>'+
+  '<tr><td class="nw">20 Okt 2026 16.40</td><td><span class="d-et">EARNING</span></td><td>Tertunda</td><td class="n"><span class="d-pos">+150.000</span></td><td>Revisi 1 DO</td><td>Sistem</td><td class="n">'+mono('88412')+'</td></tr>'+
+  '<tr><td class="nw">25 Okt 2026 09.02</td><td><span class="d-et">ACTIVATION</span></td><td>Tertunda</td><td class="n"><span class="d-neg">−150.000</span></td><td>Faktur '+mono('INV-2026-01022')+' lunas</td><td>Sistem</td><td class="n">'+mono('90127')+'</td></tr>'+
+  '<tr><td class="nw">25 Okt 2026 09.02</td><td><span class="d-et">ACTIVATION</span></td><td>Siap ditukar</td><td class="n"><span class="d-pos">+150.000</span></td><td>Pasangan entri '+mono('90127')+'</td><td>Sistem</td><td class="n">'+mono('90128')+'</td></tr>'+
+  '<tr><td class="nw">19 Nov 2026 11.15</td><td><span class="d-et">ADJUSTMENT</span></td><td>Siap ditukar</td><td class="n"><span class="d-neg">−15.000</span></td><td>Retur '+mono('RT-2026-0012')+'</td><td>Sistem</td><td class="n">'+mono('101356')+'</td></tr>'+
+  '</tbody></table></div><div class="d-foot">'+ic('i-lock')+'<span>Entri ledger tidak pernah diubah atau dihapus. Koreksi selalu berupa entri baru. Urutan: terlama dulu, agar terbaca sebagai cerita DO ini.</span><span class="a-sp"></span><a href="#" style="color:var(--link);font-weight:600;white-space:nowrap">Buka di Ledger poin</a></div></div>')},
+  'Ringkasan di atas membandingkan target dengan isi ledger, sehingga admin langsung tahu apakah ada selisih. Aktivasi tercatat sebagai dua entri (keluar dari Tertunda, masuk ke Siap ditukar) seperti Contoh 1 Phase 1. Angka sama dengan aplikasi member: +150.000 siap ditukar 25 Okt dan koreksi retur −15.000 pada 19 Nov (M-13 dikoreksi, M-14). Jenis entri ditampilkan dengan nama sistem karena Finance mencocokkannya dengan laporan.');
+
+put('gB','A-04.7','Dokumen terkait','faktur dan retur yang memengaruhi poin',{crumb:'DO-2026-00098',main:page(DO98,'Dokumen terkait',
+  '<div class="a-card" style="margin-bottom:16px"><div class="a-tbl-wrap"><table class="a-tbl d-tbl"><thead><tr><th>Jenis</th><th>Nomor</th><th>Tanggal</th><th>Status di Accurate</th><th>Pengaruh ke poin</th></tr></thead><tbody>'+
+  '<tr><td>Faktur penjualan</td><td>'+mono('INV-2026-01022')+'</td><td class="nw">21 Okt 2026</td><td><span class="a-st ok">'+ic('i-check')+'Lunas 25 Okt</span></td><td>Syarat aktivasi terpenuhi · 150.000 menjadi siap ditukar</td></tr>'+
+  '<tr class="sel"><td>Retur penjualan</td><td>'+mono('RT-2026-0012')+'</td><td class="nw">19 Nov 2026</td><td>Tercatat · referensi DO ini</td><td><span class="d-neg">−15.000</span> · 15 pcs Maizenaku 100 gr</td></tr>'+
+  '</tbody></table></div></div>'+
+  '<div class="d-grid" style="grid-template-columns:minmax(0,1fr) 360px"><div class="a-card"><div class="d-hd"><h2 class="a-h3">Perhitungan retur RT-2026-0012</h2><span class="a-xs">Dinilai dengan harga neto asli DO (OBD-31)</span></div>'+
+  '<dl class="d-calc"><div><dt>Nilai dihitung DO sebelum retur<small>150 pcs × Rp10.000, tanpa diskon</small></dt><dd>1.500.000,00</dd></div>'+
+  '<div><dt>Nilai retur<small>15 pcs × Rp10.000 neto per pcs</small></dt><dd>−150.000,00</dd></div>'+
+  '<div><dt>Nilai dihitung baru</dt><dd>1.350.000,00</dd></div>'+
+  '<div><dt>Target baru (× 10%, dibulatkan ke bawah)</dt><dd>135.000</dd></div>'+
+  '<div class="tot"><dt>Selisih yang diposting</dt><dd>−15.000 poin</dd></div></dl></div>'+
+  '<div class="a-card"><div class="d-hd"><h2 class="a-h3">Akibat untuk member</h2></div><div class="d-bd"><ul class="v-imp" style="list-style:none;margin:0;padding:0;font:400 13px/18px Inter,sans-serif;display:flex;flex-direction:column;gap:8px">'+
+  '<li style="display:flex;gap:8px">'+ic('i-wallet')+'<span>Poin sudah siap ditukar, jadi koreksi langsung mengurangi saldo siap ditukar (900.000 → 885.000).</span></li>'+
+  '<li style="display:flex;gap:8px">'+ic('i-bell')+'<span>Member melihat transaksi berstatus "Dikoreksi" dengan nomor retur (M-13).</span></li>'+
+  '<li style="display:flex;gap:8px">'+ic('i-info')+'<span>Jika saldo tidak cukup, kekurangan menjadi koreksi tertunda (OBD-13).</span></li></ul></div></div></div>')},
+  'Faktur dan retur ditampilkan dengan pengaruhnya ke poin, bukan hanya daftar nomor. Retur dihitung dengan harga neto asli DO (Contoh 3 Phase 1, OBD-31) dan rumusnya ditampilkan. Kolom kanan menjelaskan akibat untuk member dengan angka yang sama dengan Beranda dan Riwayat poin. Retur tanpa referensi DO tidak muncul di sini; itu masuk antrean Perlu ditinjau (Phase 1 §2.7).');
+
+/* ---------- C ---------- */
+var DO71={no:'DO-2026-00071',st:'<span class="a-st neu">'+ic('i-x')+'Dibatalkan</span>',co:'CV EGAFOOD',iid:'770512',cust:'Toko Makmur · '+mono('C-0441'),date:'5 Okt 2026',n:{'Revisi':2,'Ledger':2}};
+put('gC','A-04.8','DO dihapus di Accurate','revisi yang membatalkan poin tertunda',{crumb:'DO-2026-00071',main:page(DO71,'Revisi',
+  '<div class="a-note info" style="margin-bottom:16px">'+ic('i-info')+'<span><b>DO ini tidak ada lagi di Accurate.</b> Terdeteksi saat rekonsiliasi harian 7 Okt 2026 02.10: ID tidak muncul di daftar DO dan '+mono('detail.do')+' gagal. Poin yang masih tertunda dibatalkan; saldo siap ditukar member tidak berubah.</span></div>'+
+  '<div class="a-card"><div class="a-tbl-wrap"><table class="a-tbl d-tbl"><thead><tr><th>Rev</th><th>Terdeteksi</th><th>Perubahan</th><th class="n">Target poin</th><th class="n">Selisih</th><th>Entri ledger</th><th>payload_hash</th></tr></thead><tbody>'+
+  '<tr class="sel"><td><b>2</b><span class="sub">aktif</span></td><td class="nw">7 Okt 2026 02.10</td><td>Terhapus di Accurate<span class="sub">rekonsiliasi harian (V2)</span></td><td class="n">0</td><td class="n"><span class="d-neg">−80.000</span></td><td><span class="d-et">REVERSAL</span> <span class="a-sm">Tertunda</span></td><td class="a-sm">tidak ada payload</td></tr>'+
+  '<tr><td><b>1</b></td><td class="nw">5 Okt 2026 14.31</td><td>DO dibuat<span class="sub">80 pcs Maizenaku 100 gr</span></td><td class="n">80.000</td><td class="n"><span class="d-pos">+80.000</span></td><td><span class="d-et">EARNING</span> <span class="a-sm">Tertunda</span></td><td><span class="d-hash">7d21…a90e</span></td></tr>'+
+  '</tbody></table></div><div class="d-foot">'+ic('i-info')+'<span>Member melihat "DO dibatalkan oleh Egafood" (M-13). Accurate tidak memberi alasan, jadi admin juga tidak melihat alasan. Jika DO muncul lagi, sistem membuat revisi 3 dan menghitung ulang.</span></div></div>',
+  {acts:'<button class="a-btn gho">'+ic('i-refresh')+'Periksa ulang di Accurate</button><button class="a-btn sec">Ajukan adjustment…</button>'})},
+  'Revisi yang menurunkan target ke 0: sistem memposting REVERSAL −80.000 di bucket Tertunda, sehingga poin bersih DO menjadi 0, sama dengan M-13 dibatalkan. Cara pasti Accurate memperlakukan DO yang dihapus masih perlu verifikasi POC (Phase 1 §2.7), jadi halaman menyebut cara deteksinya. Tombol sinkron diganti "Periksa ulang di Accurate" karena tidak ada payload yang bisa diambil.');
+
+var DO244={no:'DO-2026-00244',st:'<span class="a-st wait">'+ic('i-alert')+'Perlu ditinjau</span>',co:'PT EGA MULTI CIPTA',iid:'58314',cust:'Toko Berkah · '+mono('CUST-00317'),date:'21 Nov 2026',n:{'Revisi':1,'Ledger':0}};
+var CK=[['V1','Database aktif','ok'],['V2','Ada di Accurate','ok'],['V3','DO disetujui','ok'],['V4','Dalam periode program','ok'],['V5','Customer tidak dikecualikan','ok'],['V6','Mata uang IDR','ok'],['V7','Ada produk program','ok'],['V8','<b>Data nilai lengkap</b><small>Harga satuan baris 1 kosong</small>','err'],['V9','Customer terhubung ke member','ok'],['V10','Mapping aktif','ok']];
+put('gC','A-04.9','Perlu ditinjau','harga kosong di Accurate · V8',{crumb:'DO-2026-00244',cur:'Perlu ditinjau',sect:'Perlu ditinjau',main:page(DO244,'Ringkasan',
+  '<div class="d-grid"><div class="d-col">'+
+  '<div class="a-note warn">'+ic('i-alert')+'<span><b>Harga satuan Maizenaku 100 gr kosong di Accurate.</b> Sistem tidak menebak harga, jadi poin belum dihitung (R-01). Perbaiki DO di Accurate, lalu klik Sinkron ulang.</span></div>'+
+  '<div class="a-card"><div class="d-hd"><h2 class="a-h3">Perhitungan poin</h2><span class="a-xs">Revisi 1 · aturan poin Agen versi 1 · 10%</span></div>'+
+  '<table class="a-tbl d-tbl"><thead><tr><th>Barang</th><th class="n">Qty</th><th class="n">Harga</th><th class="n">Diskon baris</th><th class="n">Diskon faktur</th><th class="n">Nilai dihitung</th></tr></thead><tbody>'+
+  '<tr><td><b>Maizenaku 100 gr</b><span class="sub">Produk program</span></td><td class="n">200</td><td class="n bad">Kosong</td><td class="n zero">—</td><td class="n zero">—</td><td class="n zero">Belum dihitung</td></tr></tbody></table></div>'+
+  '<div class="a-card"><div class="d-hd">'+mk('err')+'<h2 class="a-h3">9 dari 10 pemeriksaan lolos</h2><span class="a-xs">Dievaluasi 21 Nov 2026 16.02</span></div><ul class="d-ck">'+
+  CK.map(function(c){return '<li class="'+(c[2]==='err'?'fail':'')+'"><span class="c">'+c[0]+'</span>'+mk(c[2])+'<span>'+c[1]+'</span></li>'}).join('')+'</ul></div></div>'+
+  '<div class="d-col"><div class="a-card"><div class="d-hd"><h2 class="a-h3">Status poin</h2></div><div class="d-pts"><span class="a-pnum">—</span><span class="a-st wait">'+ic('i-alert')+'Perlu ditinjau</span></div>'+
+  '<ul class="a-tl d-tl" style="margin-top:4px"><li class="ok"><b>DO tercatat</b><small>21 Nov 2026 16.02</small></li><li class="err"><b>Pemeriksaan data</b><small>Harga kosong (V8)</small></li><li class="off">Poin tertunda<small>Setelah data lengkap</small></li><li class="off">Poin siap ditukar</li></ul></div>'+
+  ident([['Member','<a href="#">Toko Berkah</a> · '+mono('EGF-3H8T2LQ9')],['Terakhir diubah','21 Nov 2026 15.58']])+'</div></div>',
+  {back:'Perlu ditinjau',acts:'<button class="a-btn pri">'+ic('i-refresh')+'Sinkron ulang</button><button class="a-btn sec" disabled title="Lengkapi data di Accurate dulu">Ajukan adjustment…</button>'})},
+  'DO dengan data tidak lengkap tidak diberi poin 0 dan tidak ditebak: statusnya Perlu ditinjau (V8, NEEDS_REVIEW) dan masuk menu dengan nama yang sama. Pemeriksaan dibuka otomatis dan baris yang gagal diberi tanda. Tombol utama menjadi Sinkron ulang karena perbaikan harus di Accurate. Adjustment dinonaktifkan dengan alasan, agar poin tidak dibuat manual untuk data yang belum benar (RD-4).');
+
+put('gC','A-04.10','Sinkron perusahaan gagal','data DO dari sinkron terakhir',{crumb:'DO-2026-00231',main:ringkasan231({noSync:true,
+  banner:'<div class="a-note err" style="margin-bottom:12px">'+ic('i-wifi-off')+'<span><b>Sinkron CV EGAFOOD gagal sejak 09.12.</b> Data ini dari sinkron terakhir yang berhasil (23 Nov 2026 08.57); perubahan di Accurate setelahnya belum terlihat. Sinkron ulang tidak tersedia sampai koneksi pulih. <a href="#" style="color:inherit;font-weight:700;text-decoration:underline">Lihat log sinkron</a></span></div>'})},
+  'Sama dengan A-03.9: jika sinkron perusahaan asal gagal, halaman menyebut sejak kapan dan tanggal data yang dipakai. Sinkron ulang per DO dinonaktifkan karena memakai koneksi yang sama; alasannya tertulis di pesan. Simulasi dan adjustment tetap tersedia dan memakai data terakhir (usulan, sejalan dengan RM-5).');
+
+put('gC','A-04.11','Di luar cakupan data','admin satu perusahaan membuka DO perusahaan lain',{crumb:'DO-2026-00231',scope:'PT EGA MULTI CIPTA',user:['SP','Sari Puspita','Finance'],
+  main:'<main class="a-content" style="display:grid;place-items:center"><div class="a-empty"><span class="d-lock">'+ic('i-lock')+'</span><h3>DO ini di luar cakupan data Anda</h3><p>Akun Anda hanya bisa melihat data dari perusahaan yang ditugaskan. Hubungi Super Admin jika Anda membutuhkan akses.</p><div class="a-acts"><button class="a-btn sec">'+ic('i-chev-l')+'Kembali ke Monitoring DO</button></div><p class="ref">Kode: OUT_OF_SCOPE</p></div></main>'},
+  'Cakupan data per admin (G-28): server menolak, dan halaman tidak menyebut perusahaan, customer, atau angka apa pun dari DO tersebut. Pemilih cakupan di top bar hanya berisi perusahaan milik admin ini, tanpa "Semua perusahaan". Pesan yang sama dipakai untuk DO yang tidak ada, agar tidak bisa dipakai menebak nomor DO perusahaan lain (RD-5).');
+})();
+</script>
+</body>
+</html>

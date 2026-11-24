@@ -1,0 +1,2301 @@
+{
+ "account": {
+  "user_id": "fixture-user-1",
+  "user_email": "accurate.demo@example.test",
+  "scopes": [
+   "customer_view",
+   "item_view",
+   "delivery_order_view",
+   "sales_invoice_view",
+   "sales_return_view"
+  ],
+  "auth_error": false
+ },
+ "databases": [
+  {
+   "accurate_db_id": 1203345,
+   "alias": "PT EGA MULTI CIPTA",
+   "is_admin": true,
+   "data_access_type": "FULL",
+   "is_sample": false,
+   "license_end": "2027-06-30",
+   "accessible_until": null,
+   "session": "OK",
+   "hidden": false,
+   "temporary_failures": 0,
+   "rate_limited": 0,
+   "customers": [
+    {
+     "id": 101,
+     "customer_no": "C-01001",
+     "name": "Toko Contoh 1-1",
+     "mobile_phone": "0812-3456-7801",
+     "whatsapp_no": "+62 813 1111 2202",
+     "email": "",
+     "category_name": "Distributor",
+     "suspended": false,
+     "address": "Jl. Contoh No. 1",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:00:00+07:00"
+    },
+    {
+     "id": 102,
+     "customer_no": "C-01002",
+     "name": "Toko Contoh 1-2",
+     "mobile_phone": "+62 813 1111 2202",
+     "whatsapp_no": "6281522223303",
+     "email": "",
+     "category_name": "Agen",
+     "suspended": false,
+     "address": "Jl. Contoh No. 2",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:01:00+07:00"
+    },
+    {
+     "id": 103,
+     "customer_no": "C-01003",
+     "name": "Toko Contoh 1-3",
+     "mobile_phone": "6281522223303",
+     "whatsapp_no": "0857 4444 0004",
+     "email": "",
+     "category_name": "Agen",
+     "suspended": false,
+     "address": "Jl. Contoh No. 3",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:02:00+07:00"
+    },
+    {
+     "id": 104,
+     "customer_no": "C-01004",
+     "name": "Toko Contoh 1-4",
+     "mobile_phone": "0857 4444 0004",
+     "whatsapp_no": "(021) 555-0105",
+     "email": "",
+     "category_name": "Reseller",
+     "suspended": false,
+     "address": "Jl. Contoh No. 4",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:03:00+07:00"
+    },
+    {
+     "id": 105,
+     "customer_no": "C-01005",
+     "name": "Toko Contoh 1-5",
+     "mobile_phone": "(021) 555-0105",
+     "whatsapp_no": "0812-3456-7801",
+     "email": "",
+     "category_name": "Reseller",
+     "suspended": true,
+     "address": "Jl. Contoh No. 5",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:04:00+07:00"
+    }
+   ],
+   "items": [
+    {
+     "id": 201,
+     "item_no": "MZK-100",
+     "name": "Maizenaku 100 g",
+     "category_name": "Tepung Maizena",
+     "suspended": false,
+     "last_update": "2026-11-01T08:00:00+07:00"
+    },
+    {
+     "id": 202,
+     "item_no": "MZK-1000",
+     "name": "Maizenaku 1 kg",
+     "category_name": "Tepung Maizena",
+     "suspended": false,
+     "last_update": "2026-11-01T08:01:00+07:00"
+    },
+    {
+     "id": 203,
+     "item_no": "TPG-500",
+     "name": "Tepung Beras 500 g",
+     "category_name": "Tepung Lain",
+     "suspended": false,
+     "last_update": "2026-11-01T08:02:00+07:00"
+    }
+   ],
+   "delivery_orders": [
+    {
+     "id": 301,
+     "number": "DO-2026-00231",
+     "trans_date": "2026-11-18",
+     "customer_id": 101,
+     "customer_no": "C-01001",
+     "status": "Terproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 5001,
+       "item_id": 201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 5002,
+       "item_id": 203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-18T09:30:00+07:00"
+    },
+    {
+     "id": 302,
+     "number": "DO-2026-01232",
+     "trans_date": "2026-11-19",
+     "customer_id": 102,
+     "customer_no": "C-01002",
+     "status": "Terproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "50000.00",
+     "lines": [
+      {
+       "line_id": 5011,
+       "item_id": 201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 5012,
+       "item_id": 203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 5013,
+       "item_id": 202,
+       "item_no": "MZK-1000",
+       "item_name": "Maizenaku 1 kg",
+       "quantity": "2",
+       "unit_name": "Karton",
+       "unit_price": "1200000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-19T09:30:00+07:00"
+    },
+    {
+     "id": 303,
+     "number": "DO-2026-01233",
+     "trans_date": "2026-11-20",
+     "customer_id": 103,
+     "customer_no": "C-01003",
+     "status": "Menunggu diproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 5021,
+       "item_id": 201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 5022,
+       "item_id": 203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-20T09:30:00+07:00"
+    },
+    {
+     "id": 304,
+     "number": "DO-2026-01234",
+     "trans_date": "2026-11-21",
+     "customer_id": 104,
+     "customer_no": "C-01004",
+     "status": "Menunggu diproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 5031,
+       "item_id": 201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 5032,
+       "item_id": 203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-21T09:30:00+07:00"
+    },
+    {
+     "id": 399,
+     "number": "DO-2026-00244",
+     "trans_date": "2026-11-22",
+     "customer_id": 101,
+     "customer_no": "C-01001",
+     "status": "Menunggu diproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": null,
+     "taxable": null,
+     "header_cash_discount": null,
+     "lines": [
+      {
+       "line_id": 5999,
+       "item_id": 201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "6",
+       "unit_name": "Karton",
+       "unit_price": null,
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-22T10:05:00+07:00"
+    }
+   ],
+   "sales_invoices": [
+    {
+     "id": 401,
+     "number": "SI-2026-01001",
+     "trans_date": "2026-11-20",
+     "customer_id": 101,
+     "status_name": "Lunas",
+     "total_amount": "1785000.00",
+     "prime_owing": "0.00",
+     "last_payment_date": "2026-11-21",
+     "lines": [
+      {
+       "item_id": 201,
+       "quantity": "10",
+       "amount": "1425000.00",
+       "delivery_order_number": "DO-2026-00231"
+      },
+      {
+       "item_id": 203,
+       "quantity": "4",
+       "amount": "360000.00",
+       "delivery_order_number": "DO-2026-00231"
+      }
+     ],
+     "last_update": "2026-11-21T11:00:00+07:00"
+    },
+    {
+     "id": 402,
+     "number": "SI-2026-01002",
+     "trans_date": "2026-11-21",
+     "customer_id": 102,
+     "status_name": "Belum lunas",
+     "total_amount": "3735000.00",
+     "prime_owing": "3735000.00",
+     "last_payment_date": null,
+     "lines": [
+      {
+       "item_id": 202,
+       "quantity": "2",
+       "amount": "2400000.00",
+       "delivery_order_number": "DO-2026-01232"
+      },
+      {
+       "item_id": 201,
+       "quantity": "10",
+       "amount": "1425000.00",
+       "delivery_order_number": "DO-TIDAK-ADA"
+      }
+     ],
+     "last_update": "2026-11-21T11:05:00+07:00"
+    }
+   ],
+   "sales_returns": [
+    {
+     "id": 501,
+     "number": "SR-2026-01001",
+     "trans_date": "2026-11-22",
+     "customer_id": 101,
+     "return_type": "Dengan faktur",
+     "invoice_number": "SI-2026-01001",
+     "delivery_order_number": "DO-2026-00231",
+     "lines": [
+      {
+       "item_id": 201,
+       "quantity": "2"
+      }
+     ],
+     "last_update": "2026-11-22T14:00:00+07:00"
+    },
+    {
+     "id": 502,
+     "number": "SR-2026-01002",
+     "trans_date": "2026-11-22",
+     "customer_id": 103,
+     "return_type": "Tanpa faktur",
+     "invoice_number": "",
+     "delivery_order_number": "",
+     "lines": [
+      {
+       "item_id": 201,
+       "quantity": "1"
+      }
+     ],
+     "last_update": "2026-11-22T14:05:00+07:00"
+    }
+   ],
+   "deleted_delivery_orders": []
+  },
+  {
+   "accurate_db_id": 1203346,
+   "alias": "PT TEPUNG JAGUNG NOMOR SATU",
+   "is_admin": true,
+   "data_access_type": "FULL",
+   "is_sample": false,
+   "license_end": "2027-06-30",
+   "accessible_until": null,
+   "session": "OK",
+   "hidden": false,
+   "temporary_failures": 0,
+   "rate_limited": 0,
+   "customers": [
+    {
+     "id": 1101,
+     "customer_no": "C-02001",
+     "name": "Toko Contoh 2-1",
+     "mobile_phone": "0812-3456-7801",
+     "whatsapp_no": "+62 813 1111 2202",
+     "email": "",
+     "category_name": "Distributor",
+     "suspended": false,
+     "address": "Jl. Contoh No. 1",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:00:00+07:00"
+    },
+    {
+     "id": 1102,
+     "customer_no": "C-02002",
+     "name": "Toko Contoh 2-2",
+     "mobile_phone": "+62 813 1111 2202",
+     "whatsapp_no": "6281522223303",
+     "email": "",
+     "category_name": "Agen",
+     "suspended": false,
+     "address": "Jl. Contoh No. 2",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:01:00+07:00"
+    },
+    {
+     "id": 1103,
+     "customer_no": "C-02003",
+     "name": "Toko Contoh 2-3",
+     "mobile_phone": "6281522223303",
+     "whatsapp_no": "0857 4444 0004",
+     "email": "",
+     "category_name": "Agen",
+     "suspended": false,
+     "address": "Jl. Contoh No. 3",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:02:00+07:00"
+    },
+    {
+     "id": 1104,
+     "customer_no": "C-02004",
+     "name": "Toko Contoh 2-4",
+     "mobile_phone": "0857 4444 0004",
+     "whatsapp_no": "(021) 555-0105",
+     "email": "",
+     "category_name": "Reseller",
+     "suspended": false,
+     "address": "Jl. Contoh No. 4",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:03:00+07:00"
+    },
+    {
+     "id": 1105,
+     "customer_no": "C-02005",
+     "name": "Toko Contoh 2-5",
+     "mobile_phone": "(021) 555-0105",
+     "whatsapp_no": "0812-3456-7801",
+     "email": "",
+     "category_name": "Reseller",
+     "suspended": true,
+     "address": "Jl. Contoh No. 5",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:04:00+07:00"
+    }
+   ],
+   "items": [
+    {
+     "id": 1201,
+     "item_no": "MZK-100",
+     "name": "Maizenaku 100 g",
+     "category_name": "Tepung Maizena",
+     "suspended": false,
+     "last_update": "2026-11-01T08:00:00+07:00"
+    },
+    {
+     "id": 1202,
+     "item_no": "MZK-1000",
+     "name": "Maizenaku 1 kg",
+     "category_name": "Tepung Maizena",
+     "suspended": false,
+     "last_update": "2026-11-01T08:01:00+07:00"
+    },
+    {
+     "id": 1203,
+     "item_no": "TPG-500",
+     "name": "Tepung Beras 500 g",
+     "category_name": "Tepung Lain",
+     "suspended": false,
+     "last_update": "2026-11-01T08:02:00+07:00"
+    }
+   ],
+   "delivery_orders": [
+    {
+     "id": 1301,
+     "number": "DO-2026-02231",
+     "trans_date": "2026-11-18",
+     "customer_id": 1101,
+     "customer_no": "C-02001",
+     "status": "Terproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 6001,
+       "item_id": 1201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 6002,
+       "item_id": 1203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-18T09:30:00+07:00"
+    },
+    {
+     "id": 1302,
+     "number": "DO-2026-02232",
+     "trans_date": "2026-11-19",
+     "customer_id": 1102,
+     "customer_no": "C-02002",
+     "status": "Terproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "50000.00",
+     "lines": [
+      {
+       "line_id": 6011,
+       "item_id": 1201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 6012,
+       "item_id": 1203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 6013,
+       "item_id": 1202,
+       "item_no": "MZK-1000",
+       "item_name": "Maizenaku 1 kg",
+       "quantity": "2",
+       "unit_name": "Karton",
+       "unit_price": "1200000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-19T09:30:00+07:00"
+    },
+    {
+     "id": 1303,
+     "number": "DO-2026-02233",
+     "trans_date": "2026-11-20",
+     "customer_id": 1103,
+     "customer_no": "C-02003",
+     "status": "Menunggu diproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 6021,
+       "item_id": 1201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 6022,
+       "item_id": 1203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-20T09:30:00+07:00"
+    },
+    {
+     "id": 1304,
+     "number": "DO-2026-02234",
+     "trans_date": "2026-11-21",
+     "customer_id": 1104,
+     "customer_no": "C-02004",
+     "status": "Menunggu diproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 6031,
+       "item_id": 1201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 6032,
+       "item_id": 1203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-21T09:30:00+07:00"
+    }
+   ],
+   "sales_invoices": [
+    {
+     "id": 1401,
+     "number": "SI-2026-02001",
+     "trans_date": "2026-11-20",
+     "customer_id": 1101,
+     "status_name": "Lunas",
+     "total_amount": "1785000.00",
+     "prime_owing": "0.00",
+     "last_payment_date": "2026-11-21",
+     "lines": [
+      {
+       "item_id": 1201,
+       "quantity": "10",
+       "amount": "1425000.00",
+       "delivery_order_number": "DO-2026-02231"
+      },
+      {
+       "item_id": 1203,
+       "quantity": "4",
+       "amount": "360000.00",
+       "delivery_order_number": "DO-2026-02231"
+      }
+     ],
+     "last_update": "2026-11-21T11:00:00+07:00"
+    },
+    {
+     "id": 1402,
+     "number": "SI-2026-02002",
+     "trans_date": "2026-11-21",
+     "customer_id": 1102,
+     "status_name": "Belum lunas",
+     "total_amount": "3735000.00",
+     "prime_owing": "3735000.00",
+     "last_payment_date": null,
+     "lines": [
+      {
+       "item_id": 1202,
+       "quantity": "2",
+       "amount": "2400000.00",
+       "delivery_order_number": "DO-2026-02232"
+      },
+      {
+       "item_id": 1201,
+       "quantity": "10",
+       "amount": "1425000.00",
+       "delivery_order_number": "DO-TIDAK-ADA"
+      }
+     ],
+     "last_update": "2026-11-21T11:05:00+07:00"
+    }
+   ],
+   "sales_returns": [
+    {
+     "id": 1501,
+     "number": "SR-2026-02001",
+     "trans_date": "2026-11-22",
+     "customer_id": 1101,
+     "return_type": "Dengan faktur",
+     "invoice_number": "SI-2026-02001",
+     "delivery_order_number": "DO-2026-02231",
+     "lines": [
+      {
+       "item_id": 1201,
+       "quantity": "2"
+      }
+     ],
+     "last_update": "2026-11-22T14:00:00+07:00"
+    },
+    {
+     "id": 1502,
+     "number": "SR-2026-02002",
+     "trans_date": "2026-11-22",
+     "customer_id": 1103,
+     "return_type": "Tanpa faktur",
+     "invoice_number": "",
+     "delivery_order_number": "",
+     "lines": [
+      {
+       "item_id": 1201,
+       "quantity": "1"
+      }
+     ],
+     "last_update": "2026-11-22T14:05:00+07:00"
+    }
+   ],
+   "deleted_delivery_orders": []
+  },
+  {
+   "accurate_db_id": 1203351,
+   "alias": "PT EGA NUSANTARA BERSATU",
+   "is_admin": true,
+   "data_access_type": "FULL",
+   "is_sample": false,
+   "license_end": "2027-06-30",
+   "accessible_until": null,
+   "session": "OK",
+   "hidden": false,
+   "temporary_failures": 0,
+   "rate_limited": 0,
+   "customers": [
+    {
+     "id": 2101,
+     "customer_no": "C-03001",
+     "name": "Toko Contoh 3-1",
+     "mobile_phone": "0812-3456-7801",
+     "whatsapp_no": "+62 813 1111 2202",
+     "email": "",
+     "category_name": "Distributor",
+     "suspended": false,
+     "address": "Jl. Contoh No. 1",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:00:00+07:00"
+    },
+    {
+     "id": 2102,
+     "customer_no": "C-03002",
+     "name": "Toko Contoh 3-2",
+     "mobile_phone": "+62 813 1111 2202",
+     "whatsapp_no": "6281522223303",
+     "email": "",
+     "category_name": "Agen",
+     "suspended": false,
+     "address": "Jl. Contoh No. 2",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:01:00+07:00"
+    },
+    {
+     "id": 2103,
+     "customer_no": "C-03003",
+     "name": "Toko Contoh 3-3",
+     "mobile_phone": "6281522223303",
+     "whatsapp_no": "0857 4444 0004",
+     "email": "",
+     "category_name": "Agen",
+     "suspended": false,
+     "address": "Jl. Contoh No. 3",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:02:00+07:00"
+    },
+    {
+     "id": 2104,
+     "customer_no": "C-03004",
+     "name": "Toko Contoh 3-4",
+     "mobile_phone": "0857 4444 0004",
+     "whatsapp_no": "(021) 555-0105",
+     "email": "",
+     "category_name": "Reseller",
+     "suspended": false,
+     "address": "Jl. Contoh No. 4",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:03:00+07:00"
+    },
+    {
+     "id": 2105,
+     "customer_no": "C-03005",
+     "name": "Toko Contoh 3-5",
+     "mobile_phone": "(021) 555-0105",
+     "whatsapp_no": "0812-3456-7801",
+     "email": "",
+     "category_name": "Reseller",
+     "suspended": true,
+     "address": "Jl. Contoh No. 5",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:04:00+07:00"
+    }
+   ],
+   "items": [
+    {
+     "id": 2201,
+     "item_no": "MZK-100",
+     "name": "Maizenaku 100 g",
+     "category_name": "Tepung Maizena",
+     "suspended": false,
+     "last_update": "2026-11-01T08:00:00+07:00"
+    },
+    {
+     "id": 2202,
+     "item_no": "MZK-1000",
+     "name": "Maizenaku 1 kg",
+     "category_name": "Tepung Maizena",
+     "suspended": false,
+     "last_update": "2026-11-01T08:01:00+07:00"
+    },
+    {
+     "id": 2203,
+     "item_no": "TPG-500",
+     "name": "Tepung Beras 500 g",
+     "category_name": "Tepung Lain",
+     "suspended": false,
+     "last_update": "2026-11-01T08:02:00+07:00"
+    }
+   ],
+   "delivery_orders": [
+    {
+     "id": 2301,
+     "number": "DO-2026-03231",
+     "trans_date": "2026-11-18",
+     "customer_id": 2101,
+     "customer_no": "C-03001",
+     "status": "Terproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 7001,
+       "item_id": 2201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 7002,
+       "item_id": 2203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-18T09:30:00+07:00"
+    },
+    {
+     "id": 2302,
+     "number": "DO-2026-03232",
+     "trans_date": "2026-11-19",
+     "customer_id": 2102,
+     "customer_no": "C-03002",
+     "status": "Terproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "50000.00",
+     "lines": [
+      {
+       "line_id": 7011,
+       "item_id": 2201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 7012,
+       "item_id": 2203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 7013,
+       "item_id": 2202,
+       "item_no": "MZK-1000",
+       "item_name": "Maizenaku 1 kg",
+       "quantity": "2",
+       "unit_name": "Karton",
+       "unit_price": "1200000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-19T09:30:00+07:00"
+    },
+    {
+     "id": 2303,
+     "number": "DO-2026-03233",
+     "trans_date": "2026-11-20",
+     "customer_id": 2103,
+     "customer_no": "C-03003",
+     "status": "Menunggu diproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 7021,
+       "item_id": 2201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 7022,
+       "item_id": 2203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-20T09:30:00+07:00"
+    },
+    {
+     "id": 2304,
+     "number": "DO-2026-03234",
+     "trans_date": "2026-11-21",
+     "customer_id": 2104,
+     "customer_no": "C-03004",
+     "status": "Menunggu diproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 7031,
+       "item_id": 2201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 7032,
+       "item_id": 2203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-21T09:30:00+07:00"
+    }
+   ],
+   "sales_invoices": [
+    {
+     "id": 2401,
+     "number": "SI-2026-03001",
+     "trans_date": "2026-11-20",
+     "customer_id": 2101,
+     "status_name": "Lunas",
+     "total_amount": "1785000.00",
+     "prime_owing": "0.00",
+     "last_payment_date": "2026-11-21",
+     "lines": [
+      {
+       "item_id": 2201,
+       "quantity": "10",
+       "amount": "1425000.00",
+       "delivery_order_number": "DO-2026-03231"
+      },
+      {
+       "item_id": 2203,
+       "quantity": "4",
+       "amount": "360000.00",
+       "delivery_order_number": "DO-2026-03231"
+      }
+     ],
+     "last_update": "2026-11-21T11:00:00+07:00"
+    },
+    {
+     "id": 2402,
+     "number": "SI-2026-03002",
+     "trans_date": "2026-11-21",
+     "customer_id": 2102,
+     "status_name": "Belum lunas",
+     "total_amount": "3735000.00",
+     "prime_owing": "3735000.00",
+     "last_payment_date": null,
+     "lines": [
+      {
+       "item_id": 2202,
+       "quantity": "2",
+       "amount": "2400000.00",
+       "delivery_order_number": "DO-2026-03232"
+      },
+      {
+       "item_id": 2201,
+       "quantity": "10",
+       "amount": "1425000.00",
+       "delivery_order_number": "DO-TIDAK-ADA"
+      }
+     ],
+     "last_update": "2026-11-21T11:05:00+07:00"
+    }
+   ],
+   "sales_returns": [
+    {
+     "id": 2501,
+     "number": "SR-2026-03001",
+     "trans_date": "2026-11-22",
+     "customer_id": 2101,
+     "return_type": "Dengan faktur",
+     "invoice_number": "SI-2026-03001",
+     "delivery_order_number": "DO-2026-03231",
+     "lines": [
+      {
+       "item_id": 2201,
+       "quantity": "2"
+      }
+     ],
+     "last_update": "2026-11-22T14:00:00+07:00"
+    },
+    {
+     "id": 2502,
+     "number": "SR-2026-03002",
+     "trans_date": "2026-11-22",
+     "customer_id": 2103,
+     "return_type": "Tanpa faktur",
+     "invoice_number": "",
+     "delivery_order_number": "",
+     "lines": [
+      {
+       "item_id": 2201,
+       "quantity": "1"
+      }
+     ],
+     "last_update": "2026-11-22T14:05:00+07:00"
+    }
+   ],
+   "deleted_delivery_orders": []
+  },
+  {
+   "accurate_db_id": 1203360,
+   "alias": "CV EGAFOOD",
+   "is_admin": true,
+   "data_access_type": "FULL",
+   "is_sample": false,
+   "license_end": "2027-06-30",
+   "accessible_until": null,
+   "session": "SESSION_ERROR",
+   "hidden": false,
+   "temporary_failures": 0,
+   "rate_limited": 0,
+   "customers": [
+    {
+     "id": 3101,
+     "customer_no": "C-04001",
+     "name": "Toko Contoh 4-1",
+     "mobile_phone": "0812-3456-7801",
+     "whatsapp_no": "+62 813 1111 2202",
+     "email": "",
+     "category_name": "Distributor",
+     "suspended": false,
+     "address": "Jl. Contoh No. 1",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:00:00+07:00"
+    },
+    {
+     "id": 3102,
+     "customer_no": "C-04002",
+     "name": "Toko Contoh 4-2",
+     "mobile_phone": "+62 813 1111 2202",
+     "whatsapp_no": "6281522223303",
+     "email": "",
+     "category_name": "Agen",
+     "suspended": false,
+     "address": "Jl. Contoh No. 2",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:01:00+07:00"
+    },
+    {
+     "id": 3103,
+     "customer_no": "C-04003",
+     "name": "Toko Contoh 4-3",
+     "mobile_phone": "6281522223303",
+     "whatsapp_no": "0857 4444 0004",
+     "email": "",
+     "category_name": "Agen",
+     "suspended": false,
+     "address": "Jl. Contoh No. 3",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:02:00+07:00"
+    },
+    {
+     "id": 3104,
+     "customer_no": "C-04004",
+     "name": "Toko Contoh 4-4",
+     "mobile_phone": "0857 4444 0004",
+     "whatsapp_no": "(021) 555-0105",
+     "email": "",
+     "category_name": "Reseller",
+     "suspended": false,
+     "address": "Jl. Contoh No. 4",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:03:00+07:00"
+    },
+    {
+     "id": 3105,
+     "customer_no": "C-04005",
+     "name": "Toko Contoh 4-5",
+     "mobile_phone": "(021) 555-0105",
+     "whatsapp_no": "0812-3456-7801",
+     "email": "",
+     "category_name": "Reseller",
+     "suspended": true,
+     "address": "Jl. Contoh No. 5",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:04:00+07:00"
+    }
+   ],
+   "items": [
+    {
+     "id": 3201,
+     "item_no": "MZK-100",
+     "name": "Maizenaku 100 g",
+     "category_name": "Tepung Maizena",
+     "suspended": false,
+     "last_update": "2026-11-01T08:00:00+07:00"
+    },
+    {
+     "id": 3202,
+     "item_no": "MZK-1000",
+     "name": "Maizenaku 1 kg",
+     "category_name": "Tepung Maizena",
+     "suspended": false,
+     "last_update": "2026-11-01T08:01:00+07:00"
+    },
+    {
+     "id": 3203,
+     "item_no": "TPG-500",
+     "name": "Tepung Beras 500 g",
+     "category_name": "Tepung Lain",
+     "suspended": false,
+     "last_update": "2026-11-01T08:02:00+07:00"
+    }
+   ],
+   "delivery_orders": [
+    {
+     "id": 3301,
+     "number": "DO-2026-04231",
+     "trans_date": "2026-11-18",
+     "customer_id": 3101,
+     "customer_no": "C-04001",
+     "status": "Terproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 8001,
+       "item_id": 3201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 8002,
+       "item_id": 3203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-18T09:30:00+07:00"
+    },
+    {
+     "id": 3302,
+     "number": "DO-2026-04232",
+     "trans_date": "2026-11-19",
+     "customer_id": 3102,
+     "customer_no": "C-04002",
+     "status": "Terproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "50000.00",
+     "lines": [
+      {
+       "line_id": 8011,
+       "item_id": 3201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 8012,
+       "item_id": 3203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 8013,
+       "item_id": 3202,
+       "item_no": "MZK-1000",
+       "item_name": "Maizenaku 1 kg",
+       "quantity": "2",
+       "unit_name": "Karton",
+       "unit_price": "1200000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-19T09:30:00+07:00"
+    },
+    {
+     "id": 3303,
+     "number": "DO-2026-04233",
+     "trans_date": "2026-11-20",
+     "customer_id": 3103,
+     "customer_no": "C-04003",
+     "status": "Menunggu diproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 8021,
+       "item_id": 3201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 8022,
+       "item_id": 3203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-20T09:30:00+07:00"
+    },
+    {
+     "id": 3304,
+     "number": "DO-2026-04234",
+     "trans_date": "2026-11-21",
+     "customer_id": 3104,
+     "customer_no": "C-04004",
+     "status": "Menunggu diproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 8031,
+       "item_id": 3201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 8032,
+       "item_id": 3203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-21T09:30:00+07:00"
+    }
+   ],
+   "sales_invoices": [
+    {
+     "id": 3401,
+     "number": "SI-2026-04001",
+     "trans_date": "2026-11-20",
+     "customer_id": 3101,
+     "status_name": "Lunas",
+     "total_amount": "1785000.00",
+     "prime_owing": "0.00",
+     "last_payment_date": "2026-11-21",
+     "lines": [
+      {
+       "item_id": 3201,
+       "quantity": "10",
+       "amount": "1425000.00",
+       "delivery_order_number": "DO-2026-04231"
+      },
+      {
+       "item_id": 3203,
+       "quantity": "4",
+       "amount": "360000.00",
+       "delivery_order_number": "DO-2026-04231"
+      }
+     ],
+     "last_update": "2026-11-21T11:00:00+07:00"
+    },
+    {
+     "id": 3402,
+     "number": "SI-2026-04002",
+     "trans_date": "2026-11-21",
+     "customer_id": 3102,
+     "status_name": "Belum lunas",
+     "total_amount": "3735000.00",
+     "prime_owing": "3735000.00",
+     "last_payment_date": null,
+     "lines": [
+      {
+       "item_id": 3202,
+       "quantity": "2",
+       "amount": "2400000.00",
+       "delivery_order_number": "DO-2026-04232"
+      },
+      {
+       "item_id": 3201,
+       "quantity": "10",
+       "amount": "1425000.00",
+       "delivery_order_number": "DO-TIDAK-ADA"
+      }
+     ],
+     "last_update": "2026-11-21T11:05:00+07:00"
+    }
+   ],
+   "sales_returns": [
+    {
+     "id": 3501,
+     "number": "SR-2026-04001",
+     "trans_date": "2026-11-22",
+     "customer_id": 3101,
+     "return_type": "Dengan faktur",
+     "invoice_number": "SI-2026-04001",
+     "delivery_order_number": "DO-2026-04231",
+     "lines": [
+      {
+       "item_id": 3201,
+       "quantity": "2"
+      }
+     ],
+     "last_update": "2026-11-22T14:00:00+07:00"
+    },
+    {
+     "id": 3502,
+     "number": "SR-2026-04002",
+     "trans_date": "2026-11-22",
+     "customer_id": 3103,
+     "return_type": "Tanpa faktur",
+     "invoice_number": "",
+     "delivery_order_number": "",
+     "lines": [
+      {
+       "item_id": 3201,
+       "quantity": "1"
+      }
+     ],
+     "last_update": "2026-11-22T14:05:00+07:00"
+    }
+   ],
+   "deleted_delivery_orders": []
+  },
+  {
+   "accurate_db_id": 1203377,
+   "alias": "CV EGA MULTI GLOBAL 2",
+   "is_admin": true,
+   "data_access_type": "FULL",
+   "is_sample": false,
+   "license_end": "2027-06-30",
+   "accessible_until": null,
+   "session": "OK",
+   "hidden": false,
+   "temporary_failures": 0,
+   "rate_limited": 0,
+   "customers": [
+    {
+     "id": 4101,
+     "customer_no": "C-05001",
+     "name": "Toko Contoh 5-1",
+     "mobile_phone": "0812-3456-7801",
+     "whatsapp_no": "+62 813 1111 2202",
+     "email": "",
+     "category_name": "Distributor",
+     "suspended": false,
+     "address": "Jl. Contoh No. 1",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:00:00+07:00"
+    },
+    {
+     "id": 4102,
+     "customer_no": "C-05002",
+     "name": "Toko Contoh 5-2",
+     "mobile_phone": "+62 813 1111 2202",
+     "whatsapp_no": "6281522223303",
+     "email": "",
+     "category_name": "Agen",
+     "suspended": false,
+     "address": "Jl. Contoh No. 2",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:01:00+07:00"
+    },
+    {
+     "id": 4103,
+     "customer_no": "C-05003",
+     "name": "Toko Contoh 5-3",
+     "mobile_phone": "6281522223303",
+     "whatsapp_no": "0857 4444 0004",
+     "email": "",
+     "category_name": "Agen",
+     "suspended": false,
+     "address": "Jl. Contoh No. 3",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:02:00+07:00"
+    },
+    {
+     "id": 4104,
+     "customer_no": "C-05004",
+     "name": "Toko Contoh 5-4",
+     "mobile_phone": "0857 4444 0004",
+     "whatsapp_no": "(021) 555-0105",
+     "email": "",
+     "category_name": "Reseller",
+     "suspended": false,
+     "address": "Jl. Contoh No. 4",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:03:00+07:00"
+    },
+    {
+     "id": 4105,
+     "customer_no": "C-05005",
+     "name": "Toko Contoh 5-5",
+     "mobile_phone": "(021) 555-0105",
+     "whatsapp_no": "0812-3456-7801",
+     "email": "",
+     "category_name": "Reseller",
+     "suspended": true,
+     "address": "Jl. Contoh No. 5",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:04:00+07:00"
+    }
+   ],
+   "items": [
+    {
+     "id": 4201,
+     "item_no": "MZK-100",
+     "name": "Maizenaku 100 g",
+     "category_name": "Tepung Maizena",
+     "suspended": false,
+     "last_update": "2026-11-01T08:00:00+07:00"
+    },
+    {
+     "id": 4202,
+     "item_no": "MZK-1000",
+     "name": "Maizenaku 1 kg",
+     "category_name": "Tepung Maizena",
+     "suspended": false,
+     "last_update": "2026-11-01T08:01:00+07:00"
+    },
+    {
+     "id": 4203,
+     "item_no": "TPG-500",
+     "name": "Tepung Beras 500 g",
+     "category_name": "Tepung Lain",
+     "suspended": false,
+     "last_update": "2026-11-01T08:02:00+07:00"
+    }
+   ],
+   "delivery_orders": [
+    {
+     "id": 4301,
+     "number": "DO-2026-05231",
+     "trans_date": "2026-11-18",
+     "customer_id": 4101,
+     "customer_no": "C-05001",
+     "status": "Terproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 9001,
+       "item_id": 4201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 9002,
+       "item_id": 4203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-18T09:30:00+07:00"
+    },
+    {
+     "id": 4302,
+     "number": "DO-2026-05232",
+     "trans_date": "2026-11-19",
+     "customer_id": 4102,
+     "customer_no": "C-05002",
+     "status": "Terproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "50000.00",
+     "lines": [
+      {
+       "line_id": 9011,
+       "item_id": 4201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 9012,
+       "item_id": 4203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 9013,
+       "item_id": 4202,
+       "item_no": "MZK-1000",
+       "item_name": "Maizenaku 1 kg",
+       "quantity": "2",
+       "unit_name": "Karton",
+       "unit_price": "1200000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-19T09:30:00+07:00"
+    },
+    {
+     "id": 4303,
+     "number": "DO-2026-05233",
+     "trans_date": "2026-11-20",
+     "customer_id": 4103,
+     "customer_no": "C-05003",
+     "status": "Menunggu diproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 9021,
+       "item_id": 4201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 9022,
+       "item_id": 4203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-20T09:30:00+07:00"
+    },
+    {
+     "id": 4304,
+     "number": "DO-2026-05234",
+     "trans_date": "2026-11-21",
+     "customer_id": 4104,
+     "customer_no": "C-05004",
+     "status": "Menunggu diproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 9031,
+       "item_id": 4201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 9032,
+       "item_id": 4203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-21T09:30:00+07:00"
+    }
+   ],
+   "sales_invoices": [
+    {
+     "id": 4401,
+     "number": "SI-2026-05001",
+     "trans_date": "2026-11-20",
+     "customer_id": 4101,
+     "status_name": "Lunas",
+     "total_amount": "1785000.00",
+     "prime_owing": "0.00",
+     "last_payment_date": "2026-11-21",
+     "lines": [
+      {
+       "item_id": 4201,
+       "quantity": "10",
+       "amount": "1425000.00",
+       "delivery_order_number": "DO-2026-05231"
+      },
+      {
+       "item_id": 4203,
+       "quantity": "4",
+       "amount": "360000.00",
+       "delivery_order_number": "DO-2026-05231"
+      }
+     ],
+     "last_update": "2026-11-21T11:00:00+07:00"
+    },
+    {
+     "id": 4402,
+     "number": "SI-2026-05002",
+     "trans_date": "2026-11-21",
+     "customer_id": 4102,
+     "status_name": "Belum lunas",
+     "total_amount": "3735000.00",
+     "prime_owing": "3735000.00",
+     "last_payment_date": null,
+     "lines": [
+      {
+       "item_id": 4202,
+       "quantity": "2",
+       "amount": "2400000.00",
+       "delivery_order_number": "DO-2026-05232"
+      },
+      {
+       "item_id": 4201,
+       "quantity": "10",
+       "amount": "1425000.00",
+       "delivery_order_number": "DO-TIDAK-ADA"
+      }
+     ],
+     "last_update": "2026-11-21T11:05:00+07:00"
+    }
+   ],
+   "sales_returns": [
+    {
+     "id": 4501,
+     "number": "SR-2026-05001",
+     "trans_date": "2026-11-22",
+     "customer_id": 4101,
+     "return_type": "Dengan faktur",
+     "invoice_number": "SI-2026-05001",
+     "delivery_order_number": "DO-2026-05231",
+     "lines": [
+      {
+       "item_id": 4201,
+       "quantity": "2"
+      }
+     ],
+     "last_update": "2026-11-22T14:00:00+07:00"
+    },
+    {
+     "id": 4502,
+     "number": "SR-2026-05002",
+     "trans_date": "2026-11-22",
+     "customer_id": 4103,
+     "return_type": "Tanpa faktur",
+     "invoice_number": "",
+     "delivery_order_number": "",
+     "lines": [
+      {
+       "item_id": 4201,
+       "quantity": "1"
+      }
+     ],
+     "last_update": "2026-11-22T14:05:00+07:00"
+    }
+   ],
+   "deleted_delivery_orders": []
+  },
+  {
+   "accurate_db_id": 1203402,
+   "alias": "PT CONTOH BARU",
+   "is_admin": true,
+   "data_access_type": "FULL",
+   "is_sample": false,
+   "license_end": "2027-06-30",
+   "accessible_until": null,
+   "session": "OK",
+   "hidden": false,
+   "temporary_failures": 0,
+   "rate_limited": 0,
+   "customers": [
+    {
+     "id": 5101,
+     "customer_no": "C-06001",
+     "name": "Toko Contoh 6-1",
+     "mobile_phone": "0812-3456-7801",
+     "whatsapp_no": "+62 813 1111 2202",
+     "email": "",
+     "category_name": "Distributor",
+     "suspended": false,
+     "address": "Jl. Contoh No. 1",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:00:00+07:00"
+    },
+    {
+     "id": 5102,
+     "customer_no": "C-06002",
+     "name": "Toko Contoh 6-2",
+     "mobile_phone": "+62 813 1111 2202",
+     "whatsapp_no": "6281522223303",
+     "email": "",
+     "category_name": "Agen",
+     "suspended": false,
+     "address": "Jl. Contoh No. 2",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:01:00+07:00"
+    },
+    {
+     "id": 5103,
+     "customer_no": "C-06003",
+     "name": "Toko Contoh 6-3",
+     "mobile_phone": "6281522223303",
+     "whatsapp_no": "0857 4444 0004",
+     "email": "",
+     "category_name": "Agen",
+     "suspended": false,
+     "address": "Jl. Contoh No. 3",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:02:00+07:00"
+    },
+    {
+     "id": 5104,
+     "customer_no": "C-06004",
+     "name": "Toko Contoh 6-4",
+     "mobile_phone": "0857 4444 0004",
+     "whatsapp_no": "(021) 555-0105",
+     "email": "",
+     "category_name": "Reseller",
+     "suspended": false,
+     "address": "Jl. Contoh No. 4",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:03:00+07:00"
+    },
+    {
+     "id": 5105,
+     "customer_no": "C-06005",
+     "name": "Toko Contoh 6-5",
+     "mobile_phone": "(021) 555-0105",
+     "whatsapp_no": "0812-3456-7801",
+     "email": "",
+     "category_name": "Reseller",
+     "suspended": true,
+     "address": "Jl. Contoh No. 5",
+     "branch_name": "Pusat",
+     "last_update": "2026-11-20T08:04:00+07:00"
+    }
+   ],
+   "items": [
+    {
+     "id": 5201,
+     "item_no": "MZK-100",
+     "name": "Maizenaku 100 g",
+     "category_name": "Tepung Maizena",
+     "suspended": false,
+     "last_update": "2026-11-01T08:00:00+07:00"
+    },
+    {
+     "id": 5202,
+     "item_no": "MZK-1000",
+     "name": "Maizenaku 1 kg",
+     "category_name": "Tepung Maizena",
+     "suspended": false,
+     "last_update": "2026-11-01T08:01:00+07:00"
+    },
+    {
+     "id": 5203,
+     "item_no": "TPG-500",
+     "name": "Tepung Beras 500 g",
+     "category_name": "Tepung Lain",
+     "suspended": false,
+     "last_update": "2026-11-01T08:02:00+07:00"
+    }
+   ],
+   "delivery_orders": [
+    {
+     "id": 5301,
+     "number": "DO-2026-06231",
+     "trans_date": "2026-11-18",
+     "customer_id": 5101,
+     "customer_no": "C-06001",
+     "status": "Terproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 10001,
+       "item_id": 5201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 10002,
+       "item_id": 5203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-18T09:30:00+07:00"
+    },
+    {
+     "id": 5302,
+     "number": "DO-2026-06232",
+     "trans_date": "2026-11-19",
+     "customer_id": 5102,
+     "customer_no": "C-06002",
+     "status": "Terproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "50000.00",
+     "lines": [
+      {
+       "line_id": 10011,
+       "item_id": 5201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 10012,
+       "item_id": 5203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 10013,
+       "item_id": 5202,
+       "item_no": "MZK-1000",
+       "item_name": "Maizenaku 1 kg",
+       "quantity": "2",
+       "unit_name": "Karton",
+       "unit_price": "1200000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-19T09:30:00+07:00"
+    },
+    {
+     "id": 5303,
+     "number": "DO-2026-06233",
+     "trans_date": "2026-11-20",
+     "customer_id": 5103,
+     "customer_no": "C-06003",
+     "status": "Menunggu diproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 10021,
+       "item_id": 5201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 10022,
+       "item_id": 5203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-20T09:30:00+07:00"
+    },
+    {
+     "id": 5304,
+     "number": "DO-2026-06234",
+     "trans_date": "2026-11-21",
+     "customer_id": 5104,
+     "customer_no": "C-06004",
+     "status": "Menunggu diproses",
+     "approval_status": "Disetujui",
+     "currency_code": "IDR",
+     "inclusive_tax": false,
+     "taxable": true,
+     "header_cash_discount": "0.00",
+     "lines": [
+      {
+       "line_id": 10031,
+       "item_id": 5201,
+       "item_no": "MZK-100",
+       "item_name": "Maizenaku 100 g",
+       "quantity": "10",
+       "unit_name": "Karton",
+       "unit_price": "150000.00",
+       "disc_percent": "5",
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      },
+      {
+       "line_id": 10032,
+       "item_id": 5203,
+       "item_no": "TPG-500",
+       "item_name": "Tepung Beras 500 g",
+       "quantity": "4",
+       "unit_name": "Karton",
+       "unit_price": "90000.00",
+       "disc_percent": null,
+       "cash_discount": null,
+       "tax_amount": null,
+       "tax_base_amount": null
+      }
+     ],
+     "last_update": "2026-11-21T09:30:00+07:00"
+    }
+   ],
+   "sales_invoices": [
+    {
+     "id": 5401,
+     "number": "SI-2026-06001",
+     "trans_date": "2026-11-20",
+     "customer_id": 5101,
+     "status_name": "Lunas",
+     "total_amount": "1785000.00",
+     "prime_owing": "0.00",
+     "last_payment_date": "2026-11-21",
+     "lines": [
+      {
+       "item_id": 5201,
+       "quantity": "10",
+       "amount": "1425000.00",
+       "delivery_order_number": "DO-2026-06231"
+      },
+      {
+       "item_id": 5203,
+       "quantity": "4",
+       "amount": "360000.00",
+       "delivery_order_number": "DO-2026-06231"
+      }
+     ],
+     "last_update": "2026-11-21T11:00:00+07:00"
+    },
+    {
+     "id": 5402,
+     "number": "SI-2026-06002",
+     "trans_date": "2026-11-21",
+     "customer_id": 5102,
+     "status_name": "Belum lunas",
+     "total_amount": "3735000.00",
+     "prime_owing": "3735000.00",
+     "last_payment_date": null,
+     "lines": [
+      {
+       "item_id": 5202,
+       "quantity": "2",
+       "amount": "2400000.00",
+       "delivery_order_number": "DO-2026-06232"
+      },
+      {
+       "item_id": 5201,
+       "quantity": "10",
+       "amount": "1425000.00",
+       "delivery_order_number": "DO-TIDAK-ADA"
+      }
+     ],
+     "last_update": "2026-11-21T11:05:00+07:00"
+    }
+   ],
+   "sales_returns": [
+    {
+     "id": 5501,
+     "number": "SR-2026-06001",
+     "trans_date": "2026-11-22",
+     "customer_id": 5101,
+     "return_type": "Dengan faktur",
+     "invoice_number": "SI-2026-06001",
+     "delivery_order_number": "DO-2026-06231",
+     "lines": [
+      {
+       "item_id": 5201,
+       "quantity": "2"
+      }
+     ],
+     "last_update": "2026-11-22T14:00:00+07:00"
+    },
+    {
+     "id": 5502,
+     "number": "SR-2026-06002",
+     "trans_date": "2026-11-22",
+     "customer_id": 5103,
+     "return_type": "Tanpa faktur",
+     "invoice_number": "",
+     "delivery_order_number": "",
+     "lines": [
+      {
+       "item_id": 5201,
+       "quantity": "1"
+      }
+     ],
+     "last_update": "2026-11-22T14:05:00+07:00"
+    }
+   ],
+   "deleted_delivery_orders": []
+  }
+ ]
+}

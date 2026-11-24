@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Wireframe Low-Fi Web Admin, Bagian 2 (Phase 2.1b)</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="doc">
+  <h1>Web Admin · Bagian 2: Akses, Member, Customer Mapping, Transaksi</h1>
+  <p><b>Phase 2.1b</b> · lanjutan dari <a href="admin-lowfi.html">Bagian 1 (A-01–A-05)</a> · berikutnya <a href="admin-lowfi-3.html">Bagian 3 (Poin, Reward, Campaign, Laporan, Integrasi, Sistem)</a>.</p>
+  <p>Pola sama dengan Bagian 1. Sidebar dibuat <b>akordeon</b> (hanya grup aktif yang terbuka) karena total ±35 menu. Angka badge pada grup tertutup = jumlah item yang menunggu tindakan.</p>
+  <p><span class="ann">kuning</span> = anotasi desain, bukan UI. Data contoh sama dengan wireframe mobile dan Bagian 1.</p>
+</header>
+
+<!-- A-06 -->
+<div class="fw"><p class="lbl">A-06 Login &amp; 2FA</p>
+<div class="scr" style="grid-template-columns:1fr 1fr">
+  <div class="login" style="grid-column:auto">
+    <div class="col" style="width:360px;gap:12px">
+      <div class="ph" style="width:120px;height:36px">Logo Egafood</div>
+      <div class="h">Masuk ke Admin Membership</div>
+      <div class="mu">Khusus pengguna internal Egafood.</div>
+      <div class="mu" style="margin-bottom:-6px">Email</div><div class="in f">nama@perusahaan</div>
+      <div class="mu" style="margin-bottom:-6px">Kata sandi</div><div class="in">••••••••••</div>
+      <div class="btn" style="height:40px">Masuk</div>
+      <div class="mu" style="text-decoration:underline">Lupa kata sandi?</div>
+    </div>
+  </div>
+  <div class="login" style="grid-column:auto;background:#fff;border-left:1px solid #e3e3e3">
+    <div class="col" style="width:360px;gap:12px">
+      <div class="h">Verifikasi dua langkah</div>
+      <div class="s">Masukkan kode 6 digit dari aplikasi authenticator Anda.</div>
+      <div class="row" style="gap:8px"><div class="in f" style="width:48px;justify-content:center">4</div><div class="in f" style="width:48px;justify-content:center">1</div><div class="in f" style="width:48px;justify-content:center">7</div><div class="in" style="width:48px"></div><div class="in" style="width:48px"></div><div class="in" style="width:48px"></div></div>
+      <div class="row s">☐ Percayai perangkat ini 30 hari</div>
+      <div class="btn" style="height:40px">Verifikasi</div>
+      <div class="mu" style="text-decoration:underline">Gunakan kode cadangan</div>
+    </div>
+  </div>
+</div>
+<ul class="note"><li>2FA wajib untuk semua role admin (Bagian A, keamanan). Metode (TOTP vs OTP email) diputuskan di Phase 3; wireframe memakai TOTP.</li><li>Pesan gagal login generik ("Email atau kata sandi salah"), rate limit dan penguncian sementara. Sesi admin punya batas idle.</li><li>Login SSO perusahaan (jika Egafood punya) bisa menggantikan layar kiri; belum ada informasi, dicatat sebagai pertanyaan.</li></ul>
+</div>
+
+<!-- A-07 -->
+<div class="fw"><p class="lbl">A-07 Daftar Member</p>
+<div class="scr" data-nav="member" data-crumb="Member / Daftar member" data-user="Admin Membership">
+  <div class="body">
+    <div class="row between"><div class="h">Member</div><div class="row"><span class="btn g">Ekspor</span><span class="btn">+ Tambah member</span></div></div>
+    <div class="row"><div class="in" style="width:280px">Cari nama, ID member, no. HP, No. Pelanggan…</div><span class="chip">Kategori ▾</span><span class="chip">Status ▾</span><span class="chip">Perusahaan terhubung ▾</span><span class="chip">Status mapping ▾</span><span class="chip">Bergabung ▾</span></div>
+    <div class="row"><span class="chip on">Semua 1.402</span><span class="chip">Aktif 1.284</span><span class="chip">Menunggu verifikasi 4</span><span class="chip">Belum terhubung 96</span><span class="chip">Suspended 12</span><span class="chip">Nonaktif 6</span></div>
+    <table class="t">
+      <tr><th>ID member</th><th>Nama</th><th>Kategori</th><th>No. HP</th><th>Akun pelanggan terhubung</th><th>Status</th><th class="n">Siap ditukar</th><th class="n">Tertunda</th><th>Bergabung</th></tr>
+      <tr><td class="mono">EGF-7K2M9QX4</td><td><b>Toko Makmur</b><div class="mu">Budi Santoso</div></td><td>Agen</td><td>0812-••••-4567</td><td>PT EGA MULTI CIPTA · CUST-00125<br>CV EGAFOOD · C-0441</td><td><span class="tag f">Aktif</span></td><td class="n">885.000</td><td class="n">453.888</td><td>23 Nov 2026</td></tr>
+      <tr><td class="mono">EGF-3QW8D1MZ</td><td><b>CV Sumber Jaya</b><div class="mu">Hendra W.</div></td><td>Distributor</td><td>0813-••••-2210</td><td>PT TEPUNG JAGUNG NOMOR SATU · 10-0087</td><td><span class="tag f">Aktif</span></td><td class="n">4.120.500</td><td class="n">1.900.000</td><td>02 Okt 2026</td></tr>
+      <tr><td class="mono">EGF-9TT2K7AB</td><td><b>Warung Bu Sri</b><div class="mu">Sri Lestari</div></td><td>Pelanggan</td><td>0857-••••-9031</td><td><span class="mu">Belum terhubung</span></td><td><span class="tag">Aktif</span></td><td class="n">0</td><td class="n">0</td><td>21 Nov 2026</td></tr>
+      <tr><td class="mono">EGF-2M6P0LQC</td><td><b>Toko Berkah</b><div class="mu">Rudi H.</div></td><td>Agen</td><td>0812-••••-7781</td><td>PT EGA NUSANTARA BERSATU · MJK-0412 <span class="tag d">Menunggu</span></td><td><span class="tag">Menunggu verifikasi</span></td><td class="n">0</td><td class="n">0</td><td>22 Nov 2026</td></tr>
+      <tr><td class="mono">EGF-5H1N8VRT</td><td><b>Toko Sinar</b><div class="mu">Agus</div></td><td>Agen</td><td>0821-••••-5560</td><td>CV EGA MULTI GLOBAL 2 · G2-0019</td><td><span class="tag">Suspended</span></td><td class="n">75.000</td><td class="n">0</td><td>11 Sep 2026</td></tr>
+    </table>
+    <div class="row between mu"><span>1–5 dari 1.402</span><span>‹ 1 2 3 … 281 ›</span></div>
+  </div>
+</div>
+<ul class="note"><li>PRD 11.2: lihat semua member, tambah, ubah, verifikasi, tolak, ubah kategori, suspend, nonaktifkan, lihat Customer ID, database asal, transaksi, saldo, riwayat redemption. Aksi ada di detail (A-08) agar tidak ada aksi berisiko di tabel.</li><li>No. HP disamarkan sebagian di tabel. Nomor lengkap hanya di detail untuk role dengan izin (UU PDP, prinsip data minimal).</li><li>"Tambah member" oleh admin tetap mewajibkan verifikasi OTP oleh pemilik nomor saat login pertama (mencegah akun atas nama orang lain).</li></ul>
+</div>
+
+<!-- A-08 -->
+<div class="fw"><p class="lbl">A-08 Detail Member</p>
+<div class="scr" data-nav="member" data-crumb="Member / EGF-7K2M9QX4" data-user="Admin Membership">
+  <div class="body">
+    <div class="row between"><div class="col" style="gap:2px"><div class="row"><div class="h">Toko Makmur</div><span class="tag f">Aktif</span><span class="tag">Agen</span></div><div class="mu">EGF-7K2M9QX4 · Budi Santoso · 0812-3456-4567 · bergabung 23 Nov 2026 · diverifikasi 23 Nov 2026</div></div><div class="row"><span class="btn g">Ubah data</span><span class="btn g">Ubah kategori…</span><span class="btn o">Suspend…</span><span class="btn g">⋯</span></div></div>
+    <div class="tabs"><div class="on">Ringkasan</div><div>Akun pelanggan (2)</div><div>Transaksi (4)</div><div>Ledger poin (6)</div><div>Redemption (2)</div><div>Perangkat &amp; sesi</div><div>Audit</div></div>
+    <div class="two" style="grid-template-columns:1fr 1.3fr">
+      <div class="col" style="gap:12px">
+        <div class="card"><div class="h2" style="margin-bottom:8px">Saldo poin</div><div class="kv"><span class="k">Siap ditukar</span><b>885.000</b><span class="k">Tertunda</span><span>453.888 (1 DO)</span><span class="k">Koreksi tertunda</span><span>0</span><span class="k">Akan kedaluwarsa</span><span>0</span><span class="k">Total diperoleh</span><span>1.588.888</span><span class="k">Total ditukar</span><span>250.000</span></div><div class="mu" style="margin-top:8px">Saldo dihitung dari ledger. Tidak ada field saldo yang bisa diubah langsung; koreksi lewat Adjustment.</div></div>
+        <div class="card"><div class="h2" style="margin-bottom:8px">Profil</div><div class="kv"><span class="k">Alamat</span><span>Jl. Raya Cikampek No. 12, Karawang</span><span class="k">Distributor</span><span>CV Sumber Jaya</span><span class="k">S&amp;K disetujui</span><span>v1.0 · 23 Nov 2026 10.05</span><span class="k">Privasi disetujui</span><span>v1.0 · 23 Nov 2026 10.05</span></div></div>
+      </div>
+      <div class="card col" style="padding:0">
+        <div class="row between" style="padding:12px 14px 2px"><div class="h2">Akun pelanggan terhubung</div><span class="btn sm g">+ Hubungkan manual…</span></div>
+        <table class="t">
+          <tr><th>Perusahaan (DB)</th><th>No. Pelanggan</th><th>ID internal</th><th>Jalur</th><th>Periode</th><th>Status</th><th></th></tr>
+          <tr><td>PT EGA MULTI CIPTA<div class="mu mono">1203345</div></td><td>CUST-00125</td><td class="mono">58213</td><td>No. Pelanggan + verifikasi admin</td><td>23 Nov 2026 – kini</td><td><span class="tag f">Terhubung</span></td><td><span class="btn sm g">Putuskan…</span></td></tr>
+          <tr><td>CV EGAFOOD<div class="mu mono">1203360</div></td><td>C-0441</td><td class="mono">90127</td><td>No. HP (otomatis)</td><td>23 Nov 2026 – kini</td><td><span class="tag f">Terhubung</span></td><td><span class="btn sm g">Putuskan…</span></td></tr>
+        </table>
+        <div style="padding:10px 14px" class="mu">"Putuskan" (unmapping) wajib alasan dan approval kedua (PRD 11.3). Transaksi sebelum tanggal putus tetap milik member ini (periode mapping, TD-27).</div>
+      </div>
+    </div>
+  </div>
+</div>
+<ul class="note"><li>Satu halaman detail dengan tab menggantikan banyak halaman terpisah. Tab Transaksi/Ledger/Redemption memakai komponen tabel yang sama dengan halaman modul masing-masing, difilter ke member ini.</li><li>Menu ⋯: Nonaktifkan akun, Paksa keluar semua sesi, Reset verifikasi HP. Suspend: member tidak bisa menukar poin; akrual tetap berjalan (perlu konfirmasi bisnis, dicatat sebagai pertanyaan).</li><li>Ubah kategori memengaruhi aturan poin <b>ke depan</b> saja (versi aturan berdasarkan tanggal DO), dan tercatat di audit.</li></ul>
+</div>
+
+<!-- A-09 -->
+<div class="fw"><p class="lbl">A-09 Verifikasi Member <span>· pola inbox</span></p>
+<div class="scr" data-nav="member-verif" data-crumb="Member / Verifikasi member" data-user="Admin Membership" data-drawer="1">
+  <div class="body">
+    <div class="row between"><div class="h">Verifikasi member</div><span class="mu">Rata-rata waktu tunggu 3 j 10 m</span></div>
+    <div class="row"><span class="chip on">Menunggu (4)</span><span class="chip">Diminta info tambahan (1)</span><span class="chip">Selesai</span><span class="chip">Kategori ▾</span></div>
+    <table class="t">
+      <tr><th>Diajukan</th><th>Nama</th><th>Kategori dipilih</th><th>No. HP</th><th>Mapping</th><th>Catatan</th></tr>
+      <tr class="sel"><td>22 Nov 16.02</td><td><b>Toko Berkah</b></td><td>Agen</td><td>0812-••••-7781</td><td>1 menunggu</td><td></td></tr>
+      <tr><td>22 Nov 13.40</td><td><b>PT Pangan Jaya</b></td><td>Distributor</td><td>0811-••••-0420</td><td>—</td><td><span class="tag">Distributor</span></td></tr>
+      <tr><td>22 Nov 09.11</td><td><b>Toko Rejeki</b></td><td>Agen</td><td>0896-••••-1288</td><td>—</td><td><span class="tag">HP dipakai 3 customer</span></td></tr>
+      <tr><td>21 Nov 18.55</td><td><b>Ibu Wati</b></td><td>Pelanggan</td><td>0857-••••-6612</td><td>—</td><td></td></tr>
+    </table>
+  </div>
+  <aside class="drawer">
+    <div class="row between"><div class="h2">Toko Berkah</div><span class="tag">Menunggu</span></div>
+    <div class="kv" style="grid-template-columns:110px 1fr"><span class="k">Pemilik</span><span>Rudi H.</span><span class="k">No. HP</span><span>0812-5531-7781 · OTP ✓</span><span class="k">Kategori</span><span>Agen (dipilih)</span><span class="k">Alamat</span><span>Jl. Raya Bypass 7, Mojokerto</span><span class="k">Distributor</span><span>—</span></div>
+    <div class="soft s">Mapping yang diajukan: <b>MJK-0412</b> di PT EGA NUSANTARA BERSATU → diverifikasi di layar Verifikasi mapping (A-03).</div>
+    <div class="mu" style="margin-bottom:-4px">Kategori final</div><div class="in f">Agen ▾</div>
+    <div class="sp"></div>
+    <div class="row"><span class="btn" style="flex:1">Verifikasi</span><span class="btn o" style="flex:1">Tolak…</span></div>
+    <div class="btn g">Minta info tambahan</div>
+  </aside>
+</div>
+<ul class="note"><li>Verifikasi <b>akun</b> (identitas dan kategori, G-18) dipisah dari verifikasi <b>mapping</b> (A-03). Keduanya bisa berjalan paralel; poin hanya bergantung pada mapping.</li><li>Apakah semua kategori butuh verifikasi akun, atau hanya Distributor, adalah keputusan bisnis (OBD terkait kategori). Wireframe mendukung keduanya lewat konfigurasi.</li><li>Penanda risiko (HP dipakai banyak customer, TD-26) tampil di daftar agar diprioritaskan.</li></ul>
+</div>
+
+<!-- A-10 -->
+<div class="fw"><p class="lbl">A-10 Konflik &amp; Duplikat Mapping</p>
+<div class="scr" data-nav="map-conflict" data-crumb="Customer mapping / Konflik &amp; duplikat / KNF-0009" data-user="Admin Membership">
+  <div class="body">
+    <div class="row between"><div class="col" style="gap:2px"><div class="h">KNF-0009 · Satu customer diklaim dua member</div><div class="mu">PT TEPUNG JAGUNG NOMOR SATU · customer 10-0233 (ID internal 44810) · dibuka 22 Nov 2026</div></div><span class="tag">Terbuka</span></div>
+    <div class="row"><span class="chip on">Diklaim ganda (1)</span><span class="chip">No. HP dipakai banyak customer (1)</span><span class="chip">Kemungkinan duplikat lintas DB (0)</span></div>
+    <div class="grid3">
+      <div class="card col"><div class="h2">Customer (Accurate)</div><div class="kv" style="grid-template-columns:100px 1fr"><span class="k">No.</span><span>10-0233</span><span class="k">Nama</span><span>TOKO JAYA ABADI</span><span class="k">Mobile</span><span>0813-7700-1290</span><span class="k">Kategori</span><span>AGEN</span><span class="k">DO 90 hari</span><span>6 DO</span></div></div>
+      <div class="card col"><div class="row between"><div class="h2">Member A</div><span class="tag f">Terhubung sejak 01 Nov</span></div><div class="kv" style="grid-template-columns:100px 1fr"><span class="k">Nama</span><span>Toko Jaya Abadi</span><span class="k">HP</span><span>0813-7700-1290 ✓ sama</span><span class="k">Jalur</span><span>No. HP (otomatis)</span><span class="k">Poin dari customer ini</span><span>612.400</span></div></div>
+      <div class="card col"><div class="row between"><div class="h2">Member B</div><span class="tag">Mengajukan 22 Nov</span></div><div class="kv" style="grid-template-columns:100px 1fr"><span class="k">Nama</span><span>Jaya Abadi Grosir</span><span class="k">HP</span><span>0878-1100-5523 ✕ beda</span><span class="k">Jalur</span><span>Manual + foto faktur</span><span class="k">Klaim</span><span>"Toko sudah pindah pemilik"</span></div><div class="row"><div class="ph" style="width:90px;height:60px">Foto</div><div class="ph" style="width:90px;height:60px">Foto</div></div></div>
+    </div>
+    <div class="card col"><div class="h2">Keputusan</div>
+      <div class="s" style="line-height:1.7">◉ Pertahankan Member A, tolak Member B<br>○ Pindahkan ke Member B mulai tanggal tertentu (poin sebelum tanggal tetap milik A; butuh approval kedua)<br>○ Minta dokumen tambahan ke Member B</div>
+      <div class="in" style="height:54px;align-items:flex-start;padding-top:8px">Alasan keputusan (wajib)…</div>
+      <div class="row"><span class="btn">Simpan keputusan</span><span class="mu">Keputusan "pindahkan" masuk Approval sebelum berlaku.</span></div>
+    </div>
+  </div>
+</div>
+<ul class="note"><li>PRD 11.3 Duplicate Detection. Tiga jenis kasus: customer diklaim ganda, satu no. HP dipakai beberapa customer (TD-26, auto-link dimatikan), dan dugaan customer yang sama di beberapa DB (fingerprint, hanya informasi; tidak digabung otomatis).</li><li>Unique index mapping aktif per (DB, customer) mencegah dua member terhubung sekaligus; konflik selalu diselesaikan manusia.</li><li>Opsi "pindahkan" memakai periode mapping (TD-27), sehingga poin historis tidak berpindah pemilik.</li></ul>
+</div>
+
+<!-- A-11 -->
+<div class="fw"><p class="lbl">A-11 Customer Accurate <span>· per database, hubungkan manual</span></p>
+<div class="scr" data-nav="map-customers" data-crumb="Customer mapping / Customer Accurate" data-scope="PT EGA MULTI CIPTA" data-user="Admin Membership" data-drawer="1">
+  <div class="body">
+    <div class="row between"><div class="col" style="gap:2px"><div class="h">Customer Accurate</div><div class="mu">PT EGA MULTI CIPTA · 2.418 customer · sinkron 10.40 · read-only</div></div></div>
+    <div class="row"><div class="in" style="width:280px">Cari No. / nama / HP…</div><span class="chip">Status mapping ▾</span><span class="chip">Punya DO 90 hari ▾</span></div>
+    <table class="t">
+      <tr><th>No. Pelanggan</th><th>ID internal</th><th>Nama</th><th>Mobile</th><th>Member</th><th class="n">DO belum diklaim</th></tr>
+      <tr><td>CUST-00125</td><td class="mono">58213</td><td>TOKO MAKMUR KARAWANG</td><td>0812-••••-4567</td><td>EGF-7K2M9QX4</td><td class="n">0</td></tr>
+      <tr class="sel"><td>CUST-00177</td><td class="mono">58290</td><td>UD SEGAR MAKMUR</td><td>—</td><td><span class="mu">Belum terhubung</span></td><td class="n">9</td></tr>
+      <tr><td>CUST-00181</td><td class="mono">58302</td><td>TOKO ANEKA</td><td>0896-••••-1288</td><td><span class="tag">HP dipakai 3</span></td><td class="n">2</td></tr>
+      <tr><td>CUST-00190</td><td class="mono">58311</td><td>PT EGA NUSANTARA BERSATU<div class="mu">kategori INTERCOMPANY</div></td><td>—</td><td><span class="tag d">Dikecualikan</span></td><td class="n">—</td></tr>
+    </table>
+  </div>
+  <aside class="drawer">
+    <div class="row between"><div class="h2">CUST-00177 · UD SEGAR MAKMUR</div></div>
+    <div class="kv" style="grid-template-columns:110px 1fr"><span class="k">DB</span><span>PT EGA MULTI CIPTA (1203345)</span><span class="k">Mobile</span><span>tidak diisi di Accurate</span><span class="k">DO belum diklaim</span><span>9 DO · potensi 2.140.300 poin</span></div>
+    <div class="h2">Hubungkan ke member</div>
+    <div class="in">Cari member (ID / nama / HP)…</div>
+    <div class="in" style="height:54px;align-items:flex-start;padding-top:8px">Dasar verifikasi (dokumen, konfirmasi sales)…</div>
+    <div class="ph" style="height:60px">Lampiran bukti</div>
+    <div class="soft s">Mapping manual oleh admin masuk Approval. Setelah disetujui, DO dalam claim window diatribusikan ke member.</div>
+    <div class="sp"></div>
+    <div class="btn">Ajukan mapping</div>
+  </aside>
+</div>
+<ul class="note"><li>PRD 11.3: lihat Accurate Customer, mapping manual, multi-database. Data customer read-only; perbaikan nomor HP dilakukan di Accurate oleh tim Egafood, lalu tersinkron.</li><li>Customer intercompany (antar-perusahaan grup) ditandai dikecualikan dari program (konflik K terkait intercompany; daftar dikelola di A-20).</li><li>Pemilih cakupan wajib satu database di layar ini, karena Customer ID hanya unik di dalam DB-nya.</li></ul>
+</div>
+
+<!-- A-12 -->
+<div class="fw"><p class="lbl">A-12 Riwayat Mapping</p>
+<div class="scr" data-nav="map-history" data-crumb="Customer mapping / Riwayat mapping" data-user="Admin Membership">
+  <div class="body">
+    <div class="row between"><div class="h">Riwayat mapping</div><span class="btn g">Ekspor</span></div>
+    <div class="row"><div class="in" style="width:260px">Member / No. Pelanggan…</div><span class="chip">Peristiwa ▾</span><span class="chip">Pelaku ▾</span><span class="chip">Tanggal ▾</span></div>
+    <table class="t">
+      <tr><th>Waktu</th><th>Peristiwa</th><th>Member</th><th>Customer (DB)</th><th>Jalur / alasan</th><th>Pelaku</th><th>Approval</th></tr>
+      <tr><td>23 Nov 10.43</td><td>Terhubung</td><td>EGF-7K2M9QX4</td><td>CUST-00125 (PT EGA MULTI CIPTA)</td><td>No. Pelanggan, diverifikasi</td><td>Admin CS · Rina</td><td>—</td></tr>
+      <tr><td>23 Nov 10.09</td><td>Terhubung otomatis</td><td>EGF-7K2M9QX4</td><td>C-0441 (CV EGAFOOD)</td><td>No. HP cocok, 1 customer</td><td>Sistem</td><td>—</td></tr>
+      <tr><td>20 Nov 15.22</td><td>Diputus</td><td>EGF-1A9C3PLM</td><td>10-0150 (PT TEPUNG JAGUNG NOMOR SATU)</td><td>Toko tutup, permintaan pemilik</td><td>Admin · Dimas</td><td>Disetujui · Sari</td></tr>
+      <tr><td>19 Nov 09.10</td><td>Ditolak</td><td>EGF-8R4T6YUI</td><td>CUST-00098 (PT EGA MULTI CIPTA)</td><td>Dokumen tidak sesuai</td><td>Admin CS · Rina</td><td>—</td></tr>
+    </table>
+  </div>
+</div>
+<ul class="note"><li>PRD 11.3 Mapping History. Data tidak bisa diubah (append-only), sumbernya tabel mapping + audit log.</li><li>Kolom Approval menampilkan pemeriksa kedua untuk aksi yang memerlukan maker-checker.</li></ul>
+</div>
+
+<!-- A-13 -->
+<div class="fw"><p class="lbl">A-13 Monitoring DO</p>
+<div class="scr" data-nav="do" data-crumb="Transaksi / Monitoring DO" data-user="Finance">
+  <div class="body">
+    <div class="row between"><div class="h">Delivery Order</div><span class="btn g">Ekspor</span></div>
+    <div class="row" style="flex-wrap:wrap"><div class="in" style="width:200px">No. DO…</div><span class="chip">Perusahaan ▾</span><span class="chip">Tanggal DO ▾</span><span class="chip">Customer ID / nama ▾</span><span class="chip">Kategori member ▾</span><span class="chip">Status poin ▾</span><span class="chip">Status pemrosesan ▾</span></div>
+    <div class="row"><span class="chip on">Semua</span><span class="chip">Diproses 2.904</span><span class="chip">Ditahan 61</span><span class="chip">Belum diklaim 142</span><span class="chip">Perlu ditinjau 5</span><span class="chip">Dibatalkan 37</span><span class="chip">Tanpa produk program 1.118</span></div>
+    <table class="t">
+      <tr><th>Perusahaan</th><th>No. DO</th><th>Tanggal</th><th>Customer</th><th>Member</th><th>Status Accurate</th><th>Pemrosesan</th><th class="n">Nilai dihitung (Rp)</th><th class="n">Poin</th><th>Status poin</th></tr>
+      <tr><td>CV EGAFOOD</td><td>DO-2026-00231</td><td>12 Nov</td><td>C-0441</td><td>Toko Makmur</td><td>SENT</td><td>Diproses</td><td class="n">4.538.889</td><td class="n">453.888</td><td><span class="tag">Tertunda</span></td></tr>
+      <tr><td>PT EGA MULTI CIPTA</td><td>DO-2026-00231</td><td>12 Nov</td><td>CUST-00410</td><td><span class="mu">—</span></td><td>INVOICED</td><td>Belum diklaim</td><td class="n">1.200.000</td><td class="n">120.000</td><td><span class="tag d">Menunggu klaim</span></td></tr>
+      <tr><td>PT EGA MULTI CIPTA</td><td>DO-2026-00125</td><td>02 Nov</td><td>CUST-00125</td><td>Toko Makmur</td><td>INVOICED</td><td>Diproses</td><td class="n">10.000.000</td><td class="n">1.000.000</td><td><span class="tag f">Siap</span></td></tr>
+      <tr><td>PT CONTOH BARU</td><td>DO/CB/0007</td><td>21 Nov</td><td>CB-001</td><td><span class="mu">—</span></td><td>SENT</td><td>Ditahan · produk belum dikonfigurasi</td><td class="n">—</td><td class="n">—</td><td>—</td></tr>
+      <tr><td>CV EGAFOOD</td><td>DO-2026-00071</td><td>05 Okt</td><td>C-0512</td><td>Toko Sinar</td><td><span class="mu">tidak ditemukan</span></td><td>Dibatalkan (dihapus di Accurate)</td><td class="n">800.000</td><td class="n mu">80.000 → 0</td><td><span class="tag">Dibatalkan</span></td></tr>
+    </table>
+  </div>
+</div>
+<ul class="note"><li>PRD 11.4 dan filter PRD 12.5 (perusahaan, tanggal, Customer ID, nama, No. DO, kategori member, status poin). Data read-only; transaksi Accurate tidak bisa diedit dari admin.</li><li>Dua baris "DO-2026-00231" sengaja ditampilkan: nomor sama di DB berbeda adalah DO berbeda. Kolom perusahaan selalu tampil dan tidak bisa disembunyikan.</li><li>"Status pemrosesan" milik sistem membership, terpisah dari status Accurate (DRAFT/SENT/INVOICED/…; Accurate tidak punya status "Delivered", konflik K-1).</li></ul>
+</div>
+
+<!-- A-14 -->
+<div class="fw"><p class="lbl">A-14 Transaksi Belum Diklaim</p>
+<div class="scr" data-nav="unclaimed" data-crumb="Transaksi / Belum diklaim" data-user="Admin Membership">
+  <div class="body">
+    <div class="row between"><div class="col" style="gap:2px"><div class="h">Belum diklaim</div><div class="mu">DO dengan produk program dari customer yang belum terhubung ke member. Dikelompokkan per customer.</div></div><span class="btn g">Ekspor untuk tim sales</span></div>
+    <div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="card kpi"><div class="mu">Customer belum terhubung</div><div class="v">58</div></div><div class="card kpi"><div class="mu">DO</div><div class="v">142</div></div><div class="card kpi"><div class="mu">Potensi poin</div><div class="v">18.904.200</div></div></div>
+    <table class="t">
+      <tr><th>Perusahaan</th><th>Customer</th><th>Mobile di Accurate</th><th class="n">DO</th><th class="n">Potensi poin</th><th>DO tertua</th><th>Batas klaim</th><th></th></tr>
+      <tr><td>PT EGA MULTI CIPTA</td><td>CUST-00177 · UD SEGAR MAKMUR</td><td><span class="tag">Kosong</span></td><td class="n">9</td><td class="n">2.140.300</td><td>28 Agu 2026</td><td><b>26 Nov 2026</b></td><td><span class="btn sm g">Lihat</span></td></tr>
+      <tr><td>PT EGA NUSANTARA BERSATU</td><td>MJK-0398 · TOKO MAJU</td><td>Ada</td><td class="n">4</td><td class="n">1.077.000</td><td>10 Okt 2026</td><td>08 Jan 2027</td><td><span class="btn sm g">Lihat</span></td></tr>
+      <tr><td>PT EGA MULTI CIPTA</td><td>CUST-00410 · TOKO DUA PUTRA</td><td>Ada</td><td class="n">1</td><td class="n">120.000</td><td>12 Nov 2026</td><td>10 Feb 2027</td><td><span class="btn sm g">Lihat</span></td></tr>
+    </table>
+  </div>
+</div>
+<ul class="note"><li>Sumber untuk program aktivasi member oleh tim sales. "Batas klaim" = tanggal DO tertua + claim window (contoh 90 hari; nilai = OBD-06).</li><li>"Mobile kosong" berarti customer tidak bisa auto-link via HP; tim Egafood bisa melengkapi data di Accurate.</li><li>Sistem tidak mengirim pesan ke customer yang belum menjadi member (tidak ada di PRD; perlu dasar persetujuan komunikasi).</li></ul>
+</div>
+
+<!-- A-15 -->
+<div class="fw"><p class="lbl">A-15 Perlu Ditinjau</p>
+<div class="scr" data-nav="review" data-crumb="Transaksi / Perlu ditinjau" data-user="Finance" data-drawer="1">
+  <div class="body">
+    <div class="row between"><div class="h">Perlu ditinjau</div></div>
+    <div class="row" style="flex-wrap:wrap"><span class="chip on">Semua (5)</span><span class="chip">Retur tanpa referensi DO (2)</span><span class="chip">Mata uang non-IDR (1)</span><span class="chip">DO berubah setelah poin ditukar (1)</span><span class="chip">Dugaan duplikat lintas DB (1)</span></div>
+    <table class="t">
+      <tr><th>Masuk</th><th>Jenis</th><th>Perusahaan</th><th>Dokumen</th><th>Customer / member</th><th class="n">Dampak poin</th></tr>
+      <tr class="sel"><td>22 Nov</td><td>Retur tanpa referensi DO</td><td>PT EGA MULTI CIPTA</td><td>RT-2026-0019 (NO_INVOICE)</td><td>CUST-00125 · Toko Makmur</td><td class="n">? (perlu dipilih)</td></tr>
+      <tr><td>21 Nov</td><td>DO berubah setelah poin ditukar</td><td>CV EGAFOOD</td><td>DO-2026-00188 rev 3</td><td>C-0390 · Toko Berkah</td><td class="n">−50.000 (koreksi tertunda)</td></tr>
+      <tr><td>20 Nov</td><td>Mata uang non-IDR</td><td>CV EGA MULTI GLOBAL 2</td><td>DO-G2-0441 (USD)</td><td>G2-0102</td><td class="n">ditahan</td></tr>
+      <tr><td>19 Nov</td><td>Dugaan duplikat lintas DB</td><td>2 perusahaan</td><td>DO/EMC/811 ↔ DO/EF/302</td><td>Toko Rejeki</td><td class="n">informasi</td></tr>
+    </table>
+  </div>
+  <aside class="drawer">
+    <div class="row between"><div class="h2">RT-2026-0019</div><span class="tag">Terbuka</span></div>
+    <div class="kv" style="grid-template-columns:110px 1fr"><span class="k">Jenis retur</span><span>NO_INVOICE</span><span class="k">Item</span><span>Maizenaku 100 gr · 20 pcs</span><span class="k">Nilai</span><span>Rp190.000 (setelah diskon)</span><span class="k">Customer</span><span>CUST-00125 · Toko Makmur</span></div>
+    <div class="soft s">Retur ini tidak merujuk DO atau faktur, sehingga sistem tidak tahu poin DO mana yang dikoreksi.</div>
+    <div class="h2">Tindakan</div>
+    <div class="s" style="line-height:1.7">◉ Pilih DO asal: <u>DO-2026-00125</u> → koreksi −19.000<br>○ Buat adjustment manual<br>○ Abaikan (bukan produk program / tidak berdampak)</div>
+    <div class="in" style="height:50px;align-items:flex-start;padding-top:8px">Catatan (wajib)…</div>
+    <div class="sp"></div>
+    <div class="btn">Simpan</div>
+  </aside>
+</div>
+<ul class="note"><li>Kasus yang sistem tidak boleh putuskan sendiri (Bagian B §B9: EC-R, EC-X, EC-D). Setiap tindakan menghasilkan entri ledger idempotent atau catatan "diabaikan" dengan alasan.</li><li>Jenis retur sesuai field Accurate <span class="mono">returnType</span> (DELIVERY / INVOICE / INVOICE_DP / NO_INVOICE, VERIFIED).</li><li>Aturan mata uang non-IDR menunggu keputusan bisnis (Bagian B).</li></ul>
+</div>
+
+<!-- A-16 -->
+<div class="fw"><p class="lbl">A-16 Validasi Poin <span>· hanya jika mode aktivasi MANUAL</span></p>
+<div class="scr" data-nav="activation" data-crumb="Transaksi / Validasi poin" data-user="Finance">
+  <div class="body">
+    <div class="row between"><div class="col" style="gap:2px"><div class="h">Validasi poin</div><div class="mu">Mode aktivasi saat ini: <b>Faktur lunas</b> (otomatis). Layar ini dipakai bila mode MANUAL dipilih untuk satu atau beberapa database.</div></div></div>
+    <div class="row"><span class="chip on">Siap divalidasi (24)</span><span class="chip">Ditahan (3)</span><span class="chip">Perusahaan ▾</span><span class="chip">Tanggal DO ▾</span></div>
+    <table class="t">
+      <tr><th>☐</th><th>Perusahaan</th><th>No. DO</th><th>Member</th><th>Faktur</th><th>Status faktur</th><th class="n">Poin tertunda</th><th>Umur</th></tr>
+      <tr><td>☐</td><td>PT EGA NUSANTARA BERSATU</td><td>DO-MJK-1120</td><td>Toko Maju</td><td>INV-MJK-0877</td><td>Lunas 20 Nov</td><td class="n">96.500</td><td>18 hari</td></tr>
+      <tr><td>☐</td><td>PT EGA NUSANTARA BERSATU</td><td>DO-MJK-1125</td><td>Toko Berkah</td><td>INV-MJK-0880</td><td>Belum lunas</td><td class="n">41.200</td><td>16 hari</td></tr>
+    </table>
+    <div class="row"><span class="btn">Aktifkan terpilih</span><span class="btn o">Tahan terpilih…</span><span class="mu">Aktivasi massal &gt; ambang poin masuk Approval.</span></div>
+  </div>
+</div>
+<ul class="note"><li>PRD 13.3 Finance: Invoice Validation dan Point Validation. Diperlukan hanya jika OBD-04 memilih MANUAL; jika tidak, menu ini disembunyikan.</li><li>Status faktur diambil dari Accurate (field <span class="mono">outstanding</span>/<span class="mono">primeOwing</span>, VERIFIED) sebagai informasi pendukung keputusan.</li></ul>
+</div>
+
+<div style="height:40px"></div>
+<script src="admin-shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi Beranda & Transaksi (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi Beranda & Transaksi · Cokelat Kemasan</h1>
+  <p>Kelompok alur kedua: saldo, daftar transaksi, detail transaksi yang dikoreksi atau dibatalkan, dan riwayat poin. Memakai gaya dan komponen yang sudah disetujui. Teks dan angka mengikuti wireframe Phase 2.1 (M-11 sampai M-14) dan contoh perhitungan Phase 1 §B7. Detail dan hal yang perlu keputusan: <a href="../docs/08-phase-2-2-hifi-beranda-transaksi.md">dokumen 08</a>.</p>
+  <div class="flow" aria-label="Rekonsiliasi saldo contoh">
+    <span>+150.000 DO-2026-00098</span><i>+</i><span>+1.000.000 DO-2026-00125</span><i>−</i><span>250.000 ditukar</span><i>−</i><span>15.000 koreksi retur</span><i>=</i><span class="alt">885.000 siap ditukar</span><span class="alt">Tertunda 453.888 (DO-2026-00231)</span>
+  </div>
+</header>
+
+<h2 class="grp-h">A · Beranda dan saldo</h2>
+<div class="board">
+
+<!-- ======================= M-10 OFFLINE ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb="off"></div>
+  <header class="hhead">
+    <div class="ava" aria-hidden="true">TM</div>
+    <div class="t"><span class="t-cap">Selamat pagi,</span><b>Toko Makmur</b></div>
+    <button class="ibtn tonal tap" aria-label="Bantuan"><svg class="i"><use href="#i-headset"/></svg></button>
+  </header>
+  <main class="scroll">
+    <div class="alert warn" role="status"><svg class="i md"><use href="#i-wifi-off"/></svg><div class="tx"><b>Anda sedang offline</b>Menampilkan data terakhir (diperbarui 10.42). Penukaran poin butuh koneksi.</div></div>
+    <section class="mcard mt12" aria-label="Kartu member">
+      <div class="bd">
+        <div class="mc-top">
+          <span class="brand"><img src="assets/egafood-logo.webp" alt="">Egafood Membership</span>
+          <span class="verif"><svg class="i sm"><use href="#i-shield"/></svg>Terverifikasi</span>
+        </div>
+        <div class="mc-lab t-over">Poin siap ditukar</div>
+        <div class="mc-bal"><b class="t-display num">885.000</b><span>poin</span></div>
+        <button class="mc-stats tap" aria-label="Lihat saldo poin. Tertunda 453.888, akan kedaluwarsa 0">
+          <span class="st2"><svg class="i sm"><use href="#i-hourglass"/></svg><span><small>Tertunda</small><b class="num">453.888</b></span></span>
+          <span class="st2"><svg class="i sm"><use href="#i-calendar"/></svg><span><small>Akan kedaluwarsa</small><b class="num">0</b></span></span>
+          <svg class="i md"><use href="#i-chev-r"/></svg>
+        </button>
+      </div>
+      <div class="pita"><span class="t-over">Member Agen</span><span class="id num">EGF-7K2M9QX4</span></div>
+    </section>
+    <span class="stamp"><svg class="i sm"><use href="#i-clock"/></svg>Diperbarui 10.42</span>
+    <nav class="qa mt16" aria-label="Pintasan">
+      <a href="#" class="tap"><span class="ic"><svg class="i"><use href="#i-receipt"/></svg></span>Transaksi</a>
+      <a href="#" class="tap"><span class="ic"><svg class="i"><use href="#i-history"/></svg></span>Riwayat poin</a>
+      <a href="#" class="tap"><span class="ic"><svg class="i"><use href="#i-redeem"/></svg></span>Tukar poin</a>
+      <a href="#" class="tap"><span class="ic"><svg class="i"><use href="#i-idcard"/></svg></span>Akun pelanggan</a>
+    </nav>
+    <div class="sh mt16"><h2 class="t-title" style="margin:0">Transaksi terbaru</h2><a href="#" class="tbtn tap">Lihat semua<svg class="i sm"><use href="#i-chev-r"/></svg></a></div>
+    <div class="surface list">
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="mid"><b class="num">DO-2026-00231</b><small>CV EGAFOOD</small><span class="st wait mt8"><svg class="i"><use href="#i-hourglass"/></svg>Tertunda</span></span><span class="end"><span class="pts num">+453.888</span><span class="t-cap num">12 Nov</span></span></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="mid"><b class="num">DO-2026-00125</b><small>PT EGA MULTI CIPTA</small><span class="st ok mt8"><svg class="i"><use href="#i-check-circle"/></svg>Siap ditukar</span></span><span class="end"><span class="pts ok num">+1.000.000</span><span class="t-cap num">02 Nov</span></span></a>
+    </div>
+  </main>
+  <nav class="nav" data-nav="0"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-10 Beranda · offline</p>
+<p class="capn">Data tersimpan tetap tampil. Banner offline memakai teks library; waktu "Diperbarui 10.42" juga muncul di bawah kartu member (CL-1). Baris transaksi kedua memakai DO-2026-00125 dari wireframe (lihat koreksi data di dokumen 08).</p>
+</div>
+
+<!-- ======================= M-11 DETAIL SALDO ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Saldo poin</h1></header>
+  <main class="scroll">
+    <section class="surface dsum">
+      <span class="t-over" style="color:var(--text-2)">Poin siap ditukar</span>
+      <div class="big"><b class="num">885.000</b><span>poin</span></div>
+    </section>
+    <div class="surface list mt12">
+      <a href="#" class="li tap"><span class="lead"><svg class="i md"><use href="#i-hourglass"/></svg></span><span class="mid"><b>Tertunda</b><small class="wrap">Menunggu validasi transaksi (1 transaksi)</small></span><span class="end"><span class="val big num">453.888</span></span><svg class="i md" style="color:var(--icon-muted)"><use href="#i-chev-r"/></svg></a>
+      <div class="li"><span class="lead"><svg class="i md"><use href="#i-calendar"/></svg></span><span class="mid"><b>Akan kedaluwarsa</b><small class="wrap">Tidak ada poin yang akan kedaluwarsa</small></span><span class="end"><span class="val big num">0</span></span></div>
+      <div class="li"><span class="lead"><svg class="i md"><use href="#i-redeem"/></svg></span><span class="mid"><b>Sudah ditukar</b><small>Total sejak bergabung</small></span><span class="end"><span class="val big num">250.000</span></span></div>
+      <div class="li"><span class="lead"><svg class="i md"><use href="#i-corn"/></svg></span><span class="mid"><b>Total poin diperoleh</b><small class="wrap">Termasuk yang masih tertunda</small></span><span class="end"><span class="val big num">1.588.888</span></span></div>
+    </div>
+    <section class="howto mt16">
+      <h3><svg class="i md"><use href="#i-info"/></svg>Cara poin dihitung</h3>
+      <p>10% dari nilai pembelian produk Maizenaku setelah diskon, dari Delivery Order atas nama akun pelanggan Anda. Poin tertunda menjadi siap ditukar setelah faktur terkait lunas.</p>
+      <a href="#" class="tbtn tap">Pelajari selengkapnya<svg class="i sm"><use href="#i-chev-r"/></svg></a>
+    </section>
+  </main>
+  <div class="bbar"><button class="btn pri tap"><svg class="i md"><use href="#i-redeem"/></svg>Tukar poin</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-11 Detail saldo</p>
+<p class="capn">Total diperoleh 1.588.888 = 150.000 + 1.000.000 + 453.888 − 15.000, bisa dicocokkan dengan Riwayat poin (P1). Hanya baris Tertunda yang bisa ditekan (membuka Transaksi dengan filter Tertunda). Teks "setelah faktur terkait lunas" mengikuti OBD-04; angka 10% dari konfigurasi.</p>
+</div>
+
+<!-- ======================= M-11 KOREKSI TERTUNDA ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Saldo poin</h1></header>
+  <main class="scroll">
+    <div class="alert warn" role="status"><svg class="i md"><use href="#i-alert"/></svg><div class="tx"><b>Ada koreksi tertunda 50.000 poin</b>Akan dipotong otomatis dari poin berikutnya yang siap ditukar.<a href="#" class="lnk">Lihat penyebab</a></div></div>
+    <section class="surface dsum mt12">
+      <span class="t-over" style="color:var(--text-2)">Poin siap ditukar</span>
+      <div class="big"><b class="num">0</b><span>poin</span></div>
+    </section>
+    <div class="surface list mt12">
+      <a href="#" class="li tap"><span class="lead" style="background:var(--wait-bg);color:var(--wait)"><svg class="i md"><use href="#i-refresh"/></svg></span><span class="mid"><b>Koreksi tertunda</b><small class="wrap">Akan dipotong dari poin berikutnya</small></span><span class="end"><span class="val big num">−50.000</span></span><svg class="i md" style="color:var(--icon-muted)"><use href="#i-chev-r"/></svg></a>
+      <div class="li"><span class="lead"><svg class="i md"><use href="#i-hourglass"/></svg></span><span class="mid"><b>Tertunda</b><small>Tidak ada transaksi tertunda</small></span><span class="end"><span class="val big num">0</span></span></div>
+      <div class="li"><span class="lead"><svg class="i md"><use href="#i-redeem"/></svg></span><span class="mid"><b>Sudah ditukar</b><small>Total sejak bergabung</small></span><span class="end"><span class="val big num">850.000</span></span></div>
+      <div class="li"><span class="lead"><svg class="i md"><use href="#i-corn"/></svg></span><span class="mid"><b>Total poin diperoleh</b><small class="wrap">Setelah koreksi</small></span><span class="end"><span class="val big num">800.000</span></span></div>
+    </div>
+  </main>
+  <div class="bbar"><p class="why">Penukaran dibuka kembali setelah koreksi tertunda lunas.</p><button class="btn pri" disabled><svg class="i md"><use href="#i-lock"/></svg>Tukar poin</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-11 Detail saldo · koreksi tertunda</p>
+<p class="capn">Angka dari Contoh 4 Phase 1 (§B7.5): DO-2026-00125 direvisi menjadi 800 pcs setelah 850.000 poin ditukar. 800.000 − 850.000 = −50.000 dicatat sebagai koreksi tertunda, saldo tetap 0 (tidak pernah negatif). <b>Bergantung OBD-13</b>, termasuk penguncian penukaran (EC-RD9).</p>
+</div>
+</div>
+
+<h2 class="grp-h">B · Transaksi</h2>
+<div class="board">
+
+<!-- ======================= M-12 TRANSAKSI ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top pad"><h1 class="ttl t-head" style="padding:0;font-size:22px">Transaksi</h1></header>
+  <main class="scroll">
+    <div class="seg" role="tablist"><button role="tab" aria-selected="true" class="tap">Transaksi</button><button role="tab" aria-selected="false" class="tap">Riwayat poin</button></div>
+    <div class="chips mt12" role="group" aria-label="Status">
+      <button class="chip tap" aria-pressed="true"><svg class="i sm"><use href="#i-check"/></svg>Semua</button>
+      <button class="chip tap" aria-pressed="false">Tertunda</button>
+      <button class="chip tap" aria-pressed="false">Siap</button>
+      <button class="chip tap" aria-pressed="false">Dikoreksi</button>
+      <button class="chip tap" aria-pressed="false">Dibatalkan</button>
+    </div>
+    <div class="filters mt8">
+      <button class="sortb tap" aria-label="Filter perusahaan: semua"><svg class="i sm"><use href="#i-building"/></svg><span class="lbl">Semua perusahaan</span><svg class="i sm"><use href="#i-chev-d"/></svg></button>
+      <button class="sortb tap" aria-label="Filter periode: semua periode"><svg class="i sm"><use href="#i-calendar"/></svg><span class="lbl">Periode</span><svg class="i sm"><use href="#i-chev-d"/></svg></button>
+    </div>
+    <h2 class="grp t-over" style="margin:0">November 2026</h2>
+    <div class="surface list">
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="mid"><b class="num">DO-2026-00231</b><small>CV EGAFOOD</small><small class="wrap">Maizenaku 100&nbsp;gr · 500&nbsp;pcs</small><span class="st wait mt8"><svg class="i"><use href="#i-hourglass"/></svg>Tertunda</span></span><span class="end"><span class="pts num">+453.888</span><span class="t-cap num">12 Nov</span></span></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="mid"><b class="num">DO-2026-00125</b><small>PT EGA MULTI CIPTA</small><small class="wrap">Maizenaku 100&nbsp;gr · 1.000&nbsp;pcs</small><span class="st ok mt8"><svg class="i"><use href="#i-check-circle"/></svg>Siap ditukar</span></span><span class="end"><span class="pts ok num">+1.000.000</span><span class="t-cap num">02 Nov</span></span></a>
+    </div>
+    <h2 class="grp t-over" style="margin:0">Oktober 2026</h2>
+    <div class="surface list">
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="mid"><b class="num">DO-2026-00098</b><small>PT EGA MULTI CIPTA</small><small class="wrap">Maizenaku 100&nbsp;gr · 150&nbsp;pcs · retur</small><span class="st neu mt8"><svg class="i"><use href="#i-refresh"/></svg>Dikoreksi</span></span><span class="end"><span class="pts num">+135.000</span><span class="t-cap num">20 Okt</span></span></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="mid"><b class="num">DO-2026-00071</b><small>CV EGAFOOD</small><small class="wrap">DO dibatalkan oleh Egafood</small><span class="st neu mt8"><svg class="i"><use href="#i-x"/></svg>Dibatalkan</span></span><span class="end"><span class="pts void num" aria-label="80.000 poin, dibatalkan">+80.000</span><span class="t-cap num">05 Okt</span></span></a>
+    </div>
+  </main>
+  <nav class="nav" data-nav="1"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-12 Transaksi</p>
+<p class="capn">Setiap baris membawa nama perusahaan (sumber database). Poin yang tampil adalah poin bersih setelah koreksi (150.000 − 15.000 = 135.000). Poin DO yang dibatalkan dicoret dan disertai label, tidak hanya warna. Status mengikuti PRD 10.5 + "Dikoreksi".</p>
+</div>
+
+<!-- ======================= M-12 FILTER PERUSAHAAN ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top pad" aria-hidden="true"><h1 class="ttl t-head" style="padding:0;font-size:22px">Transaksi</h1></header>
+  <main class="scroll" aria-hidden="true">
+    <div class="seg"><span class="tap" style="display:flex;align-items:center;justify-content:center;border-radius:12px;background:#fff;font:600 14px Inter;color:var(--title)">Transaksi</span><span style="display:flex;align-items:center;justify-content:center;font:600 14px Inter;color:var(--text-2)">Riwayat poin</span></div>
+    <div class="chips mt12"><span class="chip" aria-pressed="true" style="background:var(--primary);color:#fff;box-shadow:none">Semua</span><span class="chip">Tertunda</span><span class="chip">Siap</span><span class="chip">Dikoreksi</span></div>
+    <div class="filters mt8"><span class="sortb">Semua perusahaan</span><span class="sortb">Periode</span></div>
+    <div class="sk r16 mt16" style="height:200px;animation:none"></div>
+  </main>
+  <nav class="nav" data-nav="1" aria-hidden="true"></nav>
+  <div class="gest" aria-hidden="true"></div>
+  <div class="scrim"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-label="Pilih perusahaan" style="bottom:20px">
+    <div class="handle" aria-hidden="true"></div>
+    <div class="in" style="padding-bottom:8px">
+      <div class="hd"><h3 style="font-size:18px">Perusahaan</h3><button class="ibtn tap" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <p class="lede" style="margin:0 0 4px;font-size:13px">Perusahaan tempat akun pelanggan Anda terhubung.</p>
+      <label class="opt" style="justify-content:space-between">Semua perusahaan<span class="rdo on"></span></label>
+      <label class="opt" style="justify-content:space-between"><span style="display:flex;gap:10px;align-items:center"><svg class="i md" style="color:var(--link)"><use href="#i-building"/></svg>CV EGAFOOD</span><span class="rdo"></span></label>
+      <label class="opt" style="justify-content:space-between"><span style="display:flex;gap:10px;align-items:center"><svg class="i md" style="color:var(--link)"><use href="#i-building"/></svg>PT EGA MULTI CIPTA</span><span class="rdo"></span></label>
+    </div>
+  </section>
+</div>
+<p class="cap">M-12 · filter perusahaan</p>
+<p class="capn">Daftar perusahaan dibentuk dari akun pelanggan yang terhubung milik member (bukan daftar tetap), jadi jumlahnya ikut bertambah saat ada database baru. Sheet pilihan langsung menerapkan pilihan dan menutup (aturan library). Periode memakai pola sheet yang sama.</p>
+</div>
+
+<!-- ======================= M-12 KOSONG ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top pad"><h1 class="ttl t-head" style="padding:0;font-size:22px">Transaksi</h1></header>
+  <main class="scroll">
+    <div class="seg" role="tablist"><button role="tab" aria-selected="true" class="tap">Transaksi</button><button role="tab" aria-selected="false" class="tap">Riwayat poin</button></div>
+    <div class="empty" style="margin-top:72px">
+      <svg width="120" height="104" aria-hidden="true"><use href="#ill-empty-receipt"/></svg>
+      <h3>Belum ada transaksi</h3>
+      <p>Poin muncul ±X jam setelah DO dibuat.</p>
+      <a href="#" class="btn sec md tap"><svg class="i md"><use href="#i-info"/></svg>Cara poin dihitung</a>
+    </div>
+  </main>
+  <nav class="nav" data-nav="1"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-12 · kosong</p>
+<p class="capn">Teks dari wireframe; "±X jam" menunggu jadwal sinkronisasi (Phase 3). Chip dan filter disembunyikan karena belum ada yang bisa difilter. Riwayat poin kosong memakai pola yang sama ("Belum ada riwayat poin").</p>
+</div>
+
+<!-- ======================= M-12 MEMUAT ======================= -->
+<div>
+<div class="phone" aria-busy="true">
+  <div class="sbar" data-sb></div>
+  <header class="top pad"><h1 class="ttl t-head" style="padding:0;font-size:22px">Transaksi</h1></header>
+  <main class="scroll" style="overflow:hidden">
+    <div class="seg" role="tablist"><button role="tab" aria-selected="true" class="tap">Transaksi</button><button role="tab" aria-selected="false" class="tap">Riwayat poin</button></div>
+    <div class="chips mt12"><span class="sk" style="width:84px;height:40px;border-radius:20px"></span><span class="sk" style="width:92px;height:40px;border-radius:20px"></span><span class="sk" style="width:64px;height:40px;border-radius:20px"></span><span class="sk" style="width:96px;height:40px;border-radius:20px"></span></div>
+    <div class="sk mt24" style="width:110px;height:12px"></div>
+    <div class="surface mt12" style="padding:16px;display:flex;flex-direction:column;gap:24px">
+      <div style="display:flex;gap:12px"><span class="sk r12" style="width:40px;height:40px"></span><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk" style="width:62%;height:14px"></span><span class="sk" style="width:45%;height:10px"></span><span class="sk" style="width:70%;height:10px"></span><span class="sk" style="width:84px;height:22px;border-radius:12px"></span></span><span class="sk" style="width:68px;height:14px"></span></div>
+      <div style="display:flex;gap:12px"><span class="sk r12" style="width:40px;height:40px"></span><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk" style="width:58%;height:14px"></span><span class="sk" style="width:52%;height:10px"></span><span class="sk" style="width:64%;height:10px"></span><span class="sk" style="width:96px;height:22px;border-radius:12px"></span></span><span class="sk" style="width:76px;height:14px"></span></div>
+      <div style="display:flex;gap:12px"><span class="sk r12" style="width:40px;height:40px"></span><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk" style="width:60%;height:14px"></span><span class="sk" style="width:40%;height:10px"></span><span class="sk" style="width:72%;height:10px"></span><span class="sk" style="width:80px;height:22px;border-radius:12px"></span></span><span class="sk" style="width:60px;height:14px"></span></div>
+    </div>
+  </main>
+  <nav class="nav" data-nav="1"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-12 · memuat</p>
+<p class="capn">Skeleton mengikuti bentuk baris transaksi (ikon, nomor DO, perusahaan, produk, chip status, poin). Tab tetap bisa ditekan. Jika ada data tersimpan, data itu yang tampil, bukan skeleton.</p>
+</div>
+
+<!-- ======================= M-12 ERROR ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top pad"><h1 class="ttl t-head" style="padding:0;font-size:22px">Transaksi</h1></header>
+  <main class="scroll">
+    <div class="seg" role="tablist"><button role="tab" aria-selected="true" class="tap">Transaksi</button><button role="tab" aria-selected="false" class="tap">Riwayat poin</button></div>
+    <div class="empty" style="margin-top:72px">
+      <svg width="120" height="104" aria-hidden="true"><use href="#ill-server"/></svg>
+      <h3>Terjadi gangguan di sistem kami</h3>
+      <p>Silakan coba beberapa saat lagi.</p>
+      <button class="btn pri md tap"><svg class="i md"><use href="#i-refresh"/></svg>Coba lagi</button>
+      <span class="ref num">ID referensi: 7f3a-92c1</span>
+    </div>
+  </main>
+  <nav class="nav" data-nav="1"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-12 · error server</p>
+<p class="capn">Pola error server dari library, dengan ID referensi untuk CS. Tidak ada kode teknis. Riwayat poin memakai pola yang sama.</p>
+</div>
+</div>
+
+<h2 class="grp-h">C · Detail transaksi dan riwayat poin</h2>
+<div class="board">
+
+<!-- ======================= M-13 DIKOREKSI ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Detail transaksi</h1></header>
+  <main class="scroll">
+    <section class="surface dsum">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="cochip"><svg class="i sm"><use href="#i-building"/></svg>PT EGA MULTI CIPTA</span><span class="st neu"><svg class="i"><use href="#i-refresh"/></svg>Dikoreksi</span></div>
+      <div class="t-cap mt16">Poin dari transaksi ini</div>
+      <div class="big"><b class="num">+135.000</b><span>poin</span></div>
+      <div class="kv">
+        <div><span>No. Delivery Order</span><b class="num">DO-2026-00098<button class="ibtn tap" aria-label="Salin nomor DO"><svg class="i md"><use href="#i-copy"/></svg></button></b></div>
+        <div style="border-top:1px solid var(--line)"><span>Tanggal kirim</span><b class="num">20 Okt 2026</b></div>
+      </div>
+    </section>
+    <div class="alert info mt12"><svg class="i md"><use href="#i-info"/></svg><div class="tx">Poin dikoreksi karena ada retur <b class="num" style="display:inline;white-space:nowrap">RT-2026-0012</b>. Poin dihitung ulang dari barang yang tidak diretur.</div></div>
+    <div class="sh mt8"><h2 class="t-title" style="margin:0">Riwayat poin transaksi ini</h2></div>
+    <div class="surface list">
+      <div class="li s"><span class="lead"><svg class="i md"><use href="#i-sparkle"/></svg></span><span class="mid"><b>Poin siap ditukar</b><small class="num">25 Okt 2026</small></span><span class="end"><span class="pts ok num">+150.000</span></span></div>
+      <div class="li s"><span class="lead"><svg class="i md"><use href="#i-refresh"/></svg></span><span class="mid"><b>Dikoreksi · retur</b><small class="num">RT-2026-0012 · 19 Nov 2026</small></span><span class="end"><span class="pts neg num">−15.000</span></span></div>
+      <div class="netrow"><span>Poin bersih</span><b class="num">135.000</b></div>
+    </div>
+    <section class="receipt mt24">
+      <div class="hd"><h2 class="t-title" style="margin:0;font-size:15px">Rincian perhitungan</h2><button class="ibtn tap" aria-label="Cara poin dihitung" style="color:var(--text-2)"><svg class="i md"><use href="#i-info"/></svg></button></div>
+      <div class="ln"><span class="th"><img src="assets/maizenaku-box.png" alt=""></span><div class="d"><b>Maizenaku 100 gr</b><small class="num">150 pcs × Rp10.000</small><span class="elig"><svg class="i sm" style="width:13px;height:13px"><use href="#i-corn"/></svg>Termasuk program</span></div><span class="v num">Rp1.500.000</span></div>
+      <div class="dash"></div>
+      <div class="calc"><span>Retur RT-2026-0012 · 15 pcs</span><b class="num">−Rp150.000</b></div>
+      <div class="calc"><span>Nilai yang dihitung</span><b class="num">Rp1.350.000</b></div>
+      <div class="total"><div><small>× 10% · dibulatkan ke bawah</small>Poin bersih</div><b class="num">135.000</b></div>
+    </section>
+  </main>
+  <div class="bbar"><button class="btn sec tap"><svg class="i md"><use href="#i-headset"/></svg>Tanya soal transaksi ini</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-13 Detail transaksi · dikoreksi</p>
+<p class="capn">Bagian "Riwayat koreksi" dari wireframe menjadi daftar entri poin DO ini, dengan poin bersih di bawahnya. Rincian dihitung balik dari angka wireframe: 150.000 poin = Rp1.500.000 (150 pcs × Rp10.000); koreksi −15.000 = retur 15 pcs. Retur dinilai dengan harga neto asli DO (OBD-31).</p>
+</div>
+
+<!-- ======================= M-13 DIBATALKAN ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Detail transaksi</h1></header>
+  <main class="scroll">
+    <section class="surface dsum">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="cochip"><svg class="i sm"><use href="#i-building"/></svg>CV EGAFOOD</span><span class="st neu"><svg class="i"><use href="#i-x"/></svg>Dibatalkan</span></div>
+      <div class="t-cap mt16">Poin dari transaksi ini</div>
+      <div class="big"><b class="num void" aria-label="80.000 poin, dibatalkan">+80.000</b><span style="color:var(--text-2)">poin</span></div>
+      <div class="kv">
+        <div><span>No. Delivery Order</span><b class="num">DO-2026-00071<button class="ibtn tap" aria-label="Salin nomor DO"><svg class="i md"><use href="#i-copy"/></svg></button></b></div>
+        <div style="border-top:1px solid var(--line)"><span>Tanggal kirim</span><b class="num">05 Okt 2026</b></div>
+      </div>
+    </section>
+    <div class="alert info mt12"><svg class="i md"><use href="#i-info"/></svg><div class="tx"><b>DO dibatalkan oleh Egafood</b>Poin dari Delivery Order ini ikut dibatalkan. Poin ini belum siap ditukar, jadi saldo poin siap ditukar Anda tidak berkurang.</div></div>
+    <div class="sh mt8"><h2 class="t-title" style="margin:0">Riwayat poin transaksi ini</h2></div>
+    <div class="surface list">
+      <div class="li s"><span class="lead"><svg class="i md"><use href="#i-hourglass"/></svg></span><span class="mid"><b>Poin tertunda</b><small class="num">05 Okt 2026</small></span><span class="end"><span class="pts num">+80.000</span></span></div>
+      <div class="li s"><span class="lead"><svg class="i md"><use href="#i-x"/></svg></span><span class="mid"><b>Dibatalkan</b><small class="num">07 Okt 2026 <span style="color:var(--text-2)">(contoh)</span></small></span><span class="end"><span class="pts neg num">−80.000</span></span></div>
+      <div class="netrow"><span>Poin bersih</span><b class="num">0</b></div>
+    </div>
+  </main>
+  <div class="bbar"><button class="btn sec tap"><svg class="i md"><use href="#i-headset"/></svg>Tanya soal transaksi ini</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-13 Detail transaksi · dibatalkan</p>
+<p class="capn">Accurate tidak memberi alasan pembatalan DO, jadi aplikasi hanya menyebut "dibatalkan oleh Egafood". Kalimat kedua hanya muncul jika poin masih tertunda; jika sudah siap ditukar atau sudah dipakai, berlaku OBD-13. Tanggal pembatalan adalah contoh.</p>
+</div>
+
+<!-- ======================= M-14 RIWAYAT POIN ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top pad"><h1 class="ttl t-head" style="padding:0;font-size:22px">Transaksi</h1></header>
+  <main class="scroll">
+    <div class="seg" role="tablist"><button role="tab" aria-selected="false" class="tap">Transaksi</button><button role="tab" aria-selected="true" class="tap">Riwayat poin</button></div>
+    <div class="chips mt12" role="group" aria-label="Jenis entri">
+      <button class="chip tap" aria-pressed="true"><svg class="i sm"><use href="#i-check"/></svg>Semua</button>
+      <button class="chip tap" aria-pressed="false">Diperoleh</button>
+      <button class="chip tap" aria-pressed="false">Ditukar</button>
+      <button class="chip tap" aria-pressed="false">Koreksi</button>
+      <button class="chip tap" aria-pressed="false">Bonus</button>
+    </div>
+    <div class="surface list mt12">
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-refresh"/></svg></span><span class="mid"><b class="wrap">Dikoreksi · retur</b><small class="num wrap">RT-2026-0012 · 19&nbsp;Nov</small><small>PT EGA MULTI CIPTA</small></span><span class="end"><span class="pts neg num">−15.000</span><span class="bal num">Saldo 885.000</span></span></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-redeem"/></svg></span><span class="mid"><b class="wrap">Ditukar · Rice cooker 1,8 L</b><small class="num wrap">RDM-2611-0042 · 18&nbsp;Nov</small></span><span class="end"><span class="pts neg num">−250.000</span><span class="bal num">Saldo 900.000</span></span></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-sparkle"/></svg></span><span class="mid"><b>Poin siap ditukar</b><small class="num wrap">DO-2026-00125 · 15&nbsp;Nov</small><small>PT EGA MULTI CIPTA</small></span><span class="end"><span class="pts ok num">+1.000.000</span><span class="bal num">Saldo 1.150.000</span></span></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-hourglass"/></svg></span><span class="mid"><b>Poin tertunda</b><small class="num wrap">DO-2026-00231 · 12&nbsp;Nov</small><small>CV EGAFOOD</small></span><span class="end"><span class="pts num">+453.888</span><span class="st wait"><svg class="i"><use href="#i-hourglass"/></svg>Tertunda</span></span></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-hourglass"/></svg></span><span class="mid"><b>Poin tertunda</b><small class="num wrap">DO-2026-00125 · 02&nbsp;Nov</small><small>PT EGA MULTI CIPTA</small></span><span class="end"><span class="pts num">+1.000.000</span><span class="st ok"><svg class="i"><use href="#i-check-circle"/></svg>Siap 15 Nov</span></span></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-sparkle"/></svg></span><span class="mid"><b>Poin siap ditukar</b><small class="num wrap">DO-2026-00098 · 25&nbsp;Okt</small><small>PT EGA MULTI CIPTA</small></span><span class="end"><span class="pts ok num">+150.000</span><span class="bal num">Saldo 150.000</span></span></a>
+    </div>
+  </main>
+  <nav class="nav" data-nav="1"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-14 Riwayat poin</p>
+<p class="capn">Satu entri ledger = satu baris, terbaru di atas. Saldo berjalan hanya untuk entri yang mengubah poin siap ditukar; entri tertunda memakai chip status. Tanda +/− selalu disertai jenis entri dan ikon. Setiap baris punya referensi (DO, retur, penukaran), tidak pernah kosong.</p>
+</div>
+</div>
+
+<script>
+  var sb='<span class="num">09.41</span><span class="r"><svg width="15" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-wifi"/></svg><svg width="11" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-cell"/></svg><svg width="8" height="14" fill="currentColor" aria-hidden="true"><use href="#sb-batt"/></svg></span>';
+  var sbOff='<span class="num">09.41</span><span class="r"><svg class="i sm" style="width:14px;height:14px" aria-hidden="true"><use href="#i-wifi-off"/></svg><svg width="11" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-cell"/></svg><svg width="8" height="14" fill="currentColor" aria-hidden="true"><use href="#sb-batt"/></svg></span>';
+  document.querySelectorAll('[data-sb]').forEach(function(e){e.innerHTML=e.getAttribute('data-sb')==='off'?sbOff:sb;});
+  var tabs=[['i-home','Beranda'],['i-receipt','Transaksi'],['i-gift','Reward'],['i-bell','Notifikasi'],['i-user','Profil']];
+  document.querySelectorAll('[data-nav]').forEach(function(n){
+    if(!n.hasAttribute('aria-hidden'))n.setAttribute('aria-label','Navigasi utama');
+    var on=+n.getAttribute('data-nav');
+    n.innerHTML=tabs.map(function(t,i){
+      var badge=t[0]==='i-bell'?'<span class="bdg" aria-hidden="true">3</span>':'';
+      var lab=t[0]==='i-bell'?' aria-label="Notifikasi, 3 belum dibaca"':'';
+      return '<a href="#" class="tap"'+(i===on?' aria-current="page"':'')+lab+'><span class="ind"><svg class="i"><use href="#'+t[0]+'"/></svg>'+badge+'</span>'+t[1]+'</a>';
+    }).join('');
+  });
+  document.querySelectorAll('svg.i').forEach(function(s){s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');});
+  document.querySelectorAll('.chips[role="group"]').forEach(function(g){g.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){
+    g.querySelectorAll('.chip').forEach(function(x){var on=x===c;x.setAttribute('aria-pressed',on);var ic=x.querySelector('svg');if(on&&!ic){x.insertAdjacentHTML('afterbegin','<svg class="i sm" aria-hidden="true"><use href="#i-check"/></svg>');}if(!on&&ic){ic.remove();}});
+  });});});
+  document.querySelectorAll('a[href="#"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();});});
+</script>
+</body>
+</html>

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi Pendaftaran & Verifikasi (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi Pendaftaran & Verifikasi · Cokelat Kemasan</h1>
+  <p>Kelompok alur pertama yang memakai gaya <a href="hifi-cokelat.html">hi-fi revisi 2</a> dan <a href="components.html">component library</a> yang sudah disetujui. Isi, urutan, dan teks mengikuti wireframe Phase 2.1 (M-02 sampai M-10a). Detail dan hal yang perlu keputusan: <a href="../docs/07-phase-2-2-hifi-pendaftaran.md">dokumen 07</a>. Bagian <a href="#state">C · State wajib</a> berisi layar error, terkunci, tidak ditemukan, ditolak, dan terhubung.</p>
+  <div class="flow" aria-label="Alur pengguna baru (dokumen 03 §6.1)">
+    <span>M-02 Onboarding</span><i>→</i><span>M-03 Nomor HP</span><i>→</i><span>M-04 OTP</span><i>→</i><span>M-05 Kategori</span><i>→</i><span>M-06 Profil + S&amp;K</span><i>→</i><span>M-07 Pilih jalur</span><i>→</i><span>M-08 Cari via HP</span><i>→</i><span class="alt">Terhubung: M-10b</span><span class="alt">Perlu verifikasi: M-09 → M-10a menunggu</span><span class="alt">Nanti saja: M-10a</span>
+  </div>
+</header>
+
+<h2 class="grp-h">A · Onboarding dan autentikasi</h2>
+<div class="board">
+
+<!-- ======================= M-02 ONBOARDING ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <div class="onb-bar">
+    <span class="lockup"><img src="assets/egafood-logo.webp" alt=""><span><b>Egafood</b><small>Membership</small></span></span>
+    <button class="btn txt tap">Lewati</button>
+  </div>
+  <main class="scroll" style="padding-bottom:0">
+    <div class="onb-art mt8" aria-hidden="true">
+      <span class="a1"></span><span class="a2"></span><span class="a3"></span>
+      <img class="pack" src="assets/maizenaku-box.png" alt="">
+      <div class="doc-c">
+        <span class="hd t-over"><svg class="i sm"><use href="#i-truck"/></svg>Delivery Order</span>
+        <b class="num">DO-2026-00231</b>
+        <small>CV EGAFOOD</small>
+      </div>
+      <svg class="lnk-path" width="40" height="64" viewBox="0 0 40 64" fill="none"><path d="M20 2 C 20 22, 6 30, 14 48 L 18 58" stroke="#FFD27A" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/><path d="M12 53 L 18 60 L 24 53" stroke="#FFD27A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="ptpill"><span class="coin"><svg class="i"><use href="#i-corn"/></svg></span><span class="num">+453.888</span><small>poin</small></div>
+      <svg class="spark i" style="right:150px;top:150px;width:16px;height:16px"><use href="#i-sparkle"/></svg>
+      <svg class="spark i" style="right:24px;top:246px;width:20px;height:20px;opacity:.7"><use href="#i-sparkle"/></svg>
+    </div>
+    <h1 class="t-head" style="margin:24px 0 0">Belanja Maizenaku, kumpulkan poin</h1>
+    <p class="lede">Setiap pembelian Maizenaku yang tercatat di Egafood otomatis menjadi poin, 10% dari nilai belanja yang memenuhi syarat.</p>
+  </main>
+  <div class="foot" style="padding-top:16px">
+    <div class="pager" role="img" aria-label="Slide 1 dari 3" style="margin:0 0 12px"><i class="on"></i><i></i><i></i></div>
+    <button class="btn pri tap">Lanjut</button>
+  </div>
+  <div class="gest bg" aria-hidden="true"></div>
+</div>
+<p class="cap">M-02 Onboarding · slide 1 dari 3</p>
+<p class="capn">Ilustrasi menceritakan asal poin: Delivery Order di Accurate berubah menjadi poin, tanpa pemindaian. Angka DO dan poin memakai data contoh Phase 1. Slide 2 "Poin tercatat transparan" (Tertunda → Siap ditukar), slide 3 "Tukar dengan reward". Angka 10% dibaca dari konfigurasi program.</p>
+</div>
+
+<!-- ======================= M-03 MASUK / DAFTAR ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <main class="scroll" style="padding-top:24px">
+    <span class="lockup"><img src="assets/egafood-logo.webp" alt=""><span><b>Egafood</b><small>Membership</small></span></span>
+    <h1 class="t-head" style="margin:40px 0 0">Masuk atau daftar</h1>
+    <p class="lede">Gunakan nomor HP yang aktif. Kami akan mengirim kode verifikasi.</p>
+    <div class="field mt24">
+      <label for="hp">Nomor HP</label>
+      <div class="box focus" id="hp"><span class="pre num">+62</span><span class="num">812 3456 4567</span><span style="width:1.5px;height:20px;background:var(--primary);margin-left:-8px"></span></div>
+      <span class="hint"><svg class="i sm"><use href="#i-info"/></svg>Kode dikirim lewat WhatsApp. Tidak menerima? Bisa pilih SMS.</span>
+    </div>
+  </main>
+  <div class="foot">
+    <button class="btn pri tap">Kirim kode verifikasi</button>
+    <p class="legal" style="padding:4px 8px 8px">Dengan melanjutkan, Anda menyetujui <a href="#" class="tap">Syarat &amp; Ketentuan</a> dan <a href="#" class="tap">Kebijakan Privasi</a> Egafood Membership.</p>
+  </div>
+  <div class="gest bg" aria-hidden="true"></div>
+</div>
+<p class="cap">M-03 Masuk atau daftar</p>
+<p class="capn">Satu layar untuk login dan daftar; sistem menentukan dari status nomor. Kolom dalam state fokus. State lain mengikuti library: format salah (error di bawah kolom) dan nomor diblokir. Kalimat persetujuan masih menunggu teks resmi (CL-6).</p>
+</div>
+
+<!-- ======================= M-04 OTP ERROR ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button></header>
+  <main class="scroll">
+    <h1 class="t-head" style="margin:8px 0 0">Masukkan kode</h1>
+    <p class="lede">Kode 6 digit dikirim ke WhatsApp <b class="num" style="white-space:nowrap">+62 812-3456-4567</b>.</p>
+    <button class="btn txt inl tap" style="height:40px">Ubah nomor</button>
+    <div class="otp err mt16" role="group" aria-label="Kode verifikasi, salah"><span>4</span><span>8</span><span>1</span><span>9</span><span>0</span><span>2</span></div>
+    <span class="field" style="margin-top:8px"><span class="hint err" role="alert"><svg class="i sm"><use href="#i-alert"/></svg>Kode salah. Sisa 3 percobaan.</span></span>
+    <div class="resend mt8"><svg class="i sm"><use href="#i-clock"/></svg>Kirim ulang kode dalam <b class="num" style="color:var(--text)">0:42</b></div>
+  </main>
+  <div class="foot">
+    <button class="btn pri tap">Verifikasi</button>
+    <button class="btn txt tap" style="width:100%">Kirim lewat SMS</button>
+  </div>
+  <div class="gest bg" aria-hidden="true"></div>
+</div>
+<p class="cap">M-04 Verifikasi OTP · error</p>
+<p class="capn">Kotak merah dan pesan error dengan ikon (tidak hanya warna). Aturan Phase 1 §B3.2: berlaku 5 menit, maks 5 percobaan, jeda kirim ulang 60 detik. Setelah batas, layar terkunci dengan waktu tunggu. Isi otomatis dari SMS Android aktif.</p>
+</div>
+
+<!-- ======================= M-05 PILIH KATEGORI ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><span class="ttl"></span><span class="stepn">Langkah 1 dari 2</span></header>
+  <div class="lp stepbar" role="progressbar" aria-label="Langkah pendaftaran" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1"><b style="width:50%"></b></div>
+  <main class="scroll">
+    <h1 class="t-head" style="margin:24px 0 0">Anda mendaftar sebagai</h1>
+    <p class="lede">Pilih yang paling sesuai. Tim Egafood akan memastikan kategori Anda.</p>
+    <div role="radiogroup" aria-label="Kategori member" class="mt24">
+      <div class="pick tap" role="radio" aria-checked="false" tabindex="-1"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="d"><b>Distributor</b><small>Membeli dalam jumlah besar dan menyalurkan ke agen atau toko.</small></span><span class="rdo"></span></div>
+      <div class="pick tap" role="radio" aria-checked="true" tabindex="0"><span class="lead"><svg class="i md"><use href="#i-store"/></svg></span><span class="d"><b>Agen</b><small>Membeli untuk dijual kembali ke pelanggan.</small></span><span class="rdo on"></span></div>
+      <div class="pick tap" role="radio" aria-checked="false" tabindex="-1"><span class="lead"><svg class="i md"><use href="#i-user"/></svg></span><span class="d"><b>Pelanggan</b><small>Membeli Maizenaku langsung dari Egafood.</small></span><span class="rdo"></span></div>
+    </div>
+  </main>
+  <div class="foot"><button class="btn pri tap">Lanjut</button></div>
+  <div class="gest bg" aria-hidden="true"></div>
+</div>
+<p class="cap">M-05 Pilih kategori</p>
+<p class="capn">Komponen baru <b>kartu pilihan</b>: seluruh kartu bisa ditekan, pilihan aktif ditandai garis tepi, ikon terisi, dan radio (tidak hanya warna). Label dan deskripsi kategori dibaca dari konfigurasi. Kategori final tetap ditentukan admin (G-18).</p>
+</div>
+
+<!-- ======================= M-06 LENGKAPI PROFIL ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><span class="ttl"></span><span class="stepn">Langkah 2 dari 2</span></header>
+  <div class="lp stepbar" role="progressbar" aria-label="Langkah pendaftaran" aria-valuemin="1" aria-valuemax="2" aria-valuenow="2"><b style="width:100%"></b></div>
+  <main class="scroll">
+    <h1 class="t-head" style="margin:24px 0 0">Data toko Anda</h1>
+    <div class="form mt16">
+      <div class="field"><label>Nama agen / toko</label><div class="box">Toko Makmur</div></div>
+      <div class="field"><label>Nama pemilik</label><div class="box">Budi Santoso</div></div>
+      <div class="field"><label>Alamat</label><div class="box area">Jl. Raya Cikampek No. 12, Karawang</div></div>
+      <div class="field"><label>Distributor <span class="opt-t">(opsional)</span></label><div class="box ph"><svg class="i md"><use href="#i-search"/></svg>Cari nama distributor…</div></div>
+    </div>
+    <label class="opt mt8" style="align-items:flex-start;padding-top:12px"><span class="cbx on" style="margin-top:0"><svg class="i"><use href="#i-check"/></svg></span><span>Saya setuju dengan <a href="#" class="ilink">Syarat &amp; Ketentuan</a> dan <a href="#" class="ilink">Kebijakan Privasi</a>.</span></label>
+  </main>
+  <div class="bbar"><button class="btn pri tap">Buat akun</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-06 Lengkapi profil · Agen</p>
+<p class="capn">Kolom berubah sesuai kategori (PRD 4.2); Distributor mengisi nama perusahaan, PIC, email, alamat, dan wilayah distribusi. Hanya kolom opsional yang diberi tanda. <b>No. Pelanggan tidak diminta di sini</b>: menghubungkan akun adalah langkah terpisah yang bisa dilewati (TD-24). Versi S&amp;K yang disetujui disimpan.</p>
+</div>
+</div>
+
+<h2 class="grp-h">B · Hubungkan akun pelanggan</h2>
+<div class="board">
+
+<!-- ======================= M-07 HUBUNGKAN AKUN ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Akun pelanggan</h1></header>
+  <main class="scroll">
+    <div class="alert info"><svg class="i md"><use href="#i-info"/></svg><div class="tx">Poin dihitung dari Delivery Order atas nama akun pelanggan Anda di Egafood. Hubungkan akun tersebut agar poinnya masuk ke sini.</div></div>
+    <div role="radiogroup" aria-label="Cara menghubungkan" class="mt16">
+      <div class="pick tap" role="radio" aria-checked="true" tabindex="0"><span class="lead"><svg class="i md"><use href="#i-search"/></svg></span><span class="d"><span class="ttl-row"><b>Cari dengan nomor HP saya</b><span class="rec">Disarankan</span></span><small>Kami cocokkan dengan nomor HP yang terdaftar di data pelanggan Egafood.</small></span><span class="rdo on"></span></div>
+      <div class="pick tap" role="radio" aria-checked="false" tabindex="-1"><span class="lead"><svg class="i md"><use href="#i-idcard"/></svg></span><span class="d"><b>Masukkan No. Pelanggan</b><small>Tercantum pada dokumen pengiriman atau faktur dari Egafood.</small></span><span class="rdo"></span></div>
+      <div class="pick tap" role="radio" aria-checked="false" tabindex="-1"><span class="lead"><svg class="i md"><use href="#i-doc"/></svg></span><span class="d"><b>Ajukan verifikasi manual</b><small>Unggah foto dokumen pengiriman atau faktur. Diverifikasi tim Egafood.</small></span><span class="rdo"></span></div>
+    </div>
+  </main>
+  <div class="bbar" style="display:flex;flex-direction:column;gap:4px"><button class="btn pri tap">Lanjut</button><button class="btn txt tap" style="width:100%">Nanti saja</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-07 Hubungkan akun pelanggan</p>
+<p class="capn">Tiga jalur (Phase 1 §B4.1). Judul app bar disingkat menjadi "Akun pelanggan" (sama dengan pintasan Beranda) agar muat satu baris di 360 dp. Jalur nomor HP menjadi pilihan awal karena kepemilikan nomor sudah terbukti lewat OTP. "Nanti saja" menuju Beranda dengan kartu aksi (M-10a). Teks "Tercantum pada dokumen…" menunggu konfirmasi template cetak DO/faktur (§B12.4 #3).</p>
+</div>
+
+<!-- ======================= M-08 HASIL PENCARIAN ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Akun pelanggan</h1></header>
+  <main class="scroll">
+    <h2 class="t-title" style="margin:8px 0 0">Kami menemukan 2 akun pelanggan</h2>
+    <p class="lede" style="margin-top:4px">dengan nomor <b class="num" style="white-space:nowrap">+62 812-3456-4567</b>. Pilih yang memang milik Anda.</p>
+    <div role="group" aria-label="Akun pelanggan yang ditemukan" class="mt16">
+      <div class="pick tap" role="checkbox" aria-checked="true" tabindex="0"><span class="d"><span class="cochip"><svg class="i sm"><use href="#i-building"/></svg>PT EGA MULTI CIPTA</span><span class="cust" aria-label="Nama disamarkan: Toko M, bintang, ur">Toko M•••ur</span><span class="cno num">No. Pelanggan CUST-00125</span></span><span class="cbx on"><svg class="i"><use href="#i-check"/></svg></span></div>
+      <div class="pick tap" role="checkbox" aria-checked="true" tabindex="0"><span class="d"><span class="cochip"><svg class="i sm"><use href="#i-building"/></svg>CV EGAFOOD</span><span class="cust" aria-label="Nama disamarkan: Toko M, bintang, ur">Toko M•••ur</span><span class="cno num">No. Pelanggan C-0441</span></span><span class="cbx on"><svg class="i"><use href="#i-check"/></svg></span></div>
+    </div>
+    <div class="info"><svg class="i md"><use href="#i-shield"/></svg><span>Nama disamarkan untuk melindungi data pelanggan. Bukan akun Anda? Jangan dipilih.</span></div>
+  </main>
+  <div class="bbar" style="display:flex;flex-direction:column;gap:4px"><button class="btn pri tap">Hubungkan 2 akun</button><button class="btn txt tap" style="width:100%">Akun saya tidak ada di sini</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-08 Hasil pencarian via HP</p>
+<p class="capn">Nama perusahaan (sumber database) tampil sebagai chip di setiap kartu agar akun dari database berbeda tidak tertukar. Nama di-mask sebelum terhubung; pencocokan tidak pernah berdasarkan nama. Jumlah di tombol ikut jumlah yang dicentang. Respons "tidak ditemukan" seragam (anti-enumerasi).</p>
+</div>
+
+<!-- ======================= M-09 STATUS PENGAJUAN ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Status pengajuan</h1></header>
+  <main class="scroll">
+    <div class="wait-art" aria-hidden="true"><span class="core"><svg class="i"><use href="#i-hourglass"/></svg></span><span class="bdg2"><svg class="i md"><use href="#i-shield"/></svg></span></div>
+    <div class="ctr">
+      <h2 class="t-head" style="margin:28px 0 0;font-size:20px">Pengajuan sedang diverifikasi</h2>
+      <p class="lede">Tim Egafood sedang mencocokkan data Anda dengan No. Pelanggan <b class="num">CUST-00125</b> di <b style="white-space:nowrap">PT EGA MULTI CIPTA</b>. Biasanya selesai dalam 1×24 jam kerja.</p>
+    </div>
+    <ol class="surface steps mt24" style="margin-bottom:0;list-style:none;padding-top:16px">
+      <li class="step done"><span class="node"><svg class="i md"><use href="#i-check"/></svg></span><div class="tx"><b><span class="sr">Selesai: </span>Pengajuan diterima</b><small class="num">23 Nov 2026, 10.12</small></div></li>
+      <li class="step now" aria-current="step"><span class="node"><svg class="i md"><use href="#i-hourglass"/></svg></span><div class="tx"><b><span class="sr">Sedang berjalan: </span>Verifikasi tim Egafood</b><small>Sedang berjalan</small></div></li>
+      <li class="step next"><span class="node"><svg class="i md"><use href="#i-idcard"/></svg></span><div class="tx"><b><span class="sr">Belum: </span>Akun terhubung</b><small>Poin dari transaksi sebelumnya akan ikut masuk</small></div></li>
+    </ol>
+  </main>
+  <div class="foot"><button class="btn sec tap">Kembali ke Beranda</button></div>
+  <div class="gest bg" aria-hidden="true"></div>
+</div>
+<p class="cap">M-09 Status pengajuan · menunggu verifikasi</p>
+<p class="capn">Muncul untuk jalur No. Pelanggan, verifikasi manual, atau HP yang perlu dicek admin. Timeline memakai komponen yang sama dengan timeline poin. "1×24 jam kerja" menunggu OBD-36. Varian Ditolak (alasan + Ajukan ulang) dan Terhubung (rekap poin yang diklaim, OBD-06) memakai pola yang sama.</p>
+</div>
+
+<!-- ======================= M-10a BERANDA BELUM TERHUBUNG ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="hhead">
+    <div class="ava" aria-hidden="true">TM</div>
+    <div class="t"><span class="t-cap">Selamat pagi,</span><b>Toko Makmur</b></div>
+    <button class="ibtn tonal tap" aria-label="Bantuan"><svg class="i"><use href="#i-headset"/></svg></button>
+  </header>
+  <main class="scroll">
+    <div class="acard go mt8"><div class="hd"><span class="ic"><svg class="i md"><use href="#i-idcard"/></svg></span><div><h4>Satu langkah lagi agar pembelian Anda menjadi poin</h4><p>Hubungkan akun pelanggan Egafood Anda. Poin dari pembelian sebelumnya juga bisa ikut masuk.</p></div></div><button class="btn md tap">Hubungkan sekarang</button></div>
+    <section class="surface bal0 mt16" aria-label="Saldo poin">
+      <span class="lab t-over">Poin siap ditukar</span>
+      <div class="amt"><b class="t-display num">0</b><span>poin</span></div>
+      <div class="sts"><span><svg class="i sm"><use href="#i-hourglass"/></svg>Tertunda <b class="num">0</b></span><span><svg class="i sm"><use href="#i-calendar"/></svg>Akan kedaluwarsa <b class="num">0</b></span></div>
+    </section>
+    <div class="sh mt8"><h2 class="t-title" style="margin:0">Reward yang bisa Anda kumpulkan</h2></div>
+    <div class="grid">
+      <a href="#" class="rw tap"><span class="pic"><img class="box" src="assets/maizenaku-box.png" alt=""><span class="flag"><svg class="i"><use href="#i-corn"/></svg>Produk program</span></span><span class="b"><span class="cat t-over">Produk Maizenaku</span><span class="nm">Maizenaku 1 karton</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>120.000</span></span></a>
+      <a href="#" class="rw tap"><span class="pic"><svg width="96" height="90" aria-hidden="true"><use href="#ill-rice"/></svg></span><span class="b"><span class="cat t-over">Rumah tangga</span><span class="nm">Rice cooker 1,8 L</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>250.000</span></span></a>
+    </div>
+    <div class="banner mt16" role="group" aria-roledescription="slide" aria-label="Promo 1 dari 3">
+      <span class="arc"></span><span class="arc2"></span>
+      <div class="tx"><span class="tag t-over">Program poin</span><h4>Setiap pembelian Maizenaku jadi poin</h4><p>10% dari belanja produk program</p><div class="pager" aria-hidden="true"><i class="on"></i><i></i><i></i></div></div>
+      <img src="assets/maizenaku-box.png" alt="Kemasan Maizenaku">
+    </div>
+  </main>
+  <nav class="nav" data-nav="0"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-10a Beranda · belum terhubung</p>
+<p class="capn">Prinsip P2: kartu aksi selalu paling atas, di atas saldo dan promo, sampai akun terhubung. Saldo nol tampil sebagai kartu putih biasa, bukan kartu member cokelat, supaya tidak bersaing dengan kartu aksi. Kartu member penuh (M-10b) muncul setelah terhubung.</p>
+</div>
+
+<!-- ======================= M-10a VARIAN MENUNGGU ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="hhead">
+    <div class="ava" aria-hidden="true">TM</div>
+    <div class="t"><span class="t-cap">Selamat pagi,</span><b>Toko Makmur</b></div>
+    <button class="ibtn tonal tap" aria-label="Bantuan"><svg class="i"><use href="#i-headset"/></svg></button>
+  </header>
+  <main class="scroll">
+    <div class="acard wait mt8" role="status"><div class="hd"><span class="ic"><svg class="i md"><use href="#i-hourglass"/></svg></span><div><h4>Akun pelanggan sedang diverifikasi</h4><p>No. Pelanggan CUST-00125 di PT EGA MULTI CIPTA sedang diperiksa admin. Anda akan mendapat notifikasi setelah selesai.</p></div></div></div>
+    <section class="surface bal0 mt16" aria-label="Saldo poin">
+      <span class="lab t-over">Poin siap ditukar</span>
+      <div class="amt"><b class="t-display num">0</b><span>poin</span></div>
+      <div class="sts"><span><svg class="i sm"><use href="#i-hourglass"/></svg>Tertunda <b class="num">0</b></span><span><svg class="i sm"><use href="#i-calendar"/></svg>Akan kedaluwarsa <b class="num">0</b></span></div>
+    </section>
+    <div class="sh mt8"><h2 class="t-title" style="margin:0">Reward yang bisa Anda kumpulkan</h2></div>
+    <div class="grid">
+      <a href="#" class="rw tap"><span class="pic"><img class="box" src="assets/maizenaku-box.png" alt=""><span class="flag"><svg class="i"><use href="#i-corn"/></svg>Produk program</span></span><span class="b"><span class="cat t-over">Produk Maizenaku</span><span class="nm">Maizenaku 1 karton</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>120.000</span></span></a>
+      <a href="#" class="rw tap"><span class="pic"><svg width="96" height="90" aria-hidden="true"><use href="#ill-rice"/></svg></span><span class="b"><span class="cat t-over">Rumah tangga</span><span class="nm">Rice cooker 1,8 L</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>250.000</span></span></a>
+    </div>
+  </main>
+  <nav class="nav" data-nav="0"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-10a Beranda · menunggu verifikasi</p>
+<p class="capn">Varian setelah M-09: kartu aksi berubah menjadi status tanpa tombol (sesuai wireframe). Varian "Ditolak" (alasan + Ajukan ulang) ada di <a href="components.html#kartu-aksi">library</a>; alasan penolakan di sana masih contoh teks.</p>
+</div>
+</div>
+
+
+<h2 class="grp-h" id="state">C · State wajib (inventaris 03 §4)</h2>
+<div class="board">
+
+<!-- ======================= M-03 FORMAT SALAH ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <main class="scroll" style="padding-top:24px">
+    <span class="lockup"><img src="assets/egafood-logo.webp" alt=""><span><b>Egafood</b><small>Membership</small></span></span>
+    <h1 class="t-head" style="margin:40px 0 0">Masuk atau daftar</h1>
+    <p class="lede">Gunakan nomor HP yang aktif. Kami akan mengirim kode verifikasi.</p>
+    <div class="field mt24">
+      <label for="hp2">Nomor HP</label>
+      <div class="box error" id="hp2" aria-invalid="true" aria-describedby="hp2e"><span class="pre num">+62</span><span class="num">812 34</span></div>
+      <span class="hint err" id="hp2e" role="alert"><svg class="i sm"><use href="#i-alert"/></svg>Nomor HP belum lengkap</span>
+    </div>
+  </main>
+  <div class="foot">
+    <button class="btn pri tap">Kirim kode verifikasi</button>
+    <p class="legal" style="padding:4px 8px 8px">Dengan melanjutkan, Anda menyetujui <a href="#" class="tap">Syarat &amp; Ketentuan</a> dan <a href="#" class="tap">Kebijakan Privasi</a> Egafood Membership.</p>
+  </div>
+  <div class="gest bg" aria-hidden="true"></div>
+</div>
+<p class="cap">M-03 · format nomor salah</p>
+<p class="capn">Validasi berjalan saat tombol ditekan, bukan saat mengetik. Pesan memakai teks yang sudah ada di library. Kolom tetap berisi angka yang diketik, fokus kembali ke kolom.</p>
+</div>
+
+<!-- ======================= M-04 KEDALUWARSA ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button></header>
+  <main class="scroll">
+    <h1 class="t-head" style="margin:8px 0 0">Masukkan kode</h1>
+    <p class="lede">Kode 6 digit dikirim ke WhatsApp <b class="num" style="white-space:nowrap">+62 812-3456-4567</b>.</p>
+    <button class="btn txt inl tap" style="height:40px">Ubah nomor</button>
+    <div class="otp dim mt16" role="group" aria-label="Kode verifikasi, sudah tidak berlaku"><span>4</span><span>8</span><span>1</span><span>9</span><span>0</span><span>7</span></div>
+    <span class="field" style="margin-top:8px"><span class="hint err" role="alert"><svg class="i sm"><use href="#i-alert"/></svg>Kode sudah tidak berlaku. Minta kode baru.</span></span>
+    <button class="btn ton md tap mt16" style="align-self:flex-start"><svg class="i md"><use href="#i-refresh"/></svg>Kirim ulang kode</button>
+  </main>
+  <div class="foot">
+    <button class="btn pri" disabled>Verifikasi</button>
+    <button class="btn txt tap" style="width:100%">Kirim lewat SMS</button>
+  </div>
+  <div class="gest bg" aria-hidden="true"></div>
+</div>
+<p class="cap">M-04 · kode kedaluwarsa</p>
+<p class="capn">Kode berlaku 5 menit (§B3.2). Setelah lewat, kotak diredupkan, tombol Verifikasi nonaktif, dan "Kirim ulang kode" langsung tersedia karena jeda 60 detik sudah lewat. Kode baru mengosongkan kotak.</p>
+</div>
+
+<!-- ======================= M-04 TERKUNCI ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button></header>
+  <main class="scroll">
+    <div class="wait-art err" aria-hidden="true"><span class="core"><svg class="i"><use href="#i-lock"/></svg></span></div>
+    <div class="ctr">
+      <h1 class="t-head" style="margin:28px 0 0;font-size:20px">Verifikasi dikunci sementara</h1>
+      <p class="lede">Kode salah dimasukkan 5 kali. Demi keamanan akun, coba lagi setelah waktu tunggu selesai.</p>
+      <div class="resend" style="justify-content:center;margin-top:16px" role="timer" aria-live="off"><svg class="i sm"><use href="#i-clock"/></svg>Coba lagi dalam <b class="num" style="color:var(--text)">14:59</b></div>
+    </div>
+  </main>
+  <div class="foot">
+    <button class="btn sec tap"><svg class="i md"><use href="#i-headset"/></svg>Hubungi bantuan</button>
+    <button class="btn txt tap" style="width:100%">Gunakan nomor lain</button>
+  </div>
+  <div class="gest bg" aria-hidden="true"></div>
+</div>
+<p class="cap">M-04 · terkunci</p>
+<p class="capn">Setelah 5 percobaan salah (§B3.2). Waktu tunggu tampil sebagai hitung mundur, bukan pesan samar. <b>Durasi kunci belum diputuskan; 15 menit hanya contoh</b> (RG-8). Tidak ada tombol "Coba lagi" yang bisa ditekan sebelum waktunya.</p>
+</div>
+
+<!-- ======================= M-04 → AKUN DIBLOKIR ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top" aria-hidden="true"><span class="ibtn"><svg class="i"><use href="#i-arrow-l"/></svg></span></header>
+  <main class="scroll" aria-hidden="true">
+    <h1 class="t-head" style="margin:8px 0 0">Masukkan kode</h1>
+    <p class="lede">Kode 6 digit dikirim ke WhatsApp <b class="num" style="white-space:nowrap">+62 812-3456-4567</b>.</p>
+    <div class="otp mt24"><span>3</span><span>5</span><span>0</span><span>2</span><span>6</span><span>1</span></div>
+  </main>
+  <div class="foot" aria-hidden="true"><span class="btn pri">Verifikasi</span></div>
+  <div class="gest bg" aria-hidden="true"></div>
+  <div class="overlay">
+    <section class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="bl-t" aria-describedby="bl-d">
+      <div class="dic"><svg class="i" style="width:28px;height:28px"><use href="#i-lock"/></svg></div>
+      <h3 id="bl-t" style="text-align:center">Akun tidak dapat digunakan</h3>
+      <p id="bl-d" style="text-align:center">Akun dengan nomor ini sedang dinonaktifkan oleh Egafood. Hubungi tim kami untuk informasi lebih lanjut.</p>
+      <div class="acts"><button class="btn txt tap">Tutup</button><button class="btn txt tap">Hubungi bantuan</button></div>
+    </section>
+  </div>
+</div>
+<p class="cap">M-03 · akun diblokir (ditampilkan setelah OTP benar)</p>
+<p class="capn"><b>Usulan keamanan (RG-6):</b> status diblokir baru diberitahukan setelah kode OTP benar, jadi orang yang hanya mengetik nomor tidak bisa mengetahui nomor itu terdaftar atau diblokir. Alasan blokir tidak ditampilkan di aplikasi.</p>
+</div>
+
+<!-- ======================= M-06 ERROR VALIDASI ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><span class="ttl"></span><span class="stepn">Langkah 2 dari 2</span></header>
+  <div class="lp stepbar" role="progressbar" aria-label="Langkah pendaftaran" aria-valuemin="1" aria-valuemax="2" aria-valuenow="2"><b style="width:100%"></b></div>
+  <main class="scroll">
+    <h1 class="t-head" style="margin:24px 0 0">Data toko Anda</h1>
+    <div class="form mt16">
+      <div class="field"><label>Nama agen / toko</label><div class="box">Toko Makmur</div></div>
+      <div class="field"><label for="own">Nama pemilik</label><div class="box error focus" id="own" aria-invalid="true" aria-describedby="owne"><span style="width:1.5px;height:20px;background:var(--primary)"></span></div><span class="hint err" id="owne"><svg class="i sm"><use href="#i-alert"/></svg>Nama pemilik wajib diisi</span></div>
+      <div class="field"><label>Alamat</label><div class="box area">Jl. Raya Cikampek No. 12, Karawang</div></div>
+      <div class="field"><label>Distributor <span class="opt-t">(opsional)</span></label><div class="box ph"><svg class="i md"><use href="#i-search"/></svg>Cari nama distributor…</div></div>
+    </div>
+    <label class="opt mt8" style="align-items:flex-start;padding-top:12px"><span class="cbx err"></span><span>Saya setuju dengan <a href="#" class="ilink">Syarat &amp; Ketentuan</a> dan <a href="#" class="ilink">Kebijakan Privasi</a>.<span class="field" style="margin-top:4px"><span class="hint err"><svg class="i sm"><use href="#i-alert"/></svg>Centang untuk melanjutkan</span></span></span></label>
+  </main>
+  <div class="bbar"><button class="btn pri tap">Buat akun</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-06 · error validasi</p>
+<p class="capn">Semua error tampil sekaligus setelah "Buat akun" ditekan; fokus dan gulir pindah ke kolom error pertama. Error ditandai garis merah, ikon, dan teks. Aturan panjang/format tiap kolom ditentukan bersama API di Phase 3.</p>
+</div>
+
+<!-- ======================= M-08 TIDAK DITEMUKAN ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Akun pelanggan</h1></header>
+  <main class="scroll">
+    <div class="wait-art neu" aria-hidden="true"><span class="core"><svg class="i"><use href="#i-search"/></svg></span></div>
+    <div class="ctr">
+      <h2 class="t-head" style="margin:28px 0 0;font-size:20px">Akun belum ditemukan</h2>
+      <p class="lede">Kami belum menemukan akun pelanggan dengan nomor ini. Coba masukkan No. Pelanggan, atau ajukan verifikasi manual.</p>
+    </div>
+  </main>
+  <div class="foot">
+    <button class="btn pri tap"><svg class="i md"><use href="#i-idcard"/></svg>Masukkan No. Pelanggan</button>
+    <button class="btn sec tap"><svg class="i md"><use href="#i-doc"/></svg>Ajukan verifikasi manual</button>
+  </div>
+  <div class="gest bg" aria-hidden="true"></div>
+</div>
+<p class="cap">M-08 · tidak ditemukan</p>
+<p class="capn">Teks dari panduan microcopy 03 §7.3. Respons sama untuk semua alasan (nomor tidak ada, database tidak aktif, pelanggan dikecualikan), sesuai aturan anti-enumerasi §B4.3. Kedua jalur lain langsung tersedia.</p>
+</div>
+</div>
+
+<div class="board">
+<!-- ======================= M-07b NO. PELANGGAN ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Akun pelanggan</h1></header>
+  <main class="scroll">
+    <h2 class="t-head" style="margin:8px 0 0;font-size:20px">Masukkan No. Pelanggan</h2>
+    <p class="lede">Tercantum pada dokumen pengiriman atau faktur dari Egafood.</p>
+    <div class="field mt24">
+      <label for="cno">No. Pelanggan</label>
+      <div class="box focus" id="cno"><span class="num">CUST-00125</span><span style="width:1.5px;height:20px;background:var(--primary);margin-left:-8px"></span></div>
+    </div>
+    <div class="info"><svg class="i md"><use href="#i-shield"/></svg><span>Jika nomor HP Anda tidak sama dengan data pelanggan, pengajuan diperiksa dulu oleh tim Egafood sebelum terhubung.</span></div>
+  </main>
+  <div class="foot"><button class="btn pri tap">Cari akun</button></div>
+  <div class="gest bg" aria-hidden="true"></div>
+</div>
+<p class="cap">M-07b · jalur No. Pelanggan</p>
+<p class="capn">Jalur B (§B4.1). Terhubung otomatis hanya jika HP cocok; selain itu ke M-09. Jika nomor ada di lebih dari satu perusahaan, berikutnya muncul pilihan perusahaan dengan pola kartu M-08 (nama disamarkan). Hasil 0 memakai layar M-08 tidak ditemukan.</p>
+</div>
+
+<!-- ======================= M-07c VERIFIKASI MANUAL ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Akun pelanggan</h1></header>
+  <main class="scroll">
+    <h2 class="t-head" style="margin:8px 0 0;font-size:20px">Ajukan verifikasi manual</h2>
+    <p class="lede">Tim Egafood akan mencocokkan dokumen Anda dengan data pelanggan.</p>
+    <div class="form mt16">
+      <div class="field"><label>Perusahaan</label><div class="box tap"><svg class="i md" style="color:var(--link)"><use href="#i-building"/></svg><span class="grow">PT EGA MULTI CIPTA</span><svg class="i md"><use href="#i-chev-d"/></svg></div></div>
+      <div class="field"><label>No. Pelanggan <span class="opt-t">(opsional)</span></label><div class="box ph">Contoh: CUST-00125</div></div>
+      <div class="field">
+        <label>Foto dokumen pengiriman atau faktur</label>
+        <div class="upl">
+          <span class="tile doc-ph"><svg width="58" height="72" viewBox="0 0 58 72" aria-hidden="true"><rect x="1" y="1" width="56" height="70" rx="4" fill="#FBF4E9" stroke="#D9BF9D"/><rect x="7" y="8" width="26" height="5" rx="2" fill="#6E3118"/><rect x="7" y="18" width="44" height="3" rx="1.5" fill="#D9BF9D"/><rect x="7" y="25" width="36" height="3" rx="1.5" fill="#D9BF9D"/><rect x="7" y="35" width="44" height="18" rx="2" fill="#fff" stroke="#EAD6BA"/><rect x="11" y="40" width="22" height="3" rx="1.5" fill="#D9BF9D"/><rect x="11" y="46" width="30" height="3" rx="1.5" fill="#D9BF9D"/><rect x="33" y="59" width="18" height="6" rx="2" fill="#E77C16" opacity=".55"/></svg><small>Foto 1</small><button class="rm tap" aria-label="Hapus foto 1"><span><svg class="i"><use href="#i-x"/></svg></span></button></span>
+          <button class="tile add tap"><svg class="i"><use href="#i-plus"/></svg>Tambah foto</button>
+        </div>
+        <span class="hint"><svg class="i sm"><use href="#i-info"/></svg>Pastikan nama toko dan No. Pelanggan terbaca jelas.</span>
+      </div>
+    </div>
+  </main>
+  <div class="bbar"><button class="btn pri tap">Kirim pengajuan</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-07c · jalur verifikasi manual</p>
+<p class="capn">Jalur C (§B4.1): selalu diperiksa admin. Daftar perusahaan dibaca dari database aktif (tidak di-hardcode). <b>Isi formulir adalah usulan (RG-9)</b>: perusahaan wajib, No. Pelanggan opsional, minimal 1 foto. Jumlah dan ukuran foto maksimal belum ditentukan.</p>
+</div>
+
+<!-- ======================= M-09 DITOLAK ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Status pengajuan</h1></header>
+  <main class="scroll">
+    <div class="wait-art err sm" aria-hidden="true"><span class="core"><svg class="i"><use href="#i-alert"/></svg></span></div>
+    <div class="ctr">
+      <h2 class="t-head" style="margin:24px 0 0;font-size:20px">Pengajuan belum bisa disetujui</h2>
+      <p class="lede">No. Pelanggan <b class="num">CUST-00125</b> · <b style="white-space:nowrap">PT EGA MULTI CIPTA</b></p>
+      <div class="reason2"><b>Alasan dari tim Egafood</b>Nama toko tidak sama dengan data pelanggan. <em>(contoh)</em></div>
+    </div>
+    <ol class="surface steps mt16" style="margin-bottom:0;list-style:none;padding-top:16px">
+      <li class="step done"><span class="node"><svg class="i md"><use href="#i-check"/></svg></span><div class="tx"><b><span class="sr">Selesai: </span>Pengajuan diterima</b><small class="num">23 Nov 2026, 10.12</small></div></li>
+      <li class="step fail"><span class="node"><svg class="i md"><use href="#i-x"/></svg></span><div class="tx"><b><span class="sr">Gagal: </span>Verifikasi tim Egafood</b><small class="num">Tidak disetujui · 24 Nov 2026, 09.15</small></div></li>
+    </ol>
+  </main>
+  <div class="foot">
+    <button class="btn pri tap">Ajukan ulang</button>
+    <button class="btn txt tap" style="width:100%">Kembali ke Beranda</button>
+  </div>
+  <div class="gest bg" aria-hidden="true"></div>
+</div>
+<p class="cap">M-09 · ditolak</p>
+<p class="capn">Alasan ditulis admin saat menolak (wajib, §B4.2) dan ditampilkan apa adanya; kalimat di sini contoh. "Ajukan ulang" membuka M-07 dengan jalur terakhir terpilih. Beranda menampilkan kartu aksi Ditolak yang sama (library).</p>
+</div>
+
+<!-- ======================= M-09 TERHUBUNG ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Status pengajuan</h1></header>
+  <main class="scroll">
+    <div class="wait-art ok sm" aria-hidden="true"><span class="core"><svg class="i"><use href="#i-check-circle"/></svg></span></div>
+    <div class="ctr">
+      <h2 class="t-head" style="margin:24px 0 0;font-size:20px">Akun pelanggan terhubung</h2>
+      <p class="lede">No. Pelanggan <b class="num">CUST-00125</b> di <b style="white-space:nowrap">PT EGA MULTI CIPTA</b> sekarang terhubung. Pembelian berikutnya otomatis menjadi poin.</p>
+    </div>
+    <div class="sh mt16"><h3 class="t-title" style="margin:0">Poin dari transaksi sebelumnya</h3></div>
+    <div class="surface list">
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="mid"><b class="num">DO-2026-00198</b><small>PT EGA MULTI CIPTA</small><span class="st wait mt8"><svg class="i"><use href="#i-hourglass"/></svg>Tertunda</span></span><span class="end"><span class="pts num">+120.000</span><span class="t-cap num">10 Okt</span></span></a>
+    </div>
+  </main>
+  <div class="foot"><button class="btn pri tap">Lihat Beranda</button></div>
+  <div class="gest bg" aria-hidden="true"></div>
+</div>
+<p class="cap">M-09 · terhubung</p>
+<p class="capn">Rekap Delivery Order sebelum pendaftaran yang ikut diklaim (§B4.2 "Notifikasi + rekap poin yang diklaim"), memakai baris transaksi yang sama dengan Beranda. Angka mengikuti Contoh 5 Phase 1 (§B7.6): DO 10 Okt, 120.000 poin, masuk sebagai Tertunda lalu mengikuti aturan aktivasi biasa; nomor DO adalah contoh. Batas waktu klaim mengikuti OBD-06 (usulan 90 hari, belum diputuskan).</p>
+</div>
+</div>
+
+<script>
+  // Helper presentasi: status bar dan navigation bar (sama dengan components.html).
+  var sb='<span class="num">09.41</span><span class="r"><svg width="15" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-wifi"/></svg><svg width="11" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-cell"/></svg><svg width="8" height="14" fill="currentColor" aria-hidden="true"><use href="#sb-batt"/></svg></span>';
+  document.querySelectorAll('[data-sb]').forEach(function(e){e.innerHTML=sb;});
+  var tabs=[['i-home','Beranda'],['i-receipt','Transaksi'],['i-gift','Reward'],['i-bell','Notifikasi'],['i-user','Profil']];
+  document.querySelectorAll('[data-nav]').forEach(function(n){
+    n.setAttribute('aria-label','Navigasi utama');
+    var on=+n.getAttribute('data-nav');
+    n.innerHTML=tabs.map(function(t,i){
+      return '<a href="#" class="tap"'+(i===on?' aria-current="page"':'')+'><span class="ind"><svg class="i"><use href="#'+t[0]+'"/></svg></span>'+t[1]+'</a>';
+    }).join('');
+  });
+  document.querySelectorAll('svg.i').forEach(function(s){s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');});
+  // Kartu pilihan: radio (satu) dan checkbox (banyak) + jumlah di tombol M-08
+  document.querySelectorAll('[role="radiogroup"]').forEach(function(g){
+    g.querySelectorAll('[role="radio"]').forEach(function(r){r.addEventListener('click',function(){
+      g.querySelectorAll('[role="radio"]').forEach(function(x){var on=x===r;x.setAttribute('aria-checked',on);x.tabIndex=on?0:-1;x.querySelector('.rdo').classList.toggle('on',on);});
+    });});
+  });
+  document.querySelectorAll('[role="checkbox"].pick').forEach(function(c){c.addEventListener('click',function(){
+    var on=c.getAttribute('aria-checked')!=='true';c.setAttribute('aria-checked',on);
+    var b=c.querySelector('.cbx');b.classList.toggle('on',on);b.innerHTML=on?'<svg class="i" aria-hidden="true"><use href="#i-check"/></svg>':'';
+    var grp=c.parentNode, n=grp.querySelectorAll('[aria-checked="true"]').length, btn=grp.closest('.phone').querySelector('.bbar .btn.pri');
+    btn.textContent=n?('Hubungkan '+n+' akun'):'Pilih akun Anda';btn.disabled=!n;
+  });});
+  document.querySelectorAll('a[href="#"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();});});
+</script>
+</body>
+</html>

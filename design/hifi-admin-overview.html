@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi Admin A-01 Overview Dashboard (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+<link rel="stylesheet" href="egafood-admin.css">
+<style>
+/* Gaya halaman presentasi */
+.sec-pad{padding:20px 48px 8px;max-width:1376px}
+.frame{position:relative;overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px var(--line-strong),0 24px 48px -24px rgba(42,15,5,.35);width:1280px;height:800px}
+.frame-lbl{font:700 13px/18px Inter,sans-serif;color:var(--br-800);margin:0 0 10px}
+.frame-lbl span{font-weight:500;color:var(--text-2)}
+.fr{margin-bottom:36px}
+.fr .capn{max-width:1100px;margin-top:12px}
+
+/* ---- Komponen overview (awalan o-, kandidat egafood-admin.css) ---- */
+.o-viz{
+  --series-1:#A4511E; /* diterbitkan */
+  --series-2:#3F7FB8; /* ditukar */
+  --series-3:#B58A12; /* dibatalkan */
+  --grid:var(--cr-200);
+}
+.o-hd{display:flex;align-items:flex-end;gap:12px;margin-bottom:12px}
+.o-hd .t{flex:1;min-width:0}
+.o-fresh{font:400 12px/16px Inter,sans-serif;color:var(--text-2);white-space:nowrap}
+.o-fresh a{color:var(--link);font-weight:600}
+.o-per{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 12px;border-radius:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-strong);font:600 13px/1 Inter,sans-serif;color:var(--text);white-space:nowrap}
+.o-per .i{width:16px;height:16px;color:var(--icon-muted)}
+.o-per small{font:500 12px/1 Inter,sans-serif;color:var(--text-2)}
+.o-alerts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.o-alerts .a-note{align-items:center}
+.o-alerts .a-note .tx{flex:1;min-width:0}
+.o-alerts .a-note a{font-weight:700;color:inherit;text-decoration:underline;white-space:nowrap}
+
+.o-kpi{display:grid;grid-template-columns:1.15fr 1.05fr 1fr .9fr;margin-bottom:12px}
+.o-kpi>section{padding:14px 16px 12px;min-width:0}
+.o-kpi>section+section{box-shadow:inset 1px 0 0 var(--line)}
+.o-kpi h2{margin:0 0 6px;font:600 12px/16px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
+.o-big{display:block;font:600 24px/30px Inter,sans-serif;color:var(--title);letter-spacing:-.01em;white-space:nowrap}
+.o-big.sm{font-size:20px}
+.o-lbl{display:block;font:500 13px/18px Inter,sans-serif;color:var(--text)}
+.o-sub{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2);white-space:nowrap;margin-top:1px}
+.o-rows{margin:8px 0 0;padding:6px 0 0;box-shadow:inset 0 1px 0 var(--line);display:flex;flex-direction:column;gap:2px}
+.o-rows div{display:flex;align-items:baseline;gap:8px;font:400 13px/22px Inter,sans-serif;color:var(--text)}
+.o-rows dt{flex:1;min-width:0;white-space:nowrap}
+.o-rows dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.o-rows dd.mu{font-weight:500;color:var(--text-2)}
+
+.o-row{display:grid;grid-template-columns:1fr 300px;gap:12px;align-items:start}
+.o-chart{padding:14px 16px 12px}
+.o-chart .chd{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+.o-chart .chd .t{flex:1;min-width:0}
+.o-chart .chd h2{margin:0;font:600 15px/20px Inter,sans-serif;color:var(--title)}
+.o-pick{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 8px 0 10px;border-radius:8px;background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--line-strong);font:600 13px/1 Inter,sans-serif;color:var(--text);white-space:nowrap}
+.o-pick .i{width:16px;height:16px;color:var(--icon-muted)}
+.o-leg{display:flex;gap:16px;margin:0 0 6px;padding:0;list-style:none;font:500 12px/16px Inter,sans-serif;color:var(--text-2)}
+.o-leg li{display:flex;align-items:center;gap:6px}
+.o-leg i{width:10px;height:10px;border-radius:2px;flex:none}
+.o-plot{position:relative}
+.o-plot svg{display:block;overflow:visible}
+.o-plot text{font:500 12px Inter,sans-serif;fill:var(--text-2);font-variant-numeric:tabular-nums}
+.o-cft{display:flex;align-items:center;gap:12px;margin-top:6px;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.o-cft a{color:var(--link);font-weight:600;white-space:nowrap}
+.o-tip{position:absolute;z-index:2;min-width:168px;padding:10px 12px;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line),0 12px 24px -10px rgba(42,15,5,.35);pointer-events:none}
+.o-tip b{display:block;font:600 16px/22px Inter,sans-serif;color:var(--title);font-variant-numeric:tabular-nums}
+.o-tip span{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.o-tip .k{display:flex;align-items:center;gap:6px;margin-top:4px}
+.o-tip .k i{width:12px;height:2px;border-radius:1px;background:var(--series-1)}
+.o-cempty{height:226px;display:grid;place-items:center;text-align:center;border-radius:10px;background:var(--surface-soft)}
+.o-cempty p{margin:6px 0 0;max-width:340px}
+
+.o-todo .hd{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}
+.o-todo .hd h2{flex:1;margin:0;font:600 15px/20px Inter,sans-serif;color:var(--title)}
+.o-todo ul{list-style:none;margin:0;padding:0 8px 8px}
+.o-todo li a,.o-todo li .ro{display:flex;align-items:center;gap:10px;min-height:38px;padding:5px 8px;border-radius:8px;font:500 13px/18px Inter,sans-serif;color:var(--text)}
+.o-todo li a:hover{background:var(--a-row-hover)}
+.o-todo li .i{width:16px;height:16px;color:var(--icon-muted);flex:none}
+.o-todo li .tx{flex:1;min-width:0}
+.o-todo li small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.o-todo li small.late{color:var(--err);font-weight:600}
+.o-todo li .num{font:700 14px/20px Inter,sans-serif;color:var(--title);font-variant-numeric:tabular-nums}
+.o-todo li .chev{width:14px;height:14px}
+.o-todo .ft{padding:8px 16px 12px;box-shadow:inset 0 1px 0 var(--line);font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.o-todo .none{display:flex;gap:10px;align-items:flex-start;padding:4px 16px 16px;font:400 13px/18px Inter,sans-serif;color:var(--text-2)}
+
+.o-tbl td .sub{white-space:nowrap}
+.o-tbl td:first-child b{white-space:nowrap}
+.o-tbl td .sub .a-mono{font-size:12px;line-height:16px}
+.o-tbl tbody tr{cursor:pointer}
+.o-tbl td.n,.o-tbl th.n{padding-left:8px;padding-right:12px}
+.o-conn{display:inline-flex;align-items:center;gap:6px;font:500 13px/18px Inter,sans-serif;white-space:nowrap}
+.o-conn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.o-conn.err{color:var(--err);font-weight:600}.o-conn.err::before{background:var(--err)}
+.o-conn.neu::before{background:var(--line-strong)}
+.o-ctbl th,.o-ctbl td{height:36px}
+.o-lock{display:inline-flex;align-items:center;gap:8px;height:var(--a-ctl);padding:0 12px;border-radius:var(--a-r);background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--line);font:600 13px/1 Inter,sans-serif;color:var(--text)}
+.o-lock .i{width:16px;height:16px;color:var(--icon-muted)}
+.nw{white-space:nowrap}
+</style>
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi Admin A-01 · Overview Dashboard</h1>
+  <p><b>Disetujui 23 Nov 2026</b> (termasuk RO-1–RO-7).</p>
+  <p>Halaman pertama setelah login untuk semua role. Angka konsolidasi semua perusahaan atau satu perusahaan lewat pemilih cakupan di top bar, grafik tren per bulan, daftar tugas sesuai role, dan ringkasan per perusahaan. Mengikuti wireframe A-01 (revisi 2.1b, 14 angka PRD 11.1 dan 6 grafik), PRD 12.5, G-28 (data scope per admin), K-9, matriks akses, serta tiga keputusan Product Owner tanggal 23 Nov 2026: member aktif = ada DO dalam 30 hari, liabilitas ditampilkan dalam poin saja, dan isi sama untuk semua role kecuali "Perlu tindakan". Detail: <a href="../docs/16-phase-2-2-hifi-admin-overview.md">dokumen 16</a>.</p>
+  <p>Data contoh menyambung dengan A-02 sampai A-05: pukul 10.42, CV EGAFOOD gagal sinkron sejak 09.12 (berhasil terakhir 08.57) dan PT CONTOH BARU baru ditemukan. Angka per perusahaan dari wireframe; poin tertunda PT EGA NUSANTARA BERSATU disamakan dengan A-02.9 (1.284.500).</p>
+  <div class="chg"><span>10 frame</span><span>Satu layar untuk konsolidasi dan per perusahaan</span><span>Tugas sesuai role</span><span>Grafik dengan tabel</span><span>Palet grafik tervalidasi</span><span>Tanpa nama perusahaan di kode</span></div>
+</header>
+
+<h2 class="grp-h">A · Konsolidasi</h2>
+<div class="sec-pad" id="gA"></div>
+<h2 class="grp-h">B · Grafik</h2>
+<div class="sec-pad" id="gB"></div>
+<h2 class="grp-h">C · Cakupan dan role</h2>
+<div class="sec-pad" id="gC"></div>
+
+<script>
+(function(){
+var ic=function(id,cls){return '<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"/></svg>'};
+var mono=function(t){return '<span class="a-mono">'+t+'</span>'};
+var fmt=function(n){return n.toLocaleString('id-ID')};
+
+/* ---------- SHELL ---------- */
+var NAV=[
+  {g:'Overview',i:'i-grid'},
+  {g:'Member',i:'i-user',it:[['Daftar member'],['Verifikasi member',4]]},
+  {g:'Customer mapping',i:'i-link',it:[['Verifikasi mapping',7],['Konflik & duplikat',2]]},
+  {g:'Transaksi',i:'i-receipt',it:[['Perlu ditinjau',5]]},
+  {g:'Poin',i:'i-wallet',it:[]},
+  {g:'Reward',i:'i-gift',it:[['Redemption',12]]},
+  {g:'Campaign & banner',i:'i-megaphone'},
+  {g:'Laporan',i:'i-chart'},
+  {g:'Integrasi Accurate',i:'i-server',it:[['Log & error sinkron',3]]},
+  {g:'Sistem',i:'i-shield',it:[['Approval',3]]}
+];
+function side(badges){
+  var h='<aside class="a-side"><div class="a-brand"><img src="assets/egafood-logo.webp" alt="Egafood"><span><b>Membership</b><small>Web admin</small></span></div><nav class="a-nav" aria-label="Menu utama">';
+  NAV.forEach(function(n){
+    if(!n.it){h+='<a href="#" class="g"'+(n.g==='Overview'?' aria-current="page"':'')+'>'+ic(n.i)+'<span class="lbl">'+n.g+'</span></a>';return;}
+    var sum=badges===false?0:n.it.reduce(function(a,x){return a+(x[1]||0)},0);
+    if(badges&&badges[n.g]!=null)sum=badges[n.g];
+    h+='<button class="g" aria-expanded="false">'+ic(n.i)+'<span class="lbl">'+n.g+'</span>'+(sum?'<span class="a-cnt mute">'+sum+'</span>':'')+ic('i-chev-d','chev')+'</button>';
+  });
+  return h+'</nav><div class="a-side-ft"><button class="g" style="display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:8px;font:600 13px/1 Inter;color:var(--a-side-muted)">'+ic('i-chev-l','md')+'<span class="lbl">Ciutkan menu</span></button></div></aside>';
+}
+var U_SA=['AP','Andi Pratama','Super Admin'];
+function top(o){
+  var u=o.user||U_SA;
+  var scope=o.lock?'<span class="o-lock" title="Data scope akun Anda">'+ic('i-lock')+o.lock+'</span>':
+    '<button class="a-scope" aria-haspopup="menu">'+ic('i-building','sm')+(o.scope||'Semua perusahaan')+ic('i-chev-d','sm')+'</button>';
+  return '<header class="a-top"><button class="a-btn gho ico" aria-label="Buka atau ciutkan menu">'+ic('i-menu','md')+'</button><div class="a-crumb"><b>Overview</b></div><span class="a-sp"></span>'+scope+
+    '<div class="a-user"><span class="av">'+u[0]+'</span><span><b>'+u[1]+'</b><small>'+u[2]+'</small></span>'+ic('i-chev-d','sm')+'</div></header>';
+}
+function frame(o){
+  return '<div class="a-app">'+side(o.badges)+'<div class="a-main">'+top(o)+o.main+(o.menu||'')+'</div></div>';
+}
+function put(g,code,title,sub,o,cap){
+  var d=document.createElement('div');d.className='fr';
+  d.innerHTML='<p class="frame-lbl">'+code+' · '+title+' <span>· '+sub+'</span></p><div class="frame">'+frame(o)+'</div><p class="capn">'+cap+'</p>';
+  document.getElementById(g).appendChild(d);
+  if(o.scroll)d.querySelector('.a-content').scrollTop=o.scroll;
+}
+
+/* ---------- DATA ---------- */
+var MONTHS=['Jun','Jul','Agu','Sep','Okt','Nov'];
+var MONTHS_L=['Juni','Juli','Agustus','September','Oktober','November'];
+var DIST=[ /* juta poin, per bulan */
+  {n:'Diterbitkan',c:'var(--series-1)',v:[71.2,78.5,84.9,90.3,98.6,79.4]},
+  {n:'Ditukar',c:'var(--series-2)',v:[18.4,24.1,29.7,33.2,38.5,35.6]},
+  {n:'Dibatalkan',c:'var(--series-3)',v:[1.9,2.3,1.6,2.8,2.1,1.7]}
+];
+var DOM=[{n:'DO',c:'var(--series-1)',v:[2410,2655,2890,3012,3318,2587]}];
+
+var KPI_ALL={
+  member:['1.402','Distributor 48 · Agen 611 · Pelanggan 743'],
+  rows1:[['Member aktif','1.036'],['Menunggu verifikasi','4']],
+  trx:['3.266','DO dari member terhubung'],
+  rows2:[['Nilai dihitung','Rp1.025.803.000'],['DO belum diklaim','142']],
+  pts:['102.580.300','diterbitkan'],
+  rows3:[['Ditukar','41.950.000'],['Beredar saat ini','412.880.000']],
+  red:['187','pengajuan'],
+  rows4:[['Database aktif','5 dari 6'],['Bermasalah','1']]
+};
+
+/* ---------- KOMPONEN ---------- */
+function kpi(k,o){
+  o=o||{};
+  var rows=function(r){return '<dl class="o-rows">'+r.map(function(x){return '<div><dt>'+x[0]+'</dt><dd'+(x[2]?' class="mu"':'')+'>'+x[1]+'</dd></div>'}).join('')+'</dl>'};
+  return '<div class="a-card o-kpi">'+
+    '<section aria-label="Member"><h2>Member</h2><span class="o-lbl">Total member</span><span class="o-big">'+k.member[0]+'</span><span class="o-sub">'+k.member[1]+'</span>'+rows(k.rows1)+'</section>'+
+    '<section aria-label="Transaksi"><h2>Transaksi'+(o.per?'':' · 30 hari')+'</h2><span class="o-lbl">Delivery Order</span><span class="o-big">'+k.trx[0]+'</span><span class="o-sub">'+k.trx[1]+'</span>'+rows(k.rows2)+'</section>'+
+    '<section aria-label="Poin"><h2>Poin'+(o.per?'':' · 30 hari')+'</h2><span class="o-lbl">Poin diterbitkan</span><span class="o-big">'+k.pts[0]+'</span><span class="o-sub">'+k.pts[1]+'</span>'+rows(k.rows3)+'</section>'+
+    '<section aria-label="'+(k.lastH||'Redemption')+'"><h2>'+(k.lastH||'Redemption · 30 hari')+'</h2><span class="o-lbl">'+(k.redL||'Redemption')+'</span><span class="o-big'+(k.redSm?' sm':'')+'">'+k.red[0]+'</span><span class="o-sub">'+k.red[1]+'</span>'+rows(k.rows4)+'</section>'+
+  '</div>';
+}
+function bars(series,o){
+  /* kolom berkelompok, satu sumbu, data-end membulat 4px */
+  var W=o.w||620,H=o.h||200,L=48,T=8,B=40,R=8,pw=W-L-R,ph=H-T-B,max=o.max,ticks=o.ticks;
+  var n=MONTHS.length,gw=pw/n,k=series.length,bw=k===1?24:18,tot=k*bw+(k-1)*2;
+  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="'+o.label+'">';
+  if(o.hi!=null)s+='<rect x="'+(L+o.hi*gw+4)+'" y="'+T+'" width="'+(gw-8)+'" height="'+ph+'" rx="6" fill="var(--cr-100)"/>';
+  ticks.forEach(function(t){var y=T+ph-t/max*ph;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--grid)" stroke-width="1"/><text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end">'+o.tf(t)+'</text>';});
+  for(var i=0;i<n;i++){
+    var x0=L+i*gw+(gw-tot)/2;
+    series.forEach(function(se,j){
+      var v=se.v[i],bh=Math.max(1,v/max*ph),x=x0+j*(bw+2),y=T+ph-bh,r=Math.min(4,bh);
+      var op=(o.hi!=null&&o.hi!==i)?' opacity=".55"':'';
+      s+='<path d="M'+x+','+(T+ph)+'V'+(y+r)+'Q'+x+','+y+' '+(x+r)+','+y+'H'+(x+bw-r)+'Q'+(x+bw)+','+y+' '+(x+bw)+','+(y+r)+'V'+(T+ph)+'Z" fill="'+se.c+'"'+op+'><title>'+se.n+' '+MONTHS_L[i]+': '+o.vf(v)+'</title></path>';
+    });
+    s+='<text x="'+(L+i*gw+gw/2)+'" y="'+(T+ph+18)+'" text-anchor="middle">'+MONTHS[i]+'</text>';
+    if(i===n-1)s+='<text x="'+(L+i*gw+gw/2)+'" y="'+(T+ph+34)+'" text-anchor="middle">s.d. 23</text>';
+  }
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" stroke="var(--line-strong)" stroke-width="1"/>';
+  if(o.lab){var se0=series[0],v=se0.v[n-1],x=L+(n-1)*gw+(gw-tot)/2,y=T+ph-v/max*ph;s+='<text x="'+(x+bw/2)+'" y="'+(y-6)+'" text-anchor="middle" style="fill:var(--text);font-weight:600">'+o.lab+'</text>';}
+  return s+'</svg>';
+}
+var tfJt=function(t){return t===0?'0':t+' jt'};
+var tfDo=function(t){return t===0?'0':fmt(t)};
+var CHARTS={
+  dist:{t:'Distribusi poin',s:'Per bulan, 6 bulan terakhir · juta poin',leg:DIST,svg:function(o){var k=o.k||1,ser=k===1?DIST:DIST.map(function(x){return {n:x.n,c:x.c,v:x.v.map(function(v){return Math.round(v*k*10)/10})}});return bars(ser,{label:'Poin diterbitkan, ditukar, dan dibatalkan per bulan, Juni sampai November 2026',max:o.max||100,ticks:o.ticks||[0,25,50,75,100],tf:tfJt,vf:function(v){return fmt(v)+' juta poin'},hi:o.hi})}},
+  do:{t:'Transaksi bulanan',s:'Jumlah DO dari member terhubung, 6 bulan terakhir',leg:null,svg:function(o){return bars(DOM,{label:'Jumlah DO per bulan, Juni sampai November 2026',max:5000,ticks:[0,1000,2000,3000,4000,5000],tf:tfDo,vf:function(v){return fmt(v)+' DO'},hi:o.hi})}}
+};
+function chart(key,o){
+  o=o||{};var c=CHARTS[key];
+  var leg=c.leg?'<ul class="o-leg" aria-label="Keterangan">'+c.leg.map(function(s){return '<li><i style="background:'+s.c+'"></i>'+s.n+'</li>'}).join('')+'</ul>':'';
+  var body=o.empty?'<div class="o-cempty"><div>'+ic('i-chart','lg')+'<p class="a-sm">Belum ada data bulanan. Grafik muncul setelah ada poin yang diterbitkan.</p></div></div>':
+    o.table?o.table:(leg+'<div class="o-plot">'+c.svg(o)+(o.tip||'')+'</div>');
+  return '<section class="a-card o-chart o-viz" aria-labelledby="ch-'+key+'"><div class="chd"><div class="t"><h2 id="ch-'+key+'">'+c.t+'</h2><span class="a-xs">'+(o.table?c.s.replace(' · juta poin',' · poin'):c.s)+'</span></div>'+
+    '<button class="o-pick" aria-haspopup="menu">'+ic('i-chart')+'Ganti grafik'+ic('i-chev-d')+'</button></div>'+body+
+    '<div class="o-cft">'+(o.empty?'':o.table?'<a href="#">Lihat sebagai grafik</a>':'<a href="#">Lihat sebagai tabel</a>')+'<span class="a-sp"></span><span>'+(o.cnote||'Nov dihitung sampai 23 Nov 2026')+'</span></div></section>';
+}
+var TODO_SA=[
+  ['i-idcard','Verifikasi member','',4],
+  ['i-link','Verifikasi mapping','terlama 1 hari 6 jam · lewat target','7','late'],
+  ['i-alert','Konflik mapping','',2],
+  ['i-redeem','Redemption diajukan','',12],
+  ['i-shield','Approval menunggu','2 adjustment, 1 lainnya',3],
+  ['i-receipt','DO perlu ditinjau','',5],
+  ['i-server','Error sinkron 24 jam','CV EGAFOOD',3]
+];
+function todo(items,o){
+  o=o||{};
+  var h='<section class="a-card o-todo" aria-labelledby="todo-h"><div class="hd"><h2 id="todo-h">'+(o.title||'Perlu tindakan')+'</h2>'+(o.badge?'<span class="a-xs">'+o.badge+'</span>':'')+'</div>';
+  if(!items.length)return h+'<div class="none">'+ic('i-check-circle')+'<span>'+(o.none||'Tidak ada tugas yang menunggu.')+'</span></div></section>';
+  h+='<ul>'+items.map(function(x){
+    var inner=ic(x[0])+'<span class="tx">'+x[1]+(x[2]?'<small'+(x[4]==='late'?' class="late"':'')+'>'+x[2]+'</small>':'')+'</span><span class="num">'+x[3]+'</span>';
+    return '<li>'+(o.ro?'<span class="ro">'+inner+'</span>':'<a href="#">'+inner+ic('i-chev-r','chev')+'</a>')+'</li>';
+  }).join('')+'</ul>';
+  return h+(o.ft?'<div class="ft">'+o.ft+'</div>':'')+'</section>';
+}
+function alerts(list){
+  if(!list||!list.length)return '';
+  return '<div class="o-alerts">'+list.map(function(a){return '<div class="a-note '+a[0]+'" role="'+(a[0]==='err'?'alert':'status')+'">'+ic(a[1])+'<span class="tx">'+a[2]+'</span>'+(a[3]?'<a href="#">'+a[3]+'</a>':'')+'</div>'}).join('')+'</div>';
+}
+var AL=[
+  ['err','i-wifi-off','<b>Sinkron CV EGAFOOD gagal sejak 09.12.</b> Angka CV EGAFOOD di halaman ini memakai data sampai 08.57.','Lihat error'],
+  ['info','i-server','<b>1 database baru ditemukan di Accurate:</b> PT CONTOH BARU. Belum diproses sampai diaktifkan.','Buka Database']
+];
+var COMP=[
+  ['PT EGA MULTI CIPTA','1203345','',['','Terhubung'],'10.40','412','1.108','38.240.000','31.002.400'],
+  ['PT TEPUNG JAGUNG NOMOR SATU','1203346','',['','Terhubung'],'10.38','301','744','22.915.000','19.880.100'],
+  ['PT EGA NUSANTARA BERSATU','1203351','',['','Terhubung'],'10.41','265','690','20.006.500','1.284.500'],
+  ['CV EGAFOOD','1203360','err',['err','Sinkron gagal'],'08.57','219','521','15.300.800','22.612.700'],
+  ['CV EGA MULTI GLOBAL 2','1203377','',['','Terhubung'],'10.39','87','203','6.118.000','5.500.000'],
+  ['PT CONTOH BARU','1203402','off',['neu','Belum aktif'],'—','—','—','—','—']
+];
+function compTable(){
+  return '<section class="a-card" aria-labelledby="comp-h"><div style="display:flex;align-items:center;gap:12px;padding:14px 16px 10px"><h2 id="comp-h" style="margin:0;flex:1;font:600 15px/20px Inter,sans-serif;color:var(--title)">Per perusahaan</h2><span class="a-xs">Pilih baris untuk melihat Overview satu perusahaan</span></div>'+
+    '<div class="a-tbl-wrap"><table class="a-tbl o-tbl"><thead><tr><th>Perusahaan</th><th>Koneksi</th><th>Data sampai</th><th class="n">Member terhubung</th><th class="n">DO 30 hari</th><th class="n">Poin terbit 30 hari</th><th class="n">Poin tertunda</th></tr></thead><tbody>'+
+    COMP.map(function(r){return '<tr'+(r[2]==='off'?' style="color:var(--text-2)"':'')+'><td><b>'+r[0]+'</b><span class="sub">'+mono(r[1])+'</span></td><td><span class="o-conn '+r[3][0]+'">'+r[3][1]+'</span></td><td><span class="nw"'+(r[2]==='err'?' style="color:var(--err);font-weight:600"':'')+'>'+(r[4]==='—'?'—':'23 Nov '+r[4])+'</span></td><td class="n">'+r[5]+'</td><td class="n">'+r[6]+'</td><td class="n">'+r[7]+'</td><td class="n">'+r[8]+'</td></tr>'}).join('')+
+    '</tbody></table></div><div class="a-tbl-ft"><span>6 perusahaan dari akun Accurate. Satu member bisa terhubung ke lebih dari satu perusahaan, jadi jumlah kolom member bisa melebihi total member.</span></div></section>';
+}
+function page(o){
+  o=o||{};
+  return '<main class="a-content">'+
+    '<div class="o-hd"><div class="t"><h1 class="a-h1">Overview</h1><p class="a-sm" style="margin:4px 0 0">'+(o.sub||'Semua perusahaan · poin dan transaksi dihitung dari Delivery Order Accurate')+'</p></div>'+
+    '<span class="o-fresh">Data sampai 23 Nov 2026 10.42 · <a href="#">Muat ulang</a></span>'+
+    '<button class="o-per" aria-haspopup="menu">'+ic('i-calendar')+(o.per||'30 hari terakhir')+' <small>'+(o.perSub||'24 Okt – 23 Nov')+'</small>'+ic('i-chev-d')+'</button></div>'+
+    alerts(o.al===undefined?AL:o.al)+
+    kpi(o.kpi||KPI_ALL,o)+
+    '<div class="o-row">'+(o.chart||chart('dist'))+(o.todo||todo(TODO_SA))+'</div>'+
+    (o.noComp?'':'<div style="margin-top:12px">'+compTable()+'</div>')+
+  '</main>';
+}
+
+/* ---------- A ---------- */
+put('gA','A-01.1','Konsolidasi','Super Admin, semua perusahaan, 30 hari',{main:page()},
+  'Urutan membaca: kondisi yang butuh tindakan (pesan di atas, hanya muncul bila ada), angka utama, tren, lalu tugas. 14 angka PRD 11.1 dikelompokkan ke empat blok (Member, Transaksi, Poin, Redemption dan database), masing-masing satu angka besar dan dua angka pendukung, bukan 14 kartu sejajar. Periode di kepala blok, sehingga jelas mana angka 30 hari dan mana angka saat ini (total member, poin beredar). "Member aktif" = member terhubung yang punya minimal satu DO dalam 30 hari (keputusan 23 Nov). "Beredar saat ini" adalah saldo poin yang siap ditukar hari ini, bukan jumlah periode (K-9). Liabilitas hanya dalam poin sampai nilai Rupiah per poin diputuskan (OBD-02).');
+
+put('gA','A-01.2','Ringkasan per perusahaan','halaman digulir ke bawah',{main:page(),scroll:999},
+  'Tabel dari wireframe, kolom "Integrasi" diganti "Koneksi" dan "Sinkron terakhir" diganti "Data sampai": yang penting untuk membaca angka adalah sampai kapan datanya, bukan kapan sinkron terakhir dicoba. CV EGAFOOD menampilkan 08.57 dengan warna dan teks "Sinkron gagal". PT CONTOH BARU tampil redup tanpa angka. Klik baris mengganti cakupan (A-01.7). Urutan baris dari daftar database, bukan dari kode.');
+
+/* ---------- B ---------- */
+var PICK='<div class="a-menu" role="menu" aria-label="Pilih grafik" style="position:absolute;right:372px;top:502px;width:300px;z-index:5">'+
+  '<button class="mi" role="menuitemradio" aria-checked="false">'+ic('i-user')+'<span class="tx">Pertumbuhan member<small>Member baru per bulan, per kategori</small></span></button>'+
+  '<button class="mi" role="menuitemradio" aria-checked="false">'+ic('i-receipt')+'<span class="tx">Transaksi bulanan<small>Jumlah DO dari member terhubung</small></span></button>'+
+  '<button class="mi" role="menuitemradio" aria-checked="false">'+ic('i-wallet')+'<span class="tx">Penjualan dihitung<small>Nilai pembelian produk program</small></span></button>'+
+  '<button class="mi" role="menuitemradio" aria-checked="true">'+ic('i-check','ck')+'<span class="tx">Distribusi poin<small>Diterbitkan, ditukar, dibatalkan</small></span></button>'+
+  '<button class="mi" role="menuitemradio" aria-checked="false">'+ic('i-redeem')+'<span class="tx">Tren redemption<small>Pengajuan per bulan, per status</small></span></button>'+
+  '<button class="mi" role="menuitemradio" aria-checked="false">'+ic('i-building')+'<span class="tx">Performa perusahaan<small>Poin terbit 30 hari per perusahaan</small></span></button></div>';
+put('gB','A-01.3','Pilih grafik','enam grafik PRD 11.1 dalam satu panel',{main:page(),menu:PICK},
+  'Enam grafik lewat satu pemilih (wireframe), masing-masing dengan keterangan isinya. Semua grafik satu sumbu dan per bulan, 6 bulan terakhir; bulan berjalan diberi catatan "s.d. 23" agar batang yang lebih pendek tidak dibaca sebagai penurunan. Pilihan terakhir diingat per admin. Distribusi poin memakai tiga warna seri yang divalidasi (dokumen 16 §4): cokelat bata, biru, dan kuning tua. Ketiganya lolos uji buta warna dan kontras 3:1, dan berbeda dari warna status.');
+
+var TIP='<div class="o-tip" style="right:212px;top:0"><b>3.318 DO</b><span>Oktober 2026 · naik 10% dari September</span></div>';
+put('gB','A-01.4','Arahkan ke grafik','Transaksi bulanan, Oktober disorot',{main:page({chart:chart('do',{hi:4,tip:TIP})})},
+  'Satu seri tidak butuh kotak keterangan; judul sudah menyebut isinya. Batang yang diarahkan tetap penuh dan yang lain meredup, dengan latar kolom sebagai area sentuh yang lebih besar dari batang. Tooltip mendahulukan angka, lalu bulan dan pembanding. Isi yang sama muncul saat batang mendapat fokus keyboard. Tooltip hanya tambahan: semua angka juga ada di tampilan tabel.');
+
+var DTBL='<div class="a-tbl-wrap" style="margin-top:2px"><table class="a-tbl a-tbl compact o-ctbl"><thead><tr><th>Bulan</th><th class="n">Diterbitkan</th><th class="n">Ditukar</th><th class="n">Dibatalkan</th></tr></thead><tbody>'+
+  MONTHS_L.map(function(m,i){return '<tr><td>'+m+' 2026'+(i===5?' <span class="a-xs">(s.d. 23)</span>':'')+'</td>'+DIST.map(function(s){return '<td class="n">'+fmt(Math.round(s.v[i]*1e6))+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+put('gB','A-01.5','Grafik sebagai tabel','alternatif untuk pembaca layar dan cetak',{main:page({chart:chart('dist',{table:DTBL,cnote:'Angka penuh dalam poin'})})},
+  'Setiap grafik punya tampilan tabel dengan angka penuh, sehingga tidak ada nilai yang hanya bisa dibaca lewat warna atau hover. Pilihan grafik/tabel diingat per admin. Ekspor data ada di menu Laporan, bukan di sini.');
+
+var PER='<div class="a-menu" role="menu" aria-label="Periode" style="position:absolute;right:52px;top:152px;width:260px;z-index:5">'+
+  '<button class="mi" role="menuitemradio" aria-checked="false"><span style="width:16px"></span><span class="tx">7 hari terakhir</span></button>'+
+  '<button class="mi" role="menuitemradio" aria-checked="true">'+ic('i-check','ck')+'<span class="tx">30 hari terakhir</span></button>'+
+  '<button class="mi" role="menuitemradio" aria-checked="false"><span style="width:16px"></span><span class="tx">Bulan ini<small>1 – 23 Nov 2026</small></span></button>'+
+  '<button class="mi" role="menuitemradio" aria-checked="false"><span style="width:16px"></span><span class="tx">Bulan lalu<small>Oktober 2026</small></span></button>'+
+  '<button class="mi" role="menuitemradio" aria-checked="false"><span style="width:16px"></span><span class="tx">90 hari terakhir</span></button>'+
+  '<hr><button class="mi" role="menuitem">'+ic('i-calendar')+'<span class="tx">Rentang tanggal…</span></button></div>';
+put('gB','A-01.6','Pilih periode','preset dulu, rentang kustom di bawah',{main:page(),menu:PER},
+  'Periode memengaruhi angka yang berlabel periode (Transaksi, Poin, Redemption). Angka saat ini (total member, poin beredar, status database) tidak berubah, dan kepala bloknya tidak menyebut periode. Grafik tetap 6 bulan karena tren butuh rentang lebih panjang; bulan dari periode terpilih yang disorot. Bawaan 30 hari dari wireframe.');
+
+/* ---------- C ---------- */
+var KPI_ONE={
+  member:['412','Distributor 14 · Agen 181 · Pelanggan 217'],
+  rows1:[['Member aktif','341'],['Menunggu verifikasi','2']],
+  trx:['1.108','DO dari member terhubung'],
+  rows2:[['Nilai dihitung','Rp382.400.000'],['DO belum diklaim','37']],
+  pts:['38.240.000','diterbitkan'],
+  rows3:[['Ditukar, asal poin','15.620.000'],['Beredar, asal poin','151.300.000']],
+  lastH:'Database',redL:'Data sampai',red:['23 Nov 10.40','sinkron berikutnya 10.55'],redSm:1,
+  rows4:[['Poin tertunda','31.002.400'],['Jadwal sinkron','15 menit',1]]
+};
+var TODO_ONE=[
+  ['i-idcard','Verifikasi member','lintas perusahaan',4],
+  ['i-link','Verifikasi mapping','PT EGA MULTI CIPTA','2'],
+  ['i-redeem','Redemption diajukan','lintas perusahaan',12],
+  ['i-shield','Approval menunggu','',1],
+  ['i-receipt','DO perlu ditinjau','',2]
+];
+put('gC','A-01.7','Satu perusahaan','Super Admin memilih PT EGA MULTI CIPTA',{scope:'PT EGA MULTI CIPTA',badges:{'Member':4,'Customer mapping':2,'Transaksi':2,'Reward':12,'Integrasi Accurate':0,'Sistem':1},main:page({sub:'PT EGA MULTI CIPTA · Database ID 1203345',al:[],kpi:KPI_ONE,todo:todo(TODO_ONE),noComp:true,chart:chart('dist',{k:0.373,max:40,ticks:[0,10,20,30,40],cnote:'Hanya poin dari DO PT EGA MULTI CIPTA'})})},
+  'Layar yang sama dengan konsolidasi (PRD 12.5); semua angka mengikuti cakupan. Poin satu member bisa berasal dari beberapa perusahaan, jadi "Ditukar" dan "Beredar" per perusahaan dihitung menurut asal poin (lot poin, TD-09). Jumlah redemption tidak bisa dibagi per perusahaan karena satu penukaran bisa memakai poin dari beberapa perusahaan, jadi tidak ditampilkan di cakupan ini; antrean redemption di "Perlu tindakan" ditandai "lintas perusahaan". Blok keempat menjadi status database. Tabel per perusahaan disembunyikan karena hanya satu baris. Badge sidebar ikut cakupan; tugas yang tidak terikat ke perusahaan (verifikasi member, redemption) tetap dihitung penuh dan ditandai "lintas perusahaan".');
+
+var KPI_FIN={
+  member:['265','Distributor 9 · Agen 118 · Pelanggan 138'],
+  rows1:[['Member aktif','214'],['Menunggu verifikasi','1']],
+  trx:['690','DO dari member terhubung'],
+  rows2:[['Nilai dihitung','Rp200.065.000'],['DO belum diklaim','18']],
+  pts:['20.006.500','diterbitkan'],
+  rows3:[['Ditukar, asal poin','8.115.000'],['Beredar, asal poin','79.402.300']],
+  lastH:'Database',redL:'Data sampai',red:['23 Nov 10.41','sinkron berikutnya 10.56'],redSm:1,
+  rows4:[['Poin tertunda','1.284.500'],['Jadwal sinkron','15 menit',1]]
+};
+var TODO_FIN=[
+  ['i-receipt','DO perlu ditinjau','',1],
+  ['i-shield','Approval adjustment','diajukan oleh admin lain',1]
+];
+put('gC','A-01.8','Admin dengan data scope','Finance, hanya PT EGA NUSANTARA BERSATU',{user:['BY','Bayu','Finance'],lock:'PT EGA NUSANTARA BERSATU',badges:{'Member':0,'Customer mapping':0,'Transaksi':1,'Reward':0,'Integrasi Accurate':0,'Sistem':1},
+  main:page({sub:'PT EGA NUSANTARA BERSATU · Database ID 1203351',al:[],kpi:KPI_FIN,todo:todo(TODO_FIN,{ft:'Hanya tugas yang boleh dikerjakan Finance di perusahaan Anda.'}),noComp:true,chart:chart('dist',{k:0.195,max:20,ticks:[0,5,10,15,20],cnote:'Hanya poin dari DO PT EGA NUSANTARA BERSATU'})})},
+  'Admin yang dibatasi ke satu perusahaan (G-28) melihat cakupan terkunci di top bar, tanpa daftar perusahaan lain. Angka dan grafik sama dengan A-01.7. "Perlu tindakan" hanya berisi tugas yang boleh dikerjakan role ini menurut matriks akses (keputusan 23 Nov): Finance meninjau DO dan menyetujui adjustment, tetapi tidak memverifikasi mapping atau redemption. Approval yang ia ajukan sendiri tidak muncul (maker ≠ checker). Badge sidebar ikut cakupan.');
+
+var TODO_MGT=[
+  ['i-idcard','Verifikasi member','',4],
+  ['i-link','Verifikasi mapping','terlama 1 hari 6 jam · lewat target','7','late'],
+  ['i-redeem','Redemption diajukan','',12],
+  ['i-receipt','DO perlu ditinjau','',5],
+  ['i-server','Error sinkron 24 jam','CV EGAFOOD',3]
+];
+put('gC','A-01.9','Manajemen','hanya lihat, antrean tim',{user:['SW','Suryo Wibowo','Manajemen'],badges:false,
+  main:page({todo:todo(TODO_MGT,{title:'Antrean tim',badge:'hanya lihat',ro:1,ft:'Dikerjakan oleh tim Membership, Finance, dan Reward.'})})},
+  'Manajemen tidak punya tugas di sistem (matriks akses: hanya lihat), jadi panel kanan menjadi "Antrean tim" tanpa tautan aksi. Isinya membantu melihat beban dan keterlambatan, misalnya mapping yang lewat target. Angka, grafik, dan pesan kondisi sama dengan Super Admin. Sidebar tanpa badge tugas.');
+
+var KPI_NEW={
+  member:['0','belum ada member terdaftar'],
+  rows1:[['Member aktif','0'],['Menunggu verifikasi','0']],
+  trx:['0','DO dari member terhubung'],
+  rows2:[['Nilai dihitung','Rp0'],['DO belum diklaim','1.204']],
+  pts:['0','diterbitkan'],
+  rows3:[['Ditukar','0'],['Beredar saat ini','0']],
+  red:['0','pengajuan'],
+  rows4:[['Database aktif','5 dari 6'],['Bermasalah','0']]
+};
+put('gC','A-01.10','Awal program','database aktif, belum ada member',{badges:false,main:page({al:[['info','i-info','<b>1.204 DO menunggu member.</b> Poin dari DO ini masuk ke member setelah customer-nya mendaftar dan terhubung, selama masih dalam masa klaim.','Lihat DO belum diklaim']],kpi:KPI_NEW,chart:chart('dist',{empty:1,cnote:' '}),todo:todo([],{none:'Tidak ada tugas yang menunggu. Tugas muncul saat member mulai mendaftar.'}),noComp:true})},
+  'Hari pertama setelah database diaktifkan: DO sudah masuk, tetapi belum ada member, jadi semua poin masih "belum diklaim". Pesan menjelaskan kenapa angka poin 0 meski ada DO, agar tidak dikira error. Grafik kosong menyebut kapan akan terisi. Masa klaim mengikuti OBD-06. Jika akun Accurate belum terhubung, admin diarahkan ke A-02.10.');
+})();
+</script>
+</body>
+</html>

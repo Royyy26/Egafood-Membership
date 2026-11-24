@@ -1,0 +1,375 @@
+# Skenario mesin poin (dokumen 20 §6). Diperiksa model_acuan.py; dipakai lagi sebagai golden test di tahap I-3.
+# Nama member dan nomor DO hanya label uji. Persentase 10 berasal dari PRD 9.2 (Contoh 1) dan hanya ada di data uji.
+# state = state accrual hasil validasi (dokumen 20 §3.6); ADJUSTED = siap ditukar lalu dikoreksi (Phase 1 A §2.5).
+# balances = [pending, available, debt]. ledger = [member, entry_type, bucket, poin] untuk evaluasi itu saja.
+
+scenarios:
+  - id: SC-01
+    title: Contoh 1 Phase 1 (B7.2) - earning, aktivasi, penukaran
+    steps:
+      - op: amount
+        percent: 10
+        do: { lines: [ { item: MZ100, qty: 1000, unit_price: 10000, eligible: true } ] }
+        expect: { eligible: "10000000.00", target: 1000000 }
+      - op: evaluate
+        accrual: DO-125
+        owner: M1
+        target: 1000000
+        state: PENDING
+        expect:
+          ledger: [ [M1, EARNING, PENDING, 1000000] ]
+          balances: { M1: [1000000, 0, 0] }
+      - op: evaluate
+        accrual: DO-125
+        owner: M1
+        target: 1000000
+        state: AVAILABLE
+        expect:
+          ledger: [ [M1, ACTIVATION, PENDING, -1000000], [M1, ACTIVATION, AVAILABLE, 1000000] ]
+          balances: { M1: [0, 1000000, 0] }
+      - op: redeem
+        member: M1
+        points: 850000
+        expect: { balances: { M1: [0, 150000, 0] } }
+
+  - id: SC-02
+    title: Contoh 2 Phase 1 (B7.3) - DO campuran, diskon baris dan diskon faktur
+    steps:
+      - op: amount
+        percent: 10
+        do:
+          header_discount: 300000
+          lines:
+            - { item: MZ100, qty: 500, unit_price: 10000, disc_percent: 5, eligible: true }
+            - { item: PRODUK_X, qty: 100, unit_price: 20000, eligible: false }
+        expect: { eligible: "4538888.89", target: 453888 }
+
+  - id: SC-03
+    title: Contoh 3 Phase 1 (B7.4) - retur parsial dinilai dengan neto asli DO
+    steps:
+      - op: amount
+        percent: 10
+        do:
+          header_discount: 300000
+          lines:
+            - { item: MZ100, qty: 500, unit_price: 10000, disc_percent: 5, eligible: true }
+            - { item: PRODUK_X, qty: 100, unit_price: 20000, eligible: false }
+        returns: [ { item: MZ100, qty: 50 } ]
+        expect: { eligible_before_returns: "4538888.89", returned: "453888.89", eligible: "4085000.00", target: 408500 }
+      - op: evaluate
+        accrual: DO-231
+        owner: M2
+        target: 453888
+        state: PENDING
+        expect: { ledger: [ [M2, EARNING, PENDING, 453888] ] }
+      - op: evaluate
+        accrual: DO-231
+        owner: M2
+        target: 408500
+        state: PENDING
+        expect:
+          ledger: [ [M2, ADJUSTMENT, PENDING, -45388] ]
+          balances: { M2: [408500, 0, 0] }
+
+  - id: SC-04
+    title: Contoh 4 Phase 1 (B7.5) - revisi setelah poin dipakai, utang poin, pelunasan
+    steps:
+      - { op: evaluate, accrual: DO-125, owner: M1, target: 1000000, state: PENDING }
+      - { op: evaluate, accrual: DO-125, owner: M1, target: 1000000, state: AVAILABLE }
+      - { op: redeem, member: M1, points: 850000 }
+      - op: evaluate
+        accrual: DO-125
+        owner: M1
+        target: 800000
+        state: ADJUSTED
+        expect:
+          ledger: [ [M1, ADJUSTMENT, AVAILABLE, -150000], [M1, DEBT_RECORDED, DEBT, 50000] ]
+          balances: { M1: [0, 0, 50000] }
+      - { op: evaluate, accrual: DO-130, owner: M1, target: 70000, state: PENDING }
+      - op: evaluate
+        accrual: DO-130
+        owner: M1
+        target: 70000
+        state: AVAILABLE
+        expect:
+          ledger:
+            - [M1, ACTIVATION, PENDING, -70000]
+            - [M1, ACTIVATION, AVAILABLE, 70000]
+            - [M1, DEBT_OFFSET, AVAILABLE, -50000]
+            - [M1, DEBT_OFFSET, DEBT, -50000]
+          balances: { M1: [0, 20000, 0] }
+
+  - id: SC-05
+    title: Revisi naik kembali setelah utang lunas - selisih masuk ke poin siap ditukar
+    steps:
+      - { op: evaluate, accrual: DO-125, owner: M1, target: 1000000, state: PENDING }
+      - { op: evaluate, accrual: DO-125, owner: M1, target: 1000000, state: AVAILABLE }
+      - { op: redeem, member: M1, points: 850000 }
+      - { op: evaluate, accrual: DO-125, owner: M1, target: 800000, state: ADJUSTED }
+      - { op: evaluate, accrual: DO-130, owner: M1, target: 70000, state: PENDING }
+      - { op: evaluate, accrual: DO-130, owner: M1, target: 70000, state: AVAILABLE }
+      - op: evaluate
+        accrual: DO-125
+        owner: M1
+        target: 1000000
+        state: ADJUSTED
+        expect:
+          ledger: [ [M1, ADJUSTMENT, AVAILABLE, 200000] ]
+          balances: { M1: [0, 220000, 0] }
+
+  - id: SC-06
+    title: Revisi naik kembali saat utang belum lunas - utang dihapus dulu
+    steps:
+      - { op: evaluate, accrual: DO-125, owner: M1, target: 1000000, state: PENDING }
+      - { op: evaluate, accrual: DO-125, owner: M1, target: 1000000, state: AVAILABLE }
+      - { op: redeem, member: M1, points: 850000 }
+      - { op: evaluate, accrual: DO-125, owner: M1, target: 800000, state: ADJUSTED }
+      - op: evaluate
+        accrual: DO-125
+        owner: M1
+        target: 1000000
+        state: ADJUSTED
+        expect:
+          ledger: [ [M1, ADJUSTMENT, DEBT, -50000], [M1, ADJUSTMENT, AVAILABLE, 150000] ]
+          balances: { M1: [0, 150000, 0] }
+
+  - id: SC-07
+    title: Contoh 5 Phase 1 (B7.6) - unclaimed lalu diklaim dalam masa klaim
+    steps:
+      - op: claim
+        trans_date: 2026-10-10
+        linked_on: 2026-12-02
+        window_days: 90
+        expect: { days: 53, deadline: 2027-01-08, claimable: true }
+      - op: evaluate
+        accrual: DO-C
+        target: 120000
+        state: UNCLAIMED
+        expect: { ledger: [] }
+      - op: evaluate
+        accrual: DO-C
+        owner: M3
+        target: 120000
+        state: PENDING
+        expect:
+          ledger: [ [M3, EARNING, PENDING, 120000] ]
+          balances: { M3: [120000, 0, 0] }
+      - op: claim
+        trans_date: 2026-10-10
+        linked_on: 2027-01-09
+        window_days: 90
+        expect: { days: 91, deadline: 2027-01-08, claimable: false }
+
+  - id: SC-08
+    title: EC-U1 - qty naik saat poin masih tertunda
+    steps:
+      - { op: evaluate, accrual: DO-1, owner: M1, target: 100000, state: PENDING }
+      - op: evaluate
+        accrual: DO-1
+        owner: M1
+        target: 150000
+        state: PENDING
+        expect:
+          ledger: [ [M1, ADJUSTMENT, PENDING, 50000] ]
+          balances: { M1: [150000, 0, 0] }
+
+  - id: SC-09
+    title: EC-D2 / EC-D8 - DO dihapus atau ditolak saat poin tertunda
+    steps:
+      - { op: evaluate, accrual: DO-1, owner: M1, target: 100000, state: PENDING }
+      - op: evaluate
+        accrual: DO-1
+        owner: M1
+        target: 0
+        state: REVERSED
+        expect:
+          ledger: [ [M1, REVERSAL, PENDING, -100000] ]
+          balances: { M1: [0, 0, 0] }
+
+  - id: SC-10
+    title: EC-D3 - DO dihapus setelah siap ditukar, belum dipakai
+    steps:
+      - { op: evaluate, accrual: DO-1, owner: M1, target: 100000, state: PENDING }
+      - { op: evaluate, accrual: DO-1, owner: M1, target: 100000, state: AVAILABLE }
+      - op: evaluate
+        accrual: DO-1
+        owner: M1
+        target: 0
+        state: REVERSED
+        expect:
+          ledger: [ [M1, REVERSAL, AVAILABLE, -100000] ]
+          balances: { M1: [0, 0, 0] }
+
+  - id: SC-11
+    title: EC-D4 - DO dihapus setelah poin ditukar
+    steps:
+      - { op: evaluate, accrual: DO-125, owner: M1, target: 1000000, state: PENDING }
+      - { op: evaluate, accrual: DO-125, owner: M1, target: 1000000, state: AVAILABLE }
+      - { op: redeem, member: M1, points: 850000 }
+      - op: evaluate
+        accrual: DO-125
+        owner: M1
+        target: 0
+        state: REVERSED
+        expect:
+          ledger: [ [M1, REVERSAL, AVAILABLE, -150000], [M1, DEBT_RECORDED, DEBT, 850000] ]
+          balances: { M1: [0, 0, 850000] }
+
+  - id: SC-12
+    title: EC-R8 - retur setelah poin kedaluwarsa tidak menimbulkan utang
+    steps:
+      - { op: evaluate, accrual: DO-1, owner: M1, target: 1000000, state: PENDING }
+      - { op: evaluate, accrual: DO-1, owner: M1, target: 1000000, state: AVAILABLE }
+      - op: expire
+        member: M1
+        accrual: DO-1
+        expect: { balances: { M1: [0, 0, 0] } }
+      - op: evaluate
+        accrual: DO-1
+        owner: M1
+        target: 800000
+        state: ADJUSTED
+        expect:
+          ledger: []
+          balances: { M1: [0, 0, 0] }
+
+  - id: SC-13
+    title: EC-C5 - customer pada DO diganti saat poin tertunda (ledger dua sisi)
+    steps:
+      - { op: evaluate, accrual: DO-1, owner: MA, target: 300000, state: PENDING }
+      - op: evaluate
+        accrual: DO-1
+        owner: MB
+        target: 300000
+        state: PENDING
+        expect:
+          ledger: [ [MA, REVERSAL, PENDING, -300000], [MB, EARNING, PENDING, 300000] ]
+          balances: { MA: [0, 0, 0], MB: [300000, 0, 0] }
+
+  - id: SC-14
+    title: EC-D7 / B6.3 - faktur dibatalkan setelah aktivasi, lalu diterbitkan ulang
+    steps:
+      - { op: evaluate, accrual: DO-125, owner: M1, target: 1000000, state: PENDING }
+      - { op: evaluate, accrual: DO-125, owner: M1, target: 1000000, state: AVAILABLE }
+      - { op: redeem, member: M1, points: 850000 }
+      - op: evaluate
+        accrual: DO-125
+        owner: M1
+        target: 1000000
+        state: PENDING
+        expect:
+          ledger:
+            - [M1, DEACTIVATION, AVAILABLE, -150000]
+            - [M1, DEBT_RECORDED, DEBT, 850000]
+            - [M1, DEACTIVATION, PENDING, 1000000]
+          balances: { M1: [1000000, 0, 850000] }
+      - op: evaluate
+        accrual: DO-125
+        owner: M1
+        target: 1000000
+        state: AVAILABLE
+        expect:
+          ledger:
+            - [M1, ACTIVATION, PENDING, -1000000]
+            - [M1, ACTIVATION, DEBT, -850000]
+            - [M1, ACTIVATION, AVAILABLE, 150000]
+          balances: { M1: [0, 150000, 0] }
+
+  - id: SC-15
+    title: EC-P5 / EC-U6 - evaluasi ulang tanpa perubahan tidak membuat entri
+    steps:
+      - { op: evaluate, accrual: DO-1, owner: M1, target: 100000, state: PENDING }
+      - op: evaluate
+        accrual: DO-1
+        owner: M1
+        target: 100000
+        state: PENDING
+        expect: { ledger: [], balances: { M1: [100000, 0, 0] } }
+
+  - id: SC-16
+    title: RDB-5 - database dinonaktifkan, poin tertunda menjadi ditahan tanpa entri ledger
+    steps:
+      - { op: evaluate, accrual: DO-1, owner: M1, target: 300000, state: PENDING }
+      - op: evaluate
+        accrual: DO-1
+        owner: M1
+        target: 300000
+        state: ON_HOLD
+        expect: { ledger: [], balances: { M1: [300000, 0, 0] } }
+
+  - id: SC-17
+    title: EC-U14 / V8 - harga DO kosong, tidak ditebak
+    steps:
+      - op: amount
+        percent: 10
+        do: { lines: [ { item: MZ100, qty: 10, unit_price: null, eligible: true } ] }
+        expect: { review: INCOMPLETE_DATA }
+
+  - id: SC-18
+    title: EC-R10 - retur melebihi qty DO
+    steps:
+      - op: amount
+        percent: 10
+        do: { lines: [ { item: MZ100, qty: 10, unit_price: 10000, eligible: true } ] }
+        returns: [ { item: MZ100, qty: 12 } ]
+        expect: { review: RETURN_EXCEEDS_DO }
+
+  - id: SC-19
+    title: TD-28 - harga termasuk pajak, nilai pajak diambil dari dokumen
+    steps:
+      - op: amount
+        percent: 10
+        do:
+          inclusive_tax: true
+          lines: [ { item: MZ100, qty: 100, unit_price: 11100, tax_amount: 110000, eligible: true } ]
+        expect: { eligible: "1000000.00", target: 100000 }
+      - op: amount
+        percent: 10
+        do:
+          inclusive_tax: true
+          lines: [ { item: MZ100, qty: 100, unit_price: 11100, eligible: true } ]
+        expect: { review: INCOMPLETE_DATA }
+
+  - id: SC-20
+    title: Sisa pembulatan alokasi diskon faktur jatuh ke satu baris
+    steps:
+      - op: amount
+        percent: 10
+        do:
+          header_discount: 100
+          lines:
+            - { item: MZ100, qty: 1, unit_price: 1000, eligible: true }
+            - { item: MZ200, qty: 1, unit_price: 1000, eligible: true }
+            - { item: PRODUK_X, qty: 1, unit_price: 1000, eligible: false }
+        expect: { eligible: "1933.33", target: 193 }
+
+  - id: SC-21
+    title: EC-C5 setelah poin ditukar - utang tetap di member lama dan dilunasi dari DO berikutnya
+    steps:
+      - { op: evaluate, accrual: DO-125, owner: MA, target: 1000000, state: PENDING }
+      - { op: evaluate, accrual: DO-125, owner: MA, target: 1000000, state: AVAILABLE }
+      - { op: redeem, member: MA, points: 850000 }
+      - op: evaluate
+        accrual: DO-125
+        owner: MB
+        target: 1000000
+        state: PENDING
+        expect:
+          ledger:
+            - [MA, REVERSAL, AVAILABLE, -150000]
+            - [MA, DEBT_RECORDED, DEBT, 850000]
+            - [MB, EARNING, PENDING, 1000000]
+          balances: { MA: [0, 0, 850000], MB: [1000000, 0, 0] }
+      - { op: evaluate, accrual: DO-140, owner: MA, target: 900000, state: PENDING }
+      - op: evaluate
+        accrual: DO-140
+        owner: MA
+        target: 900000
+        state: AVAILABLE
+        expect:
+          ledger:
+            - [MA, ACTIVATION, PENDING, -900000]
+            - [MA, ACTIVATION, AVAILABLE, 900000]
+            - [MA, DEBT_OFFSET, AVAILABLE, -850000]
+            - [MA, DEBT_OFFSET, DEBT, -850000]
+          balances: { MA: [0, 50000, 0], MB: [1000000, 0, 0] }

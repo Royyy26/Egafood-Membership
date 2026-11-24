@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Wireframe Low-Fi Web Admin (Phase 2.1)</title>
+<style>
+  :root{--ink:#1f1f1f;--ink2:#555;--ink3:#8a8a8a;--line:#d4d4d4;--fill:#ececec;--fill2:#f6f6f6;--dark:#3a3a3a}
+  *{box-sizing:border-box}
+  body{margin:0;background:#e4e6e8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);font-size:13px}
+  header.doc{padding:28px 40px 4px;max-width:1360px}
+  header.doc h1{margin:0 0 6px;font-size:22px}
+  header.doc p{margin:4px 0;color:var(--ink2);font-size:14px;max-width:980px;line-height:1.5}
+  .fw{padding:22px 40px 6px}
+  .lbl{font-size:14px;font-weight:700;margin:0 0 8px}.lbl span{font-weight:400;color:var(--ink3)}
+  .note{font-size:12.5px;color:var(--ink2);line-height:1.5;margin:10px 0 0;padding-left:18px;max-width:1280px}
+  .note li{margin-bottom:3px}
+  .scr{width:1280px;min-height:720px;background:#fff;border:1px solid #b9b9b9;border-radius:10px;overflow:hidden;display:grid;grid-template-columns:220px 1fr;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .side{background:var(--fill2);border-right:1px solid #e3e3e3;padding:14px 10px;display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+  .side .lg{height:34px;margin:0 6px 12px}
+  .side .g{font-size:10.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin:10px 8px 4px}
+  .side .it{padding:7px 10px;border-radius:7px;color:var(--ink2);display:flex;justify-content:space-between}
+  .side .it.on{background:#fff;color:var(--ink);font-weight:700;border:1px solid var(--line)}
+  .side .it.sub{padding-left:22px}
+  .cnt{background:var(--dark);color:#fff;border-radius:9px;font-size:10px;padding:1px 6px;font-weight:600}
+  .main{display:flex;flex-direction:column;min-width:0}
+  .top{height:56px;border-bottom:1px solid #e3e3e3;display:flex;align-items:center;gap:14px;padding:0 22px}
+  .crumb{color:var(--ink3);font-size:12px}
+  .sp{flex:1}
+  .scope{border:1.5px solid var(--dark);border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:600}
+  .usr{display:flex;align-items:center;gap:8px;color:var(--ink2)}
+  .av{width:28px;height:28px;border-radius:14px;background:var(--fill)}
+  .body{padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+  .h{font-size:20px;font-weight:700}
+  .h2{font-size:14px;font-weight:700}
+  .mu{color:var(--ink3);font-size:12px}
+  .s{color:var(--ink2)}
+  .row{display:flex;align-items:center;gap:10px}
+  .between{justify-content:space-between}
+  .col{display:flex;flex-direction:column;gap:6px}
+  .grow{flex:1;min-width:0}
+  .btn{height:34px;border-radius:8px;background:var(--dark);color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;font-weight:600;font-size:12.5px;white-space:nowrap}
+  .btn.o{background:#fff;color:var(--ink);border:1.5px solid var(--dark)}
+  .btn.g{background:#fff;color:var(--ink2);border:1px solid var(--line)}
+  .btn.sm{height:28px;padding:0 10px;font-size:12px}
+  .in{height:34px;border:1.5px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:0 12px;color:var(--ink3)}
+  .tag{display:inline-block;font-size:11px;border:1px solid var(--ink2);border-radius:20px;padding:1px 8px;color:var(--ink2);white-space:nowrap}
+  .tag.f{background:var(--dark);color:#fff;border-color:var(--dark)}
+  .tag.d{border-style:dashed}
+  .card{border:1px solid var(--line);border-radius:10px;padding:14px}
+  .soft{background:var(--fill2);border-radius:10px;padding:12px 14px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kpi .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px}
+  .ph{background:var(--fill);border:1px dashed #bdbdbd;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:11.5px;text-align:center}
+  table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.t th{text-align:left;font-weight:600;color:var(--ink2);font-size:11.5px;padding:8px 10px;border-bottom:1.5px solid var(--line);background:var(--fill2);white-space:nowrap}
+  table.t td{padding:9px 10px;border-bottom:1px solid #eee;vertical-align:top}
+  table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+  table.t tr.sel td{background:#f3f3f3}
+  table.t tr.tot td{font-weight:700;border-top:1.5px solid var(--line)}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid #e3e3e3}
+  .tabs div{padding:8px 12px;color:var(--ink3);font-size:12.5px}
+  .tabs .on{color:var(--ink);font-weight:700;border-bottom:2.5px solid var(--dark)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);border-radius:20px;padding:4px 11px;font-size:12px}
+  .chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:12.5px}
+  .kv .k{color:var(--ink3)}
+  .chk{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #eee}
+  .chk:last-child{border-bottom:none}
+  .mk{width:20px;height:20px;border-radius:50%;border:2px solid var(--dark);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none}
+  .mk.ok{background:var(--dark);color:#fff}
+  .mk.w{border-style:dashed}
+  .alert{border-left:4px solid var(--dark);background:var(--fill2);padding:10px 12px;border-radius:0 8px 8px 0}
+  .ann{font-size:10.5px;background:#fff7d6;border:1px solid #e9d68a;color:#6b5a14;border-radius:6px;padding:2px 7px;display:inline-block}
+  .drawer{border-left:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:12px;background:#fff}
+  .tl{display:flex;flex-direction:column}
+  .st{display:flex;gap:10px;position:relative;padding-bottom:10px}
+  .st:not(:last-child)::after{content:"";position:absolute;left:8px;top:18px;bottom:0;width:2px;background:var(--line)}
+  .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--dark);flex:none;background:#fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+  .dot.ok{background:var(--dark);color:#fff}.dot.now{border-style:dashed}.dot.no{border-color:var(--line)}
+  .mono{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+  .stat{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .stat>div{padding:10px 12px;border-right:1px solid #eee;border-bottom:1px solid #eee}
+  .stat .v{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+</style>
+</head>
+<body>
+<header class="doc">
+  <h1>Egafood Membership — Wireframe Low-Fidelity Web Admin</h1>
+  <p><b>Phase 2.1 · 5 layar kritis.</b> Grayscale, desktop 1280 px. Layar admin lainnya (±20) dirancang di Phase 2.3 dengan pola yang sama: sidebar, top bar dengan pemilih cakupan perusahaan, tabel dengan filter, dan panel detail.</p>
+  <p>Nama perusahaan pada contoh berasal dari daftar database Accurate (<span class="mono">db-list.do</span>) dan disimpan sebagai data, <b>bukan</b> menu atau konstanta di kode. Database keenam ("PT CONTOH BARU") ditampilkan untuk memperlihatkan perilaku saat database baru terdeteksi.</p>
+  <p>Lanjutan: <a href="admin-lowfi-2.html">Bagian 2 (A-06–A-16)</a> · <a href="admin-lowfi-3.html">Bagian 3 (A-17–A-32)</a>.</p>
+  <p><span class="ann">kuning</span> = anotasi desain, bukan UI.</p>
+</header>
+
+<!-- ============ A-01 ============ -->
+<div class="fw"><p class="lbl">A-01 Overview Dashboard <span>· cakupan: semua perusahaan (konsolidasi)</span></p>
+<div class="scr">
+  <nav class="side">
+    <div class="ph lg">Logo Egafood</div>
+    <div class="it on">Overview</div>
+    <div class="g">Member</div><div class="it">Member</div><div class="it">Verifikasi mapping <span class="cnt">7</span></div>
+    <div class="g">Transaksi &amp; Poin</div><div class="it">Delivery Order</div><div class="it">Ledger poin</div><div class="it">Adjustment <span class="cnt">2</span></div><div class="it">Aturan poin</div>
+    <div class="g">Reward</div><div class="it">Katalog</div><div class="it">Redemption <span class="cnt">12</span></div>
+    <div class="g">Integrasi</div><div class="it">Accurate Online</div>
+    <div class="g">Sistem</div><div class="it">Approval <span class="cnt">3</span></div><div class="it">Laporan</div><div class="it">Pengguna &amp; role</div><div class="it">Audit log</div>
+  </nav>
+  <div class="main">
+    <div class="top"><span class="crumb">Overview</span><span class="sp"></span><span class="scope">Semua perusahaan ▾</span><span class="mu">Diperbarui 10.42</span><div class="usr"><div class="av"></div>Admin Pusat</div></div>
+    <div class="body">
+      <div class="row between"><div class="h">Overview</div><div class="row"><span class="chip on">30 hari</span><span class="chip">Bulan ini</span><span class="chip">Kustom</span></div></div>
+      <div class="col" style="gap:8px">
+        <div class="alert row between"><span><b>Database baru terdeteksi:</b> PT CONTOH BARU. Sinkronisasi DO ditahan sampai produk program dikonfigurasi.</span><span class="btn sm o">Konfigurasi</span></div>
+        <div class="alert row between"><span><b>Token Accurate berakhir dalam 4 hari</b> (perkiraan, refresh otomatis gagal 1×).</span><span class="btn sm o">Hubungkan ulang</span></div>
+      </div>
+      <div class="stat">
+        <div><div class="mu">Total member</div><div class="v">1.402</div></div>
+        <div><div class="mu">Distributor</div><div class="v">48</div></div>
+        <div><div class="mu">Agen</div><div class="v">611</div></div>
+        <div><div class="mu">Pelanggan</div><div class="v">743</div></div>
+        <div><div class="mu">Member aktif</div><div class="v">1.284</div></div>
+        <div><div class="mu">Menunggu verifikasi</div><div class="v">4</div></div>
+        <div><div class="mu">Database aktif / terhubung</div><div class="v">5 / 6</div></div>
+        <div><div class="mu">Transaksi (DO)</div><div class="v">3.266</div></div>
+        <div style="grid-column:span 2"><div class="mu">Nilai pembelian dihitung</div><div class="v">Rp1.025.803.000</div></div>
+        <div><div class="mu">Poin diterbitkan</div><div class="v">102.580.300</div></div>
+        <div><div class="mu">Poin ditukar</div><div class="v">41.950.000</div></div>
+        <div><div class="mu">Poin beredar (siap ditukar)</div><div class="v">412.880.000</div></div>
+        <div><div class="mu">Redemption</div><div class="v">187</div></div>
+      </div>
+      <div class="two" style="grid-template-columns:1.5fr 1fr">
+        <div class="card col"><div class="row" style="gap:6px;flex-wrap:wrap"><span class="chip">Pertumbuhan member</span><span class="chip">Transaksi bulanan</span><span class="chip">Penjualan dihitung bulanan</span><span class="chip on">Distribusi poin</span><span class="chip">Tren redemption</span><span class="chip">Performa perusahaan</span></div><div class="ph" style="height:170px">Grafik terpilih (Distribusi poin: diterbitkan vs ditukar vs dibatalkan per bulan)</div></div>
+        <div class="card col"><div class="h2">Perlu tindakan</div>
+          <div class="row between s"><span>Verifikasi mapping menunggu</span><b>7</b></div>
+          <div class="row between s"><span>Redemption diajukan</span><b>12</b></div>
+          <div class="row between s"><span>Adjustment menunggu approval</span><b>2</b></div>
+          <div class="row between s"><span>Error sinkronisasi (24 jam)</span><b>3</b></div>
+          <div class="row between s"><span>DO belum diklaim</span><b>142</b></div>
+          <div class="row between s"><span>Saldo dengan koreksi tertunda</span><b>4</b></div>
+        </div>
+      </div>
+      <div class="card col" style="padding:0">
+        <div class="row between" style="padding:12px 14px 4px"><div class="h2">Per perusahaan</div><span class="mu">Klik baris untuk mengganti cakupan</span></div>
+        <table class="t">
+          <tr><th>Perusahaan</th><th>Integrasi</th><th>Sinkron terakhir</th><th class="n">Member terhubung</th><th class="n">DO (30 hr)</th><th class="n">Poin terbit (30 hr)</th><th class="n">Poin tertunda</th></tr>
+          <tr><td>PT EGA MULTI CIPTA</td><td><span class="tag f">Aktif</span></td><td>10.40</td><td class="n">412</td><td class="n">1.108</td><td class="n">38.240.000</td><td class="n">31.002.400</td></tr>
+          <tr><td>PT TEPUNG JAGUNG NOMOR SATU</td><td><span class="tag f">Aktif</span></td><td>10.38</td><td class="n">301</td><td class="n">744</td><td class="n">22.915.000</td><td class="n">19.880.100</td></tr>
+          <tr><td>PT EGA NUSANTARA BERSATU</td><td><span class="tag f">Aktif</span></td><td>10.41</td><td class="n">265</td><td class="n">690</td><td class="n">20.006.500</td><td class="n">17.420.000</td></tr>
+          <tr><td>CV EGAFOOD</td><td><span class="tag f">Aktif</span></td><td><b>09.12 · 3 error</b></td><td class="n">219</td><td class="n">521</td><td class="n">15.300.800</td><td class="n">22.612.700</td></tr>
+          <tr><td>CV EGA MULTI GLOBAL 2</td><td><span class="tag f">Aktif</span></td><td>10.39</td><td class="n">87</td><td class="n">203</td><td class="n">6.118.000</td><td class="n">5.500.000</td></tr>
+          <tr><td>PT CONTOH BARU</td><td><span class="tag d">Belum dikonfigurasi</span></td><td>—</td><td class="n">0</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<ul class="note"><li>PRD 11.1 dan 12.5: tampilan konsolidasi dan per perusahaan memakai layar yang sama; pemilih cakupan di top bar membatasi semua angka. Admin dengan data scope satu DB hanya melihat DB-nya (pemilih terkunci).</li><li>Ke-14 angka PRD 11.1 ditampilkan dalam satu strip ringkas (bukan 14 kartu), dan 6 grafik PRD 11.1 lewat pemilih grafik dalam satu panel. Revisi 2.1b: versi sebelumnya hanya 4 KPI sehingga belum memenuhi PRD 11.1.</li><li>"Liabilitas" dalam Rupiah memakai nilai konversi poin dari konfigurasi (OBD terkait nilai poin), bukan konstanta.</li><li>Alert hanya muncul jika ada kondisi yang butuh tindakan. Kondisi token mengikuti hasil POC refresh token (P-02).</li></ul>
+</div>
+
+<!-- ============ A-02 ============ -->
+<div class="fw"><p class="lbl">A-02 Integrasi Accurate → Database Management</p>
+<div class="scr">
+  <nav class="side">
+    <div class="ph lg">Logo Egafood</div>
+    <div class="it">Overview</div>
+    <div class="g">Member</div><div class="it">Member</div><div class="it">Verifikasi mapping <span class="cnt">7</span></div>
+    <div class="g">Transaksi &amp; Poin</div><div class="it">Delivery Order</div><div class="it">Ledger poin</div><div class="it">Adjustment</div><div class="it">Aturan poin</div>
+    <div class="g">Reward</div><div class="it">Katalog</div><div class="it">Redemption</div>
+    <div class="g">Integrasi</div><div class="it">Accurate Online</div><div class="it sub">Koneksi akun</div><div class="it sub on">Database</div><div class="it sub">Log sinkronisasi</div><div class="it sub">Error sinkronisasi <span class="cnt">3</span></div>
+    <div class="g">Sistem</div><div class="it">Approval</div><div class="it">Audit log</div>
+  </nav>
+  <div class="main">
+    <div class="top"><span class="crumb">Integrasi / Accurate Online / Database</span><span class="sp"></span><span class="scope">Semua perusahaan ▾</span><div class="usr"><div class="av"></div>Admin Integrasi</div></div>
+    <div class="body">
+      <div class="row between"><div class="col" style="gap:2px"><div class="h">Database Accurate</div><div class="mu">Daftar diambil dari akun Accurate yang terhubung. Terakhir dimuat 10.30.</div></div><div class="row"><span class="btn g">Muat ulang daftar database</span><span class="btn o">Sinkron semua database aktif</span></div></div>
+      <div class="soft row between"><span><b>Koneksi akun:</b> Terhubung · akun integrasi Egafood · scope: customer_view, delivery_order_view, sales_invoice_view, sales_return_view, item_view</span><span class="s" style="text-decoration:underline">Kelola koneksi</span></div>
+      <div class="row"><div class="in" style="width:260px">Cari nama / Database ID…</div><span class="chip on">Semua (6)</span><span class="chip">Aktif (5)</span><span class="chip">Nonaktif (0)</span><span class="chip">Belum dikonfigurasi (1)</span><span class="chip">Bermasalah (1)</span></div>
+      <table class="t">
+        <tr><th>Company Name</th><th>Database ID</th><th>Connection Status</th><th>Integration Status</th><th>Last Sync</th><th class="n">Total Customers</th><th class="n">Total DO</th><th>Actions</th></tr>
+        <tr><td><b>PT EGA MULTI CIPTA</b><div class="mu">alias Accurate</div></td><td class="mono">1203345</td><td>Terhubung</td><td><span class="tag f">Active</span></td><td>23 Nov 10.40<div class="mu">berikutnya 10.55</div></td><td class="n">2.418</td><td class="n">18.442</td><td><span class="btn sm g">Sinkron</span> <span class="btn sm g">⋯</span></td></tr>
+        <tr><td><b>PT TEPUNG JAGUNG NOMOR SATU</b><div class="mu">Cikampek</div></td><td class="mono">1203346</td><td>Terhubung</td><td><span class="tag f">Active</span></td><td>23 Nov 10.38</td><td class="n">1.730</td><td class="n">11.096</td><td><span class="btn sm g">Sinkron</span> <span class="btn sm g">⋯</span></td></tr>
+        <tr><td><b>PT EGA NUSANTARA BERSATU</b><div class="mu">Mojokerto</div></td><td class="mono">1203351</td><td>Terhubung</td><td><span class="tag f">Active</span></td><td>23 Nov 10.41</td><td class="n">1.512</td><td class="n">9.874</td><td><span class="btn sm g">Sinkron</span> <span class="btn sm g">⋯</span></td></tr>
+        <tr class="sel"><td><b>CV EGAFOOD</b></td><td class="mono">1203360</td><td><b>Sesi gagal dibuka</b><div class="mu">3 percobaan · 09.12</div></td><td><span class="tag f">Active</span></td><td>23 Nov 09.12<div class="mu">tertinggal 1 j 30 m</div></td><td class="n">1.205</td><td class="n">7.310</td><td><span class="btn sm o">Lihat error</span> <span class="btn sm g">⋯</span></td></tr>
+        <tr><td><b>CV EGA MULTI GLOBAL 2</b></td><td class="mono">1203377</td><td>Terhubung</td><td><span class="tag f">Active</span></td><td>23 Nov 10.39</td><td class="n">604</td><td class="n">2.288</td><td><span class="btn sm g">Sinkron</span> <span class="btn sm g">⋯</span></td></tr>
+        <tr><td><b>PT CONTOH BARU</b><div class="mu">terdeteksi 22 Nov</div></td><td class="mono">1203402</td><td>Belum dibuka</td><td><span class="tag d">Inactive</span></td><td>—</td><td class="n">—</td><td class="n">—</td><td><span class="btn sm">Konfigurasi &amp; aktifkan</span></td></tr>
+      </table>
+      <div class="two" style="grid-template-columns:1fr 340px">
+        <div class="card col"><div class="h2">Menu aksi ⋯ (PRD 12.3)</div><div class="s" style="line-height:1.7">Lihat detail database · Aktifkan integrasi · Nonaktifkan integrasi · Sinkron sekarang · Muat ulang (refresh sesi) · Lihat log sinkronisasi · Lihat error · Sinkron ulang rentang tanggal (backfill)</div><div class="mu">Aktifkan/nonaktifkan dan backfill butuh approval kedua (maker-checker). Semua aksi tercatat di audit log.</div></div>
+        <div class="card col"><div class="h2">Konfigurasi minimal sebelum aktif</div><div class="s" style="line-height:1.7">☐ Produk program (item Maizenaku) dipetakan<br>☐ Tanggal mulai program per database<br>☐ Mode aktivasi poin<br>☐ Kategori customer yang ikut program</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<ul class="note"><li>Kolom tabel persis PRD 12.2 (header dibiarkan dalam bahasa PRD untuk review; label final mengikuti OBD-42 bahasa).</li><li>Database ID = id dari <span class="mono">db-list.do</span> (VERIFIED). Nomor pada wireframe adalah contoh. Tidak ada batas jumlah baris; tabel berpaginasi.</li><li>Database baru otomatis masuk sebagai <b>Inactive / Belum dikonfigurasi</b>; DO-nya tidak diproses sampai produk program dikonfigurasi (TD-25). Data mentah tetap boleh di-staging agar tidak hilang.</li><li>"Connection Status" per database = status sesi <span class="mono">open-db.do</span>, terpisah dari status token akun (satu token untuk semua DB pada mode OAuth).</li></ul>
+</div>
+
+<!-- ============ A-03 ============ -->
+<div class="fw"><p class="lbl">A-03 Verifikasi Mapping Customer ID <span>· side-by-side</span></p>
+<div class="scr">
+  <nav class="side">
+    <div class="ph lg">Logo Egafood</div>
+    <div class="it">Overview</div>
+    <div class="g">Member</div><div class="it">Member</div><div class="it on">Verifikasi mapping <span class="cnt">7</span></div>
+    <div class="g">Transaksi &amp; Poin</div><div class="it">Delivery Order</div><div class="it">Ledger poin</div>
+    <div class="g">Reward</div><div class="it">Redemption</div>
+    <div class="g">Integrasi</div><div class="it">Accurate Online</div>
+    <div class="g">Sistem</div><div class="it">Approval</div><div class="it">Audit log</div>
+  </nav>
+  <div class="main">
+    <div class="top"><span class="crumb">Member / Verifikasi mapping / MAP-2611-0087</span><span class="sp"></span><span class="scope">Semua perusahaan ▾</span><div class="usr"><div class="av"></div>Admin CS</div></div>
+    <div class="body">
+      <div class="row between"><div class="col" style="gap:2px"><div class="h">Pengajuan MAP-2611-0087</div><div class="mu">Jalur: No. Pelanggan manual · diajukan 23 Nov 2026 10.12 · menunggu 31 menit</div></div><div class="row"><span class="tag">Menunggu verifikasi</span><span class="mu">2 dari 7 di antrean ›</span></div></div>
+      <div class="two">
+        <div class="card col"><div class="row between"><div class="h2">Data member (aplikasi)</div><span class="mu">Diisi pengguna</span></div>
+          <div class="kv"><span class="k">Nama toko</span><span>Toko Makmur</span><span class="k">Pemilik</span><span>Budi Santoso</span><span class="k">Kategori</span><span>Agen (dipilih sendiri)</span><span class="k">No. HP</span><span>+62 812-3456-4567 <span class="tag">OTP terverifikasi</span></span><span class="k">Alamat</span><span>Jl. Raya Cikampek No. 12, Karawang</span><span class="k">Member sejak</span><span>23 Nov 2026</span><span class="k">Diklaim</span><span><b>CUST-00125</b> di PT EGA MULTI CIPTA</span></div>
+          <div class="row" style="gap:8px"><div class="ph" style="width:120px;height:90px">Foto dokumen 1</div><div class="ph" style="width:120px;height:90px">Foto dokumen 2</div></div>
+        </div>
+        <div class="card col"><div class="row between"><div class="h2">Data customer (Accurate)</div><span class="mu">PT EGA MULTI CIPTA · read-only</span></div>
+          <div class="kv"><span class="k">Customer No.</span><span>CUST-00125</span><span class="k">Customer ID internal</span><span class="mono">58213</span><span class="k">Nama</span><span>TOKO MAKMUR KARAWANG</span><span class="k">Mobile / WhatsApp</span><span>0812-3456-4567</span><span class="k">Kategori Accurate</span><span>AGEN</span><span class="k">Status</span><span>Tidak disuspend</span><span class="k">DO terakhir</span><span>DO-2026-00125 · 02 Nov 2026</span><span class="k">Diperbarui</span><span>18 Nov 2026 (sinkron 10.40)</span></div>
+        </div>
+      </div>
+      <div class="two" style="grid-template-columns:1.2fr 1fr">
+        <div class="card col" style="gap:0"><div class="h2" style="margin-bottom:6px">Pemeriksaan otomatis</div>
+          <div class="chk"><div class="mk ok">✓</div><div class="grow">No. HP member sama dengan mobile customer di Accurate</div></div>
+          <div class="chk"><div class="mk ok">✓</div><div class="grow">Customer belum terhubung ke member lain</div></div>
+          <div class="chk"><div class="mk ok">✓</div><div class="grow">No. HP ini hanya dipakai oleh 1 customer di semua database</div></div>
+          <div class="chk"><div class="mk w">!</div><div class="grow">Kategori sama (Agen), tetapi nama tidak identik <span class="mu">— informasi saja, nama tidak dipakai untuk keputusan</span></div></div>
+          <div class="chk"><div class="mk ok">✓</div><div class="grow">Pengajuan mapping pertama member ini (0 penolakan sebelumnya)</div></div>
+        </div>
+        <div class="card col"><div class="h2">Dampak jika disetujui</div>
+          <div class="s" style="line-height:1.6">• 2 DO sejak 20 Okt (DO-2026-00098, DO-2026-00125) diatribusikan ke member (claim window OBD-06)<br>• Poin bersih: <b>1.135.000</b> (150.000 − 15.000 retur + 1.000.000); status tertunda/siap mengikuti faktur masing-masing<br>• Periode mapping dimulai 23 Nov 2026 (TD-27)</div>
+          <div class="in" style="height:60px;align-items:flex-start;padding-top:8px">Catatan verifikasi (wajib jika ditolak)…</div>
+          <div class="row"><span class="btn">Setujui</span><span class="btn o">Tolak…</span><span class="btn g">Minta dokumen tambahan</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<ul class="note"><li>Pencegah poin salah orang (G-04): perbandingan berdampingan, kunci = (Database ID + Customer ID internal), bukan nama.</li><li>Panel "Dampak" menunjukkan konsekuensi sebelum klik. Jika poin retroaktif melewati ambang (OBD), persetujuan masuk maker-checker.</li><li>Alasan penolakan dipilih dari daftar + teks bebas, dan dikirim ke member (M-09 varian Ditolak). Admin tidak dapat mengubah data customer Accurate di sini (read-only).</li><li>Jika customer sudah terhubung ke member lain: pemeriksaan ke-2 gagal → tombol Setujui diganti "Buka kasus konflik".</li></ul>
+</div>
+
+<!-- ============ A-04 ============ -->
+<div class="fw"><p class="lbl">A-04 Detail Delivery Order <span>· baris, revisi, accrual, ledger</span></p>
+<div class="scr">
+  <nav class="side">
+    <div class="ph lg">Logo Egafood</div>
+    <div class="it">Overview</div>
+    <div class="g">Member</div><div class="it">Member</div><div class="it">Verifikasi mapping</div>
+    <div class="g">Transaksi &amp; Poin</div><div class="it on">Delivery Order</div><div class="it">Ledger poin</div><div class="it">Adjustment</div>
+    <div class="g">Reward</div><div class="it">Redemption</div>
+    <div class="g">Integrasi</div><div class="it">Accurate Online</div>
+    <div class="g">Sistem</div><div class="it">Audit log</div>
+  </nav>
+  <div class="main">
+    <div class="top"><span class="crumb">Transaksi / Delivery Order / DO-2026-00231</span><span class="sp"></span><span class="scope">CV EGAFOOD ▾</span><div class="usr"><div class="av"></div>Admin Keuangan</div></div>
+    <div class="body">
+      <div class="row between"><div class="col" style="gap:2px"><div class="h">DO-2026-00231</div><div class="mu">CV EGAFOOD (DB 1203360) · DO ID internal <span class="mono">771045</span> · 12 Nov 2026</div></div><div class="row"><span class="tag">Poin tertunda</span><span class="btn g">Hitung ulang (simulasi)</span><span class="btn o">Ajukan adjustment…</span></div></div>
+      <div class="tabs"><div class="on">Ringkasan</div><div>Revisi (2)</div><div>Ledger (1)</div><div>Dokumen terkait (1)</div><div>Data mentah</div><div>Audit</div></div>
+      <div class="two" style="grid-template-columns:1fr 1.4fr">
+        <div class="col" style="gap:12px">
+          <div class="card"><div class="kv"><span class="k">Customer</span><span>C-0441 · TOKO MAKMUR</span><span class="k">Member</span><span>Toko Makmur · EGF-7K2M9QX4</span><span class="k">Status Accurate</span><span>SENT · Approval APPROVED</span><span class="k">Last update</span><span>14 Nov 2026 15.02</span><span class="k">Faktur</span><span>INV-2026-01187 · belum lunas</span><span class="k">Mode aktivasi</span><span>Faktur lunas</span></div></div>
+          <div class="card col"><div class="h2">Status poin</div>
+            <div class="tl">
+              <div class="st"><div class="dot ok">✓</div><div class="col" style="gap:0"><b>DO tersinkron &amp; lolos validasi</b><span class="mu">12 Nov 15.10 · V1–V10 lolos</span></div></div>
+              <div class="st"><div class="dot ok">✓</div><div class="col" style="gap:0"><b>Faktur terbit</b><span class="mu">14 Nov · INV-2026-01187</span></div></div>
+              <div class="st"><div class="dot now"></div><div class="col" style="gap:0"><b>Menunggu pelunasan</b><span class="mu">jatuh tempo 14 Des 2026</span></div></div>
+              <div class="st"><div class="dot no"></div><span class="mu">Poin siap ditukar</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card col" style="padding:0">
+          <div class="row between" style="padding:12px 14px 2px"><div class="h2">Perhitungan (revisi 2, aktif)</div><span class="mu">Pajak: mengikuti dokumen (exclusive) — tidak masuk basis</span></div>
+          <table class="t">
+            <tr><th>Item</th><th>Program</th><th class="n">Qty</th><th class="n">Harga</th><th class="n">Disk. baris</th><th class="n">Porsi disk. faktur</th><th class="n">Nilai dihitung</th></tr>
+            <tr><td>Maizenaku 100 gr</td><td><span class="tag f">Ya</span></td><td class="n">500</td><td class="n">10.000</td><td class="n">−250.000</td><td class="n">−211.111,11</td><td class="n">4.538.888,89</td></tr>
+            <tr><td>Produk lain</td><td><span class="tag">Tidak</span></td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">−88.888,89</td><td class="n mu">0</td></tr>
+            <tr class="tot"><td colspan="6">Nilai dihitung × 10% → dibulatkan ke bawah sekali per DO</td><td class="n">453.888 poin</td></tr>
+          </table>
+          <div style="padding:10px 14px 14px" class="col">
+            <div class="h2">Revisi</div>
+            <table class="t">
+              <tr><th>Rev</th><th>Terdeteksi</th><th>Perubahan</th><th class="n">Target poin</th><th class="n">Selisih</th><th>Entri ledger</th></tr>
+              <tr><td>1</td><td>12 Nov 15.10</td><td>DO dibuat · qty 520</td><td class="n">472.645</td><td class="n">+472.645</td><td class="mono">PENDING +472.645</td></tr>
+              <tr><td>2</td><td>14 Nov 15.05</td><td>Qty 520 → 500 (edit DO)</td><td class="n">453.888</td><td class="n">−18.757</td><td class="mono">PENDING −18.757</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<ul class="note"><li>Identitas DO selalu (Database ID + DO ID internal). Nomor DO hanya label; dua DB boleh punya nomor sama.</li><li>Model "target state + delta posting" (TD Bagian A) terlihat langsung: setiap revisi menghitung target baru, ledger hanya memposting selisih. Revisi 1 di contoh ini ilustrasi untuk menunjukkan pola; angka final sama dengan Contoh 2 (Bagian B §B7.3).</li><li>Diskon faktur total Rp300.000 dibagi pro-rata nilai baris (4.750.000 : 2.000.000). Basis pajak mengikuti TD-28 (dari dokumen), menunggu verifikasi POC.</li><li>"Hitung ulang (simulasi)" tidak memposting apa pun. Koreksi manual hanya lewat "Ajukan adjustment" (maker-checker). Tab Data mentah menampilkan payload staging + payload_hash (read-only).</li></ul>
+</div>
+
+<!-- ============ A-05 ============ -->
+<div class="fw"><p class="lbl">A-05 Antrean Redemption <span>· tabel + panel detail</span></p>
+<div class="scr">
+  <nav class="side">
+    <div class="ph lg">Logo Egafood</div>
+    <div class="it">Overview</div>
+    <div class="g">Member</div><div class="it">Member</div>
+    <div class="g">Transaksi &amp; Poin</div><div class="it">Delivery Order</div><div class="it">Ledger poin</div>
+    <div class="g">Reward</div><div class="it">Katalog</div><div class="it on">Redemption <span class="cnt">12</span></div>
+    <div class="g">Sistem</div><div class="it">Audit log</div>
+  </nav>
+  <div class="main" style="display:grid;grid-template-columns:1fr 380px;grid-template-rows:56px 1fr">
+    <div class="top" style="grid-column:1/3"><span class="crumb">Reward / Redemption</span><span class="sp"></span><span class="scope">Semua perusahaan ▾</span><div class="usr"><div class="av"></div>Admin Reward</div></div>
+    <div class="body">
+      <div class="row between"><div class="h">Redemption</div><span class="btn g">Ekspor</span></div>
+      <div class="tabs"><div class="on">Diajukan (12)</div><div>Disetujui (5)</div><div>Diproses (8)</div><div>Dikirim (20)</div><div>Selesai</div><div>Ditolak / Dibatalkan</div></div>
+      <div class="row"><div class="in" style="width:240px">Cari no. / member…</div><span class="chip">Kategori reward ▾</span><span class="chip">Kategori member ▾</span><span class="chip">Tanggal ▾</span></div>
+      <table class="t">
+        <tr><th></th><th>No.</th><th>Member</th><th>Reward</th><th class="n">Poin</th><th>Diajukan</th><th>Catatan</th></tr>
+        <tr class="sel"><td>☐</td><td class="mono">RDM-2611-0051</td><td>Toko Makmur<div class="mu">Agen</div></td><td>Rice cooker 1,8 L</td><td class="n">250.000</td><td>23 Nov 10.48</td><td></td></tr>
+        <tr><td>☐</td><td class="mono">RDM-2611-0050</td><td>CV Sumber Jaya<div class="mu">Distributor</div></td><td>Kulkas 1 pintu</td><td class="n">3.500.000</td><td>23 Nov 09.15</td><td><span class="tag">Nilai tinggi</span></td></tr>
+        <tr><td>☐</td><td class="mono">RDM-2611-0049</td><td>Warung Bu Sri<div class="mu">Pelanggan</div></td><td>Maizenaku 1 karton</td><td class="n">120.000</td><td>22 Nov 16.30</td><td></td></tr>
+        <tr><td>☐</td><td class="mono">RDM-2611-0048</td><td>Toko Berkah<div class="mu">Agen</div></td><td>Voucher belanja Rp100.000</td><td class="n">100.000</td><td>22 Nov 14.02</td><td><span class="tag">Koreksi tertunda</span></td></tr>
+        <tr><td>☐</td><td class="mono">RDM-2611-0047</td><td>Toko Sinar<div class="mu">Agen</div></td><td>Kaos Egafood</td><td class="n">75.000</td><td>22 Nov 11.20</td><td><span class="tag">Stok sisa 3</span></td></tr>
+      </table>
+      <div class="row mu">Pilih beberapa baris untuk "Setujui terpilih" (hanya untuk yang tanpa catatan risiko).</div>
+    </div>
+    <aside class="drawer">
+      <div class="row between"><div class="h2">RDM-2611-0051</div><span class="tag">Diajukan</span></div>
+      <div class="row"><div class="ph" style="width:64px;height:64px">Foto</div><div class="col" style="gap:2px"><b>Rice cooker 1,8 L</b><span class="mu">250.000 poin · stok 24</span></div></div>
+      <div class="kv" style="grid-template-columns:110px 1fr"><span class="k">Member</span><span>Toko Makmur · EGF-7K2M9QX4</span><span class="k">Saldo setelah</span><span>635.000 siap ditukar</span><span class="k">Koreksi tertunda</span><span>0</span><span class="k">Alamat</span><span>Budi Santoso · 0812-3456-4567<br>Jl. Raya Cikampek No. 12, Karawang</span></div>
+      <div class="soft s">Poin sudah dipotong saat pengajuan (entri ledger <span class="mono">REDEEM −250.000</span>). Menolak akan membuat entri pengembalian.</div>
+      <div class="col" style="gap:6px"><div class="h2">Riwayat</div><div class="mu">23 Nov 10.48 · Diajukan oleh member</div></div>
+      <div class="sp"></div>
+      <div class="row"><span class="btn" style="flex:1">Setujui</span><span class="btn o" style="flex:1">Tolak…</span></div>
+      <div class="mu">Status berikutnya: Diproses → Dikirim (input kurir + no. resi) → Selesai.</div>
+    </aside>
+  </div>
+</div>
+<ul class="note"><li>Status sesuai PRD 10.9. Tab dengan jumlah agar admin tahu beban kerja; panel detail di kanan supaya admin tidak berpindah halaman untuk setiap item.</li><li>Penanda risiko (nilai tinggi, koreksi tertunda/point debt OBD-13, stok rendah) mencegah persetujuan massal untuk item tersebut. Ambang "nilai tinggi" dari konfigurasi.</li><li>Tolak = alasan wajib + entri ledger pengembalian (idempotent). Kurir dan resi wajib saat pindah ke Dikirim; status "Gagal kirim" menunggu OBD-33.</li></ul>
+</div>
+
+<div style="height:40px"></div>
+</body>
+</html>

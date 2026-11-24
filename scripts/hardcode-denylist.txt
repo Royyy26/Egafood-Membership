@@ -1,0 +1,21 @@
+# Daftar tolak pemeriksaan hardcode (dokumen 17 §7). Satu pola per baris, tidak peka huruf besar/kecil.
+# Nama perusahaan contoh dan Database ID contoh dari hi-fi dan dokumen; daftar ini boleh ditambah.
+PT EGA MULTI CIPTA
+CV EGAFOOD
+PT CONTOH BARU
+PT EGA NUSANTARA BERSATU
+PT TEPUNG JAGUNG NOMOR SATU
+CV Sumber Jaya
+CV EGA MULTI GLOBAL
+CV Sinar Pangan
+CV Mitra Pangan
+PT Pangan Jaya
+CV Pangan Nusa
+CV Agung
+1203360
+1203402
+771045
+1203377
+1203351
+1203346
+1203345

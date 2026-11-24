@@ -1,0 +1,34 @@
+# Rahasia dan konfigurasi lokal
+.env
+.env.*
+!.env.example
+dev-local/
+
+# Go
+/backend/bin/
+*.exe
+*.test
+*.out
+coverage.*
+
+# Node / Next.js
+node_modules/
+/admin/.next/
+/admin/out/
+/admin/next-env.d.ts
+*.tsbuildinfo
+
+# Editor dan OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# Konfigurasi lokal Claude Code (launch.json boleh dibagikan)
+.claude/*
+!.claude/launch.json
+
+# Cluster PostgreSQL lokal (backend/README.md)
+.pgdev/
+.pgdev.log

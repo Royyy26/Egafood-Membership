@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi Admin A-05 Antrean Redemption (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+<link rel="stylesheet" href="egafood-admin.css">
+<style>
+/* Gaya halaman presentasi saja */
+.sec-pad{padding:20px 48px 8px;max-width:1376px}
+.frame{position:relative;overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px var(--line-strong),0 24px 48px -24px rgba(42,15,5,.35);width:1280px;height:800px}
+.frame-lbl{font:700 13px/18px Inter,sans-serif;color:var(--br-800);margin:0 0 10px}
+.frame-lbl span{font-weight:500;color:var(--text-2)}
+.fr{margin-bottom:36px}
+.fr .capn{max-width:1100px;margin-top:12px}
+</style>
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi Admin A-05 · Antrean Redemption</h1>
+  <p><b>Disetujui 23 Nov 2026</b> (termasuk RX-1–RX-6).</p>
+  <p>Layar admin pertama dengan fondasi desktop yang sudah disetujui (<a href="admin-foundation.html">fondasi admin</a>, <a href="../docs/11-phase-2-2-admin-design-system.md">dokumen 11</a>). Isi mengikuti wireframe A-05 (Phase 2.1), status redemption PRD 10.9 dan Phase 1 §B8, TD-13 (poin dipotong saat diajukan, dikembalikan lewat entri <code>REDEMPTION_REVERSAL</code>), dan edge case EC-RD1–EC-RD10. Detail dan hal yang perlu keputusan: <a href="../docs/12-phase-2-2-hifi-admin-redemption.md">dokumen 12</a>.</p>
+  <p>Semua frame 1280 × 800. Setiap frame berdiri sendiri dari kondisi awal (12 diajukan). Data contoh menyambung dengan aplikasi member: RDM-2611-0051 milik Toko Makmur (saldo 885.000 → 635.000, kembali 885.000 jika ditolak) dan RDM-2611-0042 yang sedang dikirim.</p>
+  <div class="chg"><span>13 frame</span><span>6 tab status</span><span>Panel detail + drawer</span><span>Aksi massal dengan penanda risiko</span><span>Dialog alasan wajib</span><span>Konflik antar-admin</span></div>
+</header>
+
+<h2 class="grp-h">A · Tab Diajukan: memeriksa dan memutuskan</h2>
+<div class="sec-pad" id="grpA"></div>
+<h2 class="grp-h">B · Tahap berikutnya: proses, kirim, selesai</h2>
+<div class="sec-pad" id="grpB"></div>
+<h2 class="grp-h">C · State umum</h2>
+<div class="sec-pad" id="grpC"></div>
+
+<script>
+(function(){
+var ic=function(id,cls){return '<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"/></svg>'};
+var ill={rice:['ill-rice','0 0 96 90'],stove:['ill-stove','0 0 104 80'],fridge:['ill-fridge','0 0 70 96'],shirt:['ill-shirt','0 0 96 90'],voucher:['ill-voucher','0 0 128 78'],box:null};
+function thumb(k){var a=ill[k];return '<span class="a-thumb">'+(a?'<svg width="46" height="42" viewBox="'+a[1]+'" aria-hidden="true"><use href="#'+a[0]+'"/></svg>':'<img src="assets/maizenaku-box.png" alt="" style="width:40px;height:40px;object-fit:contain">')+'</span>'}
+
+/* ---------------- SHELL ---------------- */
+var NAV=[
+  {g:'Overview',i:'i-grid'},
+  {g:'Member',i:'i-user',it:[['Daftar member'],['Verifikasi member',4]]},
+  {g:'Customer mapping',i:'i-link',it:[['Verifikasi mapping',7],['Konflik & duplikat',2],['Customer Accurate'],['Riwayat mapping']]},
+  {g:'Transaksi',i:'i-receipt',it:[['Monitoring DO'],['Belum diklaim'],['Perlu ditinjau',5],['Validasi poin']]},
+  {g:'Poin',i:'i-wallet',it:[['Ledger poin'],['Adjustment & bonus'],['Aturan poin'],['Produk program'],['Pengaturan poin']]},
+  {g:'Reward',i:'i-gift',it:[['Katalog reward'],['Redemption',12]]},
+  {g:'Campaign & banner',i:'i-megaphone'},
+  {g:'Laporan',i:'i-chart'},
+  {g:'Integrasi Accurate',i:'i-server',it:[['Koneksi akun'],['Database'],['Log & error sinkron',3]]},
+  {g:'Sistem',i:'i-shield',it:[['Approval',3],['Pengguna & role'],['Audit log'],['Konfigurasi sistem']]}
+];
+function side(badge){
+  var h='<aside class="a-side"><div class="a-brand"><img src="assets/egafood-logo.webp" alt="Egafood"><span><b>Membership</b><small>Web admin</small></span></div><nav class="a-nav" aria-label="Menu utama">';
+  NAV.forEach(function(n){
+    var open=n.g==='Reward';
+    var items=(n.it||[]).map(function(x){return x[0]==='Redemption'?[x[0],badge]:x});
+    var sum=items.reduce(function(a,x){return a+(x[1]||0)},0);
+    if(!n.it){h+='<a href="#" class="g">'+ic(n.i)+'<span class="lbl">'+n.g+'</span></a>';return;}
+    h+='<button class="g" aria-expanded="'+open+'">'+ic(n.i)+'<span class="lbl">'+n.g+'</span>'+(sum?'<span class="a-cnt'+(open?'':' mute')+'">'+sum+'</span>':'')+ic(open?'i-chev-u':'i-chev-d','chev')+'</button>';
+    if(open)items.forEach(function(x){h+='<a href="#" class="it"'+(x[0]==='Redemption'?' aria-current="page"':'')+'><span class="lbl">'+x[0]+'</span>'+(x[1]?'<span class="a-cnt">'+x[1]+'</span>':'')+'</a>';});
+  });
+  return h+'</nav><div class="a-side-ft"><button class="g" style="display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:8px;font:600 13px/1 Inter;color:var(--a-side-muted)">'+ic('i-chev-l','md')+'<span class="lbl">Ciutkan menu</span></button></div></aside>';
+}
+function top(){
+  return '<header class="a-top"><button class="a-btn gho ico" aria-label="Buka atau ciutkan menu">'+ic('i-menu','md')+'</button><div class="a-crumb"><span>Reward</span>'+ic('i-chev-r')+'<b>Redemption</b></div><span class="a-sp"></span>'+
+    '<button class="a-scope" aria-haspopup="menu">'+ic('i-building','sm')+'Semua perusahaan'+ic('i-chev-d','sm')+'</button>'+
+    '<div class="a-user"><span class="av">DL</span><span><b>Dewi Lestari</b><small>Admin Reward</small></span>'+ic('i-chev-d','sm')+'</div></header>';
+}
+
+/* ---------------- DATA ---------------- */
+// [id, diajukan, member, kategori, reward, kategori reward, poin, ekstra]
+var Q=[
+  ['0051','23 Nov · 09.12','Toko Makmur','Agen','Rice cooker 1,8 L','Elektronik','250.000'],
+  ['0050','23 Nov · 08.47','CV Sumber Jaya','Distributor','Kulkas 1 pintu','Elektronik','3.500.000',{risk:['i-flame','Nilai tinggi']}],
+  ['0049','22 Nov · 16.30','Warung Bu Sri','Pelanggan','Maizenaku 1 karton','Produk','120.000'],
+  ['0048','22 Nov · 14.02','Toko Berkah','Agen','Voucher belanja Rp100.000','Voucher','100.000',{risk:['i-history','Koreksi tertunda']}],
+  ['0047','22 Nov · 11.20','Toko Sinar','Agen','Kaos Egafood','Merchandise','75.000',{risk:['i-box','Stok sisa 3']}],
+  ['0046','21 Nov · 15.10','Toko Jaya Abadi','Agen','Maizenaku 1 karton','Produk','120.000'],
+  ['0045','21 Nov · 09.42','UD Maju Bersama','Distributor','Rice cooker 1,8 L','Elektronik','250.000'],
+  ['0044','20 Nov · 13.05','Toko Lestari','Pelanggan','Kaos Egafood','Merchandise','75.000'],
+  ['0043','20 Nov · 08.30','Toko Rejeki','Agen','Voucher belanja Rp100.000','Voucher','100.000'],
+  ['0040','19 Nov · 17.12','Warung Pak Darto','Pelanggan','Maizenaku 1 karton','Produk','120.000'],
+  ['0039','19 Nov · 10.05','Toko Sentosa','Agen','Rice cooker 1,8 L','Elektronik','250.000'],
+  ['0037','18 Nov · 14.40','CV Mitra Pangan','Distributor','Maizenaku 5 karton','Produk','500.000']
+];
+var APR=[
+  ['0041','18 Nov · 11.20','Toko Mulia','Agen','Maizenaku 1 karton','Produk','120.000',{upd:['22 Nov · 15.30','Dewi Lestari']}],
+  ['0038','17 Nov · 16.05','CV Sinar Pangan','Distributor','Kompor 2 tungku','Elektronik','1.000.000',{upd:['22 Nov · 10.12','Dewi Lestari']}],
+  ['0036','17 Nov · 09.40','Toko Barokah','Agen','Kaos Egafood','Merchandise','75.000',{upd:['21 Nov · 16.44','Rudi Hartono']}],
+  ['0035','16 Nov · 14.15','Warung Bu Tini','Pelanggan','Voucher belanja Rp100.000','Voucher','100.000',{upd:['21 Nov · 13.02','Rudi Hartono']}],
+  ['0033','15 Nov · 10.30','UD Sejahtera','Distributor','Maizenaku 5 karton','Produk','500.000',{upd:['21 Nov · 09.18','Dewi Lestari']}]
+];
+var PRC=[
+  ['0032','15 Nov · 08.55','Toko Harapan','Agen','Rice cooker 1,8 L','Elektronik','250.000',{upd:['20 Nov · 14.20','Rudi Hartono']}],
+  ['0031','14 Nov · 19.02','Toko Murah','Agen','Kaos Egafood','Merchandise','75.000',{upd:['20 Nov · 11.05','Rudi Hartono']}],
+  ['0030','14 Nov · 10.11','CV Agung','Distributor','Kompor 2 tungku','Elektronik','1.000.000',{upd:['19 Nov · 16.40','Dewi Lestari']}],
+  ['0029','13 Nov · 15.47','Warung Bu Yati','Pelanggan','Maizenaku 1 karton','Produk','120.000',{upd:['19 Nov · 10.00','Dewi Lestari']}],
+  ['0028','13 Nov · 09.20','Toko Subur','Agen','Voucher belanja Rp100.000','Voucher','100.000',{upd:['18 Nov · 15.12','Rudi Hartono']}],
+  ['0027','12 Nov · 17.33','UD Makmur Jaya','Distributor','Maizenaku 5 karton','Produk','500.000',{upd:['18 Nov · 13.48','Rudi Hartono']}],
+  ['0026','12 Nov · 11.08','Toko Amanah','Agen','Rice cooker 1,8 L','Elektronik','250.000',{upd:['18 Nov · 09.30','Dewi Lestari']}],
+  ['0024','11 Nov · 14.55','Toko Bintang','Agen','Kaos Egafood','Merchandise','75.000',{upd:['17 Nov · 16.02','Dewi Lestari']}]
+];
+var SHP=[
+  ['0042','18 Nov · 09.30','Toko Makmur','Agen','Rice cooker 1,8 L','Elektronik','250.000',{ship:['JNE','JNE0123456789','21 Nov']}],
+  ['0025','11 Nov · 16.12','Toko Cahaya','Agen','Maizenaku 1 karton','Produk','120.000',{ship:['J&T','JT8800213345','20 Nov']}],
+  ['0022','10 Nov · 10.40','CV Pangan Nusa','Distributor','Kulkas 1 pintu','Elektronik','3.500.000',{ship:['JNE','JNE0123455120','20 Nov']}],
+  ['0021','10 Nov · 08.05','Warung Bu Ani','Pelanggan','Kaos Egafood','Merchandise','75.000',{ship:['SiCepat','SCP004418827','19 Nov']}],
+  ['0019','9 Nov · 13.22','Toko Kencana','Agen','Rice cooker 1,8 L','Elektronik','250.000',{ship:['JNE','JNE0123453307','19 Nov']}],
+  ['0018','8 Nov · 18.40','Toko Sumber Rezeki','Agen','Voucher belanja Rp100.000','Voucher','100.000',{ship:['Kode digital','Dikirim via aplikasi','18 Nov']}],
+  ['0016','8 Nov · 09.15','UD Berkah Abadi','Distributor','Maizenaku 5 karton','Produk','500.000',{ship:['J&T','JT8800210078','18 Nov']}],
+  ['0015','7 Nov · 15.30','Toko Pelangi','Agen','Kompor 2 tungku','Elektronik','1.000.000',{ship:['JNE','JNE0123451189','17 Nov']}]
+];
+var DONE=[
+  ['0051','23 Nov · 09.12','Toko Makmur','Agen','Rice cooker 1,8 L','Elektronik','250.000',{st:['err','i-alert','Ditolak','23 Nov · 13.40']}],
+  ['0034','15 Nov · 20.10','Toko Sinar','Agen','Kaos Egafood','Merchandise','75.000',{st:['neu','i-x','Dibatalkan','15 Nov · 20.31']}],
+  ['0023','10 Nov · 12.02','Warung Pak Joko','Pelanggan','Rice cooker 1,8 L','Elektronik','250.000',{st:['err','i-alert','Ditolak','11 Nov · 09.40']}],
+  ['0020','9 Nov · 16.48','Toko Asri','Agen','Maizenaku 1 karton','Produk','120.000',{st:['neu','i-x','Dibatalkan','9 Nov · 17.05']}]
+];
+
+/* ---------------- TABEL ---------------- */
+var TABS=['Diajukan','Disetujui','Diproses','Dikirim','Selesai','Ditolak / Dibatalkan'];
+function tabs(active,c){
+  c=c||[12,5,8,20,null,null];
+  return '<div class="a-tabs" role="tablist">'+TABS.map(function(t,i){return '<button role="tab" aria-selected="'+(i===active)+'">'+t+(c[i]!=null?' <span class="n">'+c[i]+'</span>':'')+'</button>'}).join('')+'</div>';
+}
+var LASTCOL=['Catatan','Disetujui','Diproses sejak','Pengiriman','Selesai','Status'];
+function cell(r,tab){
+  var x=r[7]||{};
+  if(tab===0)return x.risk?'<span class="a-risk">'+ic(x.risk[0])+x.risk[1]+'</span>':'';
+  if(tab===1||tab===2)return '<span class="nw">'+x.upd[0]+'</span><span class="sub">'+x.upd[1]+'</span>';
+  if(tab===3)return '<span class="nw">'+x.ship[0]+' · '+x.ship[2]+'</span><span class="sub a-mono" style="font-size:12px">'+x.ship[1]+'</span>';
+  if(tab===5)return '<span style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap"><span class="a-st '+x.st[0]+'">'+ic(x.st[1])+x.st[2]+'</span><span class="a-sm">'+x.st[3]+'</span></span>';
+  return '';
+}
+function table(o){
+  var rows=o.rows, tab=o.tab, ck=o.checked||[], sel=o.sel, bulk=o.bulk!==false&&tab===0;
+  var body=o.loading?skel():rows.map(function(r){
+    var c=ck.indexOf(r[0])>=0;
+    return '<tr'+(r[0]===sel?' aria-selected="true"':'')+'>'+(bulk?'<td class="cb"><span class="a-cb'+(c?' on':'')+'" role="checkbox" aria-checked="'+c+'" aria-label="Pilih RDM-2611-'+r[0]+'">'+(c?ic('i-check'):'')+'</span></td>':'')+
+      '<td><span class="a-mono">RDM-2611-'+r[0]+'</span><span class="sub">'+r[1]+'</span></td>'+
+      '<td><b class="clip" style="--clip:150px" title="'+r[2]+'">'+r[2]+'</b><span class="sub">'+r[3]+'</span></td>'+
+      '<td><span class="clip" style="--clip:'+(o.panel?'160px':'240px')+'" title="'+r[4]+'">'+r[4]+'</span><span class="sub">'+r[5]+'</span></td>'+
+      '<td class="n"><b>'+r[6]+'</b></td><td>'+cell(r,tab)+'</td></tr>';
+  }).join('');
+  var head='<thead><tr>'+(bulk?'<th class="cb">'+(ck.length?'<span class="a-cb mix" role="checkbox" aria-checked="mixed" aria-label="Pilih semua"><span style="width:8px;height:2px;background:#fff;border-radius:1px"></span></span>':'<span class="a-cb" role="checkbox" aria-checked="false" aria-label="Pilih semua"></span>')+'</th>':'')+
+    '<th><button class="sort">No. penukaran'+(tab===0?'':'')+'</button></th><th>Member</th><th>Reward</th><th class="n">Poin</th><th>'+LASTCOL[tab]+'</th></tr></thead>';
+  var bb='';
+  if(o.bulkbar){bb='<div class="a-bulk"><span class="nw">'+o.bulkbar[0]+' dipilih</span>'+(o.bulkbar[2]?'<span class="note">'+o.bulkbar[2]+'</span>':'')+'<span class="a-sp"></span><button class="a-btn sec sm">Batal pilih</button><button class="a-btn pri sm">Setujui '+o.bulkbar[1]+' redemption</button></div>';}
+  return '<div class="a-card" style="flex:1;min-height:0;display:flex;flex-direction:column">'+bb+
+    '<div class="a-tbl-wrap" style="flex:1;min-height:0;'+(bb?'border-radius:0':'border-radius:12px 12px 0 0')+'"><table class="a-tbl"'+(o.loading?' aria-busy="true"':'')+'>'+head+'<tbody>'+body+'</tbody></table></div>'+
+    '<div class="a-tbl-ft"><span>'+o.foot+'</span><span class="a-sp"></span><span>'+(o.sort||'Urut: terbaru dulu')+'</span></div></div>';
+}
+function skel(){var w=[[110,70],[120,60],[150,70],[64]],h='';for(var i=0;i<9;i++){h+='<tr class="a-sk-row"><td class="cb"><span class="sk" style="display:block;width:18px;height:18px;border-radius:5px"></span></td><td><span class="sk" style="display:block;width:'+(104+i%3*8)+'px"></span><span class="sk" style="display:block;width:72px;height:10px;margin-top:6px"></span></td><td><span class="sk" style="display:block;width:'+(96+i%4*14)+'px"></span><span class="sk" style="display:block;width:56px;height:10px;margin-top:6px"></span></td><td><span class="sk" style="display:block;width:'+(110+i%3*20)+'px"></span><span class="sk" style="display:block;width:64px;height:10px;margin-top:6px"></span></td><td class="n"><span class="sk" style="display:inline-block;width:'+(56+i%2*12)+'px"></span></td><td></td></tr>';}return h;}
+function filters(tab,narrow){
+  return '<div class="a-filters" style="margin-bottom:12px"><div class="a-in" style="width:240px">'+ic('i-search')+'<span class="ph">Cari no. atau member</span><kbd>/</kbd></div><button class="a-fchip">Kategori reward'+ic('i-chev-d')+'</button><button class="a-fchip">Kategori member'+ic('i-chev-d')+'</button><button class="a-fchip">'+ic('i-calendar')+'Tanggal'+ic('i-chev-d')+'</button>'+(tab===0&&!narrow?'<button class="a-fchip">'+ic('i-flame')+'Ada catatan risiko</button>':'')+(tab===3?'<button class="a-fchip">Kurir'+ic('i-chev-d')+'</button>':'')+'</div>';
+}
+function content(o){
+  var inner=o.empty?o.empty:table(o);
+  return '<main class="a-content" style="display:flex;flex-direction:column">'+
+    '<div class="a-pagehd"><div class="t"><h1 class="a-h1">Redemption</h1><p class="a-sm">Penukaran reward dari member. Poin sudah dipotong saat diajukan.</p></div><div class="a-acts"><button class="a-btn sec">'+ic('i-download')+'Ekspor</button></div></div>'+
+    tabs(o.tab,o.counts)+(o.empty?'':filters(o.tab,!!o.panel))+inner+'</main>';
+}
+
+/* ---------------- PANEL ---------------- */
+function kv(list){return '<dl class="a-kv">'+list.map(function(p){return '<dt>'+p[0]+'</dt><dd>'+p[1]+'</dd>'}).join('')+'</dl>'}
+function sec(t,h,mt){return '<div class="a-sec"'+(mt?' style="margin-top:'+mt+'px"':'')+'><span class="a-xs">'+t+'</span>'+h+'</div>'}
+function tl(items){return '<ol class="a-tl">'+items.map(function(x){return '<li'+(x[2]?' class="'+x[2]+'"':'')+'>'+x[0]+'<small>'+x[1]+'</small></li>'}).join('')+'</ol>'}
+function panel(p){
+  return '<aside class="a-panel" aria-label="Detail RDM-2611-'+p.id+'"><div class="hd"><h2 class="a-h3 a-mono" style="font-size:15px;font-weight:600">RDM-2611-'+p.id+'</h2><span class="a-st '+p.st[0]+'">'+ic(p.st[1])+p.st[2]+'</span><button class="a-btn gho ico sm" aria-label="Menu lain">'+ic('i-more')+'</button><button class="a-btn gho ico sm" aria-label="Tutup panel">'+ic('i-x')+'</button></div>'+
+    '<div class="bd">'+(p.top||'')+
+      '<div style="display:flex;gap:12px;align-items:center'+(p.top?';margin-top:16px':'')+'">'+thumb(p.ill)+'<span style="flex:1;min-width:0"><b style="display:block;font:600 14px/20px Inter">'+p.reward+'</b><span class="a-sm">'+p.rsub+'</span></span><span style="text-align:right"><b class="a-pnum" style="display:block">'+p.pts+'</b><span class="a-xs">poin</span></span></div>'+
+      p.body+'</div>'+(p.ft?'<div class="ft">'+p.ft+'</div>':'')+'</aside>';
+}
+function memberKV(name,code,cat,saldo,saldoSub,koreksi){
+  return sec('Member',kv([['Member','<a href="#" style="color:var(--link);font-weight:600">'+name+'</a><span class="a-mono" style="display:block;font-size:12px;color:var(--text-2)">'+code+'</span>'],['Kategori',cat],['Saldo member','<b>'+saldo+'</b> siap ditukar<span class="a-xs" style="display:block;font-weight:400">'+saldoSub+'</span>']].concat(koreksi?[['Koreksi tertunda',koreksi]]:[])));
+}
+function shipKV(nm,ph,addr,extra){return sec('Pengiriman',kv([['Penerima',nm+'<span class="a-sm nw" style="display:block">'+ph+'</span>'],['Alamat',addr]].concat(extra||[])))}
+
+var P51={id:'0051',st:['wait','i-hourglass','Diajukan'],ill:'rice',reward:'Rice cooker 1,8 L',rsub:'Elektronik · stok 24',pts:'250.000',
+  body:memberKV('Toko Makmur','EGF-7K2M9QX4','Agen','635.000','sudah dikurangi penukaran ini','Tidak ada')+
+    shipKV('Budi Santoso','0812-3456-4567','Jl. Raya Cikampek No. 12, Karawang')+
+    sec('',('<div class="a-note info">'+ic('i-info')+'<span>Poin sudah dipotong (<span class="a-mono" style="font-size:12px">REDEMPTION</span> −250.000). Menolak mengembalikan poin dan stok.</span></div>'))+
+    sec('Riwayat',tl([['Diajukan oleh member','23 Nov 2026 · 09.12','now']]))+
+    sec('Langkah berikutnya','<p class="a-sm" style="margin:0">Disetujui → Diproses → Dikirim (kurir dan no. resi wajib) → Selesai</p>',8),
+  ft:'<button class="a-btn dan-o">Tolak…</button><button class="a-btn pri">Setujui</button>'};
+
+/* ---------------- FRAME ---------------- */
+function frame(o){
+  var withPanel=!!o.panel;
+  var main='<div class="a-main">'+top()+(withPanel?'<div class="a-split">'+content(o)+panel(o.panel)+'</div>':content(o))+(o.toast?'<div class="a-toast-at" style="left:24px">'+o.toast+'</div>':'')+'</div>';
+  return '<div class="a-app'+(withPanel?' rail':'')+'">'+side(o.badge!=null?o.badge:12)+main+'</div>'+(o.dialog?'<div class="a-overlay">'+o.dialog+'</div>':'');
+}
+function put(grp,code,title,sub,o,cap){
+  var d=document.createElement('div');d.className='fr';
+  d.innerHTML='<p class="frame-lbl">'+code+' · '+title+' <span>· '+sub+'</span></p><div class="frame">'+frame(o)+'</div><p class="capn">'+cap+'</p>';
+  document.getElementById(grp).appendChild(d);
+}
+function toast(t,act){return '<div class="a-toast" role="status">'+ic('i-check-circle')+'<span class="tx">'+t+'</span>'+(act?'<button class="act">'+act+'</button>':'')+'</div>'}
+
+/* ======== A ======== */
+var Qold=Q; // urut terbaru dulu (wireframe); terlama dulu diusulkan di RX-1
+put('grpA','A-05.1','Diajukan · daftar dan detail','panel terbuka, sidebar menjadi rail (RA-3)',
+  {tab:0,rows:Qold,sel:'0051',panel:P51,foot:'12 redemption diajukan'},
+  'Urutan mengikuti wireframe (terbaru dulu); usulan terlama dulu ada di RX-1. Panel menampilkan semua yang dibutuhkan untuk memutuskan tanpa pindah halaman: reward dan stok, saldo member setelah dipotong, koreksi tertunda, alamat, dan akibat ke ledger. Setujui tidak meminta konfirmasi karena belum mengubah poin dan masih bisa ditolak sampai tahap Disetujui.');
+
+put('grpA','A-05.2','Diajukan · item dengan koreksi tertunda','RDM-2611-0048',
+  {tab:0,rows:Qold,sel:'0048',foot:'12 redemption diajukan',panel:{id:'0048',st:['wait','i-hourglass','Diajukan'],ill:'voucher',reward:'Voucher belanja Rp100.000',rsub:'Voucher · stok 40',pts:'100.000',
+    top:'<div class="a-note warn">'+ic('i-alert')+'<span><b>Ada koreksi tertunda −60.000</b> dari retur <span class="a-mono" style="font-size:12px">RT-2026-0014</span> atas <span class="a-mono" style="font-size:12px">DO-2026-00102</span> (PT EGA MULTI CIPTA). Jika koreksi diposting, saldo kurang 17.500 dan menjadi utang poin (OBD-13).</span></div>',
+    body:memberKV('Toko Berkah','EGF-3H8T2LQ9','Agen','42.500','sudah dikurangi penukaran ini','<b style="color:var(--wait)">−60.000</b> · <a href="#" style="color:var(--link);font-weight:600">Lihat koreksi</a>')+
+      shipKV('Siti Rahma','0857-1100-2384','Kode voucher dikirim lewat aplikasi',[])+
+      sec('Riwayat',tl([['Diajukan oleh member','22 Nov 2026 · 14.02','now']])),
+
+    ft:'<button class="a-btn dan-o">Tolak…</button><button class="a-btn pri">Setujui</button>'}},
+  'Penanda risiko di tabel dijelaskan di bagian paling atas panel, lengkap dengan dokumen sumber dan perusahaan asal. Angka akibat dihitung: saldo 42.500 dikurangi koreksi 60.000 menyisakan kekurangan 17.500. Tombol Setujui tetap aktif karena aturan saat ini hanya melarang persetujuan massal; apakah perlu diblokir adalah keputusan RX-2.');
+
+put('grpA','A-05.3','Diajukan · pilih beberapa untuk disetujui','panel tertutup, sidebar terbuka',
+  {tab:0,rows:Qold,checked:['0051','0050','0049'],bulkbar:['3','2','1 baris dengan catatan risiko (RDM-2611-0050) tidak ikut disetujui'],foot:'12 redemption diajukan · 3 dipilih',wide:1},
+  'Saat panel tertutup, sidebar kembali terbuka dan kolom Reward lebih lebar. Admin boleh mencentang baris berisiko, tetapi tombol hanya menyetujui yang aman dan bar menyebut nomor yang dilewati, sehingga tidak ada yang diam-diam tidak diproses.');
+
+put('grpA','A-05.4','Setelah setujui massal','toast, jumlah tab diperbarui',
+  {tab:0,counts:[10,7,8,20,null,null],badge:10,rows:Qold.filter(function(r){return r[0]!=='0051'&&r[0]!=='0049'}),checked:['0050'],bulkbar:['1','0','RDM-2611-0050 punya catatan risiko dan perlu diperiksa sendiri'],foot:'10 redemption diajukan · 1 dipilih',wide:1,
+   toast:toast('2 redemption disetujui. Member mendapat notifikasi.','Lihat')},
+  'Baris yang disetujui pindah ke tab Disetujui (jumlah tab dan badge sidebar ikut berubah). Baris berisiko tetap tercentang dengan penjelasan, dan tombol utama berganti menjadi "Buka RDM-2611-0050" agar admin langsung memeriksanya. Toast menautkan ke tab Disetujui.');
+// tombol setujui 0 nonaktif
+setTimeout(function(){var f=document.querySelectorAll('#grpA .fr')[3];if(f){var b=f.querySelector('.a-bulk .a-btn.pri');b.outerHTML='<button class="a-btn pri sm">Buka RDM-2611-0050</button>';}},0);
+
+put('grpA','A-05.5','Tolak · alasan wajib','dialog di atas panel RDM-2611-0051',
+  {tab:0,rows:Qold,sel:'0051',panel:P51,foot:'12 redemption diajukan',
+   dialog:'<div class="a-dlg" role="alertdialog" aria-labelledby="t55" style="width:520px"><div class="hd"><h2 class="a-h2" id="t55">Tolak RDM-2611-0051?</h2></div><div class="bd">'+
+     '<p>Poin <b style="color:var(--text)">250.000</b> dikembalikan penuh ke Toko Makmur. Member melihat alasan ini di aplikasi.</p>'+
+     '<div class="a-field"><label>Alasan penolakan <span class="req">*</span></label><div class="a-in focus area"><span>Stok rice cooker di gudang sedang kosong.</span></div><span class="hint">Minimal 10 karakter · tercatat di audit log</span></div>'+
+     '<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><span class="a-cb" role="checkbox" aria-checked="false" style="margin-top:1px;flex:none"></span><span><b style="display:block;font:600 13px/18px Inter">Kembalikan 1 stok ke katalog</b><span class="a-sm">Matikan jika barang memang tidak ada di gudang. Stok katalog tetap 24.</span></span></label>'+
+     '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn dan">Tolak dan kembalikan poin</button></div></div>'},
+  'Dialog menyebut angka poin, nama member, dan akibat ke stok sebelum admin menekan. Alasan yang sama tampil di aplikasi member (M-20 ditolak sudah memakai kalimat ini). Pilihan "Kembalikan 1 stok ke katalog" menyala secara bawaan; di contoh ini dimatikan karena barang tidak ada di gudang (RX-4, disetujui).');
+
+put('grpA','A-05.6','Setelah ditolak · item berikutnya terbuka','RDM-2611-0050 nilai tinggi',
+  {tab:0,counts:[11,5,8,20,null,null],badge:11,rows:Qold.filter(function(r){return r[0]!=='0051'}),sel:'0050',foot:'11 redemption diajukan',
+   toast:toast('RDM-2611-0051 ditolak. 250.000 poin dikembalikan.','Lihat'),
+   panel:{id:'0050',st:['wait','i-hourglass','Diajukan'],ill:'fridge',reward:'Kulkas 1 pintu',rsub:'Elektronik · stok 6',pts:'3.500.000',
+     top:'<div class="a-note warn">'+ic('i-flame')+'<span><b>Nilai tinggi.</b> Di atas ambang 1.000.000 poin (Konfigurasi sistem). Periksa riwayat pembelian member sebelum menyetujui.</span></div>',
+     body:memberKV('CV Sumber Jaya','EGF-9QW4M2KD','Distributor','1.240.000','sudah dikurangi penukaran ini','Tidak ada')+
+       shipKV('Hendra Gunawan','0811-9087-6650','Jl. Gatot Subroto No. 45, Bandung')+
+       sec('Riwayat',tl([['Diajukan oleh member','23 Nov 2026 · 08.47','now']])),
+     ft:'<button class="a-btn dan-o">Tolak…</button><button class="a-btn pri">Setujui</button>'}},
+  'Setelah tindakan, panel otomatis membuka item berikutnya di antrean agar admin bisa lanjut tanpa klik tambahan (RX-3). Toast menyebut akibat utamanya (poin dikembalikan). Saldo Toko Makmur kembali ke 885.000, sama dengan layar M-20 ditolak di aplikasi member.');
+
+/* ======== B ======== */
+put('grpB','A-05.7','Disetujui · mulai proses','RDM-2611-0038',
+  {tab:1,rows:APR,sel:'0038',foot:'5 redemption disetujui',
+   panel:{id:'0038',st:['neu','i-check','Disetujui'],ill:'stove',reward:'Kompor 2 tungku',rsub:'Elektronik · stok 11',pts:'1.000.000',
+     body:memberKV('CV Sinar Pangan','EGF-5KD8P1XA','Distributor','312.000','sudah dikurangi penukaran ini','Tidak ada')+
+       shipKV('Andi Wijaya','0813-2222-1188','Jl. Industri No. 8, Bekasi')+
+       sec('Riwayat',tl([['Diajukan oleh member','17 Nov 2026 · 16.05','ok'],['Disetujui oleh <b>Dewi Lestari</b>','22 Nov 2026 · 10.12','now']]))+
+       sec('Langkah berikutnya','<p class="a-sm" style="margin:0">Tandai "Mulai proses" saat gudang menyiapkan barang. Member mendapat notifikasi "Sedang diproses". Masih bisa ditolak di tahap ini.</p>',8),
+     ft:'<button class="a-btn dan-o">Tolak…</button><button class="a-btn pri">Mulai proses</button>'}},
+  'Kolom terakhir berubah per tab: di Disetujui berisi kapan dan oleh siapa disetujui. Penolakan masih tersedia karena PRD mengizinkan Disetujui → Ditolak (dengan pengembalian poin).');
+
+put('grpB','A-05.8','Diproses · tandai dikirim','dialog kurir dan no. resi',
+  {tab:2,rows:PRC,sel:'0032',foot:'8 redemption diproses',
+   panel:{id:'0032',st:['neu','i-box','Diproses'],ill:'rice',reward:'Rice cooker 1,8 L',rsub:'Elektronik · stok 24',pts:'250.000',
+     body:memberKV('Toko Harapan','EGF-2MX7Q4TB','Agen','58.000','sudah dikurangi penukaran ini','Tidak ada')+shipKV('Agus Salim','0812-7788-1290','Jl. Merdeka No. 3, Purwakarta')+
+       sec('Riwayat',tl([['Diajukan oleh member','15 Nov 2026 · 08.55','ok'],['Disetujui oleh <b>Rudi Hartono</b>','18 Nov 2026 · 11.30','ok'],['Diproses oleh <b>Rudi Hartono</b>','20 Nov 2026 · 14.20','now']])),
+     ft:'<button class="a-btn pri" style="flex:1">'+ic('i-truck')+'Tandai dikirim…</button>'},
+   dialog:'<div class="a-dlg" role="dialog" aria-labelledby="t58" style="width:520px"><div class="hd"><h2 class="a-h2" id="t58">Tandai RDM-2611-0032 dikirim</h2></div><div class="bd">'+
+     '<p>Member menerima notifikasi berisi kurir dan nomor resi.</p>'+
+     '<div style="display:grid;grid-template-columns:180px 1fr;gap:12px"><div class="a-field"><label>Kurir <span class="req">*</span></label><div class="a-in"><span style="flex:1">JNE</span>'+ic('i-chev-d')+'</div></div>'+
+     '<div class="a-field"><label>No. resi <span class="req">*</span></label><div class="a-in focus"><span class="a-mono" style="font-size:14px">JNE0123459876</span></div></div></div>'+
+     '<div class="a-field" style="max-width:180px"><label>Tanggal kirim</label><div class="a-in">'+ic('i-calendar')+'<span>23 Nov 2026</span></div></div>'+
+     '<div class="a-note info">'+ic('i-info')+'<span>Daftar kurir diatur di Konfigurasi sistem. Untuk voucher digital, pilih "Kode digital" dan isi kodenya.</span></div>'+
+     '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn pri">Simpan dan tandai dikirim</button></div></div>'},
+  'Kurir dan no. resi wajib saat pindah ke Dikirim (wireframe A-05). Tanggal kirim terisi hari ini dan bisa diubah. Tidak ada tombol Tolak di tahap Diproses karena PRD hanya mengizinkan penolakan dari Diajukan dan Disetujui.');
+
+put('grpB','A-05.9','Dikirim · tandai selesai','RDM-2611-0042, sama dengan aplikasi member',
+  {tab:3,rows:SHP,sel:'0042',foot:'20 redemption dikirim · 1–8',sort:'Urut: terbaru dikirim',
+   panel:{id:'0042',st:['neu','i-truck','Dikirim'],ill:'rice',reward:'Rice cooker 1,8 L',rsub:'Elektronik',pts:'250.000',
+     body:sec('Pengiriman',kv([['Kurir','JNE'],['No. resi','<span class="a-copy"><span class="a-mono">JNE0123456789</span><button class="a-btn gho ico sm" aria-label="Salin nomor resi">'+ic('i-copy')+'</button></span>'],['Penerima','Budi Santoso<span class="a-sm nw" style="display:block">0812-3456-4567</span>'],['Alamat','Jl. Raya Cikampek No. 12, Karawang']]))+
+       sec('Member',kv([['Member','<a href="#" style="color:var(--link);font-weight:600">Toko Makmur</a><span class="a-mono" style="display:block;font-size:12px;color:var(--text-2)">EGF-7K2M9QX4</span>']]))+
+       sec('Riwayat',tl([['Diajukan oleh member','18 Nov 2026 · 09.30','ok'],['Disetujui oleh <b>Dewi Lestari</b>','18 Nov 2026 · 14.05','ok'],['Diproses oleh <b>Dewi Lestari</b>','19 Nov 2026 · 10.00','ok'],['Dikirim · JNE oleh <b>Dewi Lestari</b>','21 Nov 2026 · 08.02','now']])),
+     ft:'<button class="a-btn pri" style="flex:1">'+ic('i-check')+'Tandai selesai</button>'}},
+  'Riwayat sama persis dengan detail penukaran di aplikasi member (18 Nov diajukan dan disetujui, 19 Nov diproses, 21 Nov dikirim), ditambah nama admin di setiap langkah. Tab ini diurutkan terbaru dikirim. Status "Gagal kirim" belum ada karena menunggu OBD-33.');
+
+put('grpB','A-05.10','Ditolak / Dibatalkan · riwayat','RDM-2611-0051 setelah ditolak',
+  {tab:5,counts:[11,5,8,20,null,null],badge:11,rows:DONE,sel:'0051',foot:'4 redemption',sort:'Urut: terbaru',
+   panel:{id:'0051',st:['err','i-alert','Ditolak'],ill:'rice',reward:'Rice cooker 1,8 L',rsub:'Elektronik · stok tidak dikembalikan',pts:'250.000',
+     top:'<div class="a-reason"><b>Alasan penolakan (terlihat oleh member)</b>Stok rice cooker di gudang sedang kosong.</div>',
+     body:memberKV('Toko Makmur','EGF-7K2M9QX4','Agen','885.000','setelah poin dikembalikan')+
+       sec('Ledger',kv([['Dipotong','<span class="a-mono" style="font-size:12px">REDEMPTION</span> −250.000<span class="a-xs" style="display:block;font-weight:400">23 Nov 2026 · 09.12</span>'],['Dikembalikan','<span class="a-mono" style="font-size:12px">REDEMPTION_REVERSAL</span> +250.000<span class="a-xs" style="display:block;font-weight:400">23 Nov 2026 · 13.40</span>']]))+
+       sec('Riwayat',tl([['Diajukan oleh member','23 Nov 2026 · 09.12','ok'],['Ditolak oleh <b>Dewi Lestari</b>','23 Nov 2026 · 13.40','err'],['Poin dikembalikan +250.000','23 Nov 2026 · 13.40','ok']])),
+     ft:'<button class="a-btn sec" style="flex:1">'+ic('i-history')+'Lihat ledger member</button>'}},
+  'Item yang sudah final hanya bisa dibaca. Panel menampilkan kedua entri ledger (potong dan kembali) agar Finance bisa menelusuri. Waktu dan alasan sama dengan M-20 ditolak di aplikasi member. Dibatalkan oleh member berwarna netral, ditolak oleh admin merah (CL-5).');
+
+/* ======== C ======== */
+put('grpC','A-05.11','Memuat','kerangka baris, jumlah tab belum ada',
+  {tab:0,counts:[null,null,null,null,null,null],rows:[],loading:1,foot:'Memuat…',wide:1},
+  'Kerangka memakai lebar kolom asli. Jumlah di tab baru tampil setelah data tiba, agar tidak menampilkan angka lama.');
+
+put('grpC','A-05.12','Kosong','tidak ada yang menunggu',
+  {tab:0,counts:[0,5,8,20,null,null],badge:0,rows:[],
+   empty:'<div class="a-card" style="flex:1;display:grid;place-items:center"><div class="a-empty"><svg width="120" height="104" aria-hidden="true"><use href="#ill-empty-gift"/></svg><h3>Tidak ada redemption yang menunggu</h3><p>Penukaran baru dari member akan muncul di sini dan di badge menu Redemption.</p><div class="a-acts"><button class="a-btn sec">Lihat yang disetujui (5)</button></div></div></div>'},
+  'Antrean kosong menawarkan langkah kerja berikutnya (tab Disetujui). Badge di sidebar hilang saat jumlahnya nol.');
+
+put('grpC','A-05.13','Konflik · sudah diproses admin lain','RDM-2611-0049',
+  {tab:0,rows:Qold,sel:'0049',foot:'12 redemption diajukan',
+   panel:{id:'0049',st:['neu','i-check','Disetujui'],ill:null,reward:'Maizenaku 1 karton',rsub:'Produk · stok 120',pts:'120.000',
+     top:'<div class="a-note err">'+ic('i-alert')+'<span><b>Sudah disetujui oleh Rudi Hartono</b> pukul 10.52. Data di layar Anda belum terbaru, jadi tindakan Anda tidak disimpan.</span></div>',
+     body:memberKV('Warung Bu Sri','EGF-6TR2N8VC','Pelanggan','18.000','sudah dikurangi penukaran ini','Tidak ada')+
+       sec('Riwayat',tl([['Diajukan oleh member','22 Nov 2026 · 16.30','ok'],['Disetujui oleh <b>Rudi Hartono</b>','23 Nov 2026 · 10.52','now']])),
+     ft:'<button class="a-btn pri" style="flex:1">'+ic('i-refresh')+'Muat ulang antrean</button>'}},
+  'Beberapa admin bisa bekerja di antrean yang sama. Server menolak perubahan dari status yang sudah berubah (pengecekan versi), dan panel menunjukkan siapa yang memproses dan kapan. Tidak ada poin yang terpotong atau dikembalikan dua kali.');
+// gulir tabel agar baris terpilih terlihat (seperti setelah admin mengkliknya)
+document.querySelectorAll('.frame tr[aria-selected="true"]').forEach(function(tr){var w=tr.closest('.a-tbl-wrap');var y=tr.offsetTop-w.clientHeight+tr.offsetHeight+48;if(y>0)w.scrollTop=y;});
+})();
+</script>
+</body>
+</html>

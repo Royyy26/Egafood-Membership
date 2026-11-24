@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Perbandingan Arah Visual (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#E9E7E4;font-family:Inter,system-ui,sans-serif;color:#222}
+  header.doc{padding:28px 40px 6px;max-width:1240px}
+  header.doc h1{font-family:Montserrat,sans-serif;font-size:22px;margin:0 0 6px}
+  header.doc p{margin:4px 0;font-size:14px;color:#555;line-height:1.5}
+  section.dir{margin:26px 40px 10px;padding:22px;background:#fff;border-radius:16px;max-width:1240px}
+  .dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:18px}
+  .dhead h2{font-family:Montserrat,sans-serif;margin:0 0 4px;font-size:18px}
+  .dhead p{margin:0;font-size:13px;color:#555;max-width:640px;line-height:1.5}
+  .rec{display:inline-block;background:#1A733B;color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;margin-left:8px;vertical-align:middle}
+  .sw{display:flex;gap:6px;flex-wrap:wrap;max-width:420px;justify-content:flex-end}
+  .sw div{width:58px;font-size:9.5px;color:#555;text-align:center;line-height:1.3}
+  .sw i{display:block;height:34px;border-radius:8px;border:1px solid rgba(0,0,0,.08);margin-bottom:3px}
+  .phones{display:flex;gap:28px;flex-wrap:wrap}
+  .cap{font-size:12px;color:#666;margin:8px 2px 0}
+
+  /* ---- tokens per arah ---- */
+  .dirA{--bg:#FFF8EE;--surface:#FFFFFF;--line:#EFE3D3;--ink:#2B211C;--ink2:#6B6058;--head:#5A2410;--primary:#B54A0A;--onp:#FFFFFF;--hero:#E77C16;--heroInk:#3B1A0E;--heroSub:#4A2512;--heroLine:rgba(59,26,14,.18);--accent:#FEB453;--ok:#1A733B;--okBg:#E5F1E8;--pend:#7A4B00;--pendBg:#FFEFD2;--chip:#6A2E19;--onchip:#FFFFFF;--nav:#B54A0A;--soft:#FFF1DD}
+  .dirB{--bg:#F6F6F6;--surface:#FFFFFF;--line:#E6E6E6;--ink:#2B2B2B;--ink2:#666666;--head:#2B2B2B;--primary:#BF292E;--onp:#FFFFFF;--hero:#971D20;--heroInk:#FFFFFF;--heroSub:#F6D2D3;--heroLine:rgba(255,255,255,.22);--accent:#FF9600;--ok:#1A733B;--okBg:#E5F1E8;--pend:#7A4B00;--pendBg:#FFF1D9;--chip:#2B2B2B;--onchip:#FFFFFF;--nav:#BF292E;--soft:#F3F3F3}
+  .dirC{--bg:#FBF4E9;--surface:#FFFFFF;--line:#EADCC8;--ink:#2B211C;--ink2:#6B6058;--head:#5A2410;--primary:#5A2410;--onp:#FFFFFF;--hero:#5A2410;--heroInk:#FFFFFF;--heroSub:#F3D3B2;--heroLine:rgba(255,255,255,.2);--accent:#E77C16;--ok:#1A733B;--okBg:#E5F1E8;--pend:#7A4B00;--pendBg:#FDEBCF;--chip:#E77C16;--onchip:#3B1A0E;--nav:#5A2410;--soft:#F8E9D4}
+
+  /* ---- komponen ---- */
+  .phone{width:360px;height:740px;background:var(--bg);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(0,0,0,.12);color:var(--ink);font-size:13px}
+  .sb{height:26px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:11px;color:var(--ink2)}
+  .ab{height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:600;font-size:16px;font-family:Montserrat,sans-serif;color:var(--head);background:var(--surface);border-bottom:1px solid var(--line)}
+  .ct{flex:1;overflow:hidden;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+  .row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+  .col{display:flex;flex-direction:column;gap:4px}
+  .mu{color:var(--ink2);font-size:12px}
+  .h{font-family:Montserrat,sans-serif;font-weight:700;color:var(--head);font-size:20px}
+  .h2{font-family:Montserrat,sans-serif;font-weight:700;color:var(--head);font-size:15px}
+  .hello{font-family:Montserrat,sans-serif;font-weight:700;font-size:16px;color:var(--head)}
+  .logo{height:30px;width:30px;border-radius:8px;object-fit:cover}
+  .hero{background:var(--hero);color:var(--heroInk);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+  .hero .lab{font-size:12px;color:var(--heroSub);font-weight:500}
+  .hero .big{font-family:Montserrat,sans-serif;font-weight:800;font-size:34px;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.1}
+  .hero .meta{display:flex;justify-content:space-between;border-top:1px solid var(--heroLine);padding-top:9px;margin-top:4px;font-size:12px;color:var(--heroSub)}
+  .hero .meta b{color:var(--heroInk);font-variant-numeric:tabular-nums}
+  .badge{font-size:10.5px;font-weight:600;border-radius:20px;padding:3px 9px;white-space:nowrap}
+  .ok{background:var(--okBg);color:var(--ok)}
+  .pend{background:var(--pendBg);color:var(--pend)}
+  .heroBadge{background:var(--heroLine);color:var(--heroInk)}
+  .sc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:11px;color:var(--ink)}
+  .sc div{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .sc span{width:46px;height:46px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--primary)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.bar b{display:block;height:100%;background:var(--accent)}
+  .promo{height:92px;border-radius:16px;overflow:hidden;flex:none;position:relative}
+  .promo img{width:100%;height:100%;object-fit:cover;object-position:50% 64%}
+  .li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+  .li:last-child{border-bottom:none}
+  .pts{font-family:Montserrat,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
+  .nav{height:64px;flex:none;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);font-size:10.5px;color:var(--ink2);text-align:center}
+  .nav div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .nav .on{color:var(--nav);font-weight:700}
+  .btn{height:48px;border-radius:14px;background:var(--primary);color:var(--onp);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex:none}
+  .tl .st{display:flex;gap:12px;position:relative;padding-bottom:12px}
+  .tl .st:not(:last-child)::after{content:"";position:absolute;left:9px;top:22px;bottom:2px;width:2px;background:var(--line)}
+  .dot{width:20px;height:20px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+  .dot.d{background:var(--ok);color:#fff}.dot.n{border:2px dashed var(--pend);background:var(--pendBg)}.dot.x{border:2px solid var(--line);background:var(--surface)}
+  table.t{width:100%;border-collapse:collapse;font-size:12px}
+  table.t td{padding:5px 0;vertical-align:top}table.t td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  table.t tr.tot td{border-top:1px solid var(--line);padding-top:8px;font-weight:700;color:var(--head)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;margin:0 -16px;border-bottom:1px solid var(--line);background:var(--surface)}
+  .seg div{text-align:center;padding:10px 0;font-size:13px;color:var(--ink2)}
+  .seg .on{color:var(--head);font-weight:700;box-shadow:inset 0 -3px 0 var(--primary)}
+  .chips{display:flex;gap:8px;overflow:hidden;flex:none}
+  .chip{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:6px 12px;font-size:12px;white-space:nowrap}
+  .chip.on{background:var(--chip);color:var(--onchip);border-color:var(--chip);font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rc{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .rc .img{height:92px;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:11px}
+  .rc .b{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+  .rc .n{font-size:12.5px;font-weight:600;line-height:1.3}
+  .rc .p{font-family:Montserrat,sans-serif;font-size:13px;font-weight:700;color:var(--primary);font-variant-numeric:tabular-nums}
+  .rc.dim .p{color:var(--ink2)}.rc.dim .img{opacity:.55}
+  .short{color:var(--pend);font-size:11px;font-weight:600}
+  svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .notes{font-size:12.5px;color:#555;line-height:1.55;margin:14px 0 0;padding-left:18px}
+</style>
+</head>
+<body>
+<header class="doc">
+  <h1>Perbandingan Arah Visual · Phase 2.2</h1>
+  <p>Tiga arah visual diterapkan ke tiga layar yang sama dari wireframe yang sudah disetujui: <b>M-10b Beranda</b>, <b>M-13 Detail Transaksi</b>, dan <b>M-15 Katalog Reward</b>. Struktur, data, dan teks tidak berubah; hanya warna, tipografi, dan bentuk.</p>
+  <p>Warna berasal dari studi poster Maizenaku dan situs egafood.co.id, dan masih <b>perkiraan</b> sampai ada guideline resmi. Ikon sementara. Logo yang tersedia hanya resolusi rendah. Detail dan uji kontras: <a href="../docs/04-phase-2-2-brand-study-design-direction.md">dokumen 04</a>.</p>
+</header>
+
+<template id="screens">
+  <!-- Beranda -->
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="ct">
+      <div class="row between"><div class="row"><img class="logo" src="assets/egafood-logo.webp" alt="Egafood"><div class="col" style="gap:0"><div class="hello">Halo, Toko Makmur</div><div class="mu">Agen · ID EGF-7K2M9QX4</div></div></div><span style="color:var(--primary)"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2"/></svg></span></div>
+      <div class="hero">
+        <div class="row between"><span class="lab">Poin siap ditukar</span><span class="badge heroBadge">Terverifikasi</span></div>
+        <div class="big">885.000</div>
+        <div class="meta"><span>Tertunda <b>453.888</b></span><span>Akan kedaluwarsa <b>0</b></span><span>›</span></div>
+      </div>
+      <div class="sc">
+        <div><span><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>Transaksi</div>
+        <div><span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>Riwayat poin</div>
+        <div><span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 9v11M4 13h16M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg></span>Tukar poin</div>
+        <div><span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h6v6"/></svg></span>QR Member</div>
+      </div>
+      <div class="card col" style="gap:8px">
+        <div class="row between mu"><span>Butuh <b style="color:var(--ink)">115.000 poin</b> lagi</span><span>›</span></div>
+        <div class="h2" style="font-size:13.5px">Kompor 2 tungku · 1.000.000 poin</div>
+        <div class="bar"><b style="width:88%"></b></div>
+      </div>
+      <div class="promo"><img src="assets/maizenaku-poster.png" alt="Promo Maizenaku"></div>
+      <div class="row between"><div class="h2">Transaksi terbaru</div><span class="mu" style="color:var(--primary);font-weight:600">Lihat semua</span></div>
+      <div class="li" style="padding-top:0"><div class="col" style="flex:1;gap:2px"><div style="font-weight:600">DO-2026-00231 · CV EGAFOOD</div><div class="mu">12 Nov · Menunggu pembayaran faktur</div></div><div class="col" style="align-items:flex-end;gap:4px"><span class="pts">+453.888</span><span class="badge pend">Tertunda</span></div></div>
+    </div>
+    <div class="nav">
+      <div class="on"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Beranda</div>
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg>Transaksi</div>
+      <div><svg class="i" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 9v11M4 13h16"/></svg>Reward</div>
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></svg>Notifikasi</div>
+      <div><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</div>
+    </div>
+  </div><p class="cap">M-10b Beranda</p></div>
+
+  <!-- Detail transaksi -->
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="ab"><span style="font-size:22px;color:var(--ink2)">‹</span>DO-2026-00231</div>
+    <div class="ct">
+      <div class="row between"><div class="col" style="gap:2px"><div class="mu">CV EGAFOOD · 12 Nov 2026</div><div class="h" style="font-size:24px;font-variant-numeric:tabular-nums">+453.888 poin</div></div><span class="badge pend">Tertunda</span></div>
+      <div class="card" style="background:var(--soft);border-color:transparent;font-size:12.5px;line-height:1.5">Poin siap ditukar setelah faktur <b>INV-2026-01187</b> lunas (jatuh tempo 14 Des 2026).</div>
+      <div class="tl">
+        <div class="st"><div class="dot d">✓</div><div class="col" style="gap:0"><b>DO tercatat</b><span class="mu">12 Nov 2026</span></div></div>
+        <div class="st"><div class="dot d">✓</div><div class="col" style="gap:0"><b>Faktur terbit · INV-2026-01187</b><span class="mu">14 Nov 2026</span></div></div>
+        <div class="st"><div class="dot n"></div><div class="col" style="gap:0"><b>Pembayaran lunas</b><span class="mu" style="color:var(--pend)">Menunggu</span></div></div>
+        <div class="st" style="padding-bottom:0"><div class="dot x"></div><span class="mu">Poin siap ditukar</span></div>
+      </div>
+      <div class="card col" style="gap:6px">
+        <div class="h2" style="font-size:13.5px">Perhitungan poin</div>
+        <table class="t">
+          <tr><td>Maizenaku 100 gr · 500 pcs<br><span class="mu">setelah diskon 5%</span></td><td>Rp4.750.000</td></tr>
+          <tr><td class="mu">Produk lain (tidak termasuk program)</td><td class="mu">Rp2.000.000</td></tr>
+          <tr><td>Potongan faktur (porsi Maizenaku)</td><td>−Rp211.111</td></tr>
+          <tr class="tot"><td>Nilai yang dihitung × 10%</td><td>Rp4.538.889</td></tr>
+        </table>
+      </div>
+      <div style="flex:1"></div>
+      <div class="btn" style="background:var(--surface);color:var(--primary);border:1.5px solid var(--primary)">Butuh bantuan?</div>
+    </div>
+  </div><p class="cap">M-13 Detail Transaksi (tertunda)</p></div>
+
+  <!-- Katalog -->
+  <div><div class="phone">
+    <div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+    <div class="ct" style="gap:10px">
+      <div class="row between"><div class="h">Reward</div><div class="col" style="align-items:flex-end;gap:0"><span class="mu">Poin siap ditukar</span><b style="font-family:Montserrat,sans-serif;font-variant-numeric:tabular-nums;color:var(--head)">885.000</b></div></div>
+      <div class="seg"><div class="on">Katalog</div><div>Penukaran saya</div></div>
+      <div class="chips"><span class="chip on">Semua</span><span class="chip">Produk Maizenaku</span><span class="chip">Merchandise</span><span class="chip">Voucher</span></div>
+      <div class="row between mu"><span>☑ Hanya yang poin saya cukup</span><span>Urutkan ▾</span></div>
+      <div class="grid2">
+        <div class="rc"><div class="img">Foto produk</div><div class="b"><div class="n">Maizenaku 1 karton</div><div class="p">120.000 poin</div></div></div>
+        <div class="rc"><div class="img">Foto voucher</div><div class="b"><div class="n">Voucher belanja Rp100.000</div><div class="p">100.000 poin</div></div></div>
+        <div class="rc"><div class="img">Foto produk</div><div class="b"><div class="n">Rice cooker 1,8 L</div><div class="p">250.000 poin</div><div class="mu">Sisa 24</div></div></div>
+        <div class="rc"><div class="img">Foto produk</div><div class="b"><div class="n">Kaos Egafood</div><div class="p">75.000 poin</div><div class="mu">Sisa 3</div></div></div>
+        <div class="rc dim"><div class="img">Foto produk</div><div class="b"><div class="n">Kompor 2 tungku</div><div class="p">1.000.000 poin</div><div class="short">Kurang 115.000</div></div></div>
+        <div class="rc dim"><div class="img">Foto produk</div><div class="b"><div class="n">Kulkas 1 pintu</div><div class="p">3.500.000 poin</div></div></div>
+      </div>
+    </div>
+    <div class="nav">
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Beranda</div>
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg>Transaksi</div>
+      <div class="on"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 9v11M4 13h16"/></svg>Reward</div>
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></svg>Notifikasi</div>
+      <div><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</div>
+    </div>
+  </div><p class="cap">M-15 Katalog Reward</p></div>
+</template>
+
+<section class="dir dirA" data-dir>
+  <div class="dhead"><div><h2>A. Dapur Hangat <span class="rec">Rekomendasi</span></h2><p>Maizenaku memimpin. Latar krem, kartu saldo oranye kemasan dengan angka cokelat tua, tombol oranye tua. Paling dekat dengan kemasan yang dikenal pelanggan.</p></div>
+    <div class="sw"><div><i style="background:#E77C16"></i>Oranye kemasan<br>#E77C16</div><div><i style="background:#B54A0A"></i>Aksi<br>#B54A0A</div><div><i style="background:#5A2410"></i>Judul<br>#5A2410</div><div><i style="background:#FEB453"></i>Aksen jagung<br>#FEB453</div><div><i style="background:#FFF8EE"></i>Latar<br>#FFF8EE</div><div><i style="background:#1A733B"></i>Berhasil<br>#1A733B</div></div></div>
+  <div class="phones"></div>
+  <ul class="notes"><li>Teks di kartu saldo memakai cokelat tua (kontras 5,44:1), bukan putih (2,88:1, gagal AA).</li><li>Oranye tua <b>#B54A0A</b> dipakai untuk tombol, link, dan tab aktif; oranye kemasan hanya untuk bidang besar.</li></ul>
+</section>
+
+<section class="dir dirB" data-dir>
+  <div class="dhead"><div><h2>B. Egafood Korporat</h2><p>Masterbrand memimpin. Latar abu sangat muda, merah logo untuk aksi dan kartu saldo, hijau logo untuk status berhasil, oranye hanya aksen.</p></div>
+    <div class="sw"><div><i style="background:#BF292E"></i>Aksi<br>#BF292E</div><div><i style="background:#971D20"></i>Kartu saldo<br>#971D20</div><div><i style="background:#FF9600"></i>Aksen<br>#FF9600</div><div><i style="background:#2B2B2B"></i>Teks<br>#2B2B2B</div><div><i style="background:#F6F6F6"></i>Latar<br>#F6F6F6</div><div><i style="background:#1A733B"></i>Berhasil<br>#1A733B</div></div></div>
+  <div class="phones"></div>
+  <ul class="notes"><li>Paling siap untuk produk Egafood lain, tetapi merah dominan berisiko dibaca sebagai "poin berkurang" atau error.</li></ul>
+</section>
+
+<section class="dir dirC" data-dir>
+  <div class="dhead"><div><h2>C. Cokelat Kemasan</h2><p>Pita cokelat kemasan memimpin. Kartu saldo dan tombol cokelat tua, aksen oranye dan kuning jagung, latar krem.</p></div>
+    <div class="sw"><div><i style="background:#5A2410"></i>Aksi + kartu<br>#5A2410</div><div><i style="background:#E77C16"></i>Aksen<br>#E77C16</div><div><i style="background:#F3D3B2"></i>Teks sekunder<br>#F3D3B2</div><div><i style="background:#FBF4E9"></i>Latar<br>#FBF4E9</div><div><i style="background:#1A733B"></i>Berhasil<br>#1A733B</div></div></div>
+  <div class="phones"></div>
+  <ul class="notes"><li>Kontras tertinggi, tetapi bidang cokelat besar terasa berat dan mendekati tema gelap benchmark yang sengaja tidak diikuti.</li></ul>
+</section>
+
+<div style="height:40px"></div>
+<script>
+  // Helper perbandingan saja: menyalin markup layar yang sama ke tiap arah visual.
+  var tpl = document.getElementById('screens');
+  document.querySelectorAll('[data-dir] .phones').forEach(function (p) { p.appendChild(tpl.content.cloneNode(true)); });
+</script>
+</body>
+</html>

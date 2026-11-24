@@ -1,0 +1,31 @@
+# CI web admin: design system tersinkron, typecheck, dan build produksi.
+name: admin
+
+on:
+  push:
+    paths: ["admin/**", "design/**", ".github/workflows/admin.yml"]
+  pull_request:
+    paths: ["admin/**", "design/**", ".github/workflows/admin.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+
+      - run: npm ci
+      - run: npm run check:design
+      - run: npm run typecheck
+      - run: npm run build

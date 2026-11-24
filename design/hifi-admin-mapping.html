@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi Admin A-03 Verifikasi Mapping (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+<link rel="stylesheet" href="egafood-admin.css">
+<style>
+/* Gaya halaman presentasi */
+.sec-pad{padding:20px 48px 8px;max-width:1376px}
+.frame{position:relative;overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px var(--line-strong),0 24px 48px -24px rgba(42,15,5,.35);width:1280px;height:800px}
+.frame-lbl{font:700 13px/18px Inter,sans-serif;color:var(--br-800);margin:0 0 10px}
+.frame-lbl span{font-weight:500;color:var(--text-2)}
+.fr{margin-bottom:36px}
+.fr .capn{max-width:1100px;margin-top:12px}
+
+/* ---- Komponen khusus verifikasi (kandidat masuk egafood-admin.css setelah disetujui) ---- */
+.v-grid{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:20px;align-items:start}
+.v-hd{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;box-shadow:inset 0 -1px 0 var(--line)}
+.v-hd .a-h3{flex:1}
+.v-cmp{width:100%;border-collapse:separate;border-spacing:0;font:400 13px/18px Inter,sans-serif}
+.v-cmp th{height:40px;padding:0 12px;background:var(--surface-soft);box-shadow:inset 0 -1px 0 var(--line);text-align:left;font:600 12px/16px Inter,sans-serif;color:var(--text-2);white-space:nowrap}
+.v-cmp th small{display:block;font:500 12px/16px Inter,sans-serif;color:var(--text-2)}
+.v-cmp th .a-co{font-size:12px}
+.v-cmp td{padding:6px 12px;box-shadow:inset 0 -1px 0 var(--line);vertical-align:top}
+.v-cmp tr:last-child td{box-shadow:none}
+.v-cmp td:first-child{width:96px;white-space:nowrap;color:var(--text-2);font-weight:500;padding-right:4px}
+.v-cmp td.m{width:28px;padding-left:4px;padding-right:12px}
+.v-cmp td .sub{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.v-cmp td.acc{background:#FDFBF7}
+.v-cmp td.empty{color:var(--text-2);font-style:italic}
+.v-mk{width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
+.v-mk .i{width:13px;height:13px;stroke-width:2.6}
+.v-mk.ok{background:var(--ok-bg);color:var(--ok)}
+.v-mk.wait{background:var(--wait-bg);color:var(--wait)}
+.v-mk.err{background:var(--err-bg);color:var(--err)}
+.v-mk.inf{background:none;color:var(--icon-muted)}
+.v-mk.inf .i{width:17px;height:17px;stroke-width:1.9;display:block}
+.v-mk.inf{display:flex;align-items:center;justify-content:center}
+.v-chk{list-style:none;margin:0;padding:0}
+.v-chk li{display:flex;gap:10px;padding:8px 0;font:400 13px/18px Inter,sans-serif;box-shadow:inset 0 -1px 0 var(--line)}
+.v-chk li:last-child{box-shadow:none}
+.v-chk li .v-mk{flex:none;margin-top:-1px}
+.v-chk li b{font-weight:600}
+.v-chk li small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.v-dec{position:sticky;top:0}
+.v-dec .bd{padding:4px 16px 16px}
+.v-dec .ft{display:flex;flex-direction:column;gap:8px;padding:12px 16px 16px;box-shadow:inset 0 1px 0 var(--line)}
+.v-dec .ft .row{display:flex;gap:8px}
+.v-dec .ft .row .a-btn{flex:1}
+.v-imp{margin:0;padding:0;list-style:none;font:400 13px/18px Inter,sans-serif}
+.v-imp li{display:flex;gap:8px;padding:4px 0}
+.v-imp li .i{width:16px;height:16px;color:var(--icon-muted);flex:none;margin-top:1px}
+.v-imp b{font-weight:600}
+.v-docs{display:flex;gap:12px;padding:12px 16px}
+.v-doc{width:120px;flex:none}
+.v-doc .ph{height:86px;border-radius:8px;overflow:hidden;position:relative;background:#CFC6BA;box-shadow:inset 0 0 0 1px var(--line-strong)}
+.v-doc .cap{display:flex;align-items:center;gap:4px;margin-top:6px;font:500 12px/16px Inter,sans-serif;color:var(--text-2)}
+.v-doc .cap .i{width:14px;height:14px}
+.paper{position:absolute;left:8px;top:8px;width:112px;height:150px;background:#FBFAF6;transform:rotate(-3deg);box-shadow:0 2px 6px rgba(0,0,0,.25);padding:7px 8px;font:600 6px/8px "JetBrains Mono",monospace;color:#3A3A3A}
+.paper .h{font:800 7px/9px Inter,sans-serif;color:#1F3B6B;margin-bottom:3px}
+.paper .ln{height:3px;background:#D9D4CA;margin:3px 0;border-radius:1px}
+.paper .hl{background:rgba(231,124,22,.28);border-radius:2px;padding:0 1px}
+.shopfront{position:absolute;inset:0;background:linear-gradient(#9FB6C9 0 38%,#B89A78 38% 100%)}
+.shopfront .sign{position:absolute;left:14px;right:14px;top:22px;height:26px;background:#2C5E3B;color:#fff;font:800 9px/26px Inter,sans-serif;text-align:center;letter-spacing:.06em;border-radius:2px}
+.shopfront .door{position:absolute;left:40px;width:40px;top:58px;bottom:0;background:#5A3B22}
+.v-dos{padding:4px 16px 12px}
+.v-dos table{width:100%;border-collapse:collapse;font:400 13px/18px Inter,sans-serif}
+.v-dos td{padding:6px 0;white-space:nowrap;padding-right:8px;box-shadow:inset 0 -1px 0 var(--line)}
+.v-dos tr:last-child td{box-shadow:none}
+.v-dos td.n{text-align:right;font-variant-numeric:tabular-nums}
+.v-pager{display:flex;align-items:center;gap:4px;font:500 13px/18px Inter,sans-serif;color:var(--text-2)}
+.v-back{display:inline-flex;align-items:center;gap:4px;font:600 13px/18px Inter,sans-serif;color:var(--link);margin-bottom:2px}
+.v-back .i{width:16px;height:16px}
+.v-sla{color:var(--err);font-weight:600}
+.v-rad{display:flex;flex-direction:column;gap:2px}
+.v-rad label{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 10px;border-radius:8px;font:500 13px/18px Inter,sans-serif;cursor:pointer}
+.v-rad label.on{background:var(--surface-soft);box-shadow:inset 0 0 0 1.5px var(--primary);font-weight:600}
+.v-rad .r{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--text-2);flex:none}
+.v-rad label.on .r{box-shadow:inset 0 0 0 5px var(--primary)}
+.v-prev{padding:10px 12px;border-radius:8px;background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--line);font:400 13px/18px Inter,sans-serif}
+.v-prev b{display:block;font:600 12px/16px Inter,sans-serif;color:var(--text-2);margin-bottom:2px}
+</style>
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi Admin A-03 · Verifikasi Mapping</h1>
+  <p><b>Disetujui 23 Nov 2026</b> (termasuk RM-1–RM-7).</p>
+  <p>Antrean pengajuan "akun pelanggan" yang tidak bisa terhubung otomatis (TD-24, TD-26): admin membandingkan data member dengan data customer Accurate, lalu menyetujui, menolak, atau meminta dokumen. Mengikuti wireframe A-03 (Phase 2.1), alur mapping Phase 1 §B4, edge case EC-C1–EC-C13, dan fondasi desktop yang sudah disetujui. Detail dan hal yang perlu keputusan: <a href="../docs/13-phase-2-2-hifi-admin-mapping.md">dokumen 13</a>.</p>
+  <p>Data contoh menyambung dengan alur pendaftaran di aplikasi member: Toko Makmur mengajukan CUST-00125 di PT EGA MULTI CIPTA pada 23 Nov 10.12 (M-09), dan setelah disetujui menerima +120.000 tertunda dari DO-2026-00198 (M-09 terhubung, koreksi RB-2).</p>
+  <div class="chg"><span>10 frame</span><span>Perbandingan baris demi baris</span><span>Kunci = database + ID customer, bukan nama</span><span>Dampak sebelum klik</span><span>Maker-checker di atas ambang</span><span>Konflik dan HP bersama</span></div>
+</header>
+
+<h2 class="grp-h">A · Antrean</h2>
+<div class="sec-pad" id="gA"></div>
+<h2 class="grp-h">B · Memeriksa satu pengajuan</h2>
+<div class="sec-pad" id="gB"></div>
+<h2 class="grp-h">C · Kasus khusus dan state</h2>
+<div class="sec-pad" id="gC"></div>
+
+<script>
+(function(){
+var ic=function(id,cls){return '<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"/></svg>'};
+var co=function(n){return '<span class="a-co">'+ic('i-building')+'<span>'+n+'</span></span>'};
+var mk=function(t){var m={ok:'i-check',wait:'i-alert',err:'i-x',info:'i-info'};var l={ok:'Cocok',wait:'Perlu dicek',err:'Gagal',info:'Informasi'};return '<span class="v-mk '+(t==='info'?'inf':t)+'" role="img" aria-label="'+l[t]+'">'+ic(m[t])+'</span>'};
+
+/* ---------- SHELL ---------- */
+var NAV=[
+  {g:'Overview',i:'i-grid'},
+  {g:'Member',i:'i-user',it:[['Daftar member'],['Verifikasi member',4]]},
+  {g:'Customer mapping',i:'i-link',it:[['Verifikasi mapping',7],['Konflik & duplikat',2],['Customer Accurate'],['Riwayat mapping']]},
+  {g:'Transaksi',i:'i-receipt',it:[['Monitoring DO'],['Belum diklaim'],['Perlu ditinjau',5],['Validasi poin']]},
+  {g:'Poin',i:'i-wallet',it:[['Ledger poin'],['Adjustment & bonus'],['Aturan poin'],['Produk program'],['Pengaturan poin']]},
+  {g:'Reward',i:'i-gift',it:[['Katalog reward'],['Redemption',12]]},
+  {g:'Campaign & banner',i:'i-megaphone'},
+  {g:'Laporan',i:'i-chart'},
+  {g:'Integrasi Accurate',i:'i-server',it:[['Koneksi akun'],['Database'],['Log & error sinkron',3]]},
+  {g:'Sistem',i:'i-shield',it:[['Approval',3],['Pengguna & role'],['Audit log'],['Konfigurasi sistem']]}
+];
+function side(badge,appr){
+  var h='<aside class="a-side"><div class="a-brand"><img src="assets/egafood-logo.webp" alt="Egafood"><span><b>Membership</b><small>Web admin</small></span></div><nav class="a-nav" aria-label="Menu utama">';
+  NAV.forEach(function(n){
+    var open=n.g==='Customer mapping';
+    var items=(n.it||[]).map(function(x){if(x[0]==='Verifikasi mapping')return [x[0],badge];if(x[0]==='Approval'&&appr!=null)return [x[0],appr];return x});
+    var sum=items.reduce(function(a,x){return a+(x[1]||0)},0);
+    if(!n.it){h+='<a href="#" class="g">'+ic(n.i)+'<span class="lbl">'+n.g+'</span></a>';return;}
+    h+='<button class="g" aria-expanded="'+open+'">'+ic(n.i)+'<span class="lbl">'+n.g+'</span>'+(sum?'<span class="a-cnt'+(open?'':' mute')+'">'+sum+'</span>':'')+ic(open?'i-chev-u':'i-chev-d','chev')+'</button>';
+    if(open)items.forEach(function(x){h+='<a href="#" class="it"'+(x[0]==='Verifikasi mapping'?' aria-current="page"':'')+'><span class="lbl">'+x[0]+'</span>'+(x[1]?'<span class="a-cnt">'+x[1]+'</span>':'')+'</a>';});
+  });
+  return h+'</nav><div class="a-side-ft"><button class="g" style="display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:8px;font:600 13px/1 Inter;color:var(--a-side-muted)">'+ic('i-chev-l','md')+'<span class="lbl">Ciutkan menu</span></button></div></aside>';
+}
+function top(id){
+  return '<header class="a-top"><button class="a-btn gho ico" aria-label="Buka atau ciutkan menu">'+ic('i-menu','md')+'</button><div class="a-crumb"><span>Customer mapping</span>'+ic('i-chev-r')+(id?'<span>Verifikasi mapping</span>'+ic('i-chev-r')+'<b class="a-mono" style="font-size:13px">'+id+'</b>':'<b>Verifikasi mapping</b>')+'</div><span class="a-sp"></span>'+
+    '<button class="a-scope" aria-haspopup="menu">'+ic('i-building','sm')+'Semua perusahaan'+ic('i-chev-d','sm')+'</button>'+
+    '<div class="a-user"><span class="av">RW</span><span><b>Rina Wulandari</b><small>Admin Membership</small></span>'+ic('i-chev-d','sm')+'</div></header>';
+}
+function frame(o){
+  return '<div class="a-app">'+side(o.badge!=null?o.badge:7,o.appr)+'<div class="a-main">'+top(o.crumb)+o.main+(o.toast?'<div class="a-toast-at">'+o.toast+'</div>':'')+'</div></div>'+(o.dialog?'<div class="a-overlay">'+o.dialog+'</div>':'');
+}
+function put(g,code,title,sub,o,cap){
+  var d=document.createElement('div');d.className='fr';
+  d.innerHTML='<p class="frame-lbl">'+code+' · '+title+' <span>· '+sub+'</span></p><div class="frame">'+frame(o)+'</div><p class="capn">'+cap+'</p>';
+  document.getElementById(g).appendChild(d);
+}
+function toast(t,a){return '<div class="a-toast" role="status">'+ic('i-check-circle')+'<span class="tx">'+t+'</span>'+(a?'<button class="act">'+a+'</button>':'')+'</div>'}
+
+/* ---------- A · DAFTAR ---------- */
+var LIST=[
+  ['0079','22 Nov · 09.05','Warung Mbak Yuni','Pelanggan','CUST-00488','PT EGA MULTI CIPTA','Foto dokumen',null,'1 hari 6 jam',1],
+  ['0081','22 Nov · 11.40','Toko Rizki','Agen','C-0377','CV EGAFOOD','No. Pelanggan',['i-alert','HP berbeda'],'1 hari 3 jam',1],
+  ['0083','23 Nov · 01.12','Toko Sejati','Agen','CUST-00517','PT EGA MULTI CIPTA','Foto dokumen',['i-user','Kategori berbeda'],'9 jam'],
+  ['0084','23 Nov · 05.30','Warung Bu Sri','Pelanggan','CUST-00402','PT EGA MULTI CIPTA','HP terverifikasi',['i-headset','HP dipakai 14 customer'],'5 jam'],
+  ['0086','23 Nov · 08.20','UD Sinar Baru','Distributor','C-0610','CV EGAFOOD','No. Pelanggan',['i-flame','Klaim di atas ambang'],'2 jam 23 mnt'],
+  ['0087','23 Nov · 10.12','Toko Makmur','Agen','CUST-00125','PT EGA MULTI CIPTA','Foto dokumen',['i-alert','HP kosong di Accurate'],'31 mnt'],
+  ['0089','23 Nov · 10.31','Toko Sinar Abadi','Agen','C-0518','CV EGAFOOD','No. Pelanggan',['i-link','Sudah terhubung ke member lain'],'12 mnt']
+];
+function listMain(){
+  var rows=LIST.map(function(r){
+    return '<tr><td><span class="a-mono">MAP-2611-'+r[0]+'</span><span class="sub">'+r[1]+'</span></td>'+
+      '<td><b>'+r[2]+'</b><span class="sub">'+r[3]+'</span></td>'+
+      '<td><span class="a-mono">'+r[4]+'</span><span class="sub" style="display:flex">'+co(r[5])+'</span></td>'+
+      '<td>'+r[6]+'</td>'+
+      '<td>'+(r[7]?'<span class="a-risk">'+ic(r[7][0])+r[7][1]+'</span>':'<span class="a-sm">—</span>')+'</td>'+
+      '<td class="n"><span class="nw'+(r[9]?' v-sla':'')+'">'+r[8]+'</span>'+(r[9]?'<span class="sub">lewat 1×24 jam</span>':'')+'</td></tr>';
+  }).join('');
+  return '<main class="a-content" style="display:flex;flex-direction:column">'+
+    '<div class="a-pagehd"><div class="t"><h1 class="a-h1">Verifikasi mapping</h1><p class="a-sm">Pengajuan akun pelanggan yang tidak bisa terhubung otomatis. Kunci pencocokan: perusahaan + ID customer Accurate, bukan nama.</p></div><div class="a-acts"><button class="a-btn pri">'+ic('i-chev-r')+'Mulai dari yang terlama</button></div></div>'+
+    '<div class="a-tabs" role="tablist"><button role="tab" aria-selected="true">Menunggu verifikasi <span class="n">7</span></button><button role="tab">Menunggu dokumen member <span class="n">1</span></button></div>'+
+    '<div class="a-filters" style="margin-bottom:12px"><div class="a-in" style="width:300px">'+ic('i-search')+'<span class="ph">Cari no., member, atau No. Pelanggan</span></div><button class="a-fchip">'+ic('i-building')+'Perusahaan'+ic('i-chev-d')+'</button><button class="a-fchip">Jalur'+ic('i-chev-d')+'</button><button class="a-fchip">Hasil pemeriksaan'+ic('i-chev-d')+'</button></div>'+
+    '<div class="a-card" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="a-tbl-wrap" style="flex:1;border-radius:12px 12px 0 0"><table class="a-tbl"><thead><tr><th>No. pengajuan</th><th>Member</th><th>Akun pelanggan</th><th>Jalur</th><th>Hasil pemeriksaan</th><th class="n">Menunggu</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="a-tbl-ft"><span>7 pengajuan · 2 lewat target 1×24 jam (OBD-36)</span><span class="a-sp"></span><span>Urut: terlama dulu</span></div></div></main>';
+}
+put('gA','A-03.1','Daftar antrean','sidebar terbuka, urut terlama dulu (RX-1)',{main:listMain()},
+  'Setiap baris menyebut perusahaan asal akun pelanggan dan satu hasil pemeriksaan terpenting, agar admin tahu jenis pekerjaannya sebelum membuka. Waktu tunggu yang lewat target (1×24 jam, contoh OBD-36) berwarna merah dengan keterangan teks. Tombol "Mulai dari yang terlama" membuka pengajuan pertama lalu berlanjut ke berikutnya setelah setiap keputusan. Tab kedua menampung pengajuan yang sedang menunggu dokumen dari member, agar tidak menumpuk di antrean utama.');
+
+/* ---------- B · DETAIL ---------- */
+function cmp(accName,accSync,rows){
+  return '<div class="a-card"><div class="v-hd"><h2 class="a-h3">Perbandingan data</h2><span class="a-xs">Data Accurate hanya baca</span></div>'+
+    '<table class="v-cmp"><thead><tr><th></th><th>Member (aplikasi)<small>Diisi member</small></th><th>Customer Accurate<small style="display:flex">'+co(accName)+'<span style="margin-left:6px">· '+accSync+'</span></small></th><th></th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="acc'+(r[2]==='—'?' empty':'')+'">'+(r[2]==='—'?'Kosong':r[2])+'</td><td class="m">'+mk(r[3])+'</td></tr>'}).join('')+'</tbody></table></div>';
+}
+function checks(list){return '<ul class="v-chk">'+list.map(function(c){return '<li>'+mk(c[0])+'<span>'+c[1]+(c[2]?'<small>'+c[2]+'</small>':'')+'</span></li>'}).join('')+'</ul>'}
+function decision(o){
+  return '<div class="a-card v-dec"><div class="v-hd"><h2 class="a-h3">Pemeriksaan otomatis</h2></div><div class="bd">'+(o.top||'')+checks(o.checks)+
+    '<div class="a-sec" style="margin-top:12px"><span class="a-xs">'+(o.impT||'Dampak jika disetujui')+'</span><ul class="v-imp">'+o.impact.map(function(x){return '<li>'+ic(x[0])+'<span>'+x[1]+'</span></li>'}).join('')+'</ul></div></div>'+
+    '<div class="ft">'+o.ft+'</div></div>';
+}
+function detail(o){
+  return '<main class="a-content" style="padding-top:14px">'+
+    '<a href="#" class="v-back">'+ic('i-chev-l')+'Antrean verifikasi</a>'+
+    '<div class="a-pagehd" style="margin-bottom:12px"><div class="t"><div style="display:flex;align-items:center;gap:10px"><h1 class="a-h1 a-mono" style="font:600 22px/30px \'JetBrains Mono\',monospace">MAP-2611-'+o.id+'</h1><span class="a-st '+o.st[0]+'">'+ic(o.st[1])+o.st[2]+'</span></div><p class="a-sm">'+o.meta+'</p></div>'+
+    '<div class="v-pager"><span>'+o.pos+'</span><button class="a-btn sec ico sm" aria-label="Pengajuan sebelumnya">'+ic('i-chev-l')+'</button><button class="a-btn sec ico sm" aria-label="Pengajuan berikutnya">'+ic('i-chev-r')+'</button></div></div>'+
+    '<div class="v-grid"><div style="display:flex;flex-direction:column;gap:16px;min-width:0">'+o.left+'</div>'+decision(o)+'</div></main>';
+}
+var docDO='<div class="v-doc"><div class="ph"><div class="paper"><div class="h">SURAT JALAN</div>PT EGA MULTI CIPTA<div class="ln"></div>No: <span class="hl">DO-2026-00198</span><br>Tgl: 10/10/2026<br>Kepada: <span class="hl">CUST-00125</span><br>TOKO MAKMUR<div class="ln"></div><div class="ln"></div><div class="ln" style="width:70%"></div><div class="ln"></div><div class="ln" style="width:50%"></div></div></div><div class="cap">'+ic('i-doc')+'Foto 1 · surat jalan</div></div>';
+var docShop='<div class="v-doc"><div class="ph"><div class="shopfront"><div class="sign">TOKO MAKMUR</div><div class="door"></div></div></div><div class="cap">'+ic('i-store')+'Foto 2 · depan toko</div></div>';
+var D87={id:'0087',st:['wait','i-hourglass','Menunggu verifikasi'],meta:'Jalur foto dokumen · diajukan 23 Nov 2026 10.12 · menunggu 31 menit',pos:'6 dari 7',
+  left:cmp('PT EGA MULTI CIPTA','sinkron 10.40',[
+    ['No. Pelanggan','CUST-00125<span class="sub">diketik member</span>','<span class="a-mono">CUST-00125</span><span class="sub">ID internal 58213</span>','ok'],
+    ['Nama toko','Toko Makmur','TOKO MAKMUR KARAWANG','info'],
+    ['No. HP','+62 812-3456-4567<span class="sub">terverifikasi OTP</span>','—','wait'],
+    ['Kategori','Agen<span class="sub">dipilih member</span>','AGEN','ok'],
+    ['Alamat','Jl. Raya Cikampek No. 12, Karawang','Jl. Raya Cikampek 12, Karawang Barat','info'],
+    ['Status','Member sejak 23 Nov 2026','Tidak disuspend','ok']])+
+   '<div class="a-card"><div class="v-hd"><h2 class="a-h3">Bukti dari member</h2><span class="a-xs">Klik foto untuk memperbesar</span></div><div style="display:flex">'+
+   '<div class="v-docs">'+docDO+docShop+'</div>'+
+   '<div class="v-dos" style="flex:1;padding-top:12px;min-width:0"><span class="a-xs" style="display:block;margin-bottom:4px">DO customer ini di Accurate</span><table><tbody>'+
+     '<tr><td><span class="a-mono">DO-2026-00198</span></td><td>10 Okt</td><td class="n"><span class="a-st ok" style="height:20px">'+ic('i-check')+'Ada di foto 1</span></td></tr>'+
+     '<tr><td><span class="a-mono">DO-2026-00112</span></td><td>8 Agu</td><td class="n a-sm">di luar masa klaim</td></tr>'+
+     '<tr><td><span class="a-mono">DO-2026-00064</span></td><td>3 Jul</td><td class="n a-sm">di luar masa klaim</td></tr>'+
+   '</tbody></table></div></div></div>',
+  checks:[
+    ['ok','Customer ditemukan dan aktif','PT EGA MULTI CIPTA · tidak disuspend'],
+    ['ok','Belum terhubung ke member lain'],
+    ['wait','<b>HP customer di Accurate kosong</b>','Kepemilikan tidak bisa dibuktikan otomatis (EC-C7). Periksa bukti foto.'],
+    ['info','Nama tidak identik','Hanya informasi. Nama tidak dipakai untuk keputusan (PRD 8.1).'],
+    ['ok','Pengajuan pertama member ini','0 penolakan sebelumnya']],
+  impact:[
+    ['i-receipt','<b>1 DO</b> dalam masa klaim 90 hari (OBD-06): <span class="a-mono" style="font-size:12px">DO-2026-00198</span> · 10 Okt'],
+    ['i-hourglass','<b>+120.000 poin</b> masuk sebagai Tertunda, lalu mengikuti aturan aktivasi biasa'],
+    ['i-calendar','Mapping berlaku mulai 23 Nov 2026 (TD-27). DO berikutnya langsung menjadi poin member']],
+  ft:'<div class="row"><button class="a-btn dan-o">Tolak…</button><button class="a-btn pri">Setujui</button></div><button class="a-btn gho" style="width:100%">'+ic('i-doc')+'Minta dokumen tambahan…</button>'};
+
+put('gB','A-03.2','Detail pengajuan','MAP-2611-0087 · Toko Makmur · CUST-00125',{crumb:'MAP-2611-0087',main:detail(D87)},
+  'Satu tabel perbandingan, baris demi baris, dengan tanda di kolom kanan (cocok, perlu dicek, informasi). Data Accurate diberi latar berbeda dan hanya bisa dibaca. Pengajuan ini ada di antrean karena HP customer di Accurate kosong, jadi buktinya adalah foto: nomor DO di foto dicocokkan dengan daftar DO customer yang diambil dari Accurate. Kolom kanan tetap terlihat saat halaman digulir dan menunjukkan akibat persetujuan dengan angka nyata (+120.000 tertunda, sama dengan M-09 terhubung).');
+
+put('gB','A-03.3','Setujui · konfirmasi','dialog dengan ringkasan dampak',{crumb:'MAP-2611-0087',main:detail(D87),
+  dialog:'<div class="a-dlg" role="alertdialog" aria-labelledby="t33" style="width:520px"><div class="hd"><h2 class="a-h2" id="t33">Hubungkan CUST-00125 ke Toko Makmur?</h2></div><div class="bd">'+
+    '<div class="a-note info">'+ic('i-info')+'<span><b>+120.000 poin tertunda</b> dari 1 DO (<span class="a-mono" style="font-size:12px">DO-2026-00198</span>) diklaim untuk Toko Makmur. Member menerima notifikasi.</span></div>'+
+    '<div class="a-field"><label>Catatan verifikasi</label><div class="a-in area" style="min-height:64px"><span>Nomor DO dan nama toko di surat jalan cocok. Foto depan toko sesuai alamat.</span></div><span class="hint">Opsional · tercatat di audit log, tidak terlihat oleh member</span></div>'+
+    '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn pri">Setujui dan hubungkan</button></div></div>'},
+  'Menyetujui mapping langsung memindahkan poin dari DO yang belum diklaim ke member, jadi berbeda dengan redemption: persetujuan memakai dialog yang menyebut angka poin dan nomor DO. Catatan opsional untuk jejak audit.');
+
+/* setelah setujui → item berikutnya (urut terlama) di atas ambang */
+var D86={id:'0086',st:['wait','i-hourglass','Menunggu verifikasi'],meta:'Jalur No. Pelanggan · diajukan 23 Nov 2026 08.20 · menunggu 2 jam 23 menit',pos:'5 dari 7',
+  left:cmp('CV EGAFOOD','sinkron gagal sejak 09.12',[
+    ['No. Pelanggan','C-0610<span class="sub">diketik member</span>','<span class="a-mono">C-0610</span><span class="sub">ID internal 20417</span>','ok'],
+    ['Nama toko','UD Sinar Baru','UD SINAR BARU','info'],
+    ['No. HP','+62 813-5544-0912<span class="sub">terverifikasi OTP</span>','0813-5544-0921','wait'],
+    ['Kategori','Distributor<span class="sub">dipilih member</span>','DISTRIBUTOR','ok'],
+    ['Alamat','Jl. Siliwangi No. 88, Cirebon','Jl. Siliwangi 88, Cirebon','info'],
+    ['Status','Member sejak 23 Nov 2026','Tidak disuspend','ok']])+
+    '<div class="a-card"><div class="v-hd"><h2 class="a-h3">DO dalam masa klaim</h2><span class="a-xs">4 DO · 90 hari</span></div><div class="v-dos" style="padding-top:8px"><table><tbody>'+
+    '<tr><td><span class="a-mono">DO-2026-00227</span></td><td>14 Nov</td><td class="n">+412.000</td></tr>'+
+    '<tr><td><span class="a-mono">DO-2026-00203</span></td><td>30 Okt</td><td class="n">+388.500</td></tr>'+
+    '<tr><td><span class="a-mono">DO-2026-00176</span></td><td>16 Okt</td><td class="n">+356.000</td></tr>'+
+    '<tr><td><span class="a-mono">DO-2026-00141</span></td><td>2 Okt</td><td class="n">+293.500</td></tr></tbody></table></div></div>',
+  top:'<div class="a-note warn" style="margin:8px 0 4px">'+ic('i-flame')+'<span><b>Klaim 1.450.000 poin</b> di atas ambang 1.000.000. Persetujuan Anda diteruskan ke approver kedua (maker-checker).</span></div>',
+  checks:[
+    ['ok','Customer ditemukan dan aktif','CV EGAFOOD · tidak disuspend'],
+    ['ok','Belum terhubung ke member lain'],
+    ['wait','<b>HP berbeda 2 digit</b>','0912 di aplikasi, 0921 di Accurate. Bisa salah ketik di Accurate; hubungi member jika ragu.'],
+    ['ok','Pengajuan pertama member ini']],
+  impact:[
+    ['i-receipt','<b>4 DO</b> dalam masa klaim 90 hari'],
+    ['i-hourglass','<b>+1.450.000 poin</b> masuk sebagai Tertunda'],
+    ['i-shield','Menunggu approver kedua sebelum poin diklaim']],
+  ft:'<div class="row"><button class="a-btn dan-o">Tolak…</button><button class="a-btn pri">Setujui dan ajukan</button></div><button class="a-btn gho" style="width:100%">'+ic('i-doc')+'Minta dokumen tambahan…</button>'};
+put('gB','A-03.4','Klaim di atas ambang · maker-checker','MAP-2611-0086',{crumb:'MAP-2611-0086',main:detail(D86)},
+  'Pengajuan ini mengklaim poin di atas ambang, sehingga tombol menjadi "Setujui dan ajukan" dan keputusan akhir ada di approver kedua (wireframe A-03; ambang dari Konfigurasi sistem). HP berbeda hanya 2 digit ditampilkan apa adanya: sistem tidak menebak, admin yang memutuskan. Data CV EGAFOOD sedang gagal sinkron, terlihat di kepala tabel (lihat A-03.9).');
+
+/* Tolak */
+put('gB','A-03.5','Tolak · alasan dari daftar','pratinjau yang dilihat member',{crumb:'MAP-2611-0087',main:detail(D87),
+  dialog:'<div class="a-dlg" role="alertdialog" aria-labelledby="t35" style="width:560px"><div class="hd"><h2 class="a-h2" id="t35">Tolak pengajuan MAP-2611-0087?</h2></div><div class="bd">'+
+    '<p>DO-2026-00198 tetap belum diklaim dan bisa diklaim lewat pengajuan berikutnya selama masih dalam masa klaim.</p>'+
+    '<div class="a-field"><label>Alasan <span class="req">*</span></label><div class="v-rad" role="radiogroup">'+
+      '<label class="on"><span class="r"></span>Bukti tidak cukup untuk membuktikan kepemilikan</label>'+
+      '<label><span class="r"></span>Data tidak sama dengan data pelanggan di Accurate</label>'+
+      '<label><span class="r"></span>Foto tidak terbaca</label>'+
+      '<label><span class="r"></span>Lainnya</label></div></div>'+
+    '<div class="a-field"><label>Penjelasan untuk member</label><div class="a-in focus area" style="min-height:56px"><span>Mohon kirim foto faktur yang mencantumkan No. Pelanggan Anda.</span></div></div>'+
+    '<div class="v-prev"><b>Yang dilihat member (M-09 ditolak)</b>Bukti tidak cukup untuk membuktikan kepemilikan. Mohon kirim foto faktur yang mencantumkan No. Pelanggan Anda.</div>'+
+    '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn dan">Tolak pengajuan</button></div></div>'},
+  'Alasan dipilih dari daftar (diatur di Konfigurasi sistem) ditambah penjelasan bebas, sesuai wireframe. Pratinjau menunjukkan kalimat persis yang muncul di M-09 varian ditolak, agar admin tidak menulis catatan internal ke member. Menolak tidak menghapus poin apa pun: DO tetap belum diklaim.');
+
+put('gB','A-03.6','Minta dokumen tambahan','pengajuan pindah ke tab "Menunggu dokumen member"',{crumb:'MAP-2611-0087',main:detail(D87),
+  dialog:'<div class="a-dlg" role="dialog" aria-labelledby="t36" style="width:520px"><div class="hd"><h2 class="a-h2" id="t36">Minta dokumen tambahan</h2></div><div class="bd">'+
+    '<p>Toko Makmur menerima notifikasi dan bisa mengunggah dari aplikasi. Pengajuan pindah ke tab "Menunggu dokumen member".</p>'+
+    '<div class="a-field"><label>Dokumen yang diminta <span class="req">*</span></label><div class="col" style="display:flex;flex-direction:column;gap:8px">'+
+      '<label style="display:flex;gap:10px;align-items:center;font:500 13px/18px Inter"><span class="a-cb on">'+ic('i-check')+'</span>Foto faktur yang mencantumkan No. Pelanggan</label>'+
+      '<label style="display:flex;gap:10px;align-items:center;font:500 13px/18px Inter"><span class="a-cb"></span>Foto surat jalan lain (selain yang sudah dikirim)</label>'+
+      '<label style="display:flex;gap:10px;align-items:center;font:500 13px/18px Inter"><span class="a-cb"></span>Foto papan nama toko</label></div></div>'+
+    '<div class="a-field"><label>Pesan untuk member</label><div class="a-in area" style="min-height:56px"><span>Surat jalan sudah kami terima. Mohon tambahkan foto faktur agar bisa kami cocokkan.</span></div></div>'+
+    '<div class="a-field" style="max-width:240px"><label>Batas waktu</label><div class="a-in"><span style="flex:1">7 hari</span>'+ic('i-chev-d')+'</div></div>'+
+    '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn pri">Kirim permintaan</button></div></div>'},
+  'Aksi ketiga dari wireframe. Pengajuan tidak ditolak, hanya ditahan, sehingga member tidak perlu mengulang dari awal. Batas waktu dan perilaku setelahnya (ditolak otomatis?) belum diputuskan (RM-3). Aplikasi member belum punya layar untuk status ini (RM-4).');
+
+/* ---------- C ---------- */
+var D89={id:'0089',st:['err','i-link','Konflik'],meta:'Jalur No. Pelanggan · diajukan 23 Nov 2026 10.31 · menunggu 12 menit',pos:'6 dari 6',
+  left:cmp('CV EGAFOOD','sinkron gagal sejak 09.12',[
+    ['No. Pelanggan','C-0518<span class="sub">diketik member</span>','<span class="a-mono">C-0518</span><span class="sub">ID internal 20356</span>','ok'],
+    ['Nama toko','Toko Sinar Abadi','TOKO SINAR ABADI','info'],
+    ['No. HP','+62 878-2201-4410<span class="sub">terverifikasi OTP</span>','0811-2300-7781','wait'],
+    ['Kategori','Agen<span class="sub">dipilih member</span>','AGEN','ok'],
+    ['Terhubung ke','—','<b>Toko Sinar</b> · EGF-4LP8C2WN<span class="sub">sejak 3 Sep 2026 · 1.840.000 poin diterima</span>','err']])+
+    '<div class="a-note info">'+ic('i-info')+'<span>Pemilik yang sekarang tidak terganggu: DO baru customer ini tetap menjadi poin Toko Sinar sampai kasus diputuskan (EC-C8).</span></div>',
+  checks:[
+    ['ok','Customer ditemukan dan aktif'],
+    ['err','<b>Sudah terhubung ke member lain</b>','Toko Sinar (EGF-4LP8C2WN) sejak 3 Sep 2026'],
+    ['wait','HP berbeda','HP di Accurate juga tidak sama dengan HP pemilik sekarang']],
+  impT:'Kenapa tidak bisa disetujui',impact:[
+    ['i-link','Satu customer hanya boleh punya satu mapping aktif. Pengajuan ini tidak bisa disetujui di sini'],
+    ['i-shield','Pemindahan ke member lain hanya lewat kasus konflik (Super Admin, alasan wajib, audit)']],
+  ft:'<button class="a-btn pri" style="width:100%">'+ic('i-link')+'Buka kasus konflik</button><button class="a-btn dan-o" style="width:100%">Tolak…</button>'};
+put('gC','A-03.7','Setelah disetujui · berikutnya konflik','MAP-2611-0089',{crumb:'MAP-2611-0089',badge:6,main:detail(D89),
+  toast:toast('CUST-00125 terhubung ke Toko Makmur. +120.000 poin tertunda diklaim.','Lihat member')},
+  'Setelah MAP-2611-0087 disetujui, halaman membuka pengajuan berikutnya di antrean (sama dengan RX-3) dan toast menyebut hasilnya. Pengajuan ini konflik: pemeriksaan kedua gagal, jadi "Setujui" diganti "Buka kasus konflik" (wireframe). Baris "Terhubung ke" menunjukkan pemilik saat ini dan poin yang sudah ia terima, agar admin paham besarnya dampak. Kasus konflik ada di menu Konflik & duplikat (dirancang terpisah).');
+
+var D84={id:'0084',st:['wait','i-hourglass','Menunggu verifikasi'],meta:'Jalur HP terverifikasi · diajukan 23 Nov 2026 05.30 · menunggu 5 jam',pos:'4 dari 7',
+  left:cmp('PT EGA MULTI CIPTA','sinkron 10.40',[
+    ['No. Pelanggan','—','<span class="a-mono">CUST-00402</span><span class="sub">ID internal 58790</span>','info'],
+    ['Nama toko','Warung Bu Sri','WARUNG SRI REJEKI','info'],
+    ['No. HP','+62 812-1100-7788<span class="sub">terverifikasi OTP</span>','0812-1100-7788','ok'],
+    ['Kategori','Pelanggan<span class="sub">dipilih member</span>','PELANGGAN','ok']])+
+    '<div class="a-card"><div class="v-hd"><h2 class="a-h3">Customer lain dengan HP 0812-1100-7788</h2><span class="a-xs">14 customer · 2 perusahaan</span></div><div class="v-dos" style="padding-top:8px"><table><tbody>'+
+    '<tr><td><span class="a-mono">CUST-00402</span></td><td>WARUNG SRI REJEKI</td><td class="n">'+co('PT EGA MULTI CIPTA')+'</td></tr>'+
+    '<tr><td><span class="a-mono">CUST-00398</span></td><td>TOKO ANUGERAH</td><td class="n">'+co('PT EGA MULTI CIPTA')+'</td></tr>'+
+    '<tr><td><span class="a-mono">C-0290</span></td><td>WARUNG PAK EDI</td><td class="n">'+co('CV EGAFOOD')+'</td></tr>'+
+    '<tr><td colspan="3" class="a-sm">dan 11 lainnya · <a href="#" style="color:var(--link);font-weight:600">Lihat semua</a></td></tr></tbody></table></div></div>',
+  top:'<div class="a-note warn" style="margin:8px 0 4px">'+ic('i-headset')+'<span><b>HP ini tercatat di 14 customer.</b> Kemungkinan nomor salesman atau kantor (TD-26). HP yang cocok bukan bukti kepemilikan.</span></div>',
+  checks:[
+    ['ok','Customer ditemukan dan aktif'],
+    ['ok','Belum terhubung ke member lain'],
+    ['err','<b>HP dipakai lebih dari 3 customer</b>','Ambang 3 dari Konfigurasi sistem']],
+  impact:[
+    ['i-receipt','<b>2 DO</b> dalam masa klaim: +96.000 poin tertunda'],
+    ['i-doc','Disarankan minta bukti foto sebelum menyetujui']],
+  ft:'<button class="a-btn pri" style="width:100%">'+ic('i-doc')+'Minta dokumen tambahan…</button><div class="row"><button class="a-btn dan-o">Tolak…</button><button class="a-btn sec">Setujui</button></div>'};
+put('gC','A-03.8','HP dipakai banyak customer','MAP-2611-0084 · guard TD-26',{crumb:'MAP-2611-0084',main:detail(D84)},
+  'HP cocok tetapi tercatat di 14 customer, jadi sistem tidak menghubungkan otomatis. Halaman menampilkan customer lain yang memakai nomor itu (lintas perusahaan) dan menjadikan "Minta dokumen tambahan" sebagai tombol utama. Setujui tetap tersedia sebagai tombol sekunder karena keputusan akhir di tangan admin.');
+
+var D81={id:'0081',st:['wait','i-hourglass','Menunggu verifikasi'],meta:'Jalur No. Pelanggan · diajukan 22 Nov 2026 11.40 · <span class="v-sla">menunggu 1 hari 3 jam</span>',pos:'2 dari 7',
+  left:'<div class="a-note err">'+ic('i-wifi-off')+'<span><b>Sinkron CV EGAFOOD gagal sejak 09.12.</b> Data customer di bawah dari sinkron terakhir yang berhasil, 23 Nov 2026 08.57. <a href="#" style="color:inherit;font-weight:700;text-decoration:underline">Lihat log sinkron</a></span></div>'+
+    cmp('CV EGAFOOD','data 23 Nov 08.57',[
+    ['No. Pelanggan','C-0377<span class="sub">diketik member</span>','<span class="a-mono">C-0377</span><span class="sub">ID internal 20199</span>','ok'],
+    ['Nama toko','Toko Rizki','TOKO RIZKI JAYA','info'],
+    ['No. HP','+62 857-3300-1290<span class="sub">terverifikasi OTP</span>','0821-4455-6677','wait'],
+    ['Kategori','Agen<span class="sub">dipilih member</span>','AGEN','ok'],
+    ['Status','Member sejak 22 Nov 2026','Tidak disuspend (per 23 Nov 08.57)','info']]),
+  checks:[
+    ['ok','Customer ditemukan'],
+    ['ok','Belum terhubung ke member lain'],
+    ['wait','<b>HP berbeda</b>','Minta bukti atau hubungi member'],
+    ['info','Data Accurate tidak terbaru','Status suspend dan HP bisa sudah berubah']],
+  impact:[
+    ['i-receipt','<b>3 DO</b> dalam masa klaim: +210.500 poin tertunda (per data terakhir)']],
+  ft:'<div class="row"><button class="a-btn dan-o">Tolak…</button><button class="a-btn pri">Setujui</button></div><button class="a-btn gho" style="width:100%">'+ic('i-doc')+'Minta dokumen tambahan…</button>'};
+put('gC','A-03.9','Data Accurate tidak terbaru','MAP-2611-0081 · sinkron perusahaan gagal',{crumb:'MAP-2611-0081',main:detail(D81)},
+  'Jika sinkron perusahaan asal gagal, halaman menyebut sejak kapan dan tanggal data yang dipakai, di kepala tabel dan di pemeriksaan. Tombol tetap aktif (usulan RM-5): keputusan bisa menunggu, tetapi admin yang memutuskan. Pengajuan ini juga sudah lewat target 1×24 jam, terlihat di baris meta.');
+
+put('gC','A-03.10','Kosong','tidak ada pengajuan',{badge:0,
+  main:'<main class="a-content" style="display:flex;flex-direction:column"><div class="a-pagehd"><div class="t"><h1 class="a-h1">Verifikasi mapping</h1><p class="a-sm">Pengajuan akun pelanggan yang tidak bisa terhubung otomatis. Kunci pencocokan: perusahaan + ID customer Accurate, bukan nama.</p></div></div>'+
+    '<div class="a-tabs" role="tablist"><button role="tab" aria-selected="true">Menunggu verifikasi <span class="n">0</span></button><button role="tab">Menunggu dokumen member <span class="n">1</span></button></div>'+
+    '<div class="a-card" style="flex:1;display:grid;place-items:center"><div class="a-empty"><svg width="120" height="104" aria-hidden="true"><use href="#ill-empty-bell"/></svg><h3>Semua pengajuan sudah diperiksa</h3><p>Pengajuan baru muncul di sini. Sebagian besar member terhubung otomatis lewat HP yang cocok dan tidak masuk antrean ini.</p><div class="a-acts"><button class="a-btn sec">Lihat yang menunggu dokumen (1)</button></div></div></div></main>'},
+  'Teks kosong menjelaskan kenapa antrean bisa sepi (auto-link), agar admin tidak mengira ada masalah. Badge menu hilang saat nol.');
+})();
+</script>
+</body>
+</html>

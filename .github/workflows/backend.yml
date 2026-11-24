@@ -1,0 +1,93 @@
+# CI backend (dokumen 17 §10): migrasi, uji skema, uji Go, validasi kontrak API, dan pemeriksaan hardcode.
+# Kata sandi PostgreSQL di bawah hanya untuk kontainer CI sementara, bukan kredensial lingkungan mana pun.
+name: backend
+
+on:
+  push:
+    paths: ["backend/**", "scripts/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["backend/**", "scripts/**", ".github/workflows/backend.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: owner
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U owner"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: owner
+      PGPASSWORD: ci-only
+      OWNER_URL: postgres://owner:ci-only@localhost:5432
+      APP_URL: postgres://membership_app:ci-only@localhost:5432
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pemeriksaan hardcode
+        run: python scripts/check_hardcode.py
+
+      - name: Validasi kontrak OpenAPI
+        run: python backend/api/validate_openapi.py
+
+      - name: gofmt
+        working-directory: backend
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - name: go vet
+        working-directory: backend
+        run: go vet ./...
+
+      - name: Build
+        working-directory: backend
+        run: go build -o bin/membership ./cmd/membership
+
+      - name: Siapkan role dan database
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "CREATE ROLE membership_app LOGIN PASSWORD 'ci-only'"
+          psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE egafood_sql"
+          psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE egafood_go"
+
+      - name: Migrasi naik (pemilik skema)
+        run: |
+          for db in egafood_sql egafood_go; do
+            MIGRATE_DATABASE_URL="$OWNER_URL/$db?sslmode=disable" backend/bin/membership migrate up
+          done
+
+      # Sebelum uji SQL: migrasi turun 0012 sengaja menolak undangan yang belum diterima, dan uji SQL
+      # meninggalkan data seperti itu. `migrate up` juga menerapkan ulang migrasi River.
+      - name: Migrasi terakhir bisa dibatalkan lalu diterapkan ulang
+        run: |
+          MIGRATE_DATABASE_URL="$OWNER_URL/egafood_sql?sslmode=disable" backend/bin/membership migrate down
+          MIGRATE_DATABASE_URL="$OWNER_URL/egafood_sql?sslmode=disable" backend/bin/membership migrate up
+
+      - name: Uji skema SQL (role aplikasi)
+        run: bash scripts/run_sql_tests.sh "$APP_URL/egafood_sql?sslmode=disable"
+
+      - name: Uji Go (unit + integrasi)
+        working-directory: backend
+        env:
+          TEST_DATABASE_URL: ${{ env.APP_URL }}/egafood_go?sslmode=disable
+        run: go test -count=1 ./...

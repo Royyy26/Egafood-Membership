@@ -1,0 +1,160 @@
+/* Perekat aplikasi admin. Komponen dan token tetap dari egafood-ui.css + egafood-admin.css (design/, disetujui).
+   Hanya hal yang tidak ada di design system: tinggi halaman, input asli di dalam .a-in, layar masuk, dan
+   pesan layar sempit (RA-6). */
+html, body { height: 100%; }
+body { background: var(--bg); }
+
+.a-in:focus-within { box-shadow: inset 0 0 0 2px var(--primary); }
+.a-in.err { box-shadow: inset 0 0 0 1px var(--err); }
+.a-in input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font: inherit; color: inherit; padding: 0; }
+.a-in input::placeholder { color: #7A6A5E; }
+.a-in .a-btn.sm { margin-right: -6px; height: 28px; }
+.a-in.code input { font: 600 20px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .32em; text-align: center; }
+
+/* Layar masuk: satu kartu di tengah, bukan shell */
+.auth { min-height: 100%; display: grid; grid-template-rows: 1fr auto; background: var(--bg); }
+.auth-main { display: grid; place-items: center; padding: 40px 24px; }
+.auth-card { width: 400px; max-width: 100%; padding: 28px 28px 24px; }
+.auth-card.wide { width: 480px; }
+.auth-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+.auth-brand img { height: 32px; width: auto; }
+.auth-brand b { display: block; font: 700 14px/18px Montserrat, sans-serif; color: var(--title); }
+.auth-brand small { display: block; font: 500 12px/14px Inter, sans-serif; color: var(--text-2); }
+.auth-card form { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+.auth-card .a-btn.pri.block { width: 100%; height: 40px; margin-top: 4px; }
+.auth-step { font: 600 11px/16px Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin: 0 0 6px; }
+.auth-foot { padding: 16px 24px 24px; text-align: center; }
+.auth-link { color: var(--link); font-weight: 600; }
+.auth-link:hover { text-decoration: underline; }
+.qr-row { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
+.qr-row img { width: 148px; height: 148px; border-radius: var(--a-r); box-shadow: inset 0 0 0 1px var(--line); background: #fff; image-rendering: pixelated; }
+.qr-row ol { margin: 0; padding-left: 18px; font: 400 13px/20px Inter, sans-serif; color: var(--text); }
+.qr-row ol li + li { margin-top: 4px; }
+.secret { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 10px; border-radius: var(--a-r); background: var(--surface-soft); box-shadow: inset 0 0 0 1px var(--line); }
+.secret code { flex: 1; font: 500 13px/18px "JetBrains Mono", ui-monospace, monospace; word-break: break-all; color: var(--text); }
+
+/* Shell penuh layar */
+.shell { height: 100vh; }
+.a-top { position: relative; }
+.a-top [data-pop] { position: relative; }
+.a-top .pop { position: absolute; top: calc(100% + 8px); z-index: 6; }
+.a-user { cursor: pointer; }
+.a-user .who { text-align: left; }
+/* Grup tanpa sub-menu (Overview, Laporan) yang aktif; fondasi hanya mendefinisikan status aktif untuk sub-item */
+.a-nav .g[aria-current="page"] { background: var(--a-side-on); color: #fff; }
+.a-nav .g[aria-current="page"] .i { color: #fff; }
+/* Tombol ciutkan menu: gaya sama dengan fondasi (di sana ditulis inline) */
+.a-side-ft .g { display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px; border-radius: var(--a-r); font: 600 13px/1 Inter, sans-serif; color: var(--a-side-muted); }
+.a-side-ft .g:hover { background: var(--a-side-hover); }
+.a-main .a-ph { max-width: 720px; }
+
+/* RA-6: web admin untuk layar ≥ 1024 px; di bawah itu tampilkan pesan, bukan tata letak rusak */
+.narrow { display: none; }
+@media (max-width: 1023px) {
+  .shell { display: none; }
+  .narrow { display: grid; place-items: center; min-height: 100vh; padding: 32px; background: var(--bg); }
+}
+
+/* ---- A-02 Database Accurate: komponen b-* dari design/hifi-admin-database.html (disetujui) ---- */
+.b-acc{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-bottom:14px}
+.b-acc .ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--ok-bg);color:var(--ok);flex:none}
+.b-acc .ico .i{width:18px;height:18px}
+.b-acc .t{flex:1;min-width:0;font:600 13px/18px Inter,sans-serif}
+.b-acc .t small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.b-scope{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.b-scope span{font:500 12px/16px "JetBrains Mono",monospace;padding:1px 6px;border-radius:4px;background:var(--surface-soft);color:var(--text-2);box-shadow:inset 0 0 0 1px var(--line)}
+.b-tbl td .sub{white-space:nowrap}
+.b-tbl td:first-child b{white-space:nowrap}
+.b-tbl td .sub .a-mono{font-size:12px;line-height:16px}
+.b-tbl td.n,.b-tbl th.n{padding-left:6px;padding-right:6px}
+.b-tbl td.act{width:auto;white-space:nowrap;text-align:right;padding-left:6px;padding-right:12px}
+.b-tbl td.act .a-btn+.a-btn{margin-left:4px}
+.b-tbl tr.sel td{background:var(--a-row-sel)}
+.b-tbl tr.off td{color:var(--text-2)}
+.b-tbl tbody tr{cursor:pointer}
+.b-conn{display:inline-flex;align-items:center;gap:6px;font:500 13px/18px Inter,sans-serif;white-space:nowrap}
+.b-conn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.b-conn.err{color:var(--err);font-weight:600}.b-conn.err::before{background:var(--err)}
+.b-conn.neu::before{background:var(--line-strong)}
+.b-conn.wait::before{background:var(--wait)}
+.b-run{display:inline-flex;align-items:center;gap:6px;font:600 12px/16px Inter,sans-serif;color:var(--primary-ink)}
+.b-run .sp{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--or-100);border-top:2px solid var(--accent);box-sizing:border-box;animation:b-spin 1s linear infinite}
+@keyframes b-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.b-run .sp{animation:none}}
+.b-steps{list-style:none;margin:0;padding:0}
+.b-steps li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;box-shadow:inset 0 -1px 0 var(--line);font:400 13px/18px Inter,sans-serif}
+.b-steps li:last-child{box-shadow:none}
+.b-steps li b{font-weight:600}
+.b-steps li small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.v-mk{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none}
+.v-mk .i{width:13px;height:13px;stroke-width:2.6}
+.v-mk.ok{background:var(--ok-bg);color:var(--ok)}
+.v-mk.wait{background:var(--wait-bg);color:var(--wait)}
+.v-mk.err{background:var(--err-bg);color:var(--err)}
+.b-imp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font:400 13px/18px Inter,sans-serif}
+.b-imp li{display:flex;gap:8px}
+.b-imp li .i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--icon-muted)}
+.b-imp b{font-weight:600}
+.b-dlg-list{margin:0;padding:0 0 0 18px;font:400 13px/20px Inter,sans-serif;color:var(--text)}
+.b-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nw{white-space:nowrap}
+/* Di aplikasi, dialog dan menu menutupi seluruh jendela (di hi-fi dibatasi bingkai frame) */
+.a-overlay.fixed{position:fixed;z-index:30}
+.a-menu.fixed{position:fixed;z-index:25;width:300px}
+.a-in textarea{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;color:inherit;padding:0;resize:vertical;min-height:56px}
+.a-in input[type=date]{font:inherit}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.b-block{width:100%}
+
+/* ---- A-26–A-28 (hi-fi design/hifi-admin-accurate-log.html, awalan c-) ---- */
+.c-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.c-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.c-card{padding:14px 18px}
+.c-card>.hd{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.c-card>.hd .a-h3{margin:0;flex:1}
+.c-card .a-kv{margin:0}
+.c-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;box-shadow:inset 0 1px 0 var(--line)}
+.c-scl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.c-scl li{display:flex;flex-direction:column;gap:2px;font:400 13px/18px Inter,sans-serif;color:var(--text-2);min-width:0}
+.c-scl li .a-mono{font-size:12px;overflow-wrap:anywhere}
+.c-tip{font:400 13px/18px Inter,sans-serif;color:var(--text);margin:0}
+.c-tip+.c-tip{margin-top:8px}
+.c-dhd{display:flex;align-items:flex-start;gap:12px;margin-bottom:4px}
+.c-dhd .t{flex:1;min-width:0}
+.c-dhd .a-h1{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0;overflow-wrap:anywhere}
+.c-dhd .a-sm{margin:4px 0 0}
+.c-dhd .a-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.c-stat{padding:14px 16px}
+.c-stat small{display:block;font:500 12px/16px Inter,sans-serif;color:var(--text-2)}
+.c-stat b{display:block;font:700 22px/28px Montserrat,sans-serif;color:var(--title);margin-top:2px;font-variant-numeric:tabular-nums}
+.c-stat a{font:600 12px/16px Inter,sans-serif;color:var(--link)}
+.c-tbl td,.c-tbl th{padding-left:10px;padding-right:10px}
+.c-tbl td.n,.c-tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.c-tbl td .sub{white-space:nowrap}
+.c-tbl td b{white-space:nowrap}
+.c-tbl td.act{white-space:nowrap;text-align:right}
+.c-tbl td.act .a-btn+.a-btn{margin-left:4px}
+.c-tbl tr.sel td{background:var(--a-row-sel)}
+.c-tbl td .a-st{height:20px;display:flex;width:max-content}
+.c-tbl td .a-st+.sub,.c-tbl td .a-st+.sub .a-mono{font-size:12px;line-height:14px}
+.c-tbl td.msg span{display:block;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-zero{color:var(--text-2)}
+.c-errn{color:var(--err);font-weight:600}
+.c-cnt{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.c-cnt div{padding:8px 10px;border-radius:8px;background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--line);min-width:0}
+.c-cnt small{display:block;font:500 12px/16px Inter,sans-serif;color:var(--text-2)}
+.c-cnt b{font:700 16px/22px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.c-cnt .bad b{color:var(--err)}
+.c-json{margin:0;padding:12px;border-radius:8px;background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--line);font:500 12px/18px "JetBrains Mono",monospace;color:var(--text);white-space:pre;overflow:auto;max-height:360px}
+.c-json .k{color:var(--primary-ink)}
+.c-acct{display:flex;align-items:center;gap:12px}
+.c-acct .ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.c-acct .ico .i{width:20px;height:20px}
+.c-acct .ico.ok{background:var(--ok-bg);color:var(--ok)}
+.c-acct .ico.err{background:var(--err-bg);color:var(--err)}
+.c-acct .ico.neu{background:var(--surface-tint);color:var(--primary-ink)}
+.c-acct .t{flex:1;min-width:0;font:600 15px/20px Inter,sans-serif;color:var(--title);overflow-wrap:anywhere}
+.c-acct .t small{display:block;font:400 13px/18px Inter,sans-serif;color:var(--text-2)}
+.c-ft{display:flex;align-items:center;gap:8px}
+@media (max-width:1279px){.c-grid{grid-template-columns:minmax(0,1fr)}.c-cnt{grid-template-columns:repeat(3,1fr)}}

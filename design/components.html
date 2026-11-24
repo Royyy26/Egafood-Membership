@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Component Library Mobile (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Component Library Mobile · Cokelat Kemasan</h1>
+  <p>Semua komponen aplikasi Android beserta state-nya, memakai token dan ikon yang sama dengan <a href="hifi-cokelat.html">hi-fi revisi 2</a> yang sudah disetujui (satu sumber: <code>egafood-ui.css</code> dan <code>egafood-icons.js</code>). Teks dan data contoh diambil dari wireframe Phase 2.1. Detail spesifikasi: <a href="../docs/06-phase-2-2-component-library.md">dokumen 06</a>.</p>
+  <nav class="toc" aria-label="Daftar isi">
+    <a href="#layar">Layar state</a><a href="#tombol">Tombol</a><a href="#input">Input</a><a href="#seleksi">Seleksi</a><a href="#status">Status & badge</a><a href="#kartu-aksi">Kartu aksi</a><a href="#banner">Banner inline</a><a href="#daftar">Baris daftar</a><a href="#reward">Kartu reward</a><a href="#timeline">Timeline</a><a href="#loading">Loading</a><a href="#feedback">Snackbar & dialog</a><a href="#sheet">Bottom sheet</a><a href="#empty">Empty & error</a><a href="#nav">Navigasi</a>
+  </nav>
+</header>
+
+<!-- ============================================================
+     LAYAR STATE (M-29, M-19, M-28, M-20, dialog)
+     ============================================================ -->
+<div class="board" id="layar">
+
+<!-- M-29 Skeleton -->
+<div>
+<div class="phone" aria-busy="true" aria-label="Memuat beranda">
+  <div class="sbar" data-sb></div>
+  <header class="hhead"><span class="sk c" style="width:44px;height:44px"></span><span style="flex:1;display:flex;flex-direction:column;gap:6px"><span class="sk" style="width:80px;height:12px"></span><span class="sk" style="width:140px;height:16px"></span></span><span class="sk c" style="width:48px;height:48px"></span></header>
+  <main class="scroll" style="overflow:hidden">
+    <div class="sk r20 mt8" style="height:236px"></div>
+    <div class="qa mt24"><span style="display:flex;flex-direction:column;align-items:center;gap:8px"><span class="sk" style="width:56px;height:56px;border-radius:18px"></span><span class="sk" style="width:52px;height:10px"></span></span><span style="display:flex;flex-direction:column;align-items:center;gap:8px"><span class="sk" style="width:56px;height:56px;border-radius:18px"></span><span class="sk" style="width:52px;height:10px"></span></span><span style="display:flex;flex-direction:column;align-items:center;gap:8px"><span class="sk" style="width:56px;height:56px;border-radius:18px"></span><span class="sk" style="width:52px;height:10px"></span></span><span style="display:flex;flex-direction:column;align-items:center;gap:8px"><span class="sk" style="width:56px;height:56px;border-radius:18px"></span><span class="sk" style="width:52px;height:10px"></span></span></div>
+    <div class="sk r16 mt16" style="height:88px"></div>
+    <div class="sk r20 mt16" style="height:136px"></div>
+    <div class="sk mt24" style="width:150px;height:16px"></div>
+  </main>
+  <nav class="nav" data-nav="0"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-29 Skeleton loading · Beranda</p>
+<p class="capn">Kerangka mengikuti bentuk layout asli (kartu member, 4 pintasan, target, banner), tanpa spinner layar penuh. Shimmer berhenti jika pengguna mengaktifkan "kurangi gerakan". Jika ada data tersimpan, data itu yang tampil, bukan skeleton.</p>
+</div>
+
+<!-- M-19 Kosong -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top pad"><h1 class="ttl t-head" style="padding:0;font-size:22px">Reward</h1><span class="balpill num" aria-label="Poin siap ditukar 885.000"><span class="coin"><svg class="i"><use href="#i-corn"/></svg></span>885.000</span></header>
+  <main class="scroll">
+    <div class="seg" role="tablist"><button role="tab" aria-selected="false" class="tap">Katalog</button><button role="tab" aria-selected="true" class="tap">Penukaran saya</button></div>
+    <div class="empty" style="margin-top:72px">
+      <svg width="120" height="104" aria-hidden="true"><use href="#ill-empty-gift"/></svg>
+      <h3>Belum ada penukaran</h3>
+      <p>Anda punya <b style="color:var(--text)">885.000 poin</b> siap ditukar. Ada 4 reward yang bisa langsung Anda tukar.</p>
+      <button class="btn pri md tap">Lihat reward</button>
+    </div>
+  </main>
+  <nav class="nav" data-nav="2"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-19 Penukaran saya · kosong</p>
+<p class="capn">Empty state selalu memberi konteks dan langkah berikutnya, bukan hanya "tidak ada data". Jika saldo 0, teks berganti "Kumpulkan poin dari pembelian Maizenaku" dengan tautan "Cara mendapat poin".</p>
+</div>
+
+<!-- M-28 Offline + error -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb="off"></div>
+  <header class="top pad"><h1 class="ttl t-head" style="padding:0;font-size:22px">Reward</h1></header>
+  <main class="scroll">
+    <div class="alert warn" role="status"><svg class="i md"><use href="#i-wifi-off"/></svg><div class="tx"><b>Anda sedang offline</b>Menampilkan data terakhir (diperbarui 10.42). Penukaran poin butuh koneksi.</div></div>
+    <div class="empty" style="margin-top:56px">
+      <svg width="120" height="104" aria-hidden="true"><use href="#ill-offline"/></svg>
+      <h3>Tidak dapat memuat reward</h3>
+      <p>Periksa koneksi internet Anda, lalu coba lagi.</p>
+      <button class="btn pri md tap"><svg class="i md"><use href="#i-refresh"/></svg>Coba lagi</button>
+    </div>
+  </main>
+  <nav class="nav" data-nav="2"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-28 Offline dan error</p>
+<p class="capn">Dua pola. <b>Banner offline</b>: data tersimpan tetap tampil dengan waktu pembaruan terakhir. <b>Error penuh</b>: data belum pernah dimuat. Untuk error server dipakai varian lain (lihat bagian Empty & error) dengan ID referensi untuk CS.</p>
+</div>
+
+<!-- M-20 Detail penukaran + snackbar -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl num">RDM-2611-0042</h1></header>
+  <main class="scroll">
+    <section class="surface">
+      <div class="rdhd"><span class="th"><svg width="52" height="49" aria-hidden="true"><use href="#ill-rice"/></svg></span><span class="d"><b>Rice cooker 1,8 L</b><small class="num">250.000 poin · 18 Nov 2026</small><span class="st neu mt8"><svg class="i"><use href="#i-truck"/></svg>Dikirim</span></span></div>
+    </section>
+    <div class="sh mt16"><h2 class="t-title" style="margin:0">Status penukaran</h2></div>
+    <ol class="surface steps" style="margin:0;list-style:none">
+      <li class="step done"><span class="node"><svg class="i md"><use href="#i-check"/></svg></span><div class="tx"><b><span class="sr">Selesai: </span>Diajukan</b><small class="num">18 Nov, 09.30</small></div></li>
+      <li class="step done"><span class="node"><svg class="i md"><use href="#i-check"/></svg></span><div class="tx"><b><span class="sr">Selesai: </span>Disetujui</b><small class="num">18 Nov, 14.05</small></div></li>
+      <li class="step done"><span class="node"><svg class="i md"><use href="#i-box"/></svg></span><div class="tx"><b><span class="sr">Selesai: </span>Diproses</b><small class="num">19 Nov, 10.00</small></div></li>
+      <li class="step now" aria-current="step"><span class="node"><svg class="i md"><use href="#i-truck"/></svg></span><div class="tx"><b><span class="sr">Sedang berjalan: </span>Dikirim</b><small class="num" style="color:var(--text-2);font-weight:400">21 Nov · JNE</small><span class="resi num">JNE0123456789<button class="ibtn tap" aria-label="Salin nomor resi"><svg class="i md"><use href="#i-copy"/></svg></button></span></div></li>
+      <li class="step next"><span class="node"><svg class="i md"><use href="#i-check-circle"/></svg></span><div class="tx"><b><span class="sr">Belum: </span>Selesai</b></div></li>
+    </ol>
+    <div class="addr" style="background:var(--surface);margin-top:16px"><span class="lead"><svg class="i md"><use href="#i-pin"/></svg></span><span class="d"><span class="t-over" style="color:var(--text-2)">Alamat pengiriman</span><b>Budi Santoso</b><small>Jl. Raya Cikampek No. 12, Karawang</small></span></div>
+  </main>
+  <div class="snackwrap" style="bottom:92px"><div class="snack" role="status"><svg class="i md"><use href="#i-check-circle"/></svg><span class="tx">Nomor resi disalin</span></div></div>
+  <div class="bbar"><button class="btn sec tap"><svg class="i md"><use href="#i-headset"/></svg>Butuh bantuan?</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-20 Detail penukaran · dikirim + snackbar</p>
+<p class="capn">Timeline penukaran memakai komponen yang sama dengan timeline poin. Nomor resi bisa disalin; konfirmasinya muncul sebagai snackbar di atas tombol bawah, hilang sendiri setelah ±4 detik.</p>
+</div>
+
+<!-- Dialog batalkan -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl num">RDM-2611-0042</h1></header>
+  <main class="scroll" aria-hidden="true">
+    <section class="surface">
+      <div class="rdhd"><span class="th"><svg width="52" height="49"><use href="#ill-rice"/></svg></span><span class="d"><b>Rice cooker 1,8 L</b><small class="num">250.000 poin · 18 Nov 2026</small><span class="st wait mt8"><svg class="i"><use href="#i-hourglass"/></svg>Diajukan</span></span></div>
+    </section>
+    <div class="sh mt16"><h2 class="t-title" style="margin:0">Status penukaran</h2></div>
+    <ol class="surface steps" style="margin:0;list-style:none">
+      <li class="step now"><span class="node"><svg class="i md"><use href="#i-hourglass"/></svg></span><div class="tx"><b>Diajukan</b><small>Menunggu persetujuan admin</small></div></li>
+      <li class="step next"><span class="node"><svg class="i md"><use href="#i-check"/></svg></span><div class="tx"><b>Disetujui</b></div></li>
+      <li class="step next"><span class="node"><svg class="i md"><use href="#i-box"/></svg></span><div class="tx"><b>Diproses</b></div></li>
+      <li class="step next"><span class="node"><svg class="i md"><use href="#i-truck"/></svg></span><div class="tx"><b>Dikirim</b></div></li>
+    </ol>
+  </main>
+  <div class="bbar" aria-hidden="true" style="display:flex;flex-direction:column;gap:8px"><button class="btn dan">Batalkan penukaran</button></div>
+  <div class="gest" aria-hidden="true"></div>
+  <div class="overlay">
+    <section class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dl-t" aria-describedby="dl-d">
+      <h3 id="dl-t">Batalkan penukaran?</h3>
+      <p id="dl-d">Poin <b style="color:var(--text)">250.000</b> akan dikembalikan penuh ke saldo Anda.</p>
+      <div class="acts"><button class="btn txt tap">Kembali</button><button class="btn txt err tap">Ya, batalkan</button></div>
+    </section>
+  </div>
+</div>
+<p class="cap">Dialog konfirmasi · batalkan penukaran</p>
+<p class="capn">"Batalkan penukaran" hanya muncul saat status Diajukan (OBD-19). Dialog memakai kata kerja pada tombol ("Ya, batalkan"), bukan "OK", dan menyebut akibatnya. Tombol yang aman ("Kembali") di posisi pertama; tombol berisiko berwarna merah.</p>
+</div>
+
+</div>
+
+<!-- ============================================================
+     SPESIFIKASI KOMPONEN
+     ============================================================ -->
+<section class="spec">
+
+  <h2 id="tombol">Tombol</h2>
+  <p class="sub">Satu tombol primer per layar. Label berupa kata kerja dan, jika relevan, jumlahnya ("Tukar 250.000 poin"). Tombol nonaktif menyebut alasannya di label ("Kurang 115.000"), bukan hanya redup.</p>
+  <div class="panel"><div class="cols3">
+    <div class="cell wide"><h6>Varian × state · ukuran besar 52 dp</h6>
+      <div style="overflow-x:auto"><table class="mx">
+        <tr><th></th><th>Default</th><th>Ditekan</th><th>Fokus</th><th>Nonaktif</th><th>Memuat</th></tr>
+        <tr><td>Primer</td><td><button class="btn pri tap">Tukar poin</button></td><td><button class="btn pri tap is-pressed">Tukar poin</button></td><td><button class="btn pri is-focus">Tukar poin</button></td><td><button class="btn pri" disabled>Kurang 115.000</button></td><td><button class="btn pri" aria-busy="true"><span class="spin" aria-hidden="true"></span><span class="sr">Memproses</span></button></td></tr>
+        <tr><td>Sekunder</td><td><button class="btn sec tap">Bantuan</button></td><td><button class="btn sec tap is-pressed">Bantuan</button></td><td><button class="btn sec is-focus">Bantuan</button></td><td><button class="btn sec" disabled>Bantuan</button></td><td><button class="btn sec" aria-busy="true"><span class="spin dark" aria-hidden="true"></span></button></td></tr>
+        <tr><td>Tonal</td><td><button class="btn ton tap">Lihat semua</button></td><td><button class="btn ton tap is-pressed">Lihat semua</button></td><td><button class="btn ton is-focus">Lihat semua</button></td><td><button class="btn ton" disabled>Lihat semua</button></td><td><button class="btn ton" aria-busy="true"><span class="spin dark" aria-hidden="true"></span></button></td></tr>
+        <tr><td>Bahaya</td><td><button class="btn dan tap">Batalkan</button></td><td><button class="btn dan tap is-pressed">Batalkan</button></td><td><button class="btn dan is-focus">Batalkan</button></td><td><button class="btn dan" disabled>Batalkan</button></td><td><button class="btn dan" aria-busy="true"><span class="spin dark" aria-hidden="true" style="border-top-color:var(--err)"></span></button></td></tr>
+        <tr><td>Teks</td><td><button class="btn txt tap">Ubah</button></td><td><button class="btn txt tap is-pressed">Ubah</button></td><td><button class="btn txt is-focus">Ubah</button></td><td><button class="btn txt" disabled>Ubah</button></td><td>—</td></tr>
+      </table></div>
+    </div>
+    <div class="cell"><h6>Ukuran</h6>
+      <button class="btn pri tap">Besar · 52 dp · CTA layar</button>
+      <div class="row2"><button class="btn pri md tap">Sedang · 40</button><button class="btn sec md tap">Sedang</button></div>
+      <ul class="anat"><li><b>Besar 52</b>: CTA utama di bawah layar dan sheet, lebar penuh.</li><li><b>Sedang 40</b>: di dalam kartu, empty state, dialog. Area sentuh tetap 48 lewat jarak di sekitarnya.</li></ul>
+    </div>
+    <div class="cell"><h6>Tombol ikon · 48 dp</h6>
+      <div class="row2"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><button class="ibtn tap is-pressed" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><button class="ibtn is-focus" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><button class="ibtn" disabled aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button></div>
+      <div class="row2"><button class="ibtn tonal tap" aria-label="Bantuan"><svg class="i"><use href="#i-headset"/></svg></button><button class="ibtn tonal tap is-pressed" aria-label="Bantuan"><svg class="i"><use href="#i-headset"/></svg></button><button class="ibtn tonal is-focus" aria-label="Bantuan"><svg class="i"><use href="#i-headset"/></svg></button><button class="ibtn tonal" disabled aria-label="Bantuan"><svg class="i"><use href="#i-headset"/></svg></button></div>
+      <span class="lbl">Standar · tonal. Default · ditekan · fokus · nonaktif. Setiap tombol ikon wajib punya label pembaca layar.</span>
+    </div>
+    <div class="cell"><h6>Aturan</h6>
+      <ul class="anat"><li>Tombol yang memicu proses ke server langsung masuk state <b>memuat</b> dan dikunci (cegah tekan ganda, EC-P10).</li><li>Dalam dialog: aksi aman di kiri, aksi utama/berisiko di kanan.</li><li>Teks tombol tidak pernah "OK" / "Ya" saja.</li><li>State tekan: lapisan 10% warna teks, 100 ms, tanpa mengubah ukuran.</li></ul>
+    </div>
+  </div></div>
+
+  <h2 id="input">Input</h2>
+  <p class="sub">Label selalu di atas kolom (tidak hanya placeholder). Pesan bantuan dan error di bawah kolom, error memakai ikon + teks. Formulir yang gagal tetap menyimpan isian.</p>
+  <div class="panel"><div class="cols3">
+    <div class="cell"><h6>Kolom teks</h6>
+      <div class="field"><label>No. Pelanggan · kosong</label><div class="box ph">Contoh: CUST-00125</div><span class="hint">Lihat di faktur atau surat jalan Egafood</span></div>
+      <div class="field"><label>No. Pelanggan · fokus</label><div class="box focus">CUST-00125<span style="width:1.5px;height:20px;background:var(--primary)"></span></div></div>
+      <div class="field"><label>No. Pelanggan · terisi</label><div class="box">CUST-00125</div></div>
+    </div>
+    <div class="cell"><h6>Prefiks · error · nonaktif</h6>
+      <div class="field"><label>Nomor HP</label><div class="box"><span style="color:var(--text-2);padding-right:10px;box-shadow:1px 0 0 var(--line-strong)">+62</span>812 3456 4567</div><span class="hint">Kode verifikasi dikirim lewat WhatsApp</span></div>
+      <div class="field"><label>Nomor HP · error</label><div class="box error"><span style="color:var(--text-2);padding-right:10px;box-shadow:1px 0 0 var(--line-strong)">+62</span>812 34</div><span class="hint err"><svg class="i sm"><use href="#i-alert"/></svg>Nomor HP belum lengkap</span></div>
+      <div class="field"><label class="dis">ID member · nonaktif</label><div class="box dis">EGF-7K2M9QX4</div><span class="hint">Dibuat otomatis, tidak bisa diubah</span></div>
+    </div>
+    <div class="cell"><h6>Kode verifikasi (6 digit)</h6>
+      <span class="lbl">Mengisi · kotak aktif bercincin</span>
+      <div class="otp" aria-label="Kode verifikasi"><span>4</span><span>8</span><span>1</span><span class="on"></span><span></span><span></span></div>
+      <span class="lbl">Error</span>
+      <div class="otp err"><span>4</span><span>8</span><span>1</span><span>9</span><span>0</span><span>2</span></div>
+      <span class="hint err" style="display:flex;gap:6px;align-items:center;font:500 12px Inter;color:var(--err)"><svg class="i sm"><use href="#i-alert"/></svg>Kode salah. Sisa 3 percobaan.</span>
+      <ul class="anat"><li>Satu kolom tersembunyi di belakang 6 kotak, agar <b>tempel</b> dan isi otomatis SMS/WhatsApp bekerja.</li><li>Keyboard angka.</li></ul>
+    </div>
+  </div></div>
+
+  <h2 id="seleksi">Seleksi</h2>
+  <div class="panel"><div class="cols3">
+    <div class="cell"><h6>Checkbox · radio (baris 48 dp)</h6>
+      <label class="opt"><span class="cbx on"><svg class="i"><use href="#i-check"/></svg></span>Saya setuju dengan Syarat & Ketentuan</label>
+      <label class="opt"><span class="cbx"></span>Pilihan belum dicentang</label>
+      <label class="opt dis"><span class="cbx"></span>Nonaktif</label>
+      <label class="opt"><span class="rdo on"></span>Terdekat</label>
+      <label class="opt"><span class="rdo"></span>Poin terendah</label>
+      <span class="lbl">Seluruh baris bisa ditekan, bukan hanya kotaknya. Contoh teks persetujuan masih perlu dikonfirmasi isinya.</span>
+    </div>
+    <div class="cell"><h6>Switch</h6>
+      <label class="sw"><span class="track" role="switch" aria-checked="true"></span>Aktif</label>
+      <label class="sw"><span class="track off" role="switch" aria-checked="false"></span>Nonaktif</label>
+      <label class="sw" style="color:#8F7E71"><span class="track dis" role="switch" aria-checked="true" aria-disabled="true"></span>Tidak bisa diubah</label>
+      <span class="lbl">Switch berlaku langsung (tanpa tombol simpan). Untuk pilihan yang perlu disimpan, pakai checkbox.</span>
+    </div>
+    <div class="cell"><h6>Chip filter · segmented</h6>
+      <div class="row2"><button class="chip tap" aria-pressed="true"><svg class="i sm"><use href="#i-check"/></svg>Terpilih</button><button class="chip tap" aria-pressed="false"><svg class="i sm"><use href="#i-ticket"/></svg>Default</button></div>
+      <div class="row2"><button class="chip tap is-pressed" aria-pressed="false"><svg class="i sm"><use href="#i-ticket"/></svg>Ditekan</button><button class="chip" aria-pressed="false" disabled><svg class="i sm"><use href="#i-ticket"/></svg>Nonaktif</button></div>
+      <div class="seg" role="tablist"><button role="tab" aria-selected="true">Katalog</button><button role="tab" aria-selected="false">Penukaran saya<span class="n">1</span></button></div>
+      <span class="lbl">Chip terpilih: ikon diganti centang (tidak hanya warna). Segmented maksimal 3 pilihan.</span>
+    </div>
+  </div></div>
+
+  <h2 id="status">Status dan badge</h2>
+  <p class="sub">Setiap status memakai ikon + teks dengan warna semantik. Status yang sama memakai kata dan ikon yang sama di aplikasi dan web admin.</p>
+  <div class="panel"><div class="cols3">
+    <div class="cell"><h6>Poin (PRD 10.5)</h6>
+      <div class="row2"><span class="st wait"><svg class="i"><use href="#i-hourglass"/></svg>Tertunda</span><span class="st ok"><svg class="i"><use href="#i-check-circle"/></svg>Siap ditukar</span><span class="st neu"><svg class="i"><use href="#i-history"/></svg>Dikoreksi</span><span class="st err"><svg class="i"><use href="#i-x"/></svg>Dibatalkan</span><span class="st neu"><svg class="i"><use href="#i-refresh"/></svg>Dibalik</span><span class="st neu"><svg class="i"><use href="#i-calendar"/></svg>Kedaluwarsa</span></div>
+      <span class="lbl">"Dibalik" = Reversed. Nama akhir status perlu dicocokkan dengan glosarium Phase 1.</span>
+    </div>
+    <div class="cell"><h6>Penukaran (PRD 10.9)</h6>
+      <div class="row2"><span class="st wait"><svg class="i"><use href="#i-hourglass"/></svg>Diajukan</span><span class="st neu"><svg class="i"><use href="#i-check"/></svg>Disetujui</span><span class="st neu"><svg class="i"><use href="#i-box"/></svg>Diproses</span><span class="st neu"><svg class="i"><use href="#i-truck"/></svg>Dikirim</span><span class="st ok"><svg class="i"><use href="#i-check-circle"/></svg>Selesai</span><span class="st err"><svg class="i"><use href="#i-x"/></svg>Ditolak</span><span class="st neu"><svg class="i"><use href="#i-x"/></svg>Dibatalkan</span></div>
+      <span class="lbl">"Dibatalkan" oleh member memakai warna netral (bukan kesalahan); "Ditolak" oleh admin memakai merah.</span>
+    </div>
+    <div class="cell"><h6>Akun pelanggan · verifikasi</h6>
+      <div class="row2"><span class="st ok"><svg class="i"><use href="#i-check"/></svg>Terhubung</span><span class="st wait"><svg class="i"><use href="#i-hourglass"/></svg>Menunggu verifikasi</span><span class="st err"><svg class="i"><use href="#i-x"/></svg>Ditolak</span><span class="st neu"><svg class="i"><use href="#i-lock"/></svg>Ditangguhkan</span><span class="st ok"><svg class="i"><use href="#i-shield"/></svg>Terverifikasi</span></div>
+    </div>
+    <div class="cell"><h6>Badge</h6>
+      <div class="row2" style="gap:24px"><span style="position:relative;color:var(--primary)"><svg class="i"><use href="#i-bell"/></svg><span class="bdot" style="position:absolute;top:1px;right:1px;box-shadow:0 0 0 2px var(--surface-soft)"></span></span><span style="position:relative;color:var(--primary)"><svg class="i"><use href="#i-bell"/></svg><span class="bnum" style="position:absolute;top:-6px;left:14px;box-shadow:0 0 0 2px var(--surface-soft)">3</span></span><span style="position:relative;color:var(--primary)"><svg class="i"><use href="#i-bell"/></svg><span class="bnum" style="position:absolute;top:-6px;left:14px;box-shadow:0 0 0 2px var(--surface-soft)">99+</span></span></div>
+      <span class="lbl">Titik: ada yang baru tanpa jumlah. Angka: jumlah belum dibaca, maksimal "99+". Pembaca layar membaca "Notifikasi, 3 belum dibaca".</span>
+    </div>
+    <div class="cell"><h6>Flag pada kartu reward</h6>
+      <div class="row2"><span class="flag pos"><svg class="i"><use href="#i-corn"/></svg>Produk program</span><span class="flag pos low"><svg class="i"><use href="#i-flame"/></svg>Sisa 3</span><span class="flag pos out"><svg class="i"><use href="#i-x"/></svg>Habis</span></div>
+      <span class="lbl">Flag hanya untuk pengecualian. Maksimal satu flag per kartu.</span>
+    </div>
+    <div class="cell"><h6>Info sinkronisasi</h6>
+      <span class="t-cap" style="display:flex;align-items:center;gap:6px"><svg class="i sm"><use href="#i-clock"/></svg>Diperbarui 10.42</span>
+      <span class="lbl">Dipakai pada banner offline (M-28). Usulan: juga di bawah kartu member saat menampilkan data tersimpan. <b>Perlu persetujuan.</b></span>
+    </div>
+  </div></div>
+
+  <h2 id="kartu-aksi">Kartu aksi (akun pelanggan)</h2>
+  <p class="sub">Muncul di Beranda di atas saldo dan promo sampai akun pelanggan terhubung (prinsip P2, M-10a). Tiga keadaan.</p>
+  <div class="panel"><div class="cols3">
+    <div class="cell"><h6>Belum terhubung</h6>
+      <div class="acard go"><div class="hd"><span class="ic"><svg class="i md"><use href="#i-idcard"/></svg></span><div><h4>Satu langkah lagi agar pembelian Anda menjadi poin</h4><p>Hubungkan akun pelanggan Egafood Anda. Poin dari pembelian sebelumnya juga bisa ikut masuk.</p></div></div><button class="btn md tap">Hubungkan sekarang</button></div>
+    </div>
+    <div class="cell"><h6>Menunggu verifikasi (tanpa tombol)</h6>
+      <div class="acard wait"><div class="hd"><span class="ic"><svg class="i md"><use href="#i-hourglass"/></svg></span><div><h4>Akun pelanggan sedang diverifikasi</h4><p>No. Pelanggan CUST-00125 di PT EGA MULTI CIPTA sedang diperiksa admin. Anda akan mendapat notifikasi setelah selesai.</p></div></div></div>
+    </div>
+    <div class="cell"><h6>Ditolak (alasan + ajukan ulang)</h6>
+      <div class="acard err"><div class="hd"><span class="ic"><svg class="i md"><use href="#i-alert"/></svg></span><div><h4>Pengajuan belum bisa disetujui</h4><p>No. Pelanggan CUST-00125 · PT EGA MULTI CIPTA</p></div></div><div class="reason">Alasan: nama toko tidak sama dengan data pelanggan. <span style="color:var(--text-2)">(contoh)</span></div><button class="btn sec md tap">Ajukan ulang</button></div>
+    </div>
+  </div></div>
+
+  <h2 id="banner">Banner inline</h2>
+  <p class="sub">Pesan yang menempel di dalam layar (bukan pop-up). Dipakai untuk kondisi yang berlangsung, misalnya offline. Untuk konfirmasi sesaat dipakai snackbar.</p>
+  <div class="panel"><div class="cols">
+    <div class="cell"><h6>Info</h6><div class="alert info"><svg class="i md"><use href="#i-info"/></svg><div class="tx">Poin dihitung otomatis dari Delivery Order Accurate milik akun pelanggan Anda.</div></div></div>
+    <div class="cell"><h6>Peringatan · offline</h6><div class="alert warn" role="status"><svg class="i md"><use href="#i-wifi-off"/></svg><div class="tx"><b>Anda sedang offline</b>Menampilkan data terakhir (diperbarui 10.42).</div></div></div>
+    <div class="cell"><h6>Error · dengan aksi</h6><div class="alert err" role="alert"><svg class="i md"><use href="#i-alert"/></svg><div class="tx"><b>Harga reward berubah</b>Rice cooker sekarang 260.000 poin. Periksa lagi sebelum menukar.<br><a href="#" class="lnk">Lihat harga baru</a></div></div></div>
+    <div class="cell"><h6>Berhasil</h6><div class="alert ok" role="status"><svg class="i md"><use href="#i-check-circle"/></svg><div class="tx"><b>Akun pelanggan terhubung</b>Poin dari DO PT EGA MULTI CIPTA mulai dihitung.</div></div></div>
+  </div>
+  <ul class="anat" style="margin-top:12px"><li>Pesan error penukaran mengikuti kode dari server: <b>PRICE_CHANGED</b> (contoh di atas, harga contoh), <b>OUT_OF_STOCK</b>, <b>POINTS_INSUFFICIENT</b>. Kode teknis tidak pernah ditampilkan.</li></ul>
+  </div>
+
+  <h2 id="daftar">Baris daftar</h2>
+  <div class="panel"><div class="cols3">
+    <div class="cell"><h6>Transaksi (3 baris)</h6>
+      <div class="surface list"><a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="mid"><b class="num">DO-2026-00231</b><small>CV EGAFOOD</small><span class="st wait mt8"><svg class="i"><use href="#i-hourglass"/></svg>Tertunda</span></span><span class="end"><span class="pts num">+453.888</span><span class="t-cap num">12 Nov</span></span></a></div>
+      <span class="lbl">Poin per DO = poin bersih setelah koreksi.</span>
+    </div>
+    <div class="cell"><h6>Notifikasi · belum / sudah dibaca</h6>
+      <div class="surface list">
+        <a href="#" class="li tap" style="align-items:flex-start"><span class="lead" style="background:var(--wait-bg);color:var(--wait);--tint:#fff"><svg class="i md"><use href="#i-hourglass"/></svg></span><span class="mid"><b class="wrap">Poin tertunda +453.888</b><small class="wrap">Dari DO-2026-00231 (CV EGAFOOD). Siap ditukar setelah faktur lunas.</small><small class="num">10.15</small></span><span class="udot" aria-label="Belum dibaca"></span></a>
+        <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-history"/></svg></span><span class="mid"><b class="wrap" style="font-weight:500">Poin dikoreksi −15.000</b><small class="wrap">Ada retur RT-2026-0012 untuk DO-2026-00098.</small><small class="num">16.40</small></span></a>
+      </div>
+      <span class="lbl">Belum dibaca: judul tebal + titik oranye. Notifikasi koreksi selalu menyebut dokumen penyebab.</span>
+    </div>
+    <div class="cell"><h6>Menu (1 baris)</h6>
+      <div class="surface list">
+        <a href="#" class="li s tap"><svg class="i" style="color:var(--primary)"><use href="#i-store"/></svg><span class="mid"><b>Distributor saya</b></span><span class="val">CV Sumber Jaya</span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+        <a href="#" class="li s tap is-pressed"><svg class="i" style="color:var(--primary)"><use href="#i-sliders"/></svg><span class="mid"><b>Pengaturan · ditekan</b></span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+      </div>
+    </div>
+    <div class="cell"><h6>Anatomi</h6>
+      <ul class="anat"><li><b>72 dp</b> dua baris, <b>56 dp</b> satu baris, tinggi bertambah jika teks lebih panjang.</li><li>Lead 40 dp (ikon 20) atau ikon 24 tanpa wadah untuk menu.</li><li>Garis pemisah menjorok sejajar teks.</li><li>Chevron hanya jika baris membuka layar lain.</li><li>Nama perusahaan (sumber database) tidak boleh terpotong; jika perlu, turun ke baris berikutnya.</li></ul>
+    </div>
+  </div></div>
+
+  <h2 id="reward">Kartu reward</h2>
+  <div class="panel"><div class="grid" style="grid-template-columns:repeat(4,164px);gap:16px">
+    <a href="#" class="rw tap"><span class="pic"><svg width="96" height="90" aria-hidden="true"><use href="#ill-rice"/></svg></span><span class="b"><span class="cat t-over">Rumah tangga</span><span class="nm">Rice cooker 1,8 L</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>250.000</span></span></a>
+    <a href="#" class="rw lock tap"><span class="pic"><svg width="104" height="80" aria-hidden="true"><use href="#ill-stove"/></svg></span><span class="b"><span class="cat t-over">Rumah tangga</span><span class="nm">Kompor 2 tungku</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>1.000.000</span><span class="need"><span><svg class="i sm"><use href="#i-lock"/></svg>Kurang <b class="num">115.000</b></span><span class="bar"><b style="width:88.5%"></b></span></span></span></a>
+    <a href="#" class="rw tap"><span class="pic"><svg width="92" height="86" aria-hidden="true"><use href="#ill-shirt"/></svg><span class="flag low"><svg class="i"><use href="#i-flame"/></svg>Sisa 3</span></span><span class="b"><span class="cat t-over">Merchandise</span><span class="nm">Kaos Egafood</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>75.000</span></span></a>
+    <a href="#" class="rw lock tap" aria-disabled="true"><span class="pic"><svg width="124" height="76" aria-hidden="true"><use href="#ill-voucher"/></svg><span class="flag out"><svg class="i"><use href="#i-x"/></svg>Habis</span></span><span class="b"><span class="cat t-over">Voucher</span><span class="nm">Voucher belanja Rp100.000</span><span class="pr num" style="color:var(--text-2)"><span class="coin s" style="background:var(--cr-300)"><svg class="i"><use href="#i-corn"/></svg></span>100.000</span><span class="need"><span style="color:var(--text-2)">Stok sedang kosong</span></span></span></a>
+  </div>
+  <ul class="anat" style="margin-top:14px"><li><b>Tersedia</b> · <b>belum cukup</b> (gembok + "Kurang …" + progres) · <b>stok menipis</b> (flag merah) · <b>habis</b> (flag gelap, harga redup, tetap bisa dibuka untuk melihat detail).</li><li>Usulan: reward habis tetap tampil di urutan bawah, kecuali admin menyembunyikannya (A-23). <b>Perlu persetujuan.</b></li></ul>
+  </div>
+
+  <h2 id="timeline">Timeline</h2>
+  <div class="panel"><div class="cols3">
+    <div class="cell"><h6>State node</h6>
+      <ol class="steps" style="margin:0;list-style:none;padding:8px 0 0">
+        <li class="step done"><span class="node"><svg class="i md"><use href="#i-check"/></svg></span><div class="tx"><b>Selesai</b><small>Node cokelat, garis penuh</small></div></li>
+        <li class="step now"><span class="node"><svg class="i md"><use href="#i-hourglass"/></svg></span><div class="tx"><b>Sedang berjalan</b><small>Cincin amber, teks keterangan amber</small></div></li>
+        <li class="step next"><span class="node"><svg class="i md"><use href="#i-sparkle"/></svg></span><div class="tx"><b>Belum</b><small>Node garis, garis putus-putus</small></div></li>
+      </ol>
+    </div>
+    <div class="cell"><h6>Berakhir gagal (Ditolak)</h6>
+      <ol class="steps" style="margin:0;list-style:none;padding:8px 0 0">
+        <li class="step done"><span class="node"><svg class="i md"><use href="#i-check"/></svg></span><div class="tx"><b>Diajukan</b><small class="num">18 Nov, 09.30</small></div></li>
+        <li class="step fail"><span class="node"><svg class="i md"><use href="#i-x"/></svg></span><div class="tx"><b>Ditolak</b><small>Alasan dari admin tampil di sini</small></div></li>
+      </ol>
+      <div class="alert ok"><svg class="i md"><use href="#i-check-circle"/></svg><div class="tx">Poin 250.000 telah dikembalikan.<br><a href="#" class="lnk">Lihat di riwayat poin</a></div></div>
+    </div>
+    <div class="cell"><h6>Aturan</h6>
+      <ul class="anat"><li>Daftar berurutan (<code>&lt;ol&gt;</code>) dengan label tersembunyi Selesai / Sedang berjalan / Belum untuk pembaca layar.</li><li>Tahap berikutnya ditulis meski belum terjadi, agar pengguna tahu apa yang ditunggu.</li><li>Status "Gagal kirim" menunggu keputusan OBD-33.</li></ul>
+    </div>
+  </div></div>
+
+  <h2 id="loading">Loading dan progres</h2>
+  <div class="panel"><div class="cols">
+    <div class="cell"><h6>Linear</h6><span class="lbl">Determinate (unggah, langkah)</span><div class="lp"><b style="width:62%"></b></div><span class="lbl">Indeterminate (di bawah app bar saat menyegarkan)</span><div class="lp ind"><b></b></div></div>
+    <div class="cell"><h6>Spinner · tarik untuk segarkan</h6><div class="row2" style="gap:20px"><span class="spin dark lg" role="progressbar" aria-label="Memuat"></span><span class="ptr"><span class="spin dark"></span></span></div><span class="lbl">Spinner hanya di dalam tombol atau pull-to-refresh, tidak menutupi layar penuh.</span></div>
+    <div class="cell"><h6>Skeleton · baris</h6>
+      <div style="display:flex;gap:12px;align-items:center"><span class="sk r12" style="width:40px;height:40px"></span><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk" style="width:70%;height:12px"></span><span class="sk" style="width:45%;height:10px"></span></span><span class="sk" style="width:56px;height:14px"></span></div>
+      <div style="display:flex;gap:12px;align-items:center"><span class="sk r12" style="width:40px;height:40px"></span><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk" style="width:60%;height:12px"></span><span class="sk" style="width:35%;height:10px"></span></span><span class="sk" style="width:48px;height:14px"></span></div>
+    </div>
+    <div class="cell"><h6>Skeleton · kartu reward</h6>
+      <div style="display:flex;gap:10px"><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk r12" style="height:72px"></span><span class="sk" style="width:60%;height:10px"></span><span class="sk" style="width:85%;height:12px"></span></span><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk r12" style="height:72px"></span><span class="sk" style="width:50%;height:10px"></span><span class="sk" style="width:75%;height:12px"></span></span></div>
+    </div>
+  </div></div>
+
+  <h2 id="feedback">Snackbar dan dialog</h2>
+  <p class="sub">Snackbar untuk konfirmasi sesaat (±4 detik, tidak menghalangi). Dialog hanya untuk keputusan yang tidak bisa dibatalkan atau berdampak pada poin.</p>
+  <div class="panel"><div class="cols3">
+    <div class="cell"><h6>Snackbar</h6>
+      <div class="snack" role="status"><svg class="i md"><use href="#i-check-circle"/></svg><span class="tx">ID member disalin</span></div>
+      <div class="snack" role="status"><svg class="i md"><use href="#i-wifi-off"/></svg><span class="tx">Gagal memuat. Periksa koneksi.</span><button class="act tap">Coba lagi</button></div>
+      <div class="snack err" role="alert"><svg class="i md"><use href="#i-alert"/></svg><span class="tx">Penukaran gagal dikirim</span><button class="act tap">Coba lagi</button></div>
+      <ul class="anat"><li>Latar cokelat gelap <code>inverse</code>, aksi corn-300 (kontras tinggi).</li><li>Maksimal satu aksi. Snackbar dengan aksi tetap tampil ±10 detik.</li><li>Posisi di atas navigation bar / tombol bawah.</li></ul>
+    </div>
+    <div class="cell" style="align-items:center;background:var(--scrim)"><h6 style="color:#fff;align-self:flex-start">Dialog · bahaya</h6>
+      <section class="dlg" role="alertdialog" aria-label="Contoh dialog keluar"><h3>Keluar dari akun?</h3><p>Anda perlu masuk lagi dengan nomor HP dan kode verifikasi.</p><div class="acts"><button class="btn txt tap">Batal</button><button class="btn txt err tap">Keluar</button></div></section>
+    </div>
+    <div class="cell" style="align-items:center;background:var(--scrim)"><h6 style="color:#fff;align-self:flex-start">Dialog · dengan ikon</h6>
+      <section class="dlg center" role="alertdialog" aria-label="Contoh dialog stok habis"><div class="dic"><svg class="i" style="width:28px;height:28px"><use href="#i-box"/></svg></div><h3>Stok reward habis</h3><p>Voucher belanja Rp100.000 baru saja habis. Poin Anda tidak dipotong.</p><div class="acts"><button class="btn txt tap">Lihat reward lain</button></div></section>
+    </div>
+  </div></div>
+
+  <h2 id="sheet">Bottom sheet</h2>
+  <div class="panel"><div class="cols3">
+    <div class="cell"><h6>Sheet pilihan · urutkan</h6>
+      <div class="frame" style="height:392px;background:var(--scrim)">
+        <section class="sheet" role="dialog" aria-label="Urutkan" style="position:absolute">
+          <div class="handle" aria-hidden="true"></div>
+          <div class="in" style="padding-bottom:8px">
+            <div class="hd"><h3 style="font-size:18px">Urutkan</h3><button class="ibtn tap" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
+            <label class="opt" style="justify-content:space-between">Terdekat dengan poin saya<span class="rdo on"></span></label>
+            <label class="opt" style="justify-content:space-between">Poin terendah<span class="rdo"></span></label>
+            <label class="opt" style="justify-content:space-between">Poin tertinggi<span class="rdo"></span></label>
+            <label class="opt" style="justify-content:space-between">Terbaru<span class="rdo"></span></label>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="cell"><h6>Anatomi</h6>
+      <ul class="anat"><li>Radius atas <b>28</b>, handle <b>32×4</b>, judul 20/28, tombol tutup berlabel.</li><li>Scrim 56% di belakang; tekan scrim atau geser ke bawah = tutup (ada tombol tutup sebagai alternatif gestur).</li><li>Sheet pilihan langsung menerapkan pilihan dan menutup.</li><li>Sheet konfirmasi (M-17) punya tombol utama di bawah dan tidak tertutup saat proses berjalan.</li></ul>
+    </div>
+    <div class="cell"><h6>Kapan sheet, kapan dialog</h6>
+      <ul class="anat"><li><b>Sheet</b>: memilih atau meninjau sebelum aksi (urutkan, konfirmasi tukar).</li><li><b>Dialog</b>: memastikan keputusan berisiko (batalkan, keluar) atau memberi tahu hasil yang menghentikan alur (stok habis).</li><li><b>Layar penuh</b>: formulir lebih dari 3 kolom (hubungkan akun pelanggan).</li></ul>
+    </div>
+  </div></div>
+
+  <h2 id="empty">Empty dan error state</h2>
+  <p class="sub">Ilustrasi garis dengan palet brand. Setiap state menjelaskan apa yang terjadi dan apa langkah berikutnya.</p>
+  <div class="panel"><div class="cols">
+    <div class="cell frame" style="padding:0"><div class="empty"><svg width="120" height="104" aria-hidden="true"><use href="#ill-empty-receipt"/></svg><h3>Belum ada transaksi</h3><p>Poin muncul ±X jam setelah DO dibuat.</p></div></div>
+    <div class="cell frame" style="padding:0"><div class="empty"><svg width="120" height="104" aria-hidden="true"><use href="#ill-empty-bell"/></svg><h3>Belum ada notifikasi</h3><p>Kabar poin masuk, koreksi, dan status penukaran akan muncul di sini.</p></div></div>
+    <div class="cell frame" style="padding:0"><div class="empty"><svg width="120" height="104" aria-hidden="true"><use href="#ill-offline"/></svg><h3>Tidak ada koneksi</h3><p>Periksa koneksi internet Anda, lalu coba lagi.</p><button class="btn pri md tap"><svg class="i md"><use href="#i-refresh"/></svg>Coba lagi</button></div></div>
+    <div class="cell frame" style="padding:0"><div class="empty"><svg width="120" height="104" aria-hidden="true"><use href="#ill-server"/></svg><h3>Terjadi gangguan di sistem kami</h3><p>Silakan coba beberapa saat lagi.</p><button class="btn pri md tap">Coba lagi</button><span class="ref num">ID referensi: 7f3a-92c1</span></div></div>
+  </div>
+  <ul class="anat" style="margin-top:12px"><li>"±X jam" pada transaksi kosong menunggu jadwal sinkronisasi dari Phase 3 (tidak diisi angka sebelum diputuskan).</li><li>ID referensi = <code>request_id</code> untuk CS, tanpa kode teknis.</li></ul>
+  </div>
+
+  <h2 id="nav">Navigasi</h2>
+  <div class="panel"><div class="cols3">
+    <div class="cell"><h6>Top app bar · 64 dp</h6>
+      <div class="frame"><header class="top" style="background:var(--bg)"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Detail transaksi</h1><button class="ibtn tap" aria-label="Bantuan"><svg class="i"><use href="#i-headset"/></svg></button></header></div>
+      <div class="frame"><header class="top pad"><h1 class="ttl t-head" style="padding:0;font-size:22px">Reward</h1><span class="balpill num"><span class="coin"><svg class="i"><use href="#i-corn"/></svg></span>885.000</span></header></div>
+      <span class="lbl">Layar turunan: tombol kembali + judul 20. Tab utama: judul 22 tanpa tombol kembali. Maksimal 2 aksi di kanan.</span>
+    </div>
+    <div class="cell"><h6>Navigation bar · 80 dp</h6>
+      <div class="frame"><nav class="nav" data-nav="3" style="box-shadow:none"></nav></div>
+      <ul class="anat"><li>5 tujuan tetap, label selalu tampil.</li><li>Aktif: pill cokelat muda + ikon berisi + teks tebal (tidak hanya warna).</li><li>Menekan tab aktif = kembali ke atas daftar.</li></ul>
+    </div>
+    <div class="cell"><h6>Tombol kembali Android</h6>
+      <ul class="anat"><li>Tombol/gestur kembali sistem menutup sheet atau dialog dulu, baru kembali ke layar sebelumnya.</li><li>Dari tab selain Beranda, kembali = ke Beranda; dari Beranda = keluar aplikasi.</li><li>Saat proses penukaran berjalan, tombol kembali tidak membatalkan proses.</li></ul>
+    </div>
+  </div></div>
+
+</section>
+
+<script>
+  // Helper presentasi: status bar dan navigation bar yang berulang.
+  var sb='<span class="num">09.41</span><span class="r"><svg width="15" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-wifi"/></svg><svg width="11" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-cell"/></svg><svg width="8" height="14" fill="currentColor" aria-hidden="true"><use href="#sb-batt"/></svg></span>';
+  var sbOff='<span class="num">09.41</span><span class="r"><svg class="i sm" style="width:14px;height:14px" aria-hidden="true"><use href="#i-wifi-off"/></svg><svg width="11" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-cell"/></svg><svg width="8" height="14" fill="currentColor" aria-hidden="true"><use href="#sb-batt"/></svg></span>';
+  document.querySelectorAll('[data-sb]').forEach(function(e){e.innerHTML=e.getAttribute('data-sb')==='off'?sbOff:sb;});
+  var tabs=[['i-home','Beranda'],['i-receipt','Transaksi'],['i-gift','Reward'],['i-bell','Notifikasi'],['i-user','Profil']];
+  document.querySelectorAll('[data-nav]').forEach(function(n){
+    n.setAttribute('aria-label','Navigasi utama');
+    var on=+n.getAttribute('data-nav');
+    n.innerHTML=tabs.map(function(t,i){
+      var badge=t[0]==='i-bell'?'<span class="bdg" aria-hidden="true">3</span>':'';
+      var lab=t[0]==='i-bell'?' aria-label="Notifikasi, 3 belum dibaca"':'';
+      return '<a href="#" class="tap"'+(i===on?' aria-current="page"':'')+lab+'><span class="ind"><svg class="i"><use href="#'+t[0]+'"/></svg>'+badge+'</span>'+t[1]+'</a>';
+    }).join('');
+  });
+  document.querySelectorAll('svg.i').forEach(function(s){s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');});
+  document.querySelectorAll('.sw').forEach(function(l){l.addEventListener('click',function(e){e.preventDefault();var t=l.querySelector('.track');if(t.classList.contains('dis'))return;var off=t.classList.toggle('off');t.setAttribute('aria-checked',String(!off));});});
+  document.querySelectorAll('a[href="#"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();});});
+</script>
+</body>
+</html>

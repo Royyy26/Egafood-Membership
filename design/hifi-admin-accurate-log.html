@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi Admin A-26–A-28 Koneksi, Detail Database, Log Sinkron (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+<link rel="stylesheet" href="egafood-admin.css">
+<style>
+/* Gaya halaman presentasi */
+.sec-pad{padding:20px 48px 8px;max-width:1376px}
+.frame{position:relative;overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px var(--line-strong),0 24px 48px -24px rgba(42,15,5,.35);width:1280px;height:800px}
+.frame-lbl{font:700 13px/18px Inter,sans-serif;color:var(--br-800);margin:0 0 10px}
+.frame-lbl span{font-weight:500;color:var(--text-2)}
+.fr{margin-bottom:36px}
+.fr .capn{max-width:1100px;margin-top:12px}
+
+/* ---- Komponen dari hi-fi A-02 (awalan b-) ---- */
+.b-scope{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.b-scope span{font:500 12px/16px "JetBrains Mono",monospace;padding:1px 6px;border-radius:4px;background:var(--surface-soft);color:var(--text-2);box-shadow:inset 0 0 0 1px var(--line)}
+.b-conn{display:inline-flex;align-items:center;gap:6px;font:500 13px/18px Inter,sans-serif;white-space:nowrap}
+.b-conn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.b-conn.err{color:var(--err);font-weight:600}.b-conn.err::before{background:var(--err)}
+.b-run{display:inline-flex;align-items:center;gap:6px;font:600 12px/16px Inter,sans-serif;color:var(--primary-ink);white-space:nowrap}
+.b-run .sp{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--or-100);border-top:2px solid var(--accent);box-sizing:border-box}
+.b-imp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font:400 13px/18px Inter,sans-serif}
+.b-imp li{display:flex;gap:8px}
+.b-imp li .i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--icon-muted)}
+.b-imp b{font-weight:600}
+.b-dlg-list{margin:0;padding:0 0 0 18px;font:400 13px/20px Inter,sans-serif;color:var(--text)}
+.b-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nw{white-space:nowrap}
+
+/* ---- Komponen halaman ini (awalan c-, kandidat egafood-admin.css) ---- */
+.c-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.c-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.c-card{padding:14px 18px}
+.c-card>.hd{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.c-card>.hd .a-h3{margin:0;flex:1}
+.c-card .a-kv{margin:0}
+.c-acts{display:flex;gap:8px;margin-top:12px;padding-top:12px;box-shadow:inset 0 1px 0 var(--line)}
+.c-scl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.c-scl li{display:flex;flex-direction:column;gap:2px;font:400 13px/18px Inter,sans-serif;color:var(--text-2)}
+.c-scl li .a-mono{font-size:12px}
+.c-tip{font:400 13px/18px Inter,sans-serif;color:var(--text);margin:0}
+.c-tip+.c-tip{margin-top:8px}
+.c-dhd{display:flex;align-items:flex-start;gap:12px;margin-bottom:4px}
+.c-dhd .t{flex:1;min-width:0}
+.c-dhd .a-h1{display:flex;align-items:center;gap:10px;margin:0}
+.c-dhd .a-sm{margin:4px 0 0}
+.c-dhd .a-acts{display:flex;gap:8px}
+.c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.c-stat{padding:14px 16px}
+.c-stat small{display:block;font:500 12px/16px Inter,sans-serif;color:var(--text-2)}
+.c-stat b{display:block;font:700 22px/28px Montserrat,sans-serif;color:var(--title);margin-top:2px}
+.c-stat a{font:600 12px/16px Inter,sans-serif;color:var(--link)}
+.c-tbl td,.c-tbl th{padding-left:10px;padding-right:10px}
+.c-tbl td.n,.c-tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.c-tbl td .sub{white-space:nowrap}
+.c-tbl td b{white-space:nowrap}
+.c-tbl td.act{white-space:nowrap;text-align:right}
+.c-tbl td.act .a-btn+.a-btn{margin-left:4px}
+.c-tbl tr.sel td{background:var(--a-row-sel)}
+.c-tbl td .a-st{height:20px;display:flex;width:max-content}
+.c-tbl td .a-st+.sub,.c-tbl td .a-st+.sub .a-mono{font-size:12px;line-height:14px}
+.c-tbl td.msg span{display:block;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-zero{color:var(--text-2)}
+.c-errn{color:var(--err);font-weight:600}
+.c-cnt{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.c-cnt div{padding:8px 10px;border-radius:8px;background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--line)}
+.c-cnt small{display:block;font:500 12px/16px Inter,sans-serif;color:var(--text-2)}
+.c-cnt b{font:700 16px/22px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.c-cnt .bad b{color:var(--err)}
+.c-json{margin:0;padding:12px;border-radius:8px;background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--line);font:500 12px/18px "JetBrains Mono",monospace;color:var(--text);white-space:pre;overflow:auto;max-height:360px}
+.c-json .k{color:var(--primary-ink)}
+.c-acct{display:flex;align-items:center;gap:12px}
+.c-acct .ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.c-acct .ico .i{width:20px;height:20px}
+.c-acct .ico.ok{background:var(--ok-bg);color:var(--ok)}
+.c-acct .ico.err{background:var(--err-bg);color:var(--err)}
+.c-acct .t{flex:1;min-width:0;font:600 15px/20px Inter,sans-serif;color:var(--title)}
+.c-acct .t small{display:block;font:400 13px/18px Inter,sans-serif;color:var(--text-2)}
+.c-ft{display:flex;align-items:center;gap:8px}
+</style>
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi Admin A-26–A-28 · Koneksi akun, Detail database, Log &amp; error sinkron</h1>
+  <p><b>Disetujui 24 Nov 2026</b> (termasuk RAL-1–RAL-9). Tiga layar Integrasi Accurate yang belum digambar di hi-fi A-02. Mengikuti wireframe A-26–A-28 (Phase 2.1), fondasi desktop dan pola A-02 yang sudah disetujui, skema <span class="a-mono">sync_runs</span>, <span class="a-mono">sync_record_errors</span>, <span class="a-mono">sync_cursors</span>, dan perilaku sinkron I-2 yang sudah berjalan. Detail, usulan endpoint, dan hal yang perlu keputusan ada di <a href="../docs/23-phase-2-2-hifi-admin-accurate-log.md">dokumen 23</a>.</p>
+  <p>Data contoh menyambung dengan A-02: CV EGAFOOD (ID 1203360) gagal membuka sesi sejak 09.12, PT CONTOH BARU aktif dengan poin dijeda. Nama database, email akun, angka, dan nilai pengaturan hanya contoh. Di aplikasi, semuanya berasal dari Accurate, tabel backend, dan Konfigurasi sistem.</p>
+  <div class="chg"><span>14 frame</span><span>Token tidak pernah ditampilkan</span><span>Satu akun integrasi</span><span>Cursor dan rekonsiliasi terlihat</span><span>Error per dokumen bisa dicoba ulang</span><span>Payload diaudit</span></div>
+</header>
+
+<h2 class="grp-h">A · Koneksi akun Accurate (A-26)</h2>
+<div class="sec-pad" id="gA"></div>
+<h2 class="grp-h">B · Detail database (A-27)</h2>
+<div class="sec-pad" id="gB"></div>
+<h2 class="grp-h">C · Log &amp; error sinkron (A-28)</h2>
+<div class="sec-pad" id="gC"></div>
+
+<script>
+(function(){
+var ic=function(id,cls){return '<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"/></svg>'};
+var mono=function(t){return '<span class="a-mono">'+t+'</span>'};
+
+/* ---------- SHELL (sama dengan A-02) ---------- */
+var NAV=[
+  {g:'Overview',i:'i-grid'},
+  {g:'Member',i:'i-user',it:[['Daftar member'],['Verifikasi member',4]]},
+  {g:'Customer mapping',i:'i-link',it:[['Verifikasi mapping',7],['Konflik & duplikat',2],['Customer Accurate'],['Riwayat mapping']]},
+  {g:'Transaksi',i:'i-receipt',it:[['Monitoring DO'],['Belum diklaim'],['Perlu ditinjau',5],['Validasi poin']]},
+  {g:'Poin',i:'i-wallet',it:[['Ledger poin'],['Adjustment & bonus'],['Aturan poin'],['Produk program'],['Pengaturan poin']]},
+  {g:'Reward',i:'i-gift',it:[['Katalog reward'],['Redemption',12]]},
+  {g:'Campaign & banner',i:'i-megaphone'},
+  {g:'Laporan',i:'i-chart'},
+  {g:'Integrasi Accurate',i:'i-server',it:[['Koneksi akun'],['Database'],['Log & error sinkron',3]]},
+  {g:'Sistem',i:'i-shield',it:[['Approval',3],['Pengguna & role'],['Audit log'],['Konfigurasi sistem']]}
+];
+function side(cur,err){
+  var h='<aside class="a-side"><div class="a-brand"><img src="assets/egafood-logo.webp" alt="Egafood"><span><b>Membership</b><small>Web admin</small></span></div><nav class="a-nav" aria-label="Menu utama">';
+  NAV.forEach(function(n){
+    var open=n.g==='Integrasi Accurate';
+    var items=(n.it||[]).map(function(x){return x[0]==='Log & error sinkron'&&err!=null?[x[0],err]:x});
+    var sum=items.reduce(function(a,x){return a+(x[1]||0)},0);
+    if(!n.it){h+='<a href="#" class="g">'+ic(n.i)+'<span class="lbl">'+n.g+'</span></a>';return;}
+    h+='<button class="g" aria-expanded="'+open+'">'+ic(n.i)+'<span class="lbl">'+n.g+'</span>'+(sum?'<span class="a-cnt'+(open?'':' mute')+'">'+sum+'</span>':'')+ic(open?'i-chev-u':'i-chev-d','chev')+'</button>';
+    if(open)items.forEach(function(x){h+='<a href="#" class="it"'+(x[0]===cur?' aria-current="page"':'')+'><span class="lbl">'+x[0]+'</span>'+(x[1]?'<span class="a-cnt">'+x[1]+'</span>':'')+'</a>';});
+  });
+  return h+'</nav><div class="a-side-ft"><button class="g" style="display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:8px;font:600 13px/1 Inter;color:var(--a-side-muted)">'+ic('i-chev-l','md')+'<span class="lbl">Ciutkan menu</span></button></div></aside>';
+}
+function top(crumbs){
+  var c='<span>Integrasi Accurate</span>';
+  crumbs.forEach(function(x,i){c+=ic('i-chev-r')+(i===crumbs.length-1?'<b>'+x+'</b>':'<a href="#">'+x+'</a>')});
+  return '<header class="a-top"><button class="a-btn gho ico" aria-label="Buka atau ciutkan menu">'+ic('i-menu','md')+'</button><div class="a-crumb">'+c+'</div><span class="a-sp"></span>'+
+    '<button class="a-scope" aria-haspopup="menu">'+ic('i-building','sm')+'Semua perusahaan'+ic('i-chev-d','sm')+'</button>'+
+    '<div class="a-user"><span class="av">AP</span><span><b>Andi Pratama</b><small>Super Admin</small></span>'+ic('i-chev-d','sm')+'</div></header>';
+}
+function frame(o){
+  var main='<div class="a-main">'+top(o.crumbs)+o.main+(o.toast?'<div class="a-toast-at">'+o.toast+'</div>':'')+(o.menu||'')+'</div>';
+  return '<div class="a-app">'+side(o.cur,o.err)+main+'</div>'+(o.drawer?'<div class="a-dim"></div>'+o.drawer:'')+(o.dialog?'<div class="a-overlay">'+o.dialog+'</div>':'');
+}
+function put(g,code,title,sub,o,cap){
+  var d=document.createElement('div');d.className='fr';
+  d.innerHTML='<p class="frame-lbl">'+code+' · '+title+' <span>· '+sub+'</span></p><div class="frame">'+frame(o)+'</div><p class="capn">'+cap+'</p>';
+  document.getElementById(g).appendChild(d);
+}
+function toast(t,a){return '<div class="a-toast" role="status">'+ic('i-check-circle')+'<span class="tx">'+t+'</span>'+(a?'<button class="act">'+a+'</button>':'')+'</div>'}
+function card(title,body,extra){return '<section class="a-card c-card"><div class="hd"><h2 class="a-h3">'+title+'</h2>'+(extra||'')+'</div>'+body+'</section>'}
+
+/* =========================================================
+   A · KONEKSI AKUN (A-26)
+   ========================================================= */
+var ACC='akun-integrasi@contoh.co.id';
+var SCOPES=[['customer_view','Membaca data customer'],['delivery_order_view','Membaca delivery order'],['sales_invoice_view','Membaca faktur penjualan'],['sales_return_view','Membaca retur penjualan'],['item_view','Membaca daftar barang']];
+function scopeCard(){
+  return card('Izin yang diberikan',
+    '<ul class="c-scl">'+SCOPES.map(function(s){return '<li>'+mono(s[0])+'<span>'+s[1]+'</span></li>'}).join('')+'</ul>'+
+    '<div class="a-note info" style="margin-top:12px">'+ic('i-shield')+'<span>Semua izin hanya membaca. Sistem ini tidak menulis atau mengubah apa pun di Accurate.</span></div>',
+    '<span class="a-xs">Dari Accurate saat login</span>');
+}
+function tipsCard(){
+  return card('Disarankan',
+    '<p class="c-tip">Pakai <b>akun khusus integrasi</b>, bukan akun pribadi staf. Koneksi tetap jalan saat staf pindah tugas atau keluar.</p>'+
+    '<p class="c-tip">Akun itu perlu akses ke semua database yang akan diproses. Database yang tidak bisa diakses akun ini tidak muncul di daftar.</p>'+
+    '<p class="c-tip">Satu akun integrasi untuk seluruh sistem. Untuk mengganti akun, putuskan dulu, lalu hubungkan akun baru.</p>');
+}
+function histCard(rows){
+  return card('Riwayat koneksi','<ul class="a-tl">'+rows.map(function(r){return '<li'+(r[2]?' class="'+r[2]+'"':'')+'>'+r[0]+'<small>'+r[1]+'</small></li>'}).join('')+'</ul>','<a href="#" class="a-xs" style="color:var(--link);font-weight:600">Audit log</a>');
+}
+var HIST_OK=[['Token diperbarui otomatis','23 Nov 2026 08.14 · sistem'],['Daftar database dimuat ulang','23 Nov 2026 07.55 · Andi Pratama'],['Akun dihubungkan','2 Nov 2026 09.14 · Andi Pratama']];
+function accPage(o){
+  o=o||{};
+  var st=o.err?
+    '<div class="c-acct"><span class="ico err">'+ic('i-wifi-off')+'</span><span class="t">Terputus<small>'+ACC+'</small></span><span class="a-st err">'+ic('i-x')+'Token ditolak</span></div>':
+    '<div class="c-acct"><span class="ico ok">'+ic('i-link')+'</span><span class="t">Terhubung<small>'+ACC+'</small></span><span class="a-st ok">'+ic('i-check')+'Normal</span></div>';
+  var kv=o.err?
+    '<dl class="a-kv" style="margin-top:14px"><dt>Metode</dt><dd>OAuth Accurate Online</dd><dt>Terhubung sejak</dt><dd>2 Nov 2026 09.14 · oleh Andi Pratama</dd><dt>Gagal sejak</dt><dd>23 Nov 2026 10.20 · '+mono('AUTH_ERROR')+'</dd><dt>Database</dt><dd>6 database · <a href="#">semua berhenti sinkron</a></dd></dl>':
+    '<dl class="a-kv" style="margin-top:14px"><dt>Metode</dt><dd>OAuth Accurate Online</dd><dt>Terhubung sejak</dt><dd>2 Nov 2026 09.14 · oleh Andi Pratama</dd><dt>Token berlaku sampai</dt><dd>24 Nov 2026 08.14 · diperbarui otomatis sebelum habis</dd><dt>Database</dt><dd>6 database · 5 aktif, 1 baru ditemukan · <a href="#">Lihat database</a></dd></dl>';
+  var acts=o.err?
+    '<div class="c-acts"><button class="a-btn pri">'+ic('i-link')+'Hubungkan ulang akun</button><span class="a-sp"></span><button class="a-btn dan-o">Putuskan…</button></div>':
+    '<div class="c-acts"><button class="a-btn sec">'+ic('i-link')+'Hubungkan ulang</button><span class="a-sp"></span><button class="a-btn dan-o">Putuskan…</button></div>';
+  var note=o.note||'';
+  return '<main class="a-content">'+
+    '<div class="a-pagehd" style="margin-bottom:14px"><div class="t"><h1 class="a-h1">Koneksi akun Accurate</h1><p class="a-sm">Satu akun Accurate untuk semua database. Login dilakukan di halaman Accurate; sistem ini tidak menerima atau menyimpan kata sandi Accurate.</p></div></div>'+
+    note+
+    '<div class="c-grid"><div class="c-col">'+card('Status koneksi',st+kv+acts)+scopeCard()+'</div>'+
+    '<div class="c-col">'+tipsCard()+histCard(o.hist||HIST_OK)+'</div></div></main>';
+}
+
+put('gA','A-26.1','Terhubung','status, izin, riwayat',{cur:'Koneksi akun',crumbs:['Koneksi akun'],main:accPage()},
+  'Halaman menjawab tiga hal: akun mana yang dipakai, izin apa yang diberikan, dan siapa yang menghubungkannya. Token tidak pernah ditampilkan, bahkan sebagian; yang tampil hanya masa berlakunya. Wireframe meminta "Refresh terakhir"; waktu itu tidak disimpan di tabel akun, jadi diambil dari audit log di kartu Riwayat. "Terhubung oleh" berasal dari kolom yang sudah ada (pembuat akun). Nama scope mengikuti Phase 1 dan dicek di POC.');
+
+put('gA','A-26.2','Token ditolak','AUTH_ERROR, semua database berhenti',{cur:'Koneksi akun',crumbs:['Koneksi akun'],err:3,
+  main:accPage({err:true,
+    note:'<div class="a-note err" style="margin-bottom:14px">'+ic('i-wifi-off')+'<span><b>Accurate menolak token sejak 10.20, dan pembaruan otomatis juga gagal.</b> Semua database berhenti sinkron sampai akun dihubungkan ulang. Data yang sudah masuk aman; saat terhubung lagi, sinkron melanjutkan dari titik terakhir.</span></div>',
+    hist:[['Token ditolak Accurate','23 Nov 2026 10.20 · sistem','err'],['Token diperbarui otomatis','23 Nov 2026 08.14 · sistem'],['Akun dihubungkan','2 Nov 2026 09.14 · Andi Pratama']]})},
+  'Masalah tingkat akun berbeda dari masalah sesi satu database (A-02.4), sehingga yang tampil di sini adalah akibat untuk seluruh sistem. "Hubungkan ulang akun" menjadi tombol utama. Super Admin login sendiri di halaman Accurate dan harus memakai akun yang sama (A-26.4). Pesan asli Accurate tidak ditafsirkan di sini; yang dipakai hanya kode internal (P-06).');
+
+put('gA','A-26.3','Putuskan koneksi','konfirmasi ketik email, alasan, maker-checker',{cur:'Koneksi akun',crumbs:['Koneksi akun'],main:accPage(),
+  dialog:'<div class="a-dlg" role="alertdialog" aria-labelledby="t263" style="width:580px"><div class="hd"><h2 class="a-h2" id="t263">Putuskan akun Accurate?</h2></div><div class="bd">'+
+  '<ul class="b-imp">'+
+   '<li>'+ic('i-refresh')+'<span><b>5 database aktif berhenti sinkron.</b> DO baru tidak masuk sampai akun dihubungkan lagi.</span></li>'+
+   '<li>'+ic('i-lock')+'<span>Token dihapus dari sistem ini. Izin aplikasi di sisi Accurate dicabut sendiri oleh pemilik akun di Accurate.</span></li>'+
+   '<li>'+ic('i-wallet')+'<span>Poin member dan data yang sudah tersimpan tidak berubah.</span></li>'+
+   '<li>'+ic('i-server')+'<span>Status aktif database tetap. Saat akun yang sama dihubungkan lagi, sinkron melanjutkan dari titik terakhir.</span></li></ul>'+
+  '<div class="a-field"><label>Ketik email akun untuk konfirmasi <span class="req">*</span></label><div class="a-in focus"><span style="flex:1">'+ACC+'</span>'+ic('i-check')+'</div></div>'+
+  '<div class="a-field"><label>Alasan <span class="req">*</span></label><div class="a-in area" style="min-height:56px"><span>Akun integrasi diganti ke akun baru milik tim IT per 1 Des 2026.</span></div><span class="hint">Tercatat di audit log</span></div>'+
+  '<div class="a-note info">'+ic('i-shield')+'<span>Diteruskan ke Super Admin lain untuk disetujui. Koneksi tetap berjalan sampai disetujui.</span></div>'+
+  '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn dan">Ajukan pemutusan</button></div></div>'},
+  'Wireframe meminta konfirmasi ketik nama dan persetujuan kedua. Yang diketik adalah email akun Accurate, karena itu yang diputus. Dampak ditulis dengan angka nyata. Sistem tidak menjanjikan pencabutan izin di Accurate karena kemampuan API itu belum diverifikasi. Maker-checker untuk pemutusan adalah jenis persetujuan baru dan perlu keputusan (RAL-2).');
+
+put('gA','A-26.4','Akun berbeda saat hubungkan ulang','koneksi tidak diubah',{cur:'Koneksi akun',crumbs:['Koneksi akun'],
+  main:accPage({note:'<div class="a-note warn" style="margin-bottom:14px;align-items:center">'+ic('i-alert')+'<span style="flex:1"><b>Anda login sebagai andi.pratama@contoh.co.id, bukan akun integrasi.</b> Koneksi tidak diubah. Login ulang dengan '+ACC+', atau putuskan akun ini dulu bila memang ingin mengganti akun.</span><button class="a-btn sec sm" style="margin-left:12px">'+ic('i-link')+'Coba lagi</button></div>'}),
+  toast:''},
+  'Usulan baru (RAL-1). Saat ini backend menyimpan akun kedua sebagai akun terpisah, sehingga sebagian database bisa berpindah akun tanpa disadari. Usulan: hubungkan ulang hanya menerima akun yang sama, dan kode <span class="a-mono">ACCOUNT_MISMATCH</span> ditampilkan seperti di frame ini. Mengganti akun dilakukan lewat pemutusan yang disetujui, lalu menghubungkan akun baru.');
+
+/* =========================================================
+   B · DETAIL DATABASE (A-27)
+   ========================================================= */
+var ENT={CUSTOMER:'Customer',ITEM:'Item',DELIVERY_ORDER:'DO',SALES_INVOICE:'Faktur',SALES_RETURN:'Retur',RECONCILE_DELIVERY_ORDER:'Rekonsiliasi DO'};
+var TRG={SCHEDULED:'Terjadwal',MANUAL:'Manual',WEBHOOK:'Webhook',RECONCILE:'Rekonsiliasi',BACKFILL:'Ambil awal',RESYNC_RANGE:'Sinkron ulang'};
+function res(s,code){
+  if(s==='RUNNING')return '<span class="b-run"><span class="sp" aria-hidden="true"></span>Berjalan</span>';
+  var m={SUCCEEDED:['ok','i-check','Berhasil'],PARTIAL:['wait','i-alert','Sebagian'],FAILED:['err','i-x','Gagal'],CANCELLED:['neu','i-clock','Dibatalkan']}[s];
+  return '<span class="a-st '+m[0]+'">'+ic(m[1])+m[2]+'</span>'+(code?'<span class="sub">'+mono(code)+'</span>':'');
+}
+var TABS=['Ringkasan','Jadwal & cursor','Log','Error'];
+function dbHead(o){
+  return '<div class="c-dhd"><div class="t"><h1 class="a-h1">'+o.name+' '+o.chip+'</h1><p class="a-sm">Database ID '+mono(o.id)+' · '+o.sub+'</p></div>'+
+    '<div class="a-acts">'+(o.acts||'<button class="a-btn sec">'+ic('i-link')+'Muat ulang sesi</button><button class="a-btn pri">'+ic('i-refresh')+'Sinkron sekarang</button>')+'<button class="a-btn gho ico" aria-label="Menu lain '+o.name+'">'+ic('i-more')+'</button></div></div>'+
+    '<div class="a-tabs" role="tablist" style="margin:12px 0 16px">'+TABS.map(function(t){var n=t==='Error'?o.nerr:null;return '<button role="tab" aria-selected="'+(t===o.tab)+'">'+t+(n!=null?' <span class="n">'+n+'</span>':'')+'</button>'}).join('')+'</div>';
+}
+function runsTable(rows,o){
+  o=o||{};
+  return '<div class="a-tbl-wrap"><table class="a-tbl c-tbl"><thead><tr><th>Mulai</th><th>Jenis data</th><th>Pemicu</th><th class="n">Diambil</th><th class="n">Gagal</th><th>Hasil</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td class="nw">'+r[0]+'</td><td>'+ENT[r[1]]+'</td><td>'+TRG[r[2]]+'</td><td class="n">'+r[3]+'</td><td class="n'+(r[4]!=='0'?' c-errn':' c-zero')+'">'+r[4]+'</td><td>'+res(r[5],r[6])+'</td></tr>'}).join('')+
+    '</tbody></table></div>';
+}
+
+/* A-27.1 Ringkasan, poin dijeda */
+var SUM_NEW='<main class="a-content">'+dbHead({name:'PT CONTOH BARU',chip:'<span class="a-st wait">'+ic('i-hourglass')+'Poin dijeda</span>',id:'1203402',sub:'aktif sejak 23 Nov 2026 09.30',tab:'Ringkasan',nerr:0})+
+  '<div class="c-grid"><div class="c-col">'+
+   '<div class="c-stats"><div class="a-card c-stat"><small>Customer tersimpan</small><b>842</b><a href="#">Customer Accurate</a></div><div class="a-card c-stat"><small>DO tersimpan</small><b>312</b><a href="#">Monitoring DO</a></div><div class="a-card c-stat"><small>Produk program</small><b>0</b><a href="#">Pilih produk program</a></div></div>'+
+   card('Sinkron terakhir',runsTable([
+     ['10.37','DELIVERY_ORDER','SCHEDULED','4','0','SUCCEEDED'],['10.37','SALES_INVOICE','SCHEDULED','2','0','SUCCEEDED'],['10.36','CUSTOMER','SCHEDULED','1','0','SUCCEEDED'],['09.31','DELIVERY_ORDER','BACKFILL','312','0','SUCCEEDED'],['09.30','ITEM','BACKFILL','156','0','SUCCEEDED']]),'<a href="#" class="a-xs" style="color:var(--link);font-weight:600">Semua log</a>')+
+  '</div><div class="c-col">'+
+   card('Status','<dl class="a-kv"><dt>Koneksi</dt><dd><span class="b-conn">Terhubung</span></dd><dt>Integrasi</dt><dd>Aktif · disetujui Rudi Hartono</dd><dt>Perhitungan poin</dt><dd>Dijeda · produk program belum dipilih</dd><dt>Lisensi</dt><dd>berlaku sampai 31 Des 2026</dd><dt>Jadwal</dt><dd>setiap 15 menit</dd></dl>')+
+   '<div class="a-note warn">'+ic('i-hourglass')+'<span><b>312 DO menunggu dihitung.</b> Poin dihitung setelah produk program dan tanggal mulai diisi, lalu perhitungan poin diaktifkan (lihat A-02.7).</span></div>'+
+  '</div></div></main>';
+put('gB','A-27.1','Ringkasan','database aktif, poin dijeda',{cur:'Database',crumbs:['Database','PT CONTOH BARU'],main:SUM_NEW},
+  'Halaman penuh di <span class="a-mono">/accurate/database/{id}</span>. Panel A-02 tetap dipakai untuk tampilan cepat dan mendapat tautan "Buka detail". Wireframe punya tab Customer, DO, dan Produk program; ketiganya diganti kartu angka dengan tautan ke layar I-3/I-4 yang sudah punya filter database, agar data yang sama tidak punya dua tampilan. Angka berasal dari field yang sudah ada di <span class="a-mono">/databases/{id}</span>.');
+
+/* A-27.2 Jadwal & cursor */
+var CUR=[['Customer','23 Nov 10.36','10.38','SUCCEEDED'],['Item','diambil penuh setiap run','10.38','SUCCEEDED'],['DO','23 Nov 10.39','10.40','SUCCEEDED'],['Faktur','23 Nov 10.38','10.40','PARTIAL'],['Retur','23 Nov 10.02','10.05','SUCCEEDED']];
+var SCHED='<main class="a-content">'+dbHead({name:'PT EGA MULTI CIPTA',chip:'<span class="a-st ok">'+ic('i-check')+'Poin berjalan</span>',id:'1203345',sub:'alias Accurate',tab:'Jadwal & cursor',nerr:2})+
+  '<div class="c-grid"><div class="c-col">'+
+   card('Cursor per jenis data','<div class="a-tbl-wrap"><table class="a-tbl c-tbl"><thead><tr><th>Jenis data</th><th>Diambil sampai (lastUpdate)</th><th>Run terakhir</th><th>Hasil</th></tr></thead><tbody>'+
+     CUR.map(function(r){return '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td class="nw">'+r[2]+'</td><td>'+res(r[3])+'</td></tr>'}).join('')+'</tbody></table></div>'+
+     '<p class="a-sm" style="margin:12px 0 0">Setiap run mengambil dokumen yang berubah sejak cursor, dikurangi <b>10 menit</b> tumpang tindih (Konfigurasi sistem). Cursor hanya maju setelah run selesai. Cursor tidak bisa diubah manual. Untuk mengambil ulang periode tertentu, pakai <a href="#">Sinkron ulang rentang tanggal</a>.</p>')+
+   card('Rekonsiliasi DO','<dl class="a-kv"><dt>Harian</dt><dd>7 hari terakhir · terakhir 23 Nov 02.00, 16–22 Nov, berhasil</dd><dt>Penuh</dt><dd>setiap 30 hari, 90 hari ke belakang · terakhir 5 Nov 02.00, berhasil</dd></dl>'+
+     '<p class="a-sm" style="margin:10px 0 0">Mencari DO yang dihapus di Accurate. Rentang dan jarak diatur di Konfigurasi sistem.</p>')+
+  '</div><div class="c-col">'+
+   card('Jadwal sinkron','<dl class="a-kv"><dt>Interval</dt><dd><b>Setiap 15 menit</b></dd><dt>Berikutnya</dt><dd>sekitar 10.55</dd><dt>Terakhir berhasil</dt><dd>23 Nov 2026 10.40</dd></dl><div class="c-acts"><button class="a-btn sec">'+ic('i-clock')+'Ubah jadwal…</button></div>')+
+   card('Webhook','<p class="c-tip"><span class="a-st neu">'+ic('i-info')+'Belum tersedia</span></p><p class="a-sm" style="margin:8px 0 0">Menunggu verifikasi apakah Accurate mengirim notifikasi perubahan. Sampai ada, sinkron hanya lewat jadwal dan tombol Sinkron.</p>')+
+  '</div></div></main>';
+put('gB','A-27.2','Jadwal & cursor','cursor, tumpang tindih, rekonsiliasi, webhook',{cur:'Database',crumbs:['Database','PT EGA MULTI CIPTA'],main:SCHED},
+  'Cursor ditampilkan sebagai "Diambil sampai", dengan bahasa admin, bukan istilah teknis saja. Item tidak punya cursor karena Accurate dibaca penuh setiap run (adapter tidak punya filter perubahan untuk item). Wireframe mengizinkan ubah cursor manual dengan persetujuan; usulan hi-fi menghapusnya karena Sinkron ulang rentang tanggal (sudah disetujui, RDB-2) mencapai hal yang sama dan lebih aman (RAL-4). Angka 10 menit, 7, 30, dan 90 hari adalah contoh nilai pengaturan. "Berikutnya" adalah perkiraan dari run terakhir ditambah interval.');
+
+/* A-27.3 Sesi gagal */
+var SESS='<main class="a-content">'+dbHead({name:'CV EGAFOOD',chip:'<span class="a-st err">'+ic('i-x')+'Sesi gagal</span>',id:'1203360',sub:'poin berjalan',tab:'Ringkasan',nerr:0,
+    acts:'<button class="a-btn pri">'+ic('i-link')+'Muat ulang sesi</button>'})+
+  '<div class="a-note err" style="margin-bottom:16px">'+ic('i-wifi-off')+'<span><b>Accurate menolak membuka sesi database ini sejak 09.12.</b> 3 percobaan otomatis gagal; percobaan berikutnya 10.57. DO baru belum masuk, dan tidak ada yang hilang. Database lain tetap berjalan.</span></div>'+
+  '<div class="c-grid"><div class="c-col">'+
+   card('Sinkron terakhir',runsTable([
+     ['09.57','DELIVERY_ORDER','SCHEDULED','0','0','FAILED','SESSION_ERROR'],['09.27','DELIVERY_ORDER','SCHEDULED','0','0','FAILED','SESSION_ERROR'],['09.12','DELIVERY_ORDER','SCHEDULED','0','0','FAILED','SESSION_ERROR'],['08.57','DELIVERY_ORDER','SCHEDULED','18','0','SUCCEEDED'],['08.56','CUSTOMER','SCHEDULED','2','0','SUCCEEDED']]),'<a href="#" class="a-xs" style="color:var(--link);font-weight:600">Semua log</a>')+
+  '</div><div class="c-col">'+
+   card('Status','<dl class="a-kv"><dt>Koneksi</dt><dd><span class="b-conn err">Sesi gagal dibuka</span></dd><dt>Kode status</dt><dd>'+mono('SESSION_ERROR')+'</dd><dt>Berhasil terakhir</dt><dd>23 Nov 2026 08.57</dd><dt>Jadwal</dt><dd>setiap 15 menit</dd></dl>')+
+   card('Yang bisa dicoba','<ol class="b-dlg-list"><li>Muat ulang sesi.</li><li>Pastikan akun integrasi masih punya akses ke database ini di Accurate.</li><li>Buka tab Log untuk pesan lengkap.</li></ol>')+
+  '</div></div></main>';
+put('gB','A-27.3','Sesi gagal','error tingkat database',{cur:'Database',crumbs:['Database','CV EGAFOOD'],main:SESS},
+  'Isi dan kalimat sama dengan panel A-02.4, agar admin melihat penjelasan yang sama dari dua jalan masuk. "Sinkron sekarang" tidak tampil karena pasti gagal sebelum sesi pulih; yang tampil hanya "Muat ulang sesi". Tab Error berisi 0 karena kegagalan sesi menggagalkan run, bukan dokumen; kegagalan run tercatat di tab Log.');
+
+/* A-27.4 Ubah jadwal */
+put('gB','A-27.4','Ubah jadwal sinkron','interval, alasan, audit',{cur:'Database',crumbs:['Database','PT EGA MULTI CIPTA'],main:SCHED,
+  dialog:'<div class="a-dlg" role="dialog" aria-labelledby="t274" style="width:520px"><div class="hd"><h2 class="a-h2" id="t274">Ubah jadwal PT EGA MULTI CIPTA</h2></div><div class="bd">'+
+  '<div class="a-field"><label>Sinkron setiap <span class="req">*</span></label><div class="a-in focus" style="width:200px"><span style="flex:1">30</span><span class="a-sm" style="margin:0">menit</span></div><span class="hint">Saat ini setiap 15 menit. Berlaku mulai run berikutnya.</span></div>'+
+  '<div class="a-field"><label>Alasan <span class="req">*</span></label><div class="a-in area" style="min-height:56px"><span>Mengurangi panggilan API selama akhir bulan.</span></div><span class="hint">Tercatat di audit log</span></div>'+
+  '<div class="a-note info">'+ic('i-info')+'<span>Jadwal lebih jarang membuat DO baru lebih lambat masuk dan poin tertunda lebih lambat muncul di aplikasi member. Tidak ada data yang terlewat.</span></div>'+
+  '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn pri">Simpan jadwal</button></div></div>'},
+  'Interval adalah input admin per database, bukan nilai di kode (sudah diisi saat aktivasi). Usulan: tanpa persetujuan kedua karena tidak mengubah poin, cukup alasan dan audit log (RAL-3). Batas minimum interval belum ada di Konfigurasi sistem; bila diperlukan, perlu kunci pengaturan baru (RAL-3).');
+
+/* =========================================================
+   C · LOG & ERROR (A-28)
+   ========================================================= */
+function logHead(tab,nErr){
+  return '<div class="a-pagehd" style="margin-bottom:6px"><div class="t"><h1 class="a-h1">Log &amp; error sinkron</h1><p class="a-sm">Setiap baris adalah satu run untuk satu database dan satu jenis data.</p></div>'+
+    '<div class="a-acts"><button class="a-btn pri">'+ic('i-refresh')+'Sinkron semua database aktif</button></div></div>'+
+    '<div class="a-tabs" role="tablist" style="margin:8px 0 12px"><button role="tab" aria-selected="'+(tab==='job')+'">Job</button><button role="tab" aria-selected="'+(tab==='err')+'">Error terbuka <span class="n">'+nErr+'</span></button></div>';
+}
+function sel(label,val){return '<button class="a-fchip" aria-haspopup="listbox">'+label+': <b style="font-weight:600;margin-left:2px">'+val+'</b>'+ic('i-chev-d')+'</button>'}
+var JOBS=[
+ ['10.42','berjalan 1 mnt','PT EGA MULTI CIPTA','DELIVERY_ORDER','SCHEDULED','','64','3','1','0','RUNNING'],
+ ['10.41','38 dtk','PT EGA NUSANTARA BERSATU','DELIVERY_ORDER','SCHEDULED','','22','2','0','0','SUCCEEDED'],
+ ['10.40','52 dtk','PT EGA MULTI CIPTA','SALES_INVOICE','SCHEDULED','','118','9','4','2','PARTIAL'],
+ ['09.57','4 dtk','CV EGAFOOD','DELIVERY_ORDER','SCHEDULED','','0','0','0','0','FAILED','SESSION_ERROR'],
+ ['09.40','2 mnt 3 dtk','CV EGA MULTI GLOBAL 2','DELIVERY_ORDER','SCHEDULED','','140','6','3','0','CANCELLED','RATE_LIMITED'],
+ ['09.31','1 mnt 40 dtk','PT CONTOH BARU','DELIVERY_ORDER','BACKFILL','sejak 1 Nov','312','312','0','0','SUCCEEDED'],
+ ['09.05','9 dtk','PT EGA MULTI CIPTA','SALES_RETURN','MANUAL','Rudi Hartono','5','1','0','0','SUCCEEDED'],
+ ['02.00','3 mnt 12 dtk','PT EGA MULTI CIPTA','RECONCILE_DELIVERY_ORDER','RECONCILE','16–22 Nov','1.204','0','1','0','SUCCEEDED'],
+ ['22 Nov 16.10','4 mnt 51 dtk','PT EGA MULTI CIPTA','DELIVERY_ORDER','RESYNC_RANGE','1–31 Okt','1.932','0','40','0','SUCCEEDED']
+];
+function jobsTable(o){
+  o=o||{};
+  return '<div class="a-card"><div class="a-tbl-wrap"><table class="a-tbl c-tbl"><thead><tr><th>Mulai</th><th>Database</th><th>Jenis data · pemicu</th><th class="n">Diambil</th><th class="n">Baru</th><th class="n">Berubah</th><th class="n">Gagal</th><th>Hasil</th></tr></thead><tbody>'+
+   JOBS.map(function(r,i){return '<tr'+(o.sel===i?' class="sel"':'')+'><td><b>'+r[0]+'</b><span class="sub">'+r[1]+'</span></td><td><b>'+r[2]+'</b></td><td>'+ENT[r[3]]+'<span class="sub">'+TRG[r[4]]+(r[5]?' · '+r[5]:'')+'</span></td>'+
+     '<td class="n">'+r[6]+'</td><td class="n">'+r[7]+'</td><td class="n">'+r[8]+'</td><td class="n'+(r[9]!=='0'?' c-errn':' c-zero')+'">'+r[9]+'</td><td>'+res(r[10],r[11])+'</td></tr>'}).join('')+
+   '</tbody></table></div><div class="a-tbl-ft"><span>Menampilkan 9 run terbaru · 24 jam terakhir</span><span class="a-sp"></span><div class="a-pg"><button disabled aria-label="Halaman sebelumnya">'+ic('i-chev-l')+'</button><button aria-label="Halaman berikutnya">'+ic('i-chev-r')+'</button></div></div></div>';
+}
+function jobsMain(o){
+  return '<main class="a-content">'+logHead('job',3)+
+    '<div class="a-filters" style="margin-bottom:12px">'+sel('Database','Semua')+sel('Jenis data','Semua')+sel('Pemicu','Semua')+sel('Hasil','Semua')+sel('Waktu','24 jam terakhir')+'</div>'+
+    jobsTable(o)+'</main>';
+}
+put('gC','A-28.1','Job','semua run, filter, berbagai hasil',{cur:'Log & error sinkron',crumbs:['Log & error sinkron'],main:jobsMain()},
+  'Kolom wireframe disesuaikan dengan data yang tersimpan per run. Kolom "Halaman" dihapus karena jumlah halaman tidak dicatat. Baris "Sinkron semua: 5 job dibuat" juga tidak ada, karena aksi itu tercatat di audit log, bukan sebagai run. Pemicu ditulis di bawah jenis data agar tabel tidak menggulir ke samping; untuk ambil awal, rekonsiliasi, dan sinkron ulang, rentang tanggal dan nama admin ikut tampil. Dibatalkan karena batas laju dibedakan dari gagal. Pagination memakai cursor.');
+
+var DR_RUN='<aside class="a-panel a-drawer" aria-label="Detail run"><div class="hd"><h2 class="a-h3">Faktur · PT EGA MULTI CIPTA</h2>'+res('PARTIAL')+'<button class="a-btn gho ico sm" aria-label="Tutup">'+ic('i-x')+'</button></div><div class="bd">'+
+  '<div class="a-sec"><dl class="a-kv"><dt>Pemicu</dt><dd>Terjadwal</dd><dt>Mulai</dt><dd>23 Nov 2026 10.40.07</dd><dt>Selesai</dt><dd>10.40.59 · 52 dtk</dd></dl></div>'+
+  '<div class="a-sec"><span class="a-xs">Jumlah dokumen</span><div class="c-cnt"><div><small>Diambil</small><b>118</b></div><div><small>Baru</small><b>9</b></div><div><small>Berubah</small><b>4</b></div><div><small>Sama</small><b>103</b></div><div class="bad"><small>Gagal</small><b>2</b></div></div></div>'+
+  '<div class="a-sec"><span class="a-xs">Dokumen gagal</span><ul class="b-imp">'+
+   '<li>'+ic('i-alert')+'<span>Accurate ID '+mono('88213')+' · '+mono('INVALID_DATE')+'<br><span class="a-sm" style="margin:0">tanggal transaksi tidak bisa dibaca</span></span></li>'+
+   '<li>'+ic('i-alert')+'<span>Accurate ID '+mono('88240')+' · '+mono('MISSING_FIELD')+'<br><span class="a-sm" style="margin:0">faktur tanpa nomor</span></span></li></ul></div>'+
+  '<div class="a-note warn">'+ic('i-info')+'<span>Cursor tetap maju setelah run sebagian. Dua faktur ini tidak diambil lagi otomatis kecuali diubah di Accurate. Perbaiki di Accurate, lalu pakai <b>Coba ulang</b> di tab Error.</span></div>'+
+  '</div><div class="ft"><button class="a-btn sec">Buka database</button><button class="a-btn pri">Lihat 2 error</button></div></aside>';
+put('gC','A-28.2','Detail run','laci, run sebagian',{cur:'Log & error sinkron',crumbs:['Log & error sinkron'],main:jobsMain({sel:2}),drawer:DR_RUN},
+  'Laci menampilkan semua hitungan yang disimpan di <span class="a-mono">sync_runs</span>, termasuk "Sama", yang tidak muat di tabel. Catatan kuning menjelaskan perilaku yang benar menurut kode I-2: run sebagian tetap memajukan cursor, jadi dokumen yang gagal tidak akan terambil sendiri. Kalimat ini mencegah admin menunggu sesuatu yang tidak akan terjadi.');
+
+var ERRS=[
+ ['10.40','PT EGA MULTI CIPTA','Faktur','ID 88213','','INVALID_DATE','trans_date tidak bisa dibaca: "31/11/2026"',false,true],
+ ['10.40','PT EGA MULTI CIPTA','Faktur','ID 88240','','MISSING_FIELD','faktur 88240 tanpa nomor',false,true],
+ ['08.21','PT TEPUNG JAGUNG NOMOR SATU','Faktur','SI.2026.11.00412','tersimpan','DO_REFERENCE_AMBIGUOUS','nomor DO cocok dengan lebih dari satu DO: DO.2026.11.0087, DO.2026.11.0087',true,true]
+];
+function errMain(o){
+  o=o||{};
+  var rows=o.empty?[]:ERRS;
+  var body=rows.length?'<div class="a-card"><div class="a-tbl-wrap"><table class="a-tbl c-tbl"><thead><tr><th>Waktu</th><th>Dokumen</th><th>Kode</th><th>Pesan</th><th></th></tr></thead><tbody>'+
+    rows.map(function(r,i){return '<tr'+(o.sel===i?' class="sel"':'')+'><td class="nw">'+r[0]+'</td><td><b>'+r[2]+' '+(r[4]?r[3]:mono(r[3]))+'</b><span class="sub">'+r[1]+(r[4]?' · '+r[4]:'')+'</span></td><td>'+mono(r[5])+'</td><td class="msg"><span title="'+r[6].replace(/"/g,'&quot;')+'">'+r[6]+'</span></td>'+
+      '<td class="act"><button class="a-btn sec sm">'+ic('i-refresh')+'Coba ulang</button><button class="a-btn gho ico sm" aria-label="Menu lain error '+r[3]+'">'+ic('i-more')+'</button></td></tr>'}).join('')+
+    '</tbody></table></div><div class="a-tbl-ft"><span>3 error terbuka dari 2 database</span><span class="a-sp"></span><span>Urut: terbaru</span></div></div>':
+    '<div class="a-card" style="height:460px;display:grid;place-items:center"><div class="a-empty"><svg width="120" height="104" aria-hidden="true"><use href="#ill-server"/></svg><h3>Tidak ada error terbuka</h3><p>Semua dokumen dari run terakhir terbaca. Error yang sudah dicoba ulang atau diabaikan bisa dilihat dengan filter Status.</p></div></div>';
+  return '<main class="a-content">'+logHead('err',rows.length)+
+    '<div class="a-filters" style="margin-bottom:12px">'+sel('Status','Terbuka')+sel('Database','Semua')+sel('Jenis data','Semua')+sel('Kode','Semua')+'</div>'+body+'</main>';
+}
+var EMENU='<div class="a-menu" role="menu" style="position:absolute;right:36px;top:420px;width:280px;z-index:5">'+
+  '<button class="mi" role="menuitem">'+ic('i-doc')+'<span class="tx">Lihat payload<small>Berisi data pribadi · tercatat di audit log</small></span></button>'+
+  '<button class="mi" role="menuitem">'+ic('i-history')+'<span class="tx">Lihat run</span></button><hr>'+
+  '<button class="mi" role="menuitem">'+ic('i-x')+'<span class="tx">Abaikan…<small>Wajib alasan</small></span></button></div>';
+put('gC','A-28.3','Error terbuka','per dokumen, dengan aksi',{cur:'Log & error sinkron',crumbs:['Log & error sinkron'],main:errMain({sel:2}),menu:EMENU},
+  'Satu baris per dokumen yang bermasalah. Dokumen ditulis dengan nomornya bila tersimpan; bila gagal dibaca, hanya ID Accurate yang diketahui. "Coba ulang" mengambil ulang satu dokumen dari Accurate. Bila berhasil, error selesai; bila gagal lagi, muncul error baru di run baru. Untuk Customer dan Item tombol ini tidak tampil, karena adapter tidak punya cara mengambil satu dokumen untuk kedua jenis itu (RAL-6). "Lihat payload" hanya tersedia bila dokumen tersimpan; untuk dua faktur pertama, payload saat ini tidak disimpan (RAL-5). Jumlah di sidebar sama dengan tab ini.');
+
+put('gC','A-28.4','Abaikan error','alasan wajib',{cur:'Log & error sinkron',crumbs:['Log & error sinkron'],main:errMain({sel:2}),
+  dialog:'<div class="a-dlg" role="dialog" aria-labelledby="t284" style="width:540px"><div class="hd"><h2 class="a-h2" id="t284">Abaikan error SI.2026.11.00412?</h2></div><div class="bd">'+
+  '<p>'+mono('DO_REFERENCE_AMBIGUOUS')+' · PT TEPUNG JAGUNG NOMOR SATU</p>'+
+  '<ul class="b-imp"><li>'+ic('i-info')+'<span>Error hilang dari hitungan dan sidebar, tetap bisa dilihat dengan filter Status: Diabaikan.</span></li>'+
+  '<li>'+ic('i-receipt')+'<span>Faktur sudah tersimpan. Mengabaikan tidak mengubah DO atau poin.</span></li></ul>'+
+  '<div class="a-field"><label>Alasan <span class="req">*</span></label><div class="a-in focus area" style="min-height:64px"><span>Sudah dicek dengan tim akuntansi: dua DO bernomor sama adalah koreksi, DO lama sudah dibatalkan.</span></div><span class="hint">5–500 karakter · tercatat di audit log</span></div>'+
+  '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn pri">Abaikan error</button></div></div>'},
+  'Wireframe mewajibkan alasan. Tabel error belum punya kolom alasan, jadi diusulkan kolom baru di migrasi 0013 (dokumen 23 §4). Mengabaikan hanya menutup catatan error dan tidak menyentuh data transaksi, sehingga cukup alasan dan audit log, tanpa persetujuan kedua.');
+
+var DR_PAY='<aside class="a-panel a-drawer" aria-label="Payload dokumen"><div class="hd"><h2 class="a-h3">Payload SI.2026.11.00412</h2><button class="a-btn gho ico sm" aria-label="Tutup">'+ic('i-x')+'</button></div><div class="bd">'+
+  '<div class="a-note warn">'+ic('i-lock')+'<span><b>Berisi data pribadi customer.</b> Membuka payload ini tercatat di audit log atas nama Anda. Jangan menyalin ke luar sistem.</span></div>'+
+  '<div class="a-sec"><dl class="a-kv"><dt>Database</dt><dd>PT TEPUNG JAGUNG NOMOR SATU</dd><dt>Diambil</dt><dd>23 Nov 2026 08.21 · dari Accurate</dd></dl></div>'+
+  '<pre class="c-json">{\n  <span class="k">"id"</span>: 90412,\n  <span class="k">"number"</span>: "SI.2026.11.00412",\n  <span class="k">"transDate"</span>: "22/11/2026",\n  <span class="k">"customer"</span>: {\n    <span class="k">"customerNo"</span>: "C-00731",\n    <span class="k">"name"</span>: "Toko Sumber Rejeki",\n    <span class="k">"mobilePhone"</span>: "081200000031"\n  },\n  <span class="k">"detailItem"</span>: [\n    {\n      <span class="k">"item"</span>: { <span class="k">"no"</span>: "MZK-500" },\n      <span class="k">"quantity"</span>: 40,\n      <span class="k">"deliveryOrder"</span>: {\n        <span class="k">"number"</span>: "DO.2026.11.0087"\n      }\n    }\n  ]\n}</pre>'+
+  '<p class="a-xs" style="margin:0">Payload asli disimpan tanpa diubah. Contoh ini dipersingkat; nama field mengikuti respons Accurate dan dicek di POC.</p>'+
+  '</div><div class="ft"><button class="a-btn sec">Tutup</button></div></aside>';
+put('gC','A-28.5','Payload dokumen','laci, diaudit',{cur:'Log & error sinkron',crumbs:['Log & error sinkron'],main:errMain({sel:2}),drawer:DR_PAY},
+  'Payload berisi nama dan nomor telepon customer, jadi dibuka hanya oleh pemegang izin log, dan setiap pembukaan tercatat di audit log (Security First). Tidak ada tombol Salin. Nomor telepon tampil seperti di payload; menyamarkannya di sini perlu keputusan (RAL-5). Bentuk JSON adalah contoh; field Accurate yang sebenarnya dicek di POC.');
+
+put('gC','A-28.6','Kosong','tidak ada error terbuka',{cur:'Log & error sinkron',crumbs:['Log & error sinkron'],err:0,main:errMain({empty:true})},
+  'State normal sehari-hari. Badge sidebar hilang saat 0. Kalimat menunjukkan cara melihat error yang sudah ditutup.');
+})();
+</script>
+</body>
+</html>

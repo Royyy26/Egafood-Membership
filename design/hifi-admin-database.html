@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi Admin A-02 Database Management (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+<link rel="stylesheet" href="egafood-admin.css">
+<style>
+/* Gaya halaman presentasi */
+.sec-pad{padding:20px 48px 8px;max-width:1376px}
+.frame{position:relative;overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px var(--line-strong),0 24px 48px -24px rgba(42,15,5,.35);width:1280px;height:800px}
+.frame-lbl{font:700 13px/18px Inter,sans-serif;color:var(--br-800);margin:0 0 10px}
+.frame-lbl span{font-weight:500;color:var(--text-2)}
+.fr{margin-bottom:36px}
+.fr .capn{max-width:1100px;margin-top:12px}
+
+/* ---- Komponen database (awalan b-, kandidat egafood-admin.css) ---- */
+.b-acc{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-bottom:14px}
+.b-acc .ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--ok-bg);color:var(--ok);flex:none}
+.b-acc .ico .i{width:18px;height:18px}
+.b-acc .t{flex:1;min-width:0;font:600 13px/18px Inter,sans-serif}
+.b-acc .t small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.b-acc a{font:600 13px/18px Inter,sans-serif;color:var(--link);white-space:nowrap}
+.b-scope{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.b-scope span{font:500 12px/16px "JetBrains Mono",monospace;padding:1px 6px;border-radius:4px;background:var(--surface-soft);color:var(--text-2);box-shadow:inset 0 0 0 1px var(--line)}
+.b-tbl td .sub{white-space:nowrap}
+.b-tbl td:first-child b{white-space:nowrap}
+.b-tbl td .sub .a-mono{font-size:12px;line-height:16px}
+.b-tbl td.n,.b-tbl th.n{padding-left:6px;padding-right:6px}
+.b-tbl td.act{padding-left:6px}
+.b-tbl td.act{width:auto;white-space:nowrap;text-align:right;padding-right:12px}
+.b-tbl td.act .a-btn+.a-btn{margin-left:4px}
+.b-tbl tr.sel td{background:var(--a-row-sel)}
+.b-tbl tr.off td{color:var(--text-2)}
+.b-conn{display:inline-flex;align-items:center;gap:6px;font:500 13px/18px Inter,sans-serif;white-space:nowrap}
+.b-conn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.b-conn.err{color:var(--err);font-weight:600}.b-conn.err::before{background:var(--err)}
+.b-conn.neu::before{background:var(--line-strong)}
+.b-conn.wait::before{background:var(--wait)}
+.b-run{display:inline-flex;align-items:center;gap:6px;font:600 12px/16px Inter,sans-serif;color:var(--primary-ink)}
+.b-run .sp{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--or-100);border-top:2px solid var(--accent);box-sizing:border-box}
+.b-steps{list-style:none;margin:0;padding:0}
+.b-steps li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;box-shadow:inset 0 -1px 0 var(--line);font:400 13px/18px Inter,sans-serif}
+.b-steps li:last-child{box-shadow:none}
+.b-steps li b{font-weight:600}
+.b-steps li small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.b-steps li .a-btn{margin-top:6px}
+.b-steps .n{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 Inter,sans-serif;background:var(--surface-soft);color:var(--text-2);box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.v-mk{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none}
+.v-mk .i{width:13px;height:13px;stroke-width:2.6}
+.v-mk.ok{background:var(--ok-bg);color:var(--ok)}
+.v-mk.wait{background:var(--wait-bg);color:var(--wait)}
+.v-mk.err{background:var(--err-bg);color:var(--err)}
+.b-imp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font:400 13px/18px Inter,sans-serif}
+.b-imp li{display:flex;gap:8px}
+.b-imp li .i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--icon-muted)}
+.b-imp b{font-weight:600}
+.b-dlg-list{margin:0;padding:0 0 0 18px;font:400 13px/20px Inter,sans-serif;color:var(--text)}
+.b-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.b-cbs{display:flex;flex-wrap:wrap;gap:8px 20px}
+.b-cbs label{display:flex;align-items:center;gap:8px;font:500 13px/18px Inter,sans-serif}
+.nw{white-space:nowrap}
+</style>
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi Admin A-02 · Database Management</h1>
+  <p><b>Disetujui 23 Nov 2026</b> (termasuk RDB-1–RDB-7).</p>
+  <p>Daftar database Accurate yang diambil dari akun yang terhubung, status koneksi dan sinkron per database, serta cara mengaktifkan database baru tanpa nama atau jumlah perusahaan di kode. Mengikuti wireframe A-02 (Phase 2.1 dan revisi 2.1b), PRD 12.2–12.4 sebagaimana dirangkum di Phase 1, alur onboarding dan isolasi sinkron (§B5), TD-25, edge case EC-P dan EC-I, matriks akses, serta fondasi desktop yang sudah disetujui. Detail dan hal yang perlu keputusan: <a href="../docs/15-phase-2-2-hifi-admin-database.md">dokumen 15</a>.</p>
+  <p>Data contoh menyambung dengan A-03 dan A-04: CV EGAFOOD (ID 1203360) gagal membuka sesi sejak 09.12, sinkron terakhir yang berhasil 08.57. Nama database dan jumlah baris adalah contoh dari wireframe; di aplikasi, semuanya berasal dari <span class="a-mono">db-list</span> dan tabel database di backend.</p>
+  <div class="chg"><span>10 frame</span><span>Status per database</span><span>Gagal di satu database tidak menghentikan yang lain</span><span>Aktivasi dua tahap (TD-25)</span><span>Maker-checker</span><span>Tanpa nama perusahaan di kode</span></div>
+</header>
+
+<h2 class="grp-h">A · Daftar database</h2>
+<div class="sec-pad" id="gA"></div>
+<h2 class="grp-h">B · Masalah koneksi</h2>
+<div class="sec-pad" id="gB"></div>
+<h2 class="grp-h">C · Database baru dan perubahan</h2>
+<div class="sec-pad" id="gC"></div>
+
+<script>
+(function(){
+var ic=function(id,cls){return '<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"/></svg>'};
+var mono=function(t){return '<span class="a-mono">'+t+'</span>'};
+var mk=function(t){var m={ok:'i-check',wait:'i-alert',err:'i-x'};var l={ok:'Selesai',wait:'Perlu dicek',err:'Belum'};return '<span class="v-mk '+t+'" role="img" aria-label="'+l[t]+'">'+ic(m[t])+'</span>'};
+
+/* ---------- SHELL ---------- */
+var NAV=[
+  {g:'Overview',i:'i-grid'},
+  {g:'Member',i:'i-user',it:[['Daftar member'],['Verifikasi member',4]]},
+  {g:'Customer mapping',i:'i-link',it:[['Verifikasi mapping',7],['Konflik & duplikat',2],['Customer Accurate'],['Riwayat mapping']]},
+  {g:'Transaksi',i:'i-receipt',it:[['Monitoring DO'],['Belum diklaim'],['Perlu ditinjau',5],['Validasi poin']]},
+  {g:'Poin',i:'i-wallet',it:[['Ledger poin'],['Adjustment & bonus'],['Aturan poin'],['Produk program'],['Pengaturan poin']]},
+  {g:'Reward',i:'i-gift',it:[['Katalog reward'],['Redemption',12]]},
+  {g:'Campaign & banner',i:'i-megaphone'},
+  {g:'Laporan',i:'i-chart'},
+  {g:'Integrasi Accurate',i:'i-server',it:[['Koneksi akun'],['Database'],['Log & error sinkron',3]]},
+  {g:'Sistem',i:'i-shield',it:[['Approval',3],['Pengguna & role'],['Audit log'],['Konfigurasi sistem']]}
+];
+function side(err){
+  var h='<aside class="a-side"><div class="a-brand"><img src="assets/egafood-logo.webp" alt="Egafood"><span><b>Membership</b><small>Web admin</small></span></div><nav class="a-nav" aria-label="Menu utama">';
+  NAV.forEach(function(n){
+    var open=n.g==='Integrasi Accurate';
+    var items=(n.it||[]).map(function(x){return x[0]==='Log & error sinkron'&&err!=null?[x[0],err]:x});
+    var sum=items.reduce(function(a,x){return a+(x[1]||0)},0);
+    if(!n.it){h+='<a href="#" class="g">'+ic(n.i)+'<span class="lbl">'+n.g+'</span></a>';return;}
+    h+='<button class="g" aria-expanded="'+open+'">'+ic(n.i)+'<span class="lbl">'+n.g+'</span>'+(sum?'<span class="a-cnt'+(open?'':' mute')+'">'+sum+'</span>':'')+ic(open?'i-chev-u':'i-chev-d','chev')+'</button>';
+    if(open)items.forEach(function(x){h+='<a href="#" class="it"'+(x[0]==='Database'?' aria-current="page"':'')+'><span class="lbl">'+x[0]+'</span>'+(x[1]?'<span class="a-cnt">'+x[1]+'</span>':'')+'</a>';});
+  });
+  return h+'</nav><div class="a-side-ft"><button class="g" style="display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:8px;font:600 13px/1 Inter;color:var(--a-side-muted)">'+ic('i-chev-l','md')+'<span class="lbl">Ciutkan menu</span></button></div></aside>';
+}
+function top(){
+  return '<header class="a-top"><button class="a-btn gho ico" aria-label="Buka atau ciutkan menu">'+ic('i-menu','md')+'</button><div class="a-crumb"><span>Integrasi Accurate</span>'+ic('i-chev-r')+'<b>Database</b></div><span class="a-sp"></span>'+
+    '<button class="a-scope" aria-haspopup="menu">'+ic('i-building','sm')+'Semua perusahaan'+ic('i-chev-d','sm')+'</button>'+
+    '<div class="a-user"><span class="av">AP</span><span><b>Andi Pratama</b><small>Super Admin</small></span>'+ic('i-chev-d','sm')+'</div></header>';
+}
+function frame(o){
+  var main='<div class="a-main">'+top()+(o.panel?'<div class="a-split">'+o.main+o.panel+'</div>':o.main)+(o.toast?'<div class="a-toast-at">'+o.toast+'</div>':'')+(o.menu||'')+'</div>';
+  return '<div class="a-app'+(o.panel?' rail':'')+'">'+side(o.err)+main+'</div>'+(o.dialog?'<div class="a-overlay">'+o.dialog+'</div>':'');
+}
+function put(g,code,title,sub,o,cap){
+  var d=document.createElement('div');d.className='fr';
+  d.innerHTML='<p class="frame-lbl">'+code+' · '+title+' <span>· '+sub+'</span></p><div class="frame">'+frame(o)+'</div><p class="capn">'+cap+'</p>';
+  document.getElementById(g).appendChild(d);
+}
+function toast(t,a){return '<div class="a-toast" role="status">'+ic('i-check-circle')+'<span class="tx">'+t+'</span>'+(a?'<button class="act">'+a+'</button>':'')+'</div>'}
+
+/* ---------- DATA ---------- */
+/* [nama, sub, id, koneksi[cls,teks,sub], status[cls,ikon,teks,sub], sinkron[teks,sub,cls], cust, do, aksi, rowcls] */
+var OK=['','Terhubung'];
+var ROWS=function(o){o=o||{};return [
+  ['PT EGA MULTI CIPTA','alias Accurate','1203345',OK,['ok','i-check','Aktif','Poin berjalan'],['23 Nov 10.40','berikutnya 10.55'],'2.418','18.442','sync'],
+  ['PT TEPUNG JAGUNG NOMOR SATU','Cikampek','1203346',OK,['ok','i-check','Aktif','Poin berjalan'],['23 Nov 10.38','berikutnya 10.53'],'1.730','11.096','sync'],
+  ['PT EGA NUSANTARA BERSATU','Mojokerto','1203351',OK,['ok','i-check','Aktif','Poin berjalan'],['23 Nov 10.41','berikutnya 10.56'],'1.512','9.874','sync'],
+  ['CV EGAFOOD','','1203360',['err','Sesi gagal dibuka','3 percobaan sejak 09.12'],['ok','i-check','Aktif','Poin berjalan'],['Gagal sejak 09.12','berhasil terakhir 08.57','err'],'1.205','7.310','err'],
+  ['CV EGA MULTI GLOBAL 2','','1203377',OK,['ok','i-check','Aktif','Poin berjalan'],['23 Nov 10.39','berikutnya 10.54'],'604','2.288','sync'],
+  ['PT CONTOH BARU','ditemukan 22 Nov','1203402',['neu','Belum dibuka'],['neu','i-info','Belum aktif','Belum aktif'],['—'],'—','—','new','off']
+];};
+function table(rows,o){
+  o=o||{};
+  var tr=rows.map(function(r,i){
+    var c=r[3],s=r[4],y=r[5];
+    var act=o.act?o.act(r,i):(r[8]==='sync'?'<button class="a-btn sec sm">Sinkron</button><button class="a-btn gho ico sm" aria-label="Menu lain '+r[0]+'">'+ic('i-more')+'</button>':
+      r[8]==='err'?'<button class="a-btn dan-o sm">Lihat error</button><button class="a-btn gho ico sm" aria-label="Menu lain '+r[0]+'">'+ic('i-more')+'</button>':
+      r[8]==='new'?'<button class="a-btn pri sm">Aktifkan…</button>':'');
+    return '<tr class="'+(r[9]||'')+(o.sel===i?' sel':'')+'"><td><b>'+r[0]+'</b><span class="sub">'+mono(r[2])+(r[1]?' · '+r[1]:'')+'</span></td>'+
+      '<td><span class="b-conn '+c[0]+'">'+c[1]+'</span>'+(c[2]?'<span class="sub">'+c[2]+'</span>':'')+'</td>'+
+      '<td><span class="a-st '+s[0]+'">'+ic(s[1])+s[3]+'</span></td>'+
+      '<td>'+(y[2]==='run'?y[0]:'<span class="nw'+(y[2]==='err'?'" style="color:var(--err);font-weight:600':'')+'">'+y[0]+'</span>')+(y[1]?'<span class="sub">'+y[1]+'</span>':'')+'</td>'+
+      (o.cmp?'':'<td class="n">'+r[6]+'</td><td class="n">'+r[7]+'</td><td class="act">'+act+'</td>')+'</tr>';
+  }).join('');
+  return '<div class="a-card"><div class="a-tbl-wrap"><table class="a-tbl b-tbl"><thead><tr><th>Database</th><th>Koneksi</th><th>Status</th><th>Sinkron terakhir</th>'+(o.cmp?'':'<th class="n">Customer</th><th class="n">DO</th><th></th>')+'</tr></thead><tbody>'+tr+'</tbody></table></div>'+
+    '<div class="a-tbl-ft"><span>'+(o.foot||'6 database · daftar dari akun Accurate, dimuat 10.30')+'</span><span class="a-sp"></span><span>Urut: nama</span></div></div>';
+}
+function acc(o){
+  o=o||{};
+  if(o.err)return o.err;
+  return '<div class="a-card b-acc"><span class="ico">'+ic('i-link')+'</span><span class="t">Akun Accurate terhubung<small>Akun integrasi Egafood · terhubung sejak 2 Nov 2026 oleh Andi Pratama</small><span class="b-scope"><span>customer_view</span><span>delivery_order_view</span><span>sales_invoice_view</span><span>sales_return_view</span><span>item_view</span></span></span><a href="#">Kelola koneksi</a></div>';
+}
+function listMain(o){
+  o=o||{};
+  return '<main class="a-content" style="display:flex;flex-direction:column">'+
+    '<div class="a-pagehd" style="margin-bottom:14px"><div class="t"><h1 class="a-h1">Database Accurate</h1><p class="a-sm">Daftar diambil dari akun Accurate yang terhubung. Database baru muncul di sini dan tidak diproses sampai diaktifkan.</p></div>'+
+    '<div class="a-acts"><button class="a-btn sec">'+ic('i-refresh')+'Muat ulang daftar</button><button class="a-btn pri"'+(o.noAll?' disabled':'')+'>'+ic('i-refresh')+'Sinkron semua database aktif</button></div></div>'+
+    acc(o)+
+    (o.noFilter?'':'<div class="a-filters" style="margin-bottom:12px"><div class="a-in" style="width:260px">'+ic('i-search')+'<span class="ph">Cari nama atau Database ID</span></div><button class="a-fchip on">Semua <span class="v">6</span></button><button class="a-fchip">Aktif <span class="v">5</span></button><button class="a-fchip">Bermasalah <span class="v">1</span></button><button class="a-fchip">Baru ditemukan <span class="v">1</span></button><button class="a-fchip">Dinonaktifkan <span class="v">0</span></button></div>')+
+    table(o.rows||ROWS(),o)+'</main>';
+}
+
+/* ---------- A ---------- */
+put('gA','A-02.1','Daftar database','enam database, satu gagal, satu baru',{main:listMain()},
+  'Satu baris per database dengan Database ID (dari db-list) di bawah nama. Kolom wireframe (PRD 12.2) diringkas: "Integration Status" dan status perhitungan poin digabung di kolom Status, karena keduanya menjawab "apakah database ini menghasilkan poin". Koneksi memakai titik berwarna dan teks; database yang gagal menyebut sejak kapan dan kapan terakhir berhasil, dan tombolnya berubah menjadi "Lihat error". Database baru tampil redup dengan tombol "Aktifkan…". Strip akun menunjukkan scope OAuth yang dipakai, agar admin tahu sistem hanya membaca data.');
+
+var MENU='<div class="a-menu" role="menu" style="position:absolute;right:36px;top:386px;width:300px;z-index:5">'+
+  '<button class="mi" role="menuitem">'+ic('i-doc')+'<span class="tx">Lihat detail database</span></button>'+
+  '<button class="mi" role="menuitem">'+ic('i-refresh')+'<span class="tx">Sinkron sekarang</span></button>'+
+  '<button class="mi" role="menuitem">'+ic('i-link')+'<span class="tx">Muat ulang sesi<small>Membuka ulang sesi database di Accurate</small></span></button>'+
+  '<button class="mi" role="menuitem">'+ic('i-history')+'<span class="tx">Lihat log sinkron</span></button><hr>'+
+  '<button class="mi" role="menuitem">'+ic('i-calendar')+'<span class="tx">Sinkron ulang rentang tanggal…<small>Perlu persetujuan Super Admin lain</small></span></button>'+
+  '<button class="mi" role="menuitem" style="color:var(--err)">'+ic('i-x')+'<span class="tx">Nonaktifkan integrasi…<small>Perlu persetujuan Super Admin lain</small></span></button></div>';
+put('gA','A-02.2','Menu aksi','aksi per database (PRD 12.3)',{main:listMain({sel:0}),menu:MENU},
+  'Aksi yang sering dipakai (Sinkron) ada di baris; sisanya di menu ⋯. Aksi yang mengubah data atau menghentikan perhitungan poin dipisah dengan garis dan menyebut bahwa perlu persetujuan kedua (wireframe). "Lihat error" tidak ada di menu baris yang sehat. Semua aksi tercatat di audit log.');
+
+var RUN=function(t){return ['<span class="b-run"><span class="sp" aria-hidden="true"></span>'+t+'</span>','dimulai 10.42','run']};
+var rowsRun=ROWS();
+rowsRun[0][5]=RUN('Sinkron DO');rowsRun[1][5]=RUN('Sinkron customer');rowsRun[2][5]=RUN('Mengantre');rowsRun[4][5]=RUN('Sinkron DO');
+rowsRun[3][5]=['<span class="b-run"><span class="sp" aria-hidden="true"></span>Membuka sesi…</span>','percobaan ke-4','run'];
+put('gA','A-02.3','Sinkron semua database aktif','satu job per database',{main:listMain({rows:rowsRun,noAll:true,act:function(r){return r[8]==='new'?'<button class="a-btn pri sm">Aktifkan…</button>':'<button class="a-btn gho ico sm" aria-label="Menu lain '+r[0]+'">'+ic('i-more')+'</button>'}}),
+  toast:toast('Sinkron dimulai untuk 5 database aktif. Setiap database berjalan sendiri.','Lihat log')},
+  'Satu klik membuat satu job per database aktif (§B5.3), dan setiap baris menunjukkan tahapnya sendiri. CV EGAFOOD ikut dicoba tanpa menghambat yang lain. Database yang belum aktif tidak ikut. Selama berjalan, tombol Sinkron di baris dan tombol "Sinkron semua" nonaktif; klik saat job berjalan hanya menampilkan "sedang berjalan" (EC-P3).');
+
+/* ---------- B ---------- */
+var PANEL_ERR='<aside class="a-panel" aria-label="Detail CV EGAFOOD"><div class="hd"><h2 class="a-h3">CV EGAFOOD</h2><span class="a-st err">'+ic('i-x')+'Sesi gagal</span><button class="a-btn gho ico sm" aria-label="Tutup panel">'+ic('i-x')+'</button></div><div class="bd">'+
+  '<div class="a-note err">'+ic('i-wifi-off')+'<span><b>Accurate menolak membuka sesi database ini.</b> 3 percobaan otomatis gagal sejak 09.12. Percobaan berikutnya 10.57.</span></div>'+
+  '<div class="a-sec"><dl class="a-kv"><dt>Database ID</dt><dd>'+mono('1203360')+'</dd><dt>Kode status</dt><dd>'+mono('SESSION_ERROR')+'</dd><dt>Berhasil terakhir</dt><dd>23 Nov 2026 08.57</dd></dl></div>'+
+  '<div class="a-sec"><span class="a-xs">Dampak</span><ul class="b-imp">'+
+    '<li>'+ic('i-receipt')+'<span>DO baru dari CV EGAFOOD belum masuk. Tidak ada yang hilang: sinkron melanjutkan dari titik terakhir saat pulih.</span></li>'+
+    '<li>'+ic('i-clock')+'<span>Halaman lain yang memakai data CV EGAFOOD menyebut tanggal data terakhir.</span></li>'+
+    '<li>'+ic('i-server')+'<span>4 database lain tetap berjalan normal.</span></li></ul></div>'+
+  '<div class="a-sec"><span class="a-xs">Riwayat percobaan</span><ul class="a-tl"><li class="err">09.12, 09.27, 09.57 · gagal<small>3 percobaan otomatis</small></li><li class="ok">08.57 · berhasil</li></ul></div>'+
+  '<div class="a-sec"><span class="a-xs">Yang bisa dicoba</span><ol class="b-dlg-list"><li>Muat ulang sesi.</li><li>Pastikan akun integrasi masih punya akses ke database ini di Accurate.</li><li>Buka log untuk pesan lengkap dari Accurate.</li></ol></div>'+
+  '</div><div class="ft"><button class="a-btn sec">Lihat log</button><button class="a-btn pri">'+ic('i-refresh')+'Muat ulang sesi</button></div></aside>';
+put('gB','A-02.4','Sesi database gagal','panel detail CV EGAFOOD',{main:listMain({sel:3,noFilter:true,cmp:true}),panel:PANEL_ERR},
+  'Panel menjawab tiga hal: apa yang gagal, apa akibatnya, dan apa yang bisa dilakukan. Dampak ditulis dengan jaminan yang benar menurut desain sinkron (watermark: data tidak hilang) dan isolasi per database (Rule 25). Pesan asli Accurate ada di log, tidak ditafsirkan di sini, karena kode error Accurate belum diverifikasi (P-06). Sidebar menjadi rail saat panel terbuka (RA-3).');
+
+var rowsAuth=ROWS().map(function(r){if(r[8]==='new')return r;r=r.slice();r[3]=['wait','Menunggu koneksi akun'];r[5]=[r[0]==='CV EGAFOOD'?'Gagal sejak 09.12':'23 Nov 10.1'+(r[2].slice(-1)),r[0]==='CV EGAFOOD'?'berhasil terakhir 08.57':'berhenti',r[0]==='CV EGAFOOD'?'err':''];r[8]='none';return r;});
+put('gB','A-02.5','Akun Accurate terputus','semua database berhenti',{err:4,main:listMain({rows:rowsAuth,noAll:true,
+  err:'<div class="a-note err" style="margin-bottom:14px;align-items:center">'+ic('i-wifi-off')+'<span style="flex:1"><b>Koneksi akun Accurate terputus sejak 10.20.</b> Token tidak bisa diperbarui, jadi semua database berhenti sinkron. Super Admin perlu menghubungkan ulang akun; Anda akan masuk ke halaman login Accurate.</span><button class="a-btn pri sm" style="margin-left:12px">'+ic('i-link')+'Hubungkan ulang akun</button></div>',
+  act:function(r){return r[8]==='new'?'<button class="a-btn pri sm" disabled>Aktifkan…</button>':'<button class="a-btn sec sm" disabled>'+ic('i-refresh')+'Sinkron</button>'}})},
+  'Masalah di tingkat akun (satu token untuk semua database) berbeda dari masalah sesi satu database, jadi ditampilkan sebagai pesan halaman, bukan per baris. Semua aksi sinkron dinonaktifkan karena pasti gagal. Login ulang dilakukan Super Admin sendiri di halaman Accurate; aplikasi tidak menyimpan kata sandi Accurate. Aplikasi member tetap berjalan dengan data terakhir (EC-I3).');
+
+/* ---------- C ---------- */
+put('gC','A-02.6','Aktifkan database baru','tahap 1: sinkron, poin tetap dijeda',{main:listMain({sel:5}),
+  dialog:'<div class="a-dlg" role="dialog" aria-labelledby="t26" style="width:560px"><div class="hd"><h2 class="a-h2" id="t26">Aktifkan sinkron PT CONTOH BARU?</h2></div><div class="bd">'+
+  '<p>Database ID '+mono('1203402')+'. Setelah disetujui, sistem akan:</p>'+
+  '<ol class="b-dlg-list"><li>Membuka sesi database di Accurate.</li><li>Menyinkronkan customer dan item.</li><li>Menyinkronkan DO, faktur, dan retur sejak tanggal di bawah.</li></ol>'+
+  '<div class="b-row2"><div class="a-field"><label>Jadwal sinkron</label><div class="a-in"><span style="flex:1">Setiap 15 menit</span>'+ic('i-chev-d')+'</div></div>'+
+  '<div class="a-field"><label>Ambil dokumen sejak <span class="req">*</span></label><div class="a-in focus"><span style="flex:1">1 Nov 2026</span>'+ic('i-calendar')+'</div></div></div>'+
+  '<div class="a-note warn">'+ic('i-alert')+'<span><b>Perhitungan poin tetap dijeda</b> sampai produk program untuk database ini dipilih (TD-25). DO tetap disimpan dan dihitung setelahnya.</span></div>'+
+  '<div class="a-note info">'+ic('i-shield')+'<span>Diteruskan ke Super Admin lain untuk disetujui.</span></div>'+
+  '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn pri">Ajukan aktivasi</button></div></div>'},
+  'Aktivasi dibagi dua tahap sesuai alur Phase 1 (§B5.1, §6.5): tahap 1 menyalakan sinkron agar customer dan item tersedia, karena produk program hanya bisa dipilih dari item yang sudah tersinkron. Wireframe meminta konfigurasi selesai sebelum aktif; urutan itu tidak bisa dijalankan (lihat dokumen 15 §2). Tanggal awal dokumen adalah input admin, bukan nilai di kode.');
+
+var rowsNew=ROWS();rowsNew[5]=['PT CONTOH BARU','diaktifkan 23 Nov 09.30','1203402',OK,['wait','i-hourglass','Aktif','Poin dijeda'],['23 Nov 10.37','berikutnya 10.52'],'842','312','sync'];
+var PANEL_NEW='<aside class="a-panel" aria-label="Persiapan PT CONTOH BARU"><div class="hd"><h2 class="a-h3">PT CONTOH BARU</h2><span class="a-st wait">'+ic('i-hourglass')+'Poin dijeda</span><button class="a-btn gho ico sm" aria-label="Tutup panel">'+ic('i-x')+'</button></div><div class="bd">'+
+  '<p class="a-sm" style="margin:0 0 4px">Sinkron sudah berjalan. Lengkapi langkah di bawah untuk mulai menghitung poin dari 312 DO yang sudah masuk.</p>'+
+  '<ul class="b-steps">'+
+   '<li>'+mk('ok')+'<span><b>Sinkron aktif</b><small>Diajukan Andi Pratama, disetujui Rudi Hartono · 23 Nov 09.30</small></span></li>'+
+   '<li>'+mk('ok')+'<span><b>Customer dan item tersinkron</b><small>842 customer · 156 item</small></span></li>'+
+   '<li>'+mk('err')+'<span><b>Pilih produk program</b><small>Belum ada item Maizenaku yang dipilih dari 156 item database ini</small><button class="a-btn sec sm">Pilih produk program</button></span></li>'+
+   '<li>'+mk('err')+'<span><b>Tanggal mulai program</b><small>DO sebelum tanggal ini tidak menghasilkan poin (V4)</small><button class="a-btn sec sm">Atur tanggal</button></span></li>'+
+   '<li>'+mk('ok')+'<span><b>Kategori customer</b><small>Kategori Accurate dipetakan ke Agen, Distributor, Pelanggan</small></span></li>'+
+  '</ul></div><div class="ft" style="flex-direction:column;gap:6px"><button class="a-btn pri" disabled style="width:100%">Aktifkan perhitungan poin</button><span class="a-xs" style="text-align:center">Lengkapi 2 langkah lagi</span></div></aside>';
+put('gC','A-02.7','Database aktif, poin dijeda','tahap 2: persiapan perhitungan poin',{main:listMain({rows:rowsNew,sel:5,noFilter:true,cmp:true}),panel:PANEL_NEW},
+  'Setelah tahap 1, database berstatus Aktif dengan keterangan "Poin dijeda" (TD-25). Panel menjadi daftar persiapan dengan tombol langsung ke tiap langkah. Tombol "Aktifkan perhitungan poin" nonaktif dan menyebut berapa langkah tersisa. Mode aktivasi poin tidak ada di sini karena diatur per program (Phase 1 §B6.2), bukan per database. Setelah diaktifkan, DO yang sudah masuk dihitung sekali; aman diulang karena target-state.');
+
+put('gC','A-02.8','Sinkron ulang rentang tanggal','backfill · maker-checker',{main:listMain({sel:0}),
+  dialog:'<div class="a-dlg" role="dialog" aria-labelledby="t28" style="width:560px"><div class="hd"><h2 class="a-h2" id="t28">Sinkron ulang PT EGA MULTI CIPTA</h2></div><div class="bd">'+
+  '<p>Mengambil ulang dokumen dalam rentang tanggal dari Accurate, misalnya setelah ada koreksi massal di Accurate.</p>'+
+  '<div class="b-row2"><div class="a-field"><label>Dari <span class="req">*</span></label><div class="a-in"><span style="flex:1">1 Okt 2026</span>'+ic('i-calendar')+'</div></div><div class="a-field"><label>Sampai <span class="req">*</span></label><div class="a-in"><span style="flex:1">31 Okt 2026</span>'+ic('i-calendar')+'</div></div></div>'+
+  '<div class="a-field"><label>Dokumen</label><div class="b-cbs"><label><span class="a-cb on">'+ic('i-check')+'</span>DO</label><label><span class="a-cb on">'+ic('i-check')+'</span>Faktur</label><label><span class="a-cb on">'+ic('i-check')+'</span>Retur</label><label><span class="a-cb"></span>Customer</label></div></div>'+
+  '<div class="a-field"><label>Alasan <span class="req">*</span></label><div class="a-in area" style="min-height:56px"><span>Tim akuntansi mengoreksi harga 40 DO Oktober di Accurate pada 21 Nov.</span></div></div>'+
+  '<div class="a-note info">'+ic('i-info')+'<span>Aman diulang: DO yang tidak berubah tidak menghasilkan entri (EC-P5). DO yang berubah dihitung ulang, dan poin member bisa bertambah atau berkurang.</span></div>'+
+  '<div class="a-note info">'+ic('i-shield')+'<span>Diteruskan ke Super Admin lain untuk disetujui.</span></div>'+
+  '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn pri">Ajukan sinkron ulang</button></div></div>'},
+  'Backfill bisa mengubah poin banyak member sekaligus, jadi perlu alasan dan persetujuan kedua (wireframe). Dialog menjelaskan bahwa pengulangan aman dan apa akibatnya jika ada DO yang berubah. Rentang dan jenis dokumen dipilih admin.');
+
+put('gC','A-02.9','Nonaktifkan integrasi','alasan wajib, dampak dengan angka',{main:listMain({sel:2}),
+  dialog:'<div class="a-dlg" role="alertdialog" aria-labelledby="t29" style="width:560px"><div class="hd"><h2 class="a-h2" id="t29">Nonaktifkan PT EGA NUSANTARA BERSATU?</h2></div><div class="bd">'+
+  '<ul class="b-imp">'+
+   '<li>'+ic('i-refresh')+'<span>Sinkron berhenti. DO baru tidak diproses sampai diaktifkan lagi.</span></li>'+
+   '<li>'+ic('i-hourglass')+'<span><b>Poin tertunda dari 37 DO (1.284.500 poin)</b> ditahan dan tidak bisa menjadi siap ditukar (V1).</span></li>'+
+   '<li>'+ic('i-wallet')+'<span>Poin siap ditukar member tidak berubah.</span></li>'+
+   '<li>'+ic('i-server')+'<span>Data yang sudah tersimpan tetap ada. Saat diaktifkan lagi, sinkron melanjutkan dari titik terakhir (EC-P13).</span></li></ul>'+
+  '<div class="a-field"><label>Alasan <span class="req">*</span></label><div class="a-in focus area" style="min-height:56px"><span>Perusahaan berhenti beroperasi per 30 Nov 2026.</span></div><span class="hint">Tercatat di audit log</span></div>'+
+  '<div class="a-note info">'+ic('i-shield')+'<span>Diteruskan ke Super Admin lain untuk disetujui.</span></div>'+
+  '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn dan">Ajukan penonaktifan</button></div></div>'},
+  'Dampak ditulis dengan angka nyata dari database tersebut, termasuk bahwa poin tertunda ditahan, bukan dihapus (V1: ON_HOLD). Tampilan "ditahan" di aplikasi member belum dirancang dan perlu keputusan (RDB-5).');
+
+put('gC','A-02.10','Kosong','belum ada akun Accurate',{err:0,
+  main:'<main class="a-content" style="display:flex;flex-direction:column"><div class="a-pagehd"><div class="t"><h1 class="a-h1">Database Accurate</h1><p class="a-sm">Daftar diambil dari akun Accurate yang terhubung. Database baru muncul di sini dan tidak diproses sampai diaktifkan.</p></div></div>'+
+  '<div class="a-card" style="flex:1;display:grid;place-items:center"><div class="a-empty"><svg width="120" height="104" aria-hidden="true"><use href="#ill-server"/></svg><h3>Belum ada database Accurate</h3><p>Hubungkan akun Accurate dulu. Daftar database diambil otomatis dari akun tersebut, jadi nama dan jumlah perusahaan tidak perlu diisi di sini.</p><div class="a-acts"><button class="a-btn pri">'+ic('i-link')+'Hubungkan akun Accurate</button></div></div></div></main>'},
+  'State pertama kali dipakai. Kalimatnya menegaskan bahwa daftar perusahaan berasal dari Accurate, sesuai aturan proyek (tidak ada nama atau jumlah database di kode).');
+})();
+</script>
+</body>
+</html>

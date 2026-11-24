@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Fondasi Desktop Web Admin (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+<link rel="stylesheet" href="egafood-admin.css">
+<style>
+/* Gaya halaman presentasi saja (bukan bagian design system) */
+.sec-pad{padding:20px 48px 8px;max-width:1376px}
+.frame{position:relative;overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px var(--line-strong),0 24px 48px -24px rgba(42,15,5,.35)}
+.frame-lbl{font:700 13px/18px Inter,sans-serif;color:var(--br-800);margin:0 0 10px}
+.frame-lbl span{font-weight:500;color:var(--text-2)}
+.spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:20px;padding:20px 48px 8px;max-width:1376px}
+.spc{background:var(--surface);border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);padding:18px 20px 20px;min-width:0}
+.spc>h3{font:700 14px/20px Montserrat,sans-serif;color:var(--title);margin:0}
+.spc>p{font:400 12.5px/18px Inter,sans-serif;color:#5E4F44;margin:4px 0 14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:12px}
+.tag{font:500 11px/14px Inter,sans-serif;color:var(--text-2);margin-top:6px}
+.a-tbl.static tbody tr{cursor:default}
+.a-tbl.static tbody tr:hover td{background:none}
+.a-tbl.static td{height:auto;padding:10px 12px;vertical-align:top;font-size:13px;line-height:19px}
+.a-tbl.static td:first-child{font-weight:600;color:var(--title);white-space:nowrap}
+.typo{display:grid;grid-template-columns:150px minmax(0,1fr) 210px;align-items:baseline;gap:6px 16px}
+.typo .k{font:600 12px/16px Inter,sans-serif;color:var(--text-2)}
+.typo .m{font:500 12px/16px Inter,sans-serif;color:var(--text-2)}
+.typo hr{grid-column:1/-1;border:0;height:1px;background:var(--line);margin:4px 0}
+</style>
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Fondasi Desktop Web Admin · Cokelat Kemasan</h1>
+  <p><b>Disetujui 23 Nov 2026</b> (termasuk RA-1–RA-7). Adaptasi design system mobile yang sudah disetujui ke layar desktop web admin (Next.js). Token warna, spasi, radius, elevasi, dan ikon tetap sama. Yang berubah hanya kepadatan, ukuran kontrol, tipografi, dan pola tata letak untuk kerja dengan mouse dan keyboard. Komponen admin memakai awalan <code>a-</code> di <code>egafood-admin.css</code>. Detail dan hal yang perlu keputusan ada di <a href="../docs/11-phase-2-2-admin-design-system.md">dokumen 11</a>.</p>
+  <p>Halaman ini <b>bukan</b> hi-fi A-01–A-05. Komposisi A-05 di bagian F hanya contoh penerapan, untuk menguji apakah komponennya bekerja bersama di ukuran layar nyata. Semua nama, angka, dan perusahaan adalah data contoh.</p>
+  <div class="chg"><span>Token sama dengan mobile</span><span>Kontrol 36 / 32 px</span><span>Baris tabel 48 / 40 px</span><span>Sidebar akordeon gelap</span><span>Panel detail kanan</span><span>Target 1280 × 800, minimum 1024</span></div>
+</header>
+
+<!-- ============================ A ============================ -->
+<h2 class="grp-h">A · Prinsip adaptasi mobile → desktop</h2>
+<div class="sec-pad">
+<div class="a-card"><div class="a-tbl-wrap">
+<table class="a-tbl static">
+<thead><tr><th style="width:150px">Aspek</th><th style="width:230px">Mobile (disetujui)</th><th style="width:400px">Desktop admin (usulan)</th><th>Alasan</th></tr></thead>
+<tbody>
+<tr><td>Ukuran kontrol</td><td>Target sentuh 48 dp</td><td>Tombol dan input 36 px, versi kecil 32 px. Area klik minimal 32 px</td><td>Mouse lebih presisi dari jari. Admin memproses puluhan baris per sesi, jadi kepadatan menghemat gulir. Tetap di atas batas WCAG 2.5.8 (24 px)</td></tr>
+<tr><td>Teks isi</td><td>14 sp</td><td>14 px untuk isi dan sel tabel, 13 px untuk teks pendukung, 12 px batas bawah (label, sub-baris). 11 px hanya untuk angka badge dan judul kecil huruf kapital, sama dengan mobile</td><td>Jarak baca desktop lebih jauh dari HP</td></tr>
+<tr><td>Judul</td><td>Montserrat 22 / 16 sp</td><td>Montserrat hanya untuk judul halaman (24 px) dan judul bagian (18 px). Judul kartu dan panel memakai Inter 15 px semibold</td><td>Layar admin penuh label. Terlalu banyak Montserrat membuat tabel terasa ramai</td></tr>
+<tr><td>Navigasi</td><td>4 tab bawah</td><td>Sidebar akordeon 248 px (hanya grup aktif terbuka) dengan badge antrean; bisa diciutkan menjadi rail 72 px</td><td>±35 menu di 10 grup (wireframe A-00). Badge membuat beban kerja terlihat tanpa membuka menu</td></tr>
+<tr><td>Daftar</td><td>Kartu dan list</td><td>Tabel data: header lengket, angka rata kanan dengan digit sama lebar, dua baris per sel (utama + keterangan)</td><td>Admin membandingkan antar baris (poin, tanggal, status)</td></tr>
+<tr><td>Detail</td><td>Layar baru</td><td>Panel kanan 400 px untuk antrean kerja (redemption, verifikasi). Halaman penuh untuk entitas besar (DO, member, database)</td><td>Admin tidak kehilangan posisi di antrean setelah memproses satu item</td></tr>
+<tr><td>Konfirmasi</td><td>Bottom sheet, dialog</td><td>Dialog 480 px di tengah. Alasan wajib untuk tindakan yang mengubah poin atau status member</td><td>Jejak audit (G-28) dan pengguna tahu akibat sebelum menekan</td></tr>
+<tr><td>Warna dan elevasi</td><td>Krem, cokelat, oranye; e1–e3</td><td>Sama. Tambahan: sidebar cokelat gelap (br-950), warna baris hover dan terpilih. Tabel tanpa bayangan, hanya garis</td><td>Area kerja tetap terang; sidebar gelap memisahkan navigasi dari isi</td></tr>
+<tr><td>Sumber database</td><td>Nama perusahaan di setiap transaksi</td><td>Pemilih cakupan perusahaan di top bar (berlaku ke semua halaman) + label perusahaan di setiap baris transaksi, DO, dan mapping</td><td>Aturan proyek: setiap transaksi membawa database asalnya. Daftar perusahaan dibaca dari data, tidak ditulis di kode</td></tr>
+</tbody></table></div></div>
+</div>
+
+<!-- ============================ B ============================ -->
+<h2 class="grp-h">B · Tipografi, kepadatan, dan grid</h2>
+<div class="spec">
+  <div class="spc" style="grid-column:span 2">
+    <h3>Skala tipe desktop</h3>
+    <p>Enam ukuran saja. Satuan px (web), tinggi baris kelipatan 2.</p>
+    <div class="typo">
+      <span class="k">Judul halaman</span><span class="a-h1">Redemption</span><span class="m">Montserrat 700 · 24/32</span><hr>
+      <span class="k">Judul bagian</span><span class="a-h2">Ringkasan poin bulan ini</span><span class="m">Montserrat 700 · 18/26</span><hr>
+      <span class="k">Judul kartu / panel</span><span class="a-h3">Data member</span><span class="m">Inter 600 · 15/22</span><hr>
+      <span class="k">Isi, sel tabel</span><span class="a-body">Toko Makmur menukar Rice cooker 1,8 L</span><span class="m">Inter 400 · 14/20</span><hr>
+      <span class="k">Pendukung</span><span class="a-sm">Diajukan 23 Nov 2026 · 10.48</span><span class="m">Inter 400 · 13/18</span><hr>
+      <span class="k">Label, sub-baris</span><span class="a-xs">Kategori member · Agen</span><span class="m">Inter 500 · 12/16</span><hr>
+      <span class="k">Nomor dokumen</span><span class="a-mono">RDM-2611-0051 · DO-2026-00231</span><span class="m">JetBrains Mono 500 · 13/18</span>
+    </div>
+    <p class="tag" style="margin-top:12px">Nomor dokumen memakai huruf mono agar mudah dicocokkan dengan Accurate dan tidak tertukar (0/O, 1/l). Angka poin tetap Inter dengan <code>tabular-nums</code>.</p>
+  </div>
+  <div class="spc">
+    <h3>Kepadatan baris tabel</h3>
+    <p>Bawaan 48 px (dua baris per sel). Ringkas 40 px untuk tabel satu baris yang panjang, misalnya ledger dan audit log. Admin bisa memilih per tabel.</p>
+    <div class="a-card" style="box-shadow:inset 0 0 0 1px var(--line)"><table class="a-tbl static" style="font-size:13px">
+      <thead><tr><th>Bawaan · 48</th><th class="n">Poin</th></tr></thead>
+      <tbody><tr><td style="height:48px;vertical-align:middle"><span class="a-mono">DO-2026-00231</span><span class="sub">CV EGAFOOD · 18 Nov</span></td><td class="n" style="vertical-align:middle">+453.888</td></tr></tbody>
+    </table></div>
+    <div class="a-card" style="box-shadow:inset 0 0 0 1px var(--line);margin-top:10px"><table class="a-tbl static compact">
+      <thead><tr><th>Ringkas · 40</th><th class="n">Poin</th></tr></thead>
+      <tbody><tr><td style="height:40px;padding:4px 12px;vertical-align:middle;font-weight:400;color:var(--text)"><span class="a-mono">DO-2026-00231</span></td><td class="n" style="height:40px;padding:4px 12px;vertical-align:middle">+453.888</td></tr></tbody>
+    </table></div>
+  </div>
+  <div class="spc">
+    <h3>Grid dan ruang</h3>
+    <p>Spasi tetap kelipatan 4/8 (token mobile <code>--s1</code>–<code>--s8</code>).</p>
+    <table class="a-tbl static" style="font-size:13px"><tbody>
+      <tr><td>Konten</td><td>Lebar cair, padding 24 px kiri-kanan, 20 px atas</td></tr>
+      <tr><td>Kartu KPI</td><td>Grid 4 kolom di ≥1280, 2 kolom di 1024; jarak 16 px</td></tr>
+      <tr><td>Form</td><td>Satu kolom maksimal 640 px; pasangan pendek (kode, tanggal) boleh dua kolom</td></tr>
+      <tr><td>Jarak antar blok</td><td>Judul halaman → tab 16 · tab → filter 12 · filter → tabel 12</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ============================ C ============================ -->
+<h2 class="grp-h">C · Komponen</h2>
+<div class="spec">
+
+  <div class="spc">
+    <h3>Tombol</h3>
+    <p>Satu tombol utama per area. Tombol berbahaya selalu membuka dialog konfirmasi.</p>
+    <div class="col">
+      <div class="row"><button class="a-btn pri">Setujui</button><button class="a-btn sec"><svg class="i"><use href="#i-download"/></svg>Ekspor</button><button class="a-btn gho">Batal</button><button class="a-btn sec ico" aria-label="Menu lain"><svg class="i"><use href="#i-more"/></svg></button></div>
+      <div class="row"><button class="a-btn dan-o">Tolak…</button><button class="a-btn dan">Tolak dan kembalikan poin</button></div>
+      <div class="row"><button class="a-btn pri sm">Kecil 32</button><button class="a-btn sec sm"><svg class="i"><use href="#i-refresh"/></svg>Sinkron ulang</button><button class="a-btn pri" disabled>Setujui</button><button class="a-btn pri" aria-busy="true" aria-label="Menyimpan"><span class="spin" style="width:16px;height:16px;border-width:2px"></span>Menyimpan</button></div>
+    </div>
+    <p class="tag">Tinggi 36 / 32 · radius 8 · label 13 px semibold · ikon 16 px</p>
+  </div>
+
+  <div class="spc">
+    <h3>Input</h3>
+    <p>Label selalu di atas, bukan placeholder. Error di bawah field dengan ikon.</p>
+    <div class="col">
+      <div class="a-in" style="width:100%"><svg class="i"><use href="#i-search"/></svg><span class="ph">Cari no. penukaran atau member</span><kbd>/</kbd></div>
+      <div class="row" style="flex-wrap:nowrap">
+        <div class="a-field" style="flex:0 0 132px"><label>No. pelanggan</label><div class="a-in focus"><span>CUST-00125</span></div></div>
+        <div class="a-field" style="flex:1"><label>Perusahaan</label><div class="a-in"><span style="flex:1">PT EGA MULTI CIPTA</span><svg class="i"><use href="#i-chev-d"/></svg></div></div>
+      </div>
+      <div class="a-field"><label>Alasan penolakan <span class="req">*</span></label><div class="a-in err area"><span class="ph">Tulis alasan yang akan dibaca member</span></div><span class="hint err"><svg class="i sm"><use href="#i-alert"/></svg>Alasan wajib diisi</span></div>
+    </div>
+  </div>
+
+  <div class="spc">
+    <h3>Filter</h3>
+    <p>Chip yang aktif menampilkan nilainya. "Hapus filter" muncul hanya jika ada yang aktif.</p>
+    <div class="a-filters">
+      <button class="a-fchip">Kategori reward<svg class="i"><use href="#i-chev-d"/></svg></button>
+      <button class="a-fchip on">Kategori member: <span class="v">Agen</span><svg class="i"><use href="#i-x"/></svg></button>
+      <button class="a-fchip"><svg class="i"><use href="#i-calendar"/></svg>Tanggal<svg class="i"><use href="#i-chev-d"/></svg></button>
+      <button class="a-clear">Hapus filter</button>
+    </div>
+    <p class="tag" style="margin-top:14px">Filter disimpan di URL agar tautan bisa dibagikan dan tombol kembali bekerja.</p>
+  </div>
+
+  <div class="spc">
+    <h3>Tab antrean dengan jumlah</h3>
+    <p>Jumlah dihitung server sesuai cakupan perusahaan dan filter.</p>
+    <div class="a-tabs" role="tablist" style="margin:0">
+      <button role="tab" aria-selected="true">Diajukan <span class="n">12</span></button>
+      <button role="tab">Disetujui <span class="n">5</span></button>
+      <button role="tab">Diproses <span class="n">8</span></button>
+    </div>
+    <p class="tag" style="margin-top:10px">Jika tab tidak muat, baris tab bisa digulir ke samping; tab terpilih selalu terlihat.</p>
+  </div>
+
+  <div class="spc">
+    <h3>Status, penanda risiko, sumber data</h3>
+    <p>Warna status sama dengan aplikasi member (CL-5). Penanda risiko berbentuk kotak bergaris agar tidak tertukar dengan status.</p>
+    <div class="col">
+      <div class="row"><span class="a-st wait"><svg class="i"><use href="#i-hourglass"/></svg>Diajukan</span><span class="a-st neu"><svg class="i"><use href="#i-box"/></svg>Diproses</span><span class="a-st neu"><svg class="i"><use href="#i-truck"/></svg>Dikirim</span><span class="a-st ok"><svg class="i"><use href="#i-check"/></svg>Selesai</span><span class="a-st err"><svg class="i"><use href="#i-alert"/></svg>Ditolak</span><span class="a-st neu"><svg class="i"><use href="#i-x"/></svg>Dibatalkan</span></div>
+      <div class="row"><span class="a-st wait"><svg class="i"><use href="#i-clock"/></svg>Tertunda</span><span class="a-st ok"><svg class="i"><use href="#i-check"/></svg>Aktif</span><span class="a-st neu"><svg class="i"><use href="#i-history"/></svg>Dikoreksi</span><span class="a-st ok"><svg class="i"><use href="#i-link"/></svg>Terhubung</span></div>
+      <div class="row"><span class="a-risk"><svg class="i"><use href="#i-flame"/></svg>Nilai tinggi</span><span class="a-risk"><svg class="i"><use href="#i-history"/></svg>Koreksi tertunda</span><span class="a-risk"><svg class="i"><use href="#i-box"/></svg>Stok sisa 3</span></div>
+      <div class="row"><span class="a-co"><svg class="i"><use href="#i-building"/></svg><span>PT EGA MULTI CIPTA</span></span><span class="a-co"><svg class="i"><use href="#i-building"/></svg><span>CV EGAFOOD</span></span></div>
+    </div>
+  </div>
+
+  <div class="spc">
+    <h3>Pilih baris dan aksi massal</h3>
+    <p>Bar gelap menggantikan baris atas tabel saat ada yang dicentang. Baris berisiko tidak ikut disetujui massal.</p>
+    <div class="a-bulk" style="border-radius:8px"><span class="a-cb on"><svg class="i"><use href="#i-check"/></svg></span>2 dipilih<span class="a-sp"></span><button class="a-btn sec sm">Batal pilih</button><button class="a-btn pri sm">Setujui 2</button></div>
+    <div class="row" style="margin-top:14px"><span class="a-cb"></span><span class="a-sm">Belum</span><span class="a-cb on"><svg class="i"><use href="#i-check"/></svg></span><span class="a-sm">Dipilih</span><span class="a-cb mix"><span style="width:8px;height:2px;background:#fff;border-radius:1px"></span></span><span class="a-sm">Sebagian (header)</span></div>
+  </div>
+
+  <div class="spc">
+    <h3>Pesan di dalam halaman</h3>
+    <p>Untuk akibat sebuah tindakan atau kondisi data. Bukan pop-up.</p>
+    <div class="col" style="gap:8px">
+      <div class="a-note info"><svg class="i"><use href="#i-info"/></svg><span>Poin sudah dipotong saat pengajuan. Menolak akan membuat entri pengembalian.</span></div>
+      <div class="a-note warn"><svg class="i"><use href="#i-alert"/></svg><span><b>Koreksi tertunda −15.000.</b> Selesaikan retur sebelum menyetujui.</span></div>
+      <div class="a-note err"><svg class="i"><use href="#i-wifi-off"/></svg><span><b>Sinkron CV EGAFOOD gagal</b> sejak 09.12. Data DO perusahaan ini belum terbaru.</span></div>
+      <div class="a-note ok"><svg class="i"><use href="#i-check-circle"/></svg><span>Mapping CUST-00125 terhubung ke Toko Makmur.</span></div>
+    </div>
+  </div>
+
+  <div class="spc">
+    <h3>Toast dan footer tabel</h3>
+    <p>Toast muncul di kiri bawah area konten, 6 detik, dengan tautan ke item yang diproses.</p>
+    <div class="a-toast"><svg class="i"><use href="#i-check-circle"/></svg><span class="tx">RDM-2611-0051 disetujui</span><button class="act">Lihat</button></div>
+    <div class="a-card" style="margin-top:14px;box-shadow:inset 0 0 0 1px var(--line)"><div class="a-tbl-ft" style="box-shadow:none"><span>1–25 dari 124</span><span class="a-sp"></span><nav class="a-pg" aria-label="Halaman"><button disabled aria-label="Sebelumnya"><svg class="i sm"><use href="#i-chev-l"/></svg></button><button aria-current="page">1</button><button>2</button><button>3</button><span class="gap">…</span><button>5</button><button aria-label="Berikutnya"><svg class="i sm"><use href="#i-chev-r"/></svg></button></nav></div></div>
+  </div>
+
+  <div class="spc" style="grid-column:span 2">
+    <h3>Dialog dengan alasan wajib</h3>
+    <p>Dipakai untuk Tolak redemption, adjustment poin, nonaktifkan member, dan putuskan mapping. Tombol konfirmasi menyebut akibatnya. Fokus awal di field alasan; Esc dan Batal menutup tanpa menyimpan.</p>
+    <div style="position:relative;height:388px;border-radius:12px;overflow:hidden;background:var(--bg)">
+      <div class="a-overlay">
+        <div class="a-dlg" role="alertdialog" aria-labelledby="dlg-t">
+          <div class="hd"><h2 class="a-h2" id="dlg-t">Tolak RDM-2611-0051?</h2></div>
+          <div class="bd">
+            <p>Poin <b style="color:var(--text)">250.000</b> dikembalikan ke Toko Makmur. Member melihat alasan ini di aplikasi.</p>
+            <div class="a-field"><label>Alasan penolakan <span class="req">*</span></label><div class="a-in focus area"><span>Alamat pengiriman di luar jangkauan kurir. Mohon perbarui alamat lalu ajukan lagi.</span></div><span class="hint">Minimal 10 karakter · tercatat di audit log</span></div>
+          </div>
+          <div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn dan">Tolak dan kembalikan poin</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spc">
+    <h3>Kosong</h3>
+    <p>Dua jenis: antrean memang kosong, atau kosong karena filter.</p>
+    <div class="a-card" style="box-shadow:inset 0 0 0 1px var(--line)"><div class="a-empty" style="padding:28px 20px">
+      <svg width="96" height="83" viewBox="0 0 120 104" aria-hidden="true"><use href="#ill-empty-gift"/></svg>
+      <h3>Tidak ada redemption yang menunggu</h3>
+      <p>Penukaran baru dari member akan muncul di sini.</p>
+    </div></div>
+    <div class="a-card" style="box-shadow:inset 0 0 0 1px var(--line);margin-top:10px"><div class="a-empty" style="padding:20px">
+      <h3 style="margin:0;font-size:15px">Tidak ada hasil untuk filter ini</h3>
+      <p>Kategori member: Agen · Tanggal: 1–7 Nov 2026</p>
+      <div class="a-acts"><button class="a-btn sec sm">Hapus filter</button></div>
+    </div></div>
+  </div>
+
+  <div class="spc">
+    <h3>Memuat</h3>
+    <p>Kerangka baris dengan lebar kolom asli, agar tabel tidak melompat saat data tiba. Lebih dari 10 detik: pesan "Masih memuat dari Accurate…".</p>
+    <div class="a-card" style="box-shadow:inset 0 0 0 1px var(--line)"><table class="a-tbl static" aria-busy="true" style="table-layout:fixed">
+      <thead><tr><th>No.</th><th>Member</th><th class="n">Poin</th></tr></thead>
+      <tbody>
+        <tr class="a-sk-row"><td><span class="sk" style="display:block;width:110px"></span></td><td><span class="sk" style="display:block;width:110px"></span></td><td class="n"><span class="sk" style="display:inline-block;width:56px"></span></td></tr>
+        <tr class="a-sk-row"><td><span class="sk" style="display:block;width:96px"></span></td><td><span class="sk" style="display:block;width:120px"></span></td><td class="n"><span class="sk" style="display:inline-block;width:56px"></span></td></tr>
+        <tr class="a-sk-row"><td><span class="sk" style="display:block;width:104px"></span></td><td><span class="sk" style="display:block;width:120px"></span></td><td class="n"><span class="sk" style="display:inline-block;width:60px"></span></td></tr>
+      </tbody></table></div>
+  </div>
+
+</div>
+
+<!-- ============================ D ============================ -->
+<h2 class="grp-h">D · Shell: sidebar dan top bar</h2>
+<div class="sec-pad">
+  <p class="frame-lbl">Sidebar terbuka 248 px + pemilih cakupan perusahaan <span>· 1280 × 600, menu cakupan dalam keadaan terbuka</span></p>
+  <div class="frame" style="width:1280px;height:600px" id="shell-demo"></div>
+  <p class="capn" style="max-width:1100px;margin-top:12px">Sidebar akordeon: hanya grup halaman aktif yang terbuka; grup tertutup menampilkan jumlah antrean gabungan. Pemilih cakupan menyaring semua halaman sekaligus dan selalu terlihat, agar admin tahu data perusahaan mana yang sedang dilihat. Isi menu diambil dari tabel database di backend (tidak ada nama perusahaan di kode). Database yang sinkronnya bermasalah ditandai di menu. Admin dengan akses satu perusahaan tidak melihat "Semua perusahaan".</p>
+</div>
+
+<!-- ============================ E ============================ -->
+<h2 class="grp-h">E · Aturan responsif</h2>
+<div class="sec-pad">
+<div class="a-card"><div class="a-tbl-wrap">
+<table class="a-tbl static">
+<thead><tr><th style="width:150px">Lebar layar</th><th style="width:260px">Sidebar</th><th style="width:300px">Panel detail</th><th>Tabel</th></tr></thead>
+<tbody>
+<tr><td>≥ 1440 px</td><td>Terbuka 248 px</td><td>Berdampingan, 400 px</td><td>Semua kolom</td></tr>
+<tr><td>1280–1439 px</td><td>Terbuka; otomatis menjadi rail 72 px saat panel detail dibuka (bisa dibuka lagi)</td><td>Berdampingan, 400 px</td><td>Semua kolom (contoh F-1)</td></tr>
+<tr><td>1024–1279 px</td><td>Rail 72 px</td><td>Drawer di atas tabel dengan latar redup; tabel tetap di posisinya</td><td>Semua kolom; kolom opsional disembunyikan per halaman jika perlu (contoh F-2)</td></tr>
+<tr><td>&lt; 1024 px</td><td colspan="3">Tidak didukung untuk kerja admin. Ditampilkan pesan "Gunakan layar minimal 1024 px" dengan tautan ke halaman yang sedang dibuka (usulan RA-6)</td></tr>
+</tbody></table></div></div>
+</div>
+
+<!-- ============================ F ============================ -->
+<h2 class="grp-h">F · Contoh penerapan: A-05 Antrean Redemption</h2>
+<div class="sec-pad">
+  <p class="frame-lbl">F-1 · 1280 × 800 <span>· sidebar rail karena panel detail terbuka, 2 baris dipilih, RDM-2611-0051 dibuka</span></p>
+  <div class="frame" style="width:1280px;height:800px" id="a05-1280"></div>
+  <p class="frame-lbl" style="margin-top:32px">F-2 · 1024 × 768 <span>· panel detail menjadi drawer</span></p>
+  <div class="frame" style="width:1024px;height:768px" id="a05-1024"></div>
+  <p class="capn" style="max-width:1100px;margin:12px 0 40px">Isi mengikuti wireframe A-05 (Phase 2.1): tab per status dengan jumlah, penanda risiko (nilai tinggi, koreksi tertunda, stok rendah) yang mencegah persetujuan massal, panel detail berisi saldo member, alamat, dan akibat ke ledger. Ambang "nilai tinggi" dan "stok rendah" dari konfigurasi. Ini contoh komposisi; hi-fi A-05 lengkap dengan semua state dibuat setelah fondasi ini disetujui.</p>
+</div>
+
+<script>
+(function(){
+  var ic=function(id,cls){return '<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"/></svg>'};
+  var NAV=[
+    {g:'Overview',i:'i-grid'},
+    {g:'Member',i:'i-user',it:[['Daftar member'],['Verifikasi member',4]]},
+    {g:'Customer mapping',i:'i-link',it:[['Verifikasi mapping',7],['Konflik & duplikat',2],['Customer Accurate'],['Riwayat mapping']]},
+    {g:'Transaksi',i:'i-receipt',it:[['Monitoring DO'],['Belum diklaim'],['Perlu ditinjau',5],['Validasi poin']]},
+    {g:'Poin',i:'i-wallet',it:[['Ledger poin'],['Adjustment & bonus'],['Aturan poin'],['Produk program'],['Pengaturan poin']]},
+    {g:'Reward',i:'i-gift',it:[['Katalog reward'],['Redemption',12]]},
+    {g:'Campaign & banner',i:'i-megaphone'},
+    {g:'Laporan',i:'i-chart'},
+    {g:'Integrasi Accurate',i:'i-server',it:[['Koneksi akun'],['Database'],['Log & error sinkron',3]]},
+    {g:'Sistem',i:'i-shield',it:[['Approval',3],['Pengguna & role'],['Audit log'],['Konfigurasi sistem']]}
+  ];
+  function side(activeGroup,activeItem){
+    var h='<aside class="a-side"><div class="a-brand"><img src="assets/egafood-logo.webp" alt="Egafood"><span><b>Membership</b><small>Web admin</small></span></div><nav class="a-nav" aria-label="Menu utama">';
+    NAV.forEach(function(n){
+      var open=n.g===activeGroup, sum=(n.it||[]).reduce(function(a,x){return a+(x[1]||0)},0);
+      if(!n.it){h+='<a href="#" class="g">'+ic(n.i)+'<span class="lbl">'+n.g+'</span></a>';return;}
+      h+='<button class="g" aria-expanded="'+open+'">'+ic(n.i)+'<span class="lbl">'+n.g+'</span>'+(sum?'<span class="a-cnt'+(open?'':' mute')+'" aria-label="'+sum+' menunggu">'+sum+'</span>':'')+ic(open?'i-chev-u':'i-chev-d','chev')+'</button>';
+      if(open)n.it.forEach(function(x){h+='<a href="#" class="it"'+(x[0]===activeItem?' aria-current="page"':'')+'><span class="lbl">'+x[0]+'</span>'+(x[1]?'<span class="a-cnt">'+x[1]+'</span>':'')+'</a>';});
+    });
+    return h+'</nav><div class="a-side-ft"><button class="g" style="display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:8px;font:600 13px/1 Inter;color:var(--a-side-muted)">'+ic('i-chev-l','md')+'<span class="lbl">Ciutkan menu</span></button></div></aside>';
+  }
+  function top(crumb,extra){
+    return '<header class="a-top"><button class="a-btn gho ico" aria-label="Buka atau ciutkan menu">'+ic('i-menu','md')+'</button><div class="a-crumb">'+crumb+'</div><span class="a-sp"></span>'+
+      '<button class="a-scope" aria-haspopup="menu"'+(extra?' aria-expanded="true"':'')+'>'+ic('i-building','sm')+'Semua perusahaan'+ic('i-chev-d','sm')+'</button>'+
+      '<div class="a-user"><span class="av">DL</span><span><b>Dewi Lestari</b><small>Admin Reward</small></span>'+ic('i-chev-d','sm')+'</div></header>'+(extra||'');
+  }
+  var crumbA05='<span>Reward</span>'+ic('i-chev-r')+'<b>Redemption</b>';
+
+  /* D · shell */
+  var menu='<div class="a-menu" role="menu" style="position:absolute;top:52px;right:176px;z-index:6;width:300px">'+
+    '<div class="mh">Cakupan data</div>'+
+    '<button class="mi" role="menuitemradio" aria-checked="true">'+ic('i-grid')+'<span class="tx">Semua perusahaan<small>Gabungan semua database aktif</small></span>'+ic('i-check','ck')+'</button><hr>'+
+    '<button class="mi" role="menuitemradio" aria-checked="false">'+ic('i-building')+'<span class="tx">PT EGA MULTI CIPTA<small>Sinkron terakhir 10.40</small></span></button>'+
+    '<button class="mi" role="menuitemradio" aria-checked="false">'+ic('i-building')+'<span class="tx">CV EGAFOOD<small style="color:var(--err)">Sinkron gagal sejak 09.12</small></span><span class="a-risk" style="box-shadow:inset 0 0 0 1px #E8B4AE;color:var(--err)">'+ic('i-alert')+'Error</span></button>'+
+    '</div>';
+  document.getElementById('shell-demo').innerHTML='<div class="a-app">'+side('Reward','Redemption')+'<div class="a-main">'+top(crumbA05,menu)+
+    '<main class="a-content"><div class="a-pagehd"><div class="t"><h1 class="a-h1">Redemption</h1><p class="a-sm">Isi halaman (lihat contoh di bagian F)</p></div></div>'+
+    '<div class="a-card" style="height:360px;display:grid;place-items:center;color:var(--text-2);font:500 13px Inter">Area konten</div></main></div></div>';
+
+  /* F · A-05 */
+  var R=[
+    ['0051','23 Nov · 09.12','Toko Makmur','Agen','Rice cooker 1,8 L','Elektronik','250.000',null,1,1],
+    ['0050','23 Nov · 08.47','CV Sumber Jaya','Distributor','Kulkas 1 pintu','Elektronik','3.500.000',['i-flame','Nilai tinggi']],
+    ['0049','22 Nov · 16.30','Warung Bu Sri','Pelanggan','Maizenaku 1 karton','Produk','120.000',null,1],
+    ['0048','22 Nov · 14.02','Toko Berkah','Agen','Voucher belanja Rp100.000','Voucher','100.000',['i-history','Koreksi tertunda']],
+    ['0047','22 Nov · 11.20','Toko Sinar','Agen','Kaos Egafood','Merchandise','75.000',['i-box','Stok sisa 3']],
+    ['0046','21 Nov · 15.10','Toko Jaya Abadi','Agen','Maizenaku 1 karton','Produk','120.000'],
+    ['0045','21 Nov · 09.42','UD Maju Bersama','Distributor','Rice cooker 1,8 L','Elektronik','250.000'],
+    ['0044','20 Nov · 13.05','Toko Lestari','Pelanggan','Kaos Egafood','Merchandise','75.000'],
+    ['0043','20 Nov · 08.30','Toko Rejeki','Agen','Voucher belanja Rp100.000','Voucher','100.000'],
+    ['0040','19 Nov · 17.12','Warung Pak Darto','Pelanggan','Maizenaku 1 karton','Produk','120.000'],
+    ['0039','19 Nov · 10.05','Toko Sentosa','Agen','Rice cooker 1,8 L','Elektronik','250.000'],
+    ['0037','18 Nov · 14.40','CV Mitra Pangan','Distributor','Maizenaku 5 karton','Produk','500.000']
+  ];
+  function rows(){
+    return R.map(function(r){
+      var ck=r[8],sel=r[9];
+      return '<tr'+(sel?' aria-selected="true"':'')+'><td class="cb"><span class="a-cb'+(ck?' on':'')+'" role="checkbox" aria-checked="'+(!!ck)+'" aria-label="Pilih RDM-2611-'+r[0]+'">'+(ck?ic('i-check'):'')+'</span></td>'+
+        '<td><span class="a-mono">RDM-2611-'+r[0]+'</span><span class="sub">'+r[1]+'</span></td>'+
+        '<td><b class="clip" style="--clip:150px" title="'+r[2]+'">'+r[2]+'</b><span class="sub">'+r[3]+'</span></td>'+
+        '<td><span class="clip" style="--clip:170px" title="'+r[4]+'">'+r[4]+'</span><span class="sub">'+r[5]+'</span></td>'+
+        '<td class="n"><b>'+r[6]+'</b></td>'+
+        '<td>'+(r[7]?'<span class="a-risk">'+ic(r[7][0])+r[7][1]+'</span>':'')+'</td></tr>';
+    }).join('');
+  }
+  function panel(){
+    return '<aside class="a-panel" aria-label="Detail RDM-2611-0051"><div class="hd"><h2 class="a-h3 a-mono" style="font-size:15px;font-weight:600">RDM-2611-0051</h2><span class="a-st wait">'+ic('i-hourglass')+'Diajukan</span><button class="a-btn gho ico sm" aria-label="Menu lain">'+ic('i-more')+'</button><button class="a-btn gho ico sm" aria-label="Tutup panel">'+ic('i-x')+'</button></div>'+
+      '<div class="bd">'+
+        '<div style="display:flex;gap:12px;align-items:center"><span class="a-thumb"><svg width="44" height="41" viewBox="0 0 96 90" aria-hidden="true"><use href="#ill-rice"/></svg></span><span style="flex:1;min-width:0"><b style="display:block;font:600 14px/20px Inter">Rice cooker 1,8 L</b><span class="a-sm">Elektronik · stok 24</span></span><span style="text-align:right"><b style="display:block;font:700 16px/22px Montserrat;color:var(--title);font-variant-numeric:tabular-nums">250.000</b><span class="a-xs">poin</span></span></div>'+
+        '<div class="a-sec"><span class="a-xs">Member</span><dl class="a-kv">'+
+          '<dt>Member</dt><dd><a href="#" style="color:var(--link);font-weight:600">Toko Makmur</a><span class="a-mono" style="display:block;font-size:12px;color:var(--text-2)">EGF-7K2M9QX4</span></dd>'+
+          '<dt>Kategori</dt><dd>Agen</dd>'+
+          '<dt>Saldo member</dt><dd><b>635.000</b> siap ditukar<span class="a-xs" style="display:block;font-weight:400">sudah dikurangi penukaran ini</span></dd>'+
+          '<dt>Koreksi tertunda</dt><dd>Tidak ada</dd></dl></div>'+
+        '<div class="a-sec"><span class="a-xs">Pengiriman</span><dl class="a-kv">'+
+          '<dt>Penerima</dt><dd>Budi Santoso<span class="a-sm nw" style="display:block">0812-3456-4567</span></dd>'+
+          '<dt>Alamat</dt><dd>Jl. Raya Cikampek No. 12, Karawang</dd></dl></div>'+
+        '<div class="a-sec"><div class="a-note info">'+ic('i-info')+'<span>Poin sudah dipotong saat pengajuan (entri ledger <span class="a-mono" style="font-size:12px">REDEMPTION</span> −250.000). Menolak akan membuat entri pengembalian.</span></div></div>'+
+        '<div class="a-sec"><span class="a-xs">Riwayat</span><ol class="a-tl"><li>Diajukan oleh member<small>23 Nov 2026 · 09.12</small></li></ol></div>'+
+        '<div class="a-sec" style="margin-top:8px"><span class="a-xs">Langkah berikutnya</span><p class="a-sm" style="margin:0">Disetujui → Diproses → Dikirim (kurir dan no. resi wajib) → Selesai</p></div>'+
+      '</div><div class="ft"><button class="a-btn dan-o">Tolak…</button><button class="a-btn pri">Setujui</button></div></aside>';
+  }
+  function content(){
+    return '<main class="a-content" style="display:flex;flex-direction:column">'+
+      '<div class="a-pagehd"><div class="t"><h1 class="a-h1">Redemption</h1><p class="a-sm">Penukaran reward dari member. Poin sudah dipotong saat diajukan.</p></div><div class="a-acts"><button class="a-btn sec">'+ic('i-download')+'Ekspor</button></div></div>'+
+      '<div class="a-tabs" role="tablist"><button role="tab" aria-selected="true">Diajukan <span class="n">12</span></button><button role="tab">Disetujui <span class="n">5</span></button><button role="tab">Diproses <span class="n">8</span></button><button role="tab">Dikirim <span class="n">20</span></button><button role="tab">Selesai</button><button role="tab">Ditolak / Dibatalkan</button></div>'+
+      '<div class="a-filters" style="margin-bottom:12px"><div class="a-in" style="width:240px">'+ic('i-search')+'<span class="ph">Cari no. atau member</span><kbd>/</kbd></div><button class="a-fchip">Kategori reward'+ic('i-chev-d')+'</button><button class="a-fchip">Kategori member'+ic('i-chev-d')+'</button><button class="a-fchip">'+ic('i-calendar')+'Tanggal'+ic('i-chev-d')+'</button></div>'+
+      '<div class="a-card" style="flex:1;min-height:0;display:flex;flex-direction:column">'+
+        '<div class="a-bulk"><span class="a-cb mix" role="checkbox" aria-checked="mixed" aria-label="Pilih semua" style="background:var(--corn-300)"><span style="width:8px;height:2px;background:var(--br-950);border-radius:1px"></span></span><span class="nw">2 dipilih</span><span class="note">Baris dengan catatan risiko tidak ikut disetujui massal</span><span class="a-sp"></span><button class="a-btn sec sm">Batal pilih</button><button class="a-btn pri sm">Setujui 2 redemption</button></div>'+
+        '<div class="a-tbl-wrap" style="flex:1;min-height:0;border-radius:0"><table class="a-tbl"><thead><tr><th class="cb"></th><th><button class="sort" aria-label="Urutkan menurut nomor">No. penukaran</button></th><th>Member</th><th>Reward</th><th class="n">Poin</th><th>Catatan</th></tr></thead><tbody>'+rows()+'</tbody></table></div>'+
+        '<div class="a-tbl-ft"><span>12 redemption diajukan</span><span class="a-sp"></span><span>Urut: terbaru dulu</span></div>'+
+      '</div></main>';
+  }
+  document.getElementById('a05-1280').innerHTML='<div class="a-app rail">'+side('Reward','Redemption')+'<div class="a-main">'+top(crumbA05)+'<div class="a-split">'+content()+panel()+'</div></div></div>';
+  document.getElementById('a05-1024').innerHTML='<div class="a-app rail">'+side('Reward','Redemption')+'<div class="a-main" style="position:relative">'+top(crumbA05)+content()+'<div class="a-dim"></div><div class="a-drawer">'+panel()+'</div></div></div>';
+  document.querySelectorAll('#a05-1024 .a-panel').forEach(function(p){p.style.height='100%'});
+})();
+</script>
+</body>
+</html>

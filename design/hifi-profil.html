@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi Notifikasi, Profil & Lainnya (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi Notifikasi, Profil & Lainnya · Cokelat Kemasan</h1>
+  <p>Kelompok alur keempat (terakhir untuk mobile): notifikasi, detail promo, status akun pelanggan di profil, pengaturan, bantuan, dan hapus akun. Memakai gaya dan komponen yang sudah disetujui. Isi mengikuti wireframe Phase 2.1 (M-21, M-23) dan aturan Phase 1 (G-25, G-34, EC-A2, OBD-21, OBD-38). M-22, M-25, M-26, M-27 tidak punya wireframe low-fi, jadi strukturnya usulan baru. Detail dan hal yang perlu keputusan: <a href="../docs/10-phase-2-2-hifi-notifikasi-profil.md">dokumen 10</a>.</p>
+  <p>Sudah disetujui sebelumnya dan tidak digambar ulang: M-23 Profil (<a href="hifi-cokelat.html">hi-fi revisi 2</a>), dialog Keluar, M-28 offline dan error server, M-29 skeleton (<a href="components.html">component library</a>).</p>
+</header>
+
+<h2 class="grp-h">A · Notifikasi</h2>
+<div class="board">
+
+<!-- ======================= M-21 DAFTAR ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top pad"><h1 class="ttl t-head" style="padding:0;font-size:22px">Notifikasi</h1><button class="tbtn tap" style="padding-right:0">Tandai semua dibaca</button></header>
+  <main class="scroll">
+    <h2 class="t-over grp" style="margin:0;padding-top:4px">7 hari terakhir</h2>
+    <div class="surface list">
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="mid"><b class="wrap">Rice cooker sedang dikirim</b><small class="wrap num">Penukaran <span class="nw">RDM-2611-0042</span> · Resi <span class="nw">JNE0123456789</span></small><small class="num">21&nbsp;Nov · 08.02</small></span><span class="udot" aria-label="Belum dibaca"></span></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-history"/></svg></span><span class="mid"><b class="wrap">Poin dikoreksi −15.000</b><small class="wrap">Ada retur <span class="nw">RT-2026-0012</span> untuk <span class="nw">DO-2026-00098</span> (PT EGA MULTI CIPTA).</small><small class="num">19&nbsp;Nov · 16.40</small></span><span class="udot" aria-label="Belum dibaca"></span></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead" style="background:var(--ok-bg);color:var(--ok);--tint:#fff"><svg class="i md"><use href="#i-check-circle"/></svg></span><span class="mid"><b class="wrap">Penukaran disetujui</b><small class="wrap num">Rice cooker 1,8 L · <span class="nw">RDM-2611-0042</span> segera diproses.</small><small class="num">18&nbsp;Nov · 14.05</small></span><span class="udot" aria-label="Belum dibaca"></span></a>
+    </div>
+    <h2 class="t-over grp" style="margin:0">Lebih lama</h2>
+    <div class="surface list">
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead" style="background:var(--ok-bg);color:var(--ok);--tint:#fff"><svg class="i md"><use href="#i-sparkle"/></svg></span><span class="mid"><b class="wrap" style="font-weight:500">1.000.000 poin siap ditukar</b><small class="wrap">Faktur untuk <span class="nw">DO-2026-00125</span> (PT EGA MULTI CIPTA) sudah lunas.</small><small class="num">15&nbsp;Nov · 09.00</small></span></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead" style="background:var(--wait-bg);color:var(--wait);--tint:#fff"><svg class="i md"><use href="#i-hourglass"/></svg></span><span class="mid"><b class="wrap" style="font-weight:500">Poin tertunda +453.888</b><small class="wrap">Dari <span class="nw">DO-2026-00231</span> (CV EGAFOOD). Siap ditukar setelah faktur lunas.</small><small class="num">12&nbsp;Nov · 10.15</small></span></a>
+    </div>
+  </main>
+  <nav class="nav" data-nav="3"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-21 Notifikasi · daftar</p>
+<p class="capn">Isi dan pola baris dari wireframe dan library (belum dibaca: judul tebal + titik oranye; jumlahnya sama dengan badge 3). Tanggal mengikuti data contoh: wireframe menaruh "dikirim" dan "tertunda" di Hari ini, padahal kejadiannya 21 dan 12 Nov. Setiap notifikasi poin menyebut perusahaan dan dokumen asalnya, lalu membuka objek terkait.</p>
+</div>
+
+<!-- ======================= M-21 IZIN DIMATIKAN ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top pad"><h1 class="ttl t-head" style="padding:0;font-size:22px">Notifikasi</h1><button class="tbtn tap" style="padding-right:0">Tandai semua dibaca</button></header>
+  <main class="scroll">
+    <div class="alert warn" role="status"><svg class="i md"><use href="#i-bell"/></svg><div class="tx"><b>Pemberitahuan di HP dimatikan</b>Kabar tetap masuk ke sini, tetapi HP tidak akan berbunyi saat poin masuk atau penukaran dikirim.<br><a href="#" class="lnk">Aktifkan pemberitahuan</a></div></div>
+    <h2 class="t-over grp" style="margin:0">7 hari terakhir</h2>
+    <div class="surface list">
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="mid"><b class="wrap">Rice cooker sedang dikirim</b><small class="wrap num">Penukaran <span class="nw">RDM-2611-0042</span> · Resi <span class="nw">JNE0123456789</span></small><small class="num">21&nbsp;Nov · 08.02</small></span><span class="udot" aria-label="Belum dibaca"></span></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-history"/></svg></span><span class="mid"><b class="wrap">Poin dikoreksi −15.000</b><small class="wrap">Ada retur <span class="nw">RT-2026-0012</span> untuk <span class="nw">DO-2026-00098</span> (PT EGA MULTI CIPTA).</small><small class="num">19&nbsp;Nov · 16.40</small></span><span class="udot" aria-label="Belum dibaca"></span></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead" style="background:var(--ok-bg);color:var(--ok);--tint:#fff"><svg class="i md"><use href="#i-check-circle"/></svg></span><span class="mid"><b class="wrap">Penukaran disetujui</b><small class="wrap num">Rice cooker 1,8 L · <span class="nw">RDM-2611-0042</span> segera diproses.</small><small class="num">18&nbsp;Nov · 14.05</small></span><span class="udot" aria-label="Belum dibaca"></span></a>
+    </div>
+  </main>
+  <nav class="nav" data-nav="3"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-21 · izin pemberitahuan dimatikan</p>
+<p class="capn">Android 13 ke atas meminta izin pemberitahuan. Jika member menolak, banner ini muncul di atas daftar; tombolnya membuka pengaturan Android untuk aplikasi ini. Banner hilang sendiri setelah izin diberikan.</p>
+</div>
+
+<!-- ======================= M-21 KOSONG ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top pad"><h1 class="ttl t-head" style="padding:0;font-size:22px">Notifikasi</h1></header>
+  <main class="scroll">
+    <div class="empty" style="margin-top:72px">
+      <svg width="120" height="104" aria-hidden="true"><use href="#ill-empty-bell"/></svg>
+      <h3>Belum ada notifikasi</h3>
+      <p>Kami kabari di sini saat poin masuk, poin siap ditukar, atau penukaran Anda diproses.</p>
+      <button class="btn sec md tap">Atur notifikasi</button>
+    </div>
+  </main>
+  <nav class="nav" data-nav="3"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-21 · kosong</p>
+<p class="capn">Menjelaskan jenis kabar yang akan datang, bukan hanya "tidak ada". "Tandai semua dibaca" disembunyikan karena tidak ada yang bisa ditandai. Tombol membuka bagian Notifikasi di Pengaturan.</p>
+</div>
+</div>
+
+<h2 class="grp-h">B · Promo dan profil</h2>
+<div class="board">
+
+<!-- ======================= M-22 DETAIL PROMO ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Info program</h1></header>
+  <main class="scroll">
+    <div class="banner big" role="img" aria-label="Program poin: setiap pembelian Maizenaku jadi poin">
+      <span class="arc"></span><span class="arc2"></span>
+      <div class="tx" aria-hidden="true"><span class="tag t-over">Program poin</span><h4>Setiap pembelian Maizenaku jadi poin</h4><p>10% dari belanja produk program</p></div>
+      <img src="assets/maizenaku-box.png" alt="">
+    </div>
+    <article class="prm">
+      <h2>Setiap pembelian Maizenaku jadi poin</h2>
+      <div class="per"><svg class="i sm"><use href="#i-calendar"/></svg>Berlaku 1 Okt – 31 Des 2026</div>
+      <p>Belanja produk Maizenaku yang termasuk program dari Egafood menghasilkan poin sebesar 10% dari nilai belanja bersih. Poin dihitung otomatis dari Delivery Order, tanpa perlu memindai apa pun.</p>
+    </article>
+    <div class="sh mt8"><h3 class="t-title" style="margin:0">Cara kerjanya</h3></div>
+    <ol class="surface nsteps">
+      <li><span><b>Belanja Maizenaku dari Egafood</b><small>Pastikan akun pelanggan Anda sudah terhubung</small></span></li>
+      <li><span><b>Poin tertunda muncul</b><small>Setelah Delivery Order tercatat</small></span></li>
+      <li><span><b>Poin siap ditukar</b><small>Setelah faktur terkait lunas</small></span></li>
+      <li><span><b>Tukar dengan reward</b><small>Pilih dari katalog di tab Reward</small></span></li>
+    </ol>
+    <a href="#" class="tbtn tap mt8" style="padding-left:0">Syarat &amp; Ketentuan program<svg class="i sm"><use href="#i-chev-r"/></svg></a>
+  </main>
+  <div class="bbar"><button class="btn pri tap">Lihat reward</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-22 Detail Promo</p>
+<p class="capn">Dibuka dari banner Beranda. MVP: banner dan isi statis dari admin (G-26), tanpa bonus campaign. Gambar banner dipakai ulang agar member mengenali asalnya. Judul, periode, isi, dan tombol diisi admin; persentase mengikuti aturan poin yang berlaku, tidak ditulis tetap di aplikasi. Tanggal periode adalah contoh.</p>
+</div>
+
+<!-- ======================= M-23 STATUS AKUN PELANGGAN ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top pad"><h1 class="ttl t-head" style="padding:0;font-size:22px">Profil</h1></header>
+  <main class="scroll">
+    <section class="surface idc">
+      <div class="row">
+        <div class="ava" aria-hidden="true">TM</div>
+        <div style="flex:1;min-width:0"><div class="nm">Toko Makmur</div><small>Budi Santoso · Agen</small><span class="st ok" style="margin-top:6px"><svg class="i"><use href="#i-shield"/></svg>Terverifikasi</span></div>
+      </div>
+    </section>
+    <div class="sh mt16"><h2 class="t-title" style="margin:0">Akun pelanggan terhubung</h2><button class="tbtn tap"><svg class="i sm"><use href="#i-plus"/></svg>Tambah</button></div>
+    <p class="t-cap" style="margin:-4px 0 12px">Poin dihitung otomatis dari Delivery Order Accurate milik akun berikut.</p>
+    <div class="surface list">
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-building"/></svg></span><span class="mid"><b>PT EGA MULTI CIPTA</b><small class="num">No. Pelanggan CUST-00125</small><span class="st ok mt8"><svg class="i"><use href="#i-check"/></svg>Terhubung</span></span><svg class="i md" style="margin-top:10px"><use href="#i-chev-r"/></svg></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-building"/></svg></span><span class="mid"><b>PT EGA MULTI CIPTA</b><small class="num">No. Pelanggan CUST-00311</small><span class="st wait mt8"><svg class="i"><use href="#i-hourglass"/></svg>Menunggu verifikasi</span></span><svg class="i md" style="margin-top:10px"><use href="#i-chev-r"/></svg></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-building"/></svg></span><span class="mid"><b>CV EGAFOOD</b><small class="num">No. Pelanggan C-0441</small><span class="st neu mt8"><svg class="i"><use href="#i-lock"/></svg>Ditangguhkan</span><small class="wrap" style="margin-top:6px">Poin baru dari akun ini ditahan sementara. Hubungi tim Egafood.</small></span><svg class="i md" style="margin-top:10px"><use href="#i-chev-r"/></svg></a>
+    </div>
+    <div class="surface list mt24">
+      <a href="#" class="li s tap"><svg class="i" style="color:var(--primary)"><use href="#i-store"/></svg><span class="mid"><b>Distributor saya</b></span><span class="val">CV Sumber Jaya</span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+      <a href="#" class="li s tap"><svg class="i" style="color:var(--primary)"><use href="#i-user"/></svg><span class="mid"><b>Data profil</b></span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+      <a href="#" class="li s tap"><svg class="i" style="color:var(--primary)"><use href="#i-sliders"/></svg><span class="mid"><b>Pengaturan</b></span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+    </div>
+  </main>
+  <nav class="nav" data-nav="4"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-23 Profil · status akun pelanggan</p>
+<p class="capn">Skenario terpisah untuk menunjukkan status mapping (wireframe: Terhubung / Menunggu verifikasi / Ditolak / Ditangguhkan). Ditolak memakai chip merah M-09. Hanya status yang memengaruhi poin yang diberi kalimat penjelasan. Satu perusahaan bisa punya lebih dari satu No. Pelanggan; daftar perusahaan berasal dari data, tidak tetap. CUST-00311 adalah contoh.</p>
+</div>
+</div>
+
+<h2 class="grp-h">C · Pengaturan, bantuan, hapus akun</h2>
+<div class="board">
+
+<!-- ======================= M-25 PENGATURAN ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Pengaturan</h1></header>
+  <main class="scroll">
+    <h2 class="t-over set-h">Pemberitahuan di HP</h2>
+    <div class="surface list">
+      <label class="li tap" style="cursor:pointer"><span class="mid"><b>Poin dan transaksi</b><small class="wrap">Poin masuk, siap ditukar, dikoreksi, akan kedaluwarsa</small></span><span class="track" role="switch" aria-checked="true" aria-label="Poin dan transaksi"></span></label>
+      <label class="li tap" style="cursor:pointer"><span class="mid"><b>Penukaran</b><small class="wrap">Disetujui, dikirim, ditolak</small></span><span class="track" role="switch" aria-checked="true" aria-label="Penukaran"></span></label>
+      <label class="li tap" style="cursor:pointer"><span class="mid"><b>Promo dan info program</b><small class="wrap">Program poin dan penawaran Egafood</small></span><span class="track off" role="switch" aria-checked="false" aria-label="Promo dan info program"></span></label>
+    </div>
+    <p class="set-note">Semua kabar tetap tersimpan di tab Notifikasi. Pengaturan ini hanya untuk bunyi dan pemberitahuan di HP.</p>
+    <h2 class="t-over set-h">Keamanan</h2>
+    <div class="surface list">
+      <label class="li tap" style="cursor:pointer"><span class="mid"><b>Masuk dengan PIN</b><small class="wrap">Tidak perlu kode SMS setiap kali membuka aplikasi</small></span><span class="track off" role="switch" aria-checked="false" aria-label="Masuk dengan PIN"></span></label>
+      <a href="#" class="li s tap"><span class="mid"><b>Perangkat yang masuk</b></span><span class="val num">1 perangkat</span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+    </div>
+    <h2 class="t-over set-h">Akun</h2>
+    <div class="surface list">
+      <div class="li s"><span class="mid"><b>Nomor HP</b></span><span class="val num">0812-3456-4567</span></div>
+      <a href="#" class="li s tap"><span class="mid"><b style="color:var(--err)">Hapus akun</b></span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+    </div>
+    <p class="t-cap" style="text-align:center;margin:16px 0 0">Versi 1.0.0</p>
+  </main>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-25 Pengaturan</p>
+<p class="capn">Isi dari IA Phase 1 (notifikasi, PIN/biometrik, perangkat) ditambah Hapus akun (wireframe M-23). Promo mati sampai member menyalakannya. Baris PIN dan Perangkat bergantung OBD-21 dan definisi "device management" yang belum ada; tanpa keputusan itu, keduanya dihapus dari MVP. Nomor HP hanya ditampilkan karena alur ganti nomor belum dirancang.</p>
+</div>
+
+<!-- ======================= M-26 BANTUAN & FAQ ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Bantuan</h1></header>
+  <main class="scroll">
+    <h2 class="t-over set-h">Pertanyaan umum</h2>
+    <div class="surface faq">
+      <div><button class="q tap" aria-expanded="true" aria-controls="fa1"><span>Kenapa poin saya masih tertunda?</span><svg class="i md"><use href="#i-chev-d"/></svg></button>
+        <div class="a" id="fa1"><p>Poin dari Delivery Order masuk sebagai tertunda. Poin menjadi siap ditukar setelah faktur terkait lunas. Langkahnya bisa dilihat di detail setiap transaksi.</p><a href="#" class="tbtn tap">Lihat transaksi tertunda<svg class="i sm"><use href="#i-chev-r"/></svg></a></div></div>
+      <div><button class="q tap" aria-expanded="false"><span>Bagaimana poin dihitung?</span><svg class="i md"><use href="#i-chev-d"/></svg></button></div>
+      <div><button class="q tap" aria-expanded="false"><span>Kenapa poin saya dikoreksi?</span><svg class="i md"><use href="#i-chev-d"/></svg></button></div>
+      <div><button class="q tap" aria-expanded="false"><span>Akun pelanggan saya belum terhubung</span><svg class="i md"><use href="#i-chev-d"/></svg></button></div>
+      <div><button class="q tap" aria-expanded="false"><span>Bagaimana cara menukar poin?</span><svg class="i md"><use href="#i-chev-d"/></svg></button></div>
+    </div>
+    <section class="howto mt24">
+      <h3><svg class="i md"><use href="#i-headset"/></svg>Masih butuh bantuan?</h3>
+      <p>Sertakan nomor DO atau nomor penukaran agar tim kami bisa langsung memeriksa.</p>
+      <button class="btn pri md tap mt12" style="width:100%">Hubungi tim Egafood</button>
+    </section>
+    <a href="#" class="tbtn tap mt8" style="padding-left:0">Syarat &amp; Ketentuan · Kebijakan Privasi<svg class="i sm"><use href="#i-chev-r"/></svg></a>
+  </main>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-26 Bantuan &amp; FAQ</p>
+<p class="capn">Lima pertanyaan dari sumber support terbesar di Phase 1 (poin tertunda, perhitungan, koreksi, akun pelanggan, penukaran). Jawaban membuka layar terkait. Isi FAQ dikelola admin. Kanal "Hubungi tim Egafood" belum ditentukan (WhatsApp, telepon, atau formulir).</p>
+</div>
+
+<!-- ======================= M-27 DIBLOKIR ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Hapus akun</h1></header>
+  <main class="scroll">
+    <div class="wait-art neu sm" aria-hidden="true"><span class="core"><svg class="i"><use href="#i-truck"/></svg></span></div>
+    <div class="ctr">
+      <h2 class="t-head" style="margin:24px 0 0;font-size:20px">Selesaikan penukaran dulu</h2>
+      <p class="lede">Masih ada 1 penukaran yang sedang berjalan. Akun bisa dihapus setelah reward diterima.</p>
+    </div>
+    <div class="surface list mt24">
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="thm"><svg width="40" height="38" aria-hidden="true"><use href="#ill-rice"/></svg></span><span class="mid"><b>Rice cooker 1,8 L</b><small class="num">RDM-2611-0042 · 18&nbsp;Nov</small><span class="st neu mt8"><svg class="i"><use href="#i-truck"/></svg>Dikirim</span></span><svg class="i md" style="margin-top:12px"><use href="#i-chev-r"/></svg></a>
+    </div>
+  </main>
+  <div class="foot"><button class="btn sec tap">Lihat penukaran</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-27 Hapus Akun · ada penukaran berjalan</p>
+<p class="capn">Data contoh utama masih punya RDM-2611-0042 berstatus Dikirim, jadi hapus akun ditahan (EC-A2: penukaran diselesaikan dulu). Penukaran yang masih Diajukan bisa dibatalkan member, jadi layar akan menawarkan "Batalkan penukaran" untuk status itu.</p>
+</div>
+
+<!-- ======================= M-27 PERINGATAN ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Hapus akun</h1></header>
+  <main class="scroll">
+    <h2 class="t-head" style="margin:8px 0 0;font-size:20px">Sebelum menghapus akun</h2>
+    <p class="lede" style="margin-top:8px">Baca dulu apa yang terjadi pada poin dan data Anda.</p>
+    <ul class="surface conseq mt16">
+      <li><span class="lead" style="background:var(--err-bg);color:var(--err);--tint:#fff"><svg class="i md"><use href="#i-corn"/></svg></span><span><b class="num">885.000 poin siap ditukar</b> dan <b class="num">453.888 poin tertunda</b> hangus dan tidak bisa dikembalikan.</span></li>
+      <li><span class="lead"><svg class="i md"><use href="#i-idcard"/></svg></span><span>2 akun pelanggan dilepas. Pembelian berikutnya tidak lagi menjadi poin.</span></li>
+      <li><span class="lead"><svg class="i md"><use href="#i-doc"/></svg></span><span>Riwayat transaksi tetap disimpan Egafood tanpa nama dan nomor HP Anda, untuk keperluan pembukuan.</span></li>
+    </ul>
+    <label class="opt mt16" style="align-items:flex-start;padding-top:12px"><span class="cbx" role="checkbox" aria-checked="false"></span><span>Saya mengerti poin saya akan hangus dan tidak bisa dikembalikan.</span></label>
+  </main>
+  <div class="bbar">
+    <p class="why">Centang pernyataan di atas untuk melanjutkan.</p>
+    <button class="btn dan" disabled>Lanjutkan</button>
+    <button class="btn txt full tap">Batal</button>
+  </div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-27 · peringatan</p>
+<p class="capn">Konfirmasi pertama dari dua (G-34). Angka poin diambil dari saldo member saat itu, bukan teks umum (OBD-38). Kalimat soal riwayat mengikuti G-25/TD-15 (anonimisasi, ledger tetap) dan perlu ditinjau legal. Kondisi ini mengandaikan RDM-2611-0042 sudah selesai.</p>
+</div>
+
+<!-- ======================= M-27 KONFIRMASI AKHIR ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Hapus akun</h1></header>
+  <main class="scroll" aria-hidden="true">
+    <h2 class="t-head" style="margin:8px 0 0;font-size:20px">Sebelum menghapus akun</h2>
+    <p class="lede" style="margin-top:8px">Baca dulu apa yang terjadi pada poin dan data Anda.</p>
+    <ul class="surface conseq mt16">
+      <li><span class="lead" style="background:var(--err-bg);color:var(--err)"><svg class="i md"><use href="#i-corn"/></svg></span><span><b>885.000 poin siap ditukar</b> dan <b>453.888 poin tertunda</b> hangus dan tidak bisa dikembalikan.</span></li>
+      <li><span class="lead"><svg class="i md"><use href="#i-idcard"/></svg></span><span>2 akun pelanggan dilepas. Pembelian berikutnya tidak lagi menjadi poin.</span></li>
+    </ul>
+    <label class="opt mt16" style="align-items:flex-start;padding-top:12px"><span class="cbx on"><svg class="i"><use href="#i-check"/></svg></span><span>Saya mengerti poin saya akan hangus dan tidak bisa dikembalikan.</span></label>
+  </main>
+  <div class="bbar" aria-hidden="true"><button class="btn dan">Lanjutkan</button><button class="btn txt full">Batal</button></div>
+  <div class="gest" aria-hidden="true"></div>
+  <div class="overlay">
+    <section class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dl2" aria-describedby="dl2d">
+      <h3 id="dl2">Hapus akun sekarang?</h3>
+      <p id="dl2d">Tindakan ini tidak bisa dibatalkan. Untuk memastikan ini Anda, kami kirim kode verifikasi ke <b class="num" style="color:var(--text);white-space:nowrap">0812-3456-4567</b>.</p>
+      <div class="acts"><button class="btn txt tap">Batal</button><button class="btn txt err tap">Kirim kode</button></div>
+    </section>
+  </div>
+</div>
+<p class="cap">M-27 · konfirmasi akhir</p>
+<p class="capn">Konfirmasi kedua memakai dialog bahaya dari library. Setelah "Kirim kode", member memasukkan kode di layar OTP M-04, sehingga orang lain yang memegang HP tidak terkunci tidak bisa menghapus akun. Setelah berhasil, aplikasi keluar ke layar onboarding.</p>
+</div>
+</div>
+
+<script>
+  var sb='<span class="num">09.41</span><span class="r"><svg width="15" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-wifi"/></svg><svg width="11" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-cell"/></svg><svg width="8" height="14" fill="currentColor" aria-hidden="true"><use href="#sb-batt"/></svg></span>';
+  document.querySelectorAll('[data-sb]').forEach(function(e){e.innerHTML=sb;});
+  var tabs=[['i-home','Beranda'],['i-receipt','Transaksi'],['i-gift','Reward'],['i-bell','Notifikasi'],['i-user','Profil']];
+  document.querySelectorAll('[data-nav]').forEach(function(n){
+    n.setAttribute('aria-label','Navigasi utama');
+    var on=+n.getAttribute('data-nav');
+    n.innerHTML=tabs.map(function(t,i){
+      var badge=t[0]==='i-bell'?'<span class="bdg" aria-hidden="true">3</span>':'';
+      var lab=t[0]==='i-bell'?' aria-label="Notifikasi, 3 belum dibaca"':'';
+      return '<a href="#" class="tap"'+(i===on?' aria-current="page"':'')+lab+'><span class="ind"><svg class="i"><use href="#'+t[0]+'"/></svg>'+badge+'</span>'+t[1]+'</a>';
+    }).join('');
+  });
+  document.querySelectorAll('svg.i').forEach(function(s){s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');});
+  document.querySelectorAll('.faq .q').forEach(function(b){b.addEventListener('click',function(){var o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);var a=b.nextElementSibling;if(a)a.hidden=o;});});
+  document.querySelectorAll('a[href="#"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();});});
+</script>
+</body>
+</html>

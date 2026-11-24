@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Wireframe Low-Fi Mobile (Phase 2.1)</title>
+<style>
+  :root{--ink:#1f1f1f;--ink2:#555;--ink3:#8a8a8a;--line:#cfcfcf;--fill:#ececec;--fill2:#f6f6f6;--dark:#3a3a3a}
+  *{box-sizing:border-box}
+  body{margin:0;background:#e4e6e8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+  header.doc{padding:28px 40px 8px;max-width:1500px}
+  header.doc h1{margin:0 0 6px;font-size:22px}
+  header.doc p{margin:4px 0;color:var(--ink2);font-size:14px;max-width:900px;line-height:1.5}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:10px}
+  h2.sec{margin:28px 40px 0;font-size:16px;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+  .board{display:flex;flex-wrap:wrap;gap:36px;padding:18px 40px 8px;align-items:flex-start}
+  .fw{width:360px}
+  .lbl{font-size:13px;font-weight:700;margin:0 0 8px}
+  .lbl span{font-weight:400;color:var(--ink3)}
+  .note{font-size:12px;color:var(--ink2);line-height:1.5;margin:10px 2px 0;padding-left:16px}
+  .note li{margin-bottom:3px}
+  .phone{width:360px;height:740px;background:#fff;border:1px solid #b9b9b9;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .sb{height:26px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:11px;color:var(--ink3)}
+  .ab{height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid #eee;font-weight:600;font-size:16px}
+  .ab .bk{font-size:22px;line-height:1;color:var(--ink2)}
+  .ab .sp{flex:1}
+  .ct{flex:1;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .nav{height:62px;flex:none;border-top:1px solid #e3e3e3;display:grid;grid-template-columns:repeat(5,1fr);font-size:10.5px;color:var(--ink3);text-align:center}
+  .nav div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative}
+  .nav i{display:block;width:22px;height:22px;border:1.5px solid var(--ink3);border-radius:6px}
+  .nav .on{color:var(--ink);font-weight:700}.nav .on i{border-color:var(--ink);background:var(--fill)}
+  .nav .bd{position:absolute;top:8px;left:calc(50% + 6px);background:var(--dark);color:#fff;font-size:9px;border-radius:8px;padding:1px 5px}
+  .ph{background:var(--fill);border:1px dashed #bdbdbd;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:11px;text-align:center}
+  .btn{height:48px;border-radius:12px;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex:none}
+  .btn.o{background:#fff;color:var(--ink);border:1.5px solid var(--dark)}
+  .btn.t{background:none;color:var(--ink);text-decoration:underline;height:36px}
+  .btn.sm{height:36px;font-size:13px;padding:0 14px;border-radius:10px}
+  .in{height:48px;border:1.5px solid var(--line);border-radius:12px;display:flex;align-items:center;padding:0 14px;color:var(--ink3);font-size:14px;flex:none}
+  .in.f{color:var(--ink)}
+  .fl{font-size:12px;color:var(--ink2);margin-bottom:-6px}
+  .card{border:1px solid var(--line);border-radius:14px;padding:12px}
+  .soft{background:var(--fill2);border-radius:14px;padding:14px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .col{display:flex;flex-direction:column;gap:6px}
+  .mu{color:var(--ink3);font-size:12px}
+  .s{font-size:13px;color:var(--ink2)}
+  .h{font-size:20px;font-weight:700;line-height:1.25}
+  .h2{font-size:15px;font-weight:700}
+  .num{font-variant-numeric:tabular-nums;font-weight:800;font-size:32px;letter-spacing:-.5px}
+  .num.m{font-size:18px}
+  .tag{display:inline-block;font-size:10.5px;border:1px solid var(--ink2);border-radius:20px;padding:2px 8px;color:var(--ink2);white-space:nowrap}
+  .tag.f{background:var(--dark);color:#fff;border-color:var(--dark)}
+  .chips{display:flex;gap:8px;overflow:hidden;flex:none}
+  .chip{border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:12px;white-space:nowrap}
+  .chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e3e3e3;flex:none;margin:0 -16px}
+  .seg div{text-align:center;padding:10px 0;font-size:13px;color:var(--ink3)}
+  .seg .on{color:var(--ink);font-weight:700;border-bottom:2.5px solid var(--dark)}
+  .li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #eee}
+  .li:last-child{border-bottom:none}
+  .ic{width:36px;height:36px;border-radius:10px;background:var(--fill);flex:none}
+  .grow{flex:1;min-width:0}
+  .pos{font-weight:700;font-variant-numeric:tabular-nums}
+  .neg{font-weight:700;font-variant-numeric:tabular-nums}
+  .neg::before{content:""}
+  .tl{display:flex;flex-direction:column;gap:0;margin-left:4px}
+  .st{display:flex;gap:12px;position:relative;padding-bottom:14px}
+  .st:not(:last-child)::after{content:"";position:absolute;left:9px;top:20px;bottom:0;width:2px;background:var(--line)}
+  .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--dark);flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;background:#fff}
+  .dot.ok{background:var(--dark);color:#fff}
+  .dot.now{border-style:dashed}
+  .dot.no{border-color:var(--line)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rc{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .rc .ph{border-radius:0;border:none;height:92px}
+  .rc .b{padding:8px 10px;display:flex;flex-direction:column;gap:3px}
+  .rc .n{font-size:12.5px;font-weight:600;line-height:1.3}
+  .rc .p{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums}
+  .dim{opacity:.45}
+  .ov{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:18px 16px 20px;display:flex;flex-direction:column;gap:12px}
+  .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 4px}
+  .otp{display:flex;gap:8px}.otp div{flex:1;height:52px;border:1.5px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+  .otp div.e{border-color:var(--dark);border-width:2px}
+  .rb{display:flex;gap:12px;align-items:flex-start}
+  .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink2);flex:none;margin-top:2px}
+  .rd.on{border-width:6px;border-color:var(--dark)}
+  .cb{width:20px;height:20px;border-radius:5px;border:2px solid var(--ink2);flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+  .cb.on{background:var(--dark);border-color:var(--dark)}
+  .sk{background:linear-gradient(90deg,#eee,#f6f6f6,#eee);border-radius:8px}
+  .banner{border:1.5px dashed var(--ink2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .bar{height:8px;border-radius:4px;background:var(--fill);overflow:hidden}.bar b{display:block;height:100%;background:var(--dark)}
+  .tbl{width:100%;font-size:12.5px;border-collapse:collapse}.tbl td{padding:5px 0;vertical-align:top}.tbl td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  .tbl tr.t td{border-top:1px solid var(--line);font-weight:700;padding-top:8px}
+  .ann{font-size:10.5px;background:#fff7d6;border:1px solid #e9d68a;color:#6b5a14;border-radius:6px;padding:3px 7px;align-self:flex-start}
+</style>
+</head>
+<body>
+<header class="doc">
+  <h1>Egafood Membership — Wireframe Low-Fidelity Mobile</h1>
+  <p><b>Phase 2.1 · Draft untuk review struktur dan alur.</b> Wireframe sengaja grayscale: warna, font, ikon, dan ilustrasi final dibuat di Phase 2.2/2.3 setelah brand guideline Egafood dan aset Maizenaku diterima. Benchmark Captain Barbershop hanya dipakai sebagai referensi pola, bukan visual.</p>
+  <p>Data contoh konsisten dengan contoh perhitungan di dokumen Phase 1 (Bagian B §B7): member <b>Toko Makmur</b> (Agen), dua akun pelanggan terhubung di <b>PT EGA MULTI CIPTA</b> dan <b>CV EGAFOOD</b>. Mode aktivasi pada contoh: <b>Pembayaran lunas</b> (OBD-04 belum diputuskan).</p>
+  <div class="legend"><span>▢ abu putus-putus = placeholder gambar</span><span><span class="ann">kuning</span> = anotasi desain, bukan UI</span><span>Navigasi: Beranda · Transaksi · Reward · Notifikasi · Profil (OBD-27)</span></div>
+</header>
+
+<h2 class="sec">A. Onboarding &amp; Autentikasi</h2>
+<div class="board">
+
+<!-- M-02 -->
+<div class="fw"><p class="lbl">M-02 Onboarding <span>· slide 1 dari 3</span></p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ct" style="padding:20px">
+  <div class="row"><div class="ph" style="width:96px;height:32px">Logo Egafood</div><span class="s" style="text-decoration:underline">Lewati</span></div>
+  <div class="ph" style="height:300px;margin-top:20px">Ilustrasi:<br>produk Maizenaku → poin</div>
+  <div class="h" style="margin-top:14px">Belanja Maizenaku,<br>kumpulkan poin</div>
+  <div class="s" style="line-height:1.5">Setiap pembelian Maizenaku yang tercatat di Egafood otomatis menjadi poin, 10% dari nilai belanja yang memenuhi syarat.</div>
+  <div style="flex:1"></div>
+  <div class="row" style="justify-content:center;gap:6px"><span style="width:18px;height:6px;border-radius:3px;background:var(--dark)"></span><span style="width:6px;height:6px;border-radius:3px;background:var(--line)"></span><span style="width:6px;height:6px;border-radius:3px;background:var(--line)"></span></div>
+  <div class="btn">Lanjut</div>
+</div></div>
+<ul class="note"><li>Slide 2: "Poin tercatat transparan" (Tertunda → Siap ditukar). Slide 3: "Tukar dengan reward".</li><li>Angka 10% di teks onboarding mengikuti konfigurasi program, tidak di-hardcode di aplikasi (aturan F).</li></ul>
+</div>
+
+<!-- M-03 -->
+<div class="fw"><p class="lbl">M-03 Masuk / Daftar</p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ct" style="padding:20px">
+  <div class="ph" style="width:96px;height:32px">Logo Egafood</div>
+  <div class="h" style="margin-top:24px">Masuk atau daftar</div>
+  <div class="s">Gunakan nomor HP yang aktif. Kami akan mengirim kode verifikasi.</div>
+  <div class="fl" style="margin-top:8px">Nomor HP</div>
+  <div class="in f"><span style="border-right:1px solid var(--line);padding-right:10px;margin-right:10px">+62</span>812 3456 4567</div>
+  <div class="mu">Kode dikirim lewat WhatsApp. Tidak menerima? Bisa pilih SMS.</div>
+  <div style="flex:1"></div>
+  <div class="btn">Kirim kode verifikasi</div>
+  <div class="mu" style="text-align:center;line-height:1.5">Dengan melanjutkan, Anda menyetujui <u>Syarat &amp; Ketentuan</u> dan <u>Kebijakan Privasi</u> Egafood Membership.</div>
+</div></div>
+<ul class="note"><li>Satu layar untuk login dan daftar: sistem menentukan dari status nomor (lebih sedikit keputusan untuk pengguna).</li><li>Channel OTP mengikuti OBD-20. State: format salah, nomor diblokir/suspended.</li></ul>
+</div>
+
+<!-- M-04 -->
+<div class="fw"><p class="lbl">M-04 Verifikasi OTP <span>· state error</span></p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ab"><span class="bk">‹</span></div>
+<div class="ct" style="padding:20px">
+  <div class="h">Masukkan kode</div>
+  <div class="s">Kode 6 digit dikirim ke WhatsApp <b>+62 812-3456-4567</b>. <u>Ubah nomor</u></div>
+  <div class="otp" style="margin-top:8px"><div>4</div><div>8</div><div>1</div><div>9</div><div>0</div><div class="e">2</div></div>
+  <div class="s" style="font-weight:600">Kode salah. Sisa 3 percobaan.</div>
+  <div class="mu">Kirim ulang kode dalam 0:42</div>
+  <div style="flex:1"></div>
+  <div class="btn">Verifikasi</div>
+  <div class="btn t">Kirim lewat SMS</div>
+</div></div>
+<ul class="note"><li>Aturan (Bagian B §B3.2): berlaku 5 menit, maks 5 percobaan, cooldown 60 detik. Setelah batas: layar terkunci sementara dengan waktu tunggu.</li><li>Autofill OTP Android diaktifkan (SMS Retriever).</li></ul>
+</div>
+
+<!-- M-05 -->
+<div class="fw"><p class="lbl">M-05 Pilih Kategori</p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ab"><span class="bk">‹</span><span class="sp"></span><span class="mu">Langkah 1 dari 2</span></div>
+<div class="ct" style="padding:20px">
+  <div class="h">Anda mendaftar sebagai</div>
+  <div class="s">Pilih yang paling sesuai. Tim Egafood akan memastikan kategori Anda.</div>
+  <div class="card rb"><div class="rd"></div><div class="col"><div class="h2">Distributor</div><div class="s">Membeli dalam jumlah besar dan menyalurkan ke agen atau toko.</div></div></div>
+  <div class="card rb" style="border:2px solid var(--dark)"><div class="rd on"></div><div class="col"><div class="h2">Agen</div><div class="s">Membeli untuk dijual kembali ke pelanggan.</div></div></div>
+  <div class="card rb"><div class="rd"></div><div class="col"><div class="h2">Pelanggan</div><div class="s">Membeli Maizenaku langsung dari Egafood.</div></div></div>
+  <div style="flex:1"></div>
+  <div class="btn">Lanjut</div>
+</div></div>
+<ul class="note"><li>Kategori final ditentukan admin (G-18). Teks menyampaikan hal ini agar tidak ada kejutan.</li><li>Label kategori dan deskripsinya berasal dari konfigurasi (bukan hardcode).</li></ul>
+</div>
+
+<!-- M-06 -->
+<div class="fw"><p class="lbl">M-06 Lengkapi Profil <span>· kategori Agen</span></p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ab"><span class="bk">‹</span><span class="sp"></span><span class="mu">Langkah 2 dari 2</span></div>
+<div class="ct" style="padding:20px;gap:10px">
+  <div class="h">Data toko Anda</div>
+  <div class="fl">Nama agen / toko</div><div class="in f">Toko Makmur</div>
+  <div class="fl">Nama pemilik</div><div class="in f">Budi Santoso</div>
+  <div class="fl">Alamat</div><div class="in f" style="height:64px;align-items:flex-start;padding-top:12px">Jl. Raya Cikampek No. 12, Karawang</div>
+  <div class="fl">Distributor (opsional)</div><div class="in">Cari nama distributor…</div>
+  <div class="rb" style="margin-top:4px"><div class="cb on">✓</div><div class="s">Saya setuju dengan <u>Syarat &amp; Ketentuan</u> dan <u>Kebijakan Privasi</u>.</div></div>
+  <div style="flex:1"></div>
+  <div class="btn">Buat akun</div>
+</div></div>
+<ul class="note"><li>Field dinamis per kategori sesuai PRD 4.2. Distributor: nama perusahaan, PIC, email, alamat, wilayah distribusi.</li><li><b>Customer ID tidak diminta di sini</b>. Penghubungan akun pelanggan adalah langkah terpisah yang bisa dilewati (TD-24, Bagian B §B3).</li><li>Versi S&amp;K dan Privasi yang disetujui disimpan (audit, UU PDP).</li></ul>
+</div>
+</div>
+
+<h2 class="sec">B. Hubungkan Akun Pelanggan (Customer ID Mapping)</h2>
+<div class="board">
+
+<!-- M-07 -->
+<div class="fw"><p class="lbl">M-07 Hubungkan Akun Pelanggan</p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ab"><span class="bk">‹</span>Hubungkan akun pelanggan</div>
+<div class="ct">
+  <div class="soft s" style="line-height:1.5">Poin dihitung dari Delivery Order atas nama akun pelanggan Anda di Egafood. Hubungkan akun tersebut agar poinnya masuk ke sini.</div>
+  <div class="card rb" style="border:2px solid var(--dark)"><div class="rd on"></div><div class="col"><div class="row"><div class="h2">Cari dengan nomor HP saya</div><span class="tag">Disarankan</span></div><div class="s">Kami cocokkan dengan nomor HP yang terdaftar di data pelanggan Egafood.</div></div></div>
+  <div class="card rb"><div class="rd"></div><div class="col"><div class="h2">Masukkan No. Pelanggan</div><div class="s">Tercantum pada dokumen pengiriman atau faktur dari Egafood.</div></div></div>
+  <div class="card rb"><div class="rd"></div><div class="col"><div class="h2">Ajukan verifikasi manual</div><div class="s">Unggah foto dokumen pengiriman atau faktur. Diverifikasi tim Egafood.</div></div></div>
+  <div style="flex:1"></div>
+  <div class="btn">Lanjut</div>
+  <div class="btn t">Nanti saja</div>
+</div></div>
+<ul class="note"><li>Tiga jalur sesuai Bagian B §B4.1. Jalur HP jadi default karena kepemilikan sudah terbukti lewat OTP.</li><li>Teks "Tercantum pada dokumen…" menunggu konfirmasi template cetak DO/faktur (Bagian B §B12.4 #3).</li></ul>
+</div>
+
+<!-- M-08 -->
+<div class="fw"><p class="lbl">M-08 Hasil Pencarian via HP</p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ab"><span class="bk">‹</span>Hubungkan akun pelanggan</div>
+<div class="ct">
+  <div class="h2">Kami menemukan 2 akun pelanggan</div>
+  <div class="s">dengan nomor <b>+62 812-3456-4567</b>. Pilih yang memang milik Anda.</div>
+  <div class="card rb"><div class="cb on">✓</div><div class="col grow"><div class="mu">PT EGA MULTI CIPTA</div><div class="h2">Toko M•••ur</div><div class="s">No. Pelanggan CUST-00125</div></div></div>
+  <div class="card rb"><div class="cb on">✓</div><div class="col grow"><div class="mu">CV EGAFOOD</div><div class="h2">Toko M•••ur</div><div class="s">No. Pelanggan C-0441</div></div></div>
+  <div class="mu" style="line-height:1.5">Nama disamarkan untuk melindungi data pelanggan. Bukan akun Anda? Jangan dipilih.</div>
+  <div style="flex:1"></div>
+  <div class="btn">Hubungkan 2 akun</div>
+  <div class="btn t">Akun saya tidak ada di sini</div>
+</div></div>
+<ul class="note"><li>Nama di-mask sebelum terhubung (Bagian B §B4.3 #3). Pencocokan tidak pernah berdasarkan nama.</li><li>HP cocok → terhubung otomatis, kecuali nomor dipakai banyak pelanggan (TD-26) atau akun sudah diklaim orang lain (masuk antrean konflik).</li><li>Respons "tidak ditemukan" seragam (anti-enumerasi).</li></ul>
+</div>
+
+<!-- M-09 -->
+<div class="fw"><p class="lbl">M-09 Status Pengajuan <span>· menunggu verifikasi</span></p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ab"><span class="bk">‹</span>Status pengajuan</div>
+<div class="ct">
+  <div class="ph" style="height:120px">Ilustrasi menunggu</div>
+  <div class="h">Pengajuan sedang diverifikasi</div>
+  <div class="s" style="line-height:1.5">Tim Egafood sedang mencocokkan data Anda dengan No. Pelanggan <b>CUST-00125</b> di PT EGA MULTI CIPTA. Biasanya selesai dalam 1×24 jam kerja.</div>
+  <div class="tl" style="margin-top:6px">
+    <div class="st"><div class="dot ok">✓</div><div class="col"><div class="h2" style="font-size:13px">Pengajuan diterima</div><div class="mu">23 Nov 2026, 10.12</div></div></div>
+    <div class="st"><div class="dot now"></div><div class="col"><div class="h2" style="font-size:13px">Verifikasi tim Egafood</div><div class="mu">Sedang berjalan</div></div></div>
+    <div class="st"><div class="dot no"></div><div class="col"><div class="h2" style="font-size:13px;color:var(--ink3)">Akun terhubung</div><div class="mu">Poin dari transaksi sebelumnya akan ikut masuk</div></div></div>
+  </div>
+  <div style="flex:1"></div>
+  <div class="btn o">Kembali ke Beranda</div>
+</div></div>
+<ul class="note"><li>SLA "1×24 jam kerja" = OBD-36 (belum diputuskan).</li><li>Varian lain: <b>Ditolak</b> (alasan + "Ajukan ulang"), <b>Terhubung</b> (rekap poin dari transaksi sebelumnya yang diklaim, sesuai claim window OBD-06).</li></ul>
+</div>
+</div>
+
+<h2 class="sec">C. Beranda &amp; Saldo</h2>
+<div class="board">
+
+<!-- M-10a -->
+<div class="fw"><p class="lbl">M-10a Beranda <span>· belum terhubung / belum terverifikasi</span></p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ct">
+  <div class="col" style="gap:2px"><div class="h2">Halo, Toko Makmur</div><div class="mu">Agen · Member sejak 23 Nov 2026</div></div>
+  <div class="banner">
+    <div class="h2">Satu langkah lagi agar pembelian Anda menjadi poin</div>
+    <div class="s">Hubungkan akun pelanggan Egafood Anda. Poin dari pembelian sebelumnya juga bisa ikut masuk.</div>
+    <div class="btn sm" style="align-self:flex-start">Hubungkan sekarang</div>
+  </div>
+  <div class="soft col">
+    <div class="mu">Poin siap ditukar</div><div class="num">0</div>
+    <div class="row s"><span>Tertunda <b>0</b></span><span>Akan kedaluwarsa <b>0</b></span></div>
+  </div>
+  <div class="h2">Reward yang bisa Anda kumpulkan</div>
+  <div class="row" style="gap:10px"><div class="rc" style="flex:1"><div class="ph">Foto</div><div class="b"><div class="n">Maizenaku 1 karton</div><div class="p">120.000 poin</div></div></div><div class="rc" style="flex:1"><div class="ph">Foto</div><div class="b"><div class="n">Rice cooker 1,8 L</div><div class="p">250.000 poin</div></div></div></div>
+  <div class="ph" style="height:96px;flex:none">Banner promo</div>
+</div>
+<div class="nav"><div class="on"><i></i>Beranda</div><div><i></i>Transaksi</div><div><i></i>Reward</div><div><i></i>Notifikasi</div><div><i></i>Profil</div></div>
+</div>
+<ul class="note"><li>Prinsip P2: kartu aksi wajib selalu di atas promo dan saldo sampai selesai.</li><li>Varian: "Menunggu verifikasi" (kartu berisi status, tanpa tombol), dan "Ditolak" (alasan + ajukan ulang).</li></ul>
+</div>
+
+<!-- M-10b -->
+<div class="fw"><p class="lbl">M-10b Beranda <span>· terverifikasi</span></p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ct">
+  <div class="row"><div class="col" style="gap:2px"><div class="h2">Halo, Toko Makmur</div><div class="mu">Agen · Member sejak 23 Nov 2026</div></div><div class="ph" style="width:40px;height:40px;border-radius:10px">?</div></div>
+  <div class="card col" style="gap:8px;border-width:1.5px">
+    <div class="row"><div class="mu">ID Member EGF-7K2M9QX4</div><span class="tag">Terverifikasi</span></div>
+    <div class="mu" style="margin-top:4px">Poin siap ditukar</div>
+    <div class="num">885.000</div>
+    <div class="row s" style="border-top:1px solid #eee;padding-top:8px"><span>Tertunda <b>453.888</b></span><span>Akan kedaluwarsa <b>0</b></span><span>›</span></div>
+  </div>
+  <div class="grid2" style="grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:11px">
+    <div class="col" style="align-items:center"><div class="ic"></div>Transaksi</div><div class="col" style="align-items:center"><div class="ic"></div>Riwayat poin</div><div class="col" style="align-items:center"><div class="ic"></div>Tukar poin</div><div class="col" style="align-items:center"><div class="ic"></div>Akun pelanggan</div>
+  </div>
+  <div class="soft col" style="gap:8px;padding:12px">
+    <div class="row s"><span>Butuh <b>115.000 poin</b> lagi untuk</span><span>›</span></div>
+    <div class="h2" style="font-size:13px">Kompor 2 tungku · 1.000.000 poin</div>
+    <div class="bar"><b style="width:88%"></b></div>
+  </div>
+  <div class="ph" style="height:84px;flex:none">Banner promo (carousel)</div>
+  <div class="row"><div class="h2">Transaksi terbaru</div><span class="s">Lihat semua</span></div>
+  <div class="li" style="padding-top:0"><div class="grow col" style="gap:2px"><div class="s" style="color:var(--ink);font-weight:600">DO-2026-00231 · CV EGAFOOD</div><div class="mu">12 Nov · Menunggu pembayaran faktur</div></div><div class="col" style="align-items:flex-end;gap:2px"><span class="pos">+453.888</span><span class="tag">Tertunda</span></div></div>
+</div>
+<div class="nav"><div class="on"><i></i>Beranda</div><div><i></i>Transaksi</div><div><i></i>Reward</div><div><span class="bd">3</span><i></i>Notifikasi</div><div><i></i>Profil</div></div>
+</div>
+<ul class="note"><li>Urutan sesuai Bagian B §B1.2: identitas → saldo (hero) → pintasan → progres → promo → transaksi terbaru. Reward pilihan dan notifikasi terbaru (PRD 5.1) ada di bawah lipatan.</li><li>"Redeemed" historis tidak ditampilkan sebagai saldo (K-9); ada di Detail Saldo.</li><li>Progres reward memilih reward terdekat yang belum terjangkau (aturan pemilihan dikonfirmasi marketing).</li></ul>
+</div>
+
+<!-- M-11 -->
+<div class="fw"><p class="lbl">M-11 Detail Saldo</p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ab"><span class="bk">‹</span>Saldo poin</div>
+<div class="ct">
+  <div class="col" style="gap:2px"><div class="mu">Poin siap ditukar</div><div class="num">885.000</div></div>
+  <div class="card col" style="gap:0;padding:4px 12px">
+    <div class="li"><div class="grow"><div class="h2" style="font-size:13px">Tertunda</div><div class="mu">Menunggu validasi transaksi (1 transaksi)</div></div><div class="pos">453.888 ›</div></div>
+    <div class="li"><div class="grow"><div class="h2" style="font-size:13px">Akan kedaluwarsa</div><div class="mu">Tidak ada poin yang akan kedaluwarsa</div></div><div class="pos">0</div></div>
+    <div class="li"><div class="grow"><div class="h2" style="font-size:13px">Sudah ditukar</div><div class="mu">Total sejak bergabung</div></div><div class="pos">250.000</div></div>
+    <div class="li"><div class="grow"><div class="h2" style="font-size:13px">Total poin diperoleh</div><div class="mu">Termasuk yang masih tertunda</div></div><div class="pos">1.588.888</div></div>
+  </div>
+  <div class="soft col" style="gap:6px">
+    <div class="h2" style="font-size:13px">Cara poin dihitung</div>
+    <div class="s" style="line-height:1.5">10% dari nilai pembelian produk Maizenaku setelah diskon, dari Delivery Order atas nama akun pelanggan Anda. Poin tertunda menjadi siap ditukar setelah faktur terkait lunas.</div>
+    <div class="s" style="text-decoration:underline">Pelajari selengkapnya</div>
+  </div>
+  <div style="flex:1"></div>
+  <div class="btn">Tukar poin</div>
+</div></div>
+<ul class="note"><li>Total diperoleh = 150.000 + 1.000.000 + 453.888 − 15.000 (koreksi retur) = 1.588.888. Dapat direkonsiliasi dengan Riwayat Poin (P1).</li><li>Teks "setelah faktur lunas" bergantung OBD-04 (Phase 2.1 §7.2).</li><li>Varian: jika ada koreksi tertunda (point debt, OBD-13), tampil baris "Koreksi tertunda −50.000" + penjelasan.</li></ul>
+</div>
+</div>
+
+<h2 class="sec">D. Transaksi &amp; Riwayat Poin</h2>
+<div class="board">
+
+<!-- M-12 -->
+<div class="fw"><p class="lbl">M-12 Transaksi</p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ct" style="gap:10px">
+  <div class="h">Transaksi</div>
+  <div class="seg"><div class="on">Transaksi</div><div>Riwayat poin</div></div>
+  <div class="chips"><span class="chip on">Semua</span><span class="chip">Tertunda</span><span class="chip">Siap</span><span class="chip">Dikoreksi</span><span class="chip">Dibatalkan</span></div>
+  <div class="row s"><span>Semua perusahaan ▾</span><span>Nov 2026 ▾</span></div>
+  <div class="col" style="gap:0">
+    <div class="li"><div class="grow col" style="gap:2px"><div class="mu">CV EGAFOOD · 12 Nov 2026</div><div class="h2" style="font-size:13.5px">DO-2026-00231</div><div class="mu">Maizenaku 100 gr · 500 pcs</div></div><div class="col" style="align-items:flex-end;gap:4px"><span class="pos">+453.888</span><span class="tag">Tertunda</span></div></div>
+    <div class="li"><div class="grow col" style="gap:2px"><div class="mu">PT EGA MULTI CIPTA · 02 Nov 2026</div><div class="h2" style="font-size:13.5px">DO-2026-00125</div><div class="mu">Maizenaku 100 gr · 1.000 pcs</div></div><div class="col" style="align-items:flex-end;gap:4px"><span class="pos">+1.000.000</span><span class="tag f">Siap</span></div></div>
+    <div class="li"><div class="grow col" style="gap:2px"><div class="mu">PT EGA MULTI CIPTA · 20 Okt 2026</div><div class="h2" style="font-size:13.5px">DO-2026-00098</div><div class="mu">Maizenaku 100 gr · 150 pcs · <u>dikoreksi (retur)</u></div></div><div class="col" style="align-items:flex-end;gap:4px"><span class="pos">+135.000</span><span class="tag">Dikoreksi</span></div></div>
+    <div class="li"><div class="grow col" style="gap:2px"><div class="mu">CV EGAFOOD · 05 Okt 2026</div><div class="h2" style="font-size:13.5px">DO-2026-00071</div><div class="mu">DO dibatalkan oleh Egafood</div></div><div class="col" style="align-items:flex-end;gap:4px"><span class="pos" style="text-decoration:line-through;color:var(--ink3)">+80.000</span><span class="tag">Dibatalkan</span></div></div>
+  </div>
+</div>
+<div class="nav"><div><i></i>Beranda</div><div class="on"><i></i>Transaksi</div><div><i></i>Reward</div><div><i></i>Notifikasi</div><div><i></i>Profil</div></div>
+</div>
+<ul class="note"><li>Filter status sesuai PRD 10.5 (Pending, Available, Cancelled, Reversed), ditambah "Dikoreksi" untuk adjustment.</li><li>Poin yang ditampilkan per DO = poin <b>bersih</b> setelah koreksi (150.000 − 15.000 = 135.000).</li><li>Data transaksi read-only (PRD 10.5). State: kosong ("Belum ada transaksi. Poin muncul ±X jam setelah DO dibuat"), skeleton, error.</li></ul>
+</div>
+
+<!-- M-13 -->
+<div class="fw"><p class="lbl">M-13 Detail Transaksi <span>· tertunda</span></p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ab"><span class="bk">‹</span>DO-2026-00231</div>
+<div class="ct" style="gap:10px">
+  <div class="row"><div class="col" style="gap:2px"><div class="mu">CV EGAFOOD · 12 Nov 2026</div><div class="num m">+453.888 poin</div></div><span class="tag">Tertunda</span></div>
+  <div class="soft s" style="padding:10px 12px">Poin siap ditukar setelah faktur <b>INV-2026-01187</b> lunas (jatuh tempo 14 Des 2026).</div>
+  <div class="tl">
+    <div class="st"><div class="dot ok">✓</div><div class="col" style="gap:0"><div class="s" style="color:var(--ink);font-weight:600">DO tercatat</div><div class="mu">12 Nov 2026</div></div></div>
+    <div class="st"><div class="dot ok">✓</div><div class="col" style="gap:0"><div class="s" style="color:var(--ink);font-weight:600">Faktur terbit · INV-2026-01187</div><div class="mu">14 Nov 2026</div></div></div>
+    <div class="st"><div class="dot now"></div><div class="col" style="gap:0"><div class="s" style="color:var(--ink);font-weight:600">Pembayaran lunas</div><div class="mu">Menunggu</div></div></div>
+    <div class="st" style="padding-bottom:4px"><div class="dot no"></div><div class="s" style="color:var(--ink3)">Poin siap ditukar</div></div>
+  </div>
+  <div class="h2" style="font-size:13px">Perhitungan poin</div>
+  <table class="tbl">
+    <tr><td>Maizenaku 100 gr · 500 pcs<br><span class="mu">setelah diskon 5%</span></td><td>Rp4.750.000</td></tr>
+    <tr><td class="mu">Produk lain (tidak termasuk program)</td><td class="mu">Rp2.000.000</td></tr>
+    <tr><td>Potongan faktur (porsi Maizenaku)</td><td>−Rp211.111</td></tr>
+    <tr class="t"><td>Nilai yang dihitung × 10%</td><td>Rp4.538.889</td></tr>
+  </table>
+</div></div>
+<ul class="note"><li>Angka sama persis dengan Contoh 2 (Bagian B §B7.3). Poin = floor(4.538.888,89 × 10%) = 453.888. Tampilan Rupiah dibulatkan.</li><li>Timeline generik, teks langkah mengikuti mode aktivasi (OBD-04; Phase 2.1 §7.2).</li><li>Varian "Dikoreksi": bagian "Riwayat koreksi" (No. retur/revisi DO, selisih poin, tanggal). Varian "Dibatalkan": alasan + entri pembatalan.</li></ul>
+</div>
+
+<!-- M-14 -->
+<div class="fw"><p class="lbl">M-14 Riwayat Poin</p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ct" style="gap:10px">
+  <div class="h">Transaksi</div>
+  <div class="seg"><div>Transaksi</div><div class="on">Riwayat poin</div></div>
+  <div class="chips"><span class="chip on">Semua</span><span class="chip">Diperoleh</span><span class="chip">Ditukar</span><span class="chip">Koreksi</span><span class="chip">Bonus</span></div>
+  <div class="col" style="gap:0">
+    <div class="li"><div class="grow col" style="gap:2px"><div class="s" style="color:var(--ink);font-weight:600">Dikoreksi · retur RT-2026-0012</div><div class="mu">19 Nov · DO-2026-00098 · PT EGA MULTI CIPTA</div></div><div class="col" style="align-items:flex-end;gap:2px"><span class="neg">−15.000</span><span class="mu">Saldo 885.000</span></div></div>
+    <div class="li"><div class="grow col" style="gap:2px"><div class="s" style="color:var(--ink);font-weight:600">Ditukar · Rice cooker 1,8 L</div><div class="mu">18 Nov · RDM-2611-0042</div></div><div class="col" style="align-items:flex-end;gap:2px"><span class="neg">−250.000</span><span class="mu">Saldo 900.000</span></div></div>
+    <div class="li"><div class="grow col" style="gap:2px"><div class="s" style="color:var(--ink);font-weight:600">Poin siap ditukar</div><div class="mu">15 Nov · DO-2026-00125 · PT EGA MULTI CIPTA</div></div><div class="col" style="align-items:flex-end;gap:2px"><span class="pos">+1.000.000</span><span class="mu">Saldo 1.150.000</span></div></div>
+    <div class="li"><div class="grow col" style="gap:2px"><div class="s" style="color:var(--ink);font-weight:600">Poin tertunda</div><div class="mu">12 Nov · DO-2026-00231 · CV EGAFOOD</div></div><div class="col" style="align-items:flex-end;gap:2px"><span class="pos">+453.888</span><span class="tag">Tertunda</span></div></div>
+    <div class="li"><div class="grow col" style="gap:2px"><div class="s" style="color:var(--ink);font-weight:600">Poin tertunda</div><div class="mu">02 Nov · DO-2026-00125 · PT EGA MULTI CIPTA</div></div><div class="col" style="align-items:flex-end;gap:2px"><span class="pos">+1.000.000</span><span class="tag">→ Siap 15 Nov</span></div></div>
+    <div class="li"><div class="grow col" style="gap:2px"><div class="s" style="color:var(--ink);font-weight:600">Poin siap ditukar</div><div class="mu">25 Okt · DO-2026-00098 · PT EGA MULTI CIPTA</div></div><div class="col" style="align-items:flex-end;gap:2px"><span class="pos">+150.000</span><span class="mu">Saldo 150.000</span></div></div>
+  </div>
+</div>
+<div class="nav"><div><i></i>Beranda</div><div class="on"><i></i>Transaksi</div><div><i></i>Reward</div><div><i></i>Notifikasi</div><div><i></i>Profil</div></div>
+</div>
+<ul class="note"><li><b>1 entri ledger = 1 baris</b>, saldo berjalan untuk "siap ditukar" (pelajaran benchmark: riwayat harus bisa direkonsiliasi).</li><li>Urutan deterministik (waktu, lalu ID). Setiap baris punya referensi manusiawi, tidak pernah "#null".</li><li>Tanda +/− selalu disertai teks jenis entri (warna bukan satu-satunya penanda).</li></ul>
+</div>
+</div>
+
+<h2 class="sec">E. Reward &amp; Penukaran</h2>
+<div class="board">
+
+<!-- M-15 -->
+<div class="fw"><p class="lbl">M-15 Katalog Reward</p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ct" style="gap:10px">
+  <div class="row"><div class="h">Reward</div><div class="col" style="align-items:flex-end;gap:0"><span class="mu">Poin siap ditukar</span><b style="font-variant-numeric:tabular-nums">885.000</b></div></div>
+  <div class="seg"><div class="on">Katalog</div><div>Penukaran saya</div></div>
+  <div class="chips"><span class="chip on">Semua</span><span class="chip">Produk Maizenaku</span><span class="chip">Merchandise</span><span class="chip">Voucher</span><span class="chip">Rumah tangga</span></div>
+  <div class="row s"><span>☑ Hanya yang poin saya cukup</span><span>Urutkan ▾</span></div>
+  <div class="grid2">
+    <div class="rc"><div class="ph">Foto</div><div class="b"><div class="n">Maizenaku 1 karton</div><div class="p">120.000 poin</div></div></div>
+    <div class="rc"><div class="ph">Foto</div><div class="b"><div class="n">Voucher belanja Rp100.000</div><div class="p">100.000 poin</div></div></div>
+    <div class="rc"><div class="ph">Foto</div><div class="b"><div class="n">Rice cooker 1,8 L</div><div class="p">250.000 poin</div><div class="mu">Sisa 24</div></div></div>
+    <div class="rc"><div class="ph">Foto</div><div class="b"><div class="n">Kaos Egafood</div><div class="p">75.000 poin</div><div class="mu">Sisa 3</div></div></div>
+    <div class="rc dim"><div class="ph">Foto</div><div class="b"><div class="n">Kompor 2 tungku</div><div class="p">1.000.000 poin</div><div class="mu">Kurang 115.000</div></div></div>
+    <div class="rc dim"><div class="ph">Foto</div><div class="b"><div class="n">Kulkas 1 pintu</div><div class="p">3.500.000 poin</div></div></div>
+  </div>
+</div>
+<div class="nav"><div><i></i>Beranda</div><div><i></i>Transaksi</div><div class="on"><i></i>Reward</div><div><i></i>Notifikasi</div><div><i></i>Profil</div></div>
+</div>
+<ul class="note"><li>Satu tingkat tab + chip kategori (7 kategori PRD 10.7), lebih sederhana dari dua tingkat tab di benchmark.</li><li>Reward yang belum terjangkau tetap tampil (redup, dengan info "kurang X") sebagai motivasi. Toggle menyaringnya.</li><li>Stok hanya ditampilkan jika rendah (≤ ambang). Reward dengan target kategori lain tidak ditampilkan.</li></ul>
+</div>
+
+<!-- M-16 -->
+<div class="fw"><p class="lbl">M-16 Detail Reward</p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ab"><span class="bk">‹</span></div>
+<div class="ct" style="padding-top:0">
+  <div class="ph" style="height:230px;margin:0 -16px;border-radius:0;flex:none">Foto reward (galeri)</div>
+  <div class="mu">Peralatan rumah tangga</div>
+  <div class="h">Rice cooker 1,8 L</div>
+  <div class="row"><div class="num m">250.000 poin</div><span class="mu">Stok tersedia</span></div>
+  <div class="s" style="line-height:1.5">Rice cooker kapasitas 1,8 liter, 3 fungsi. Garansi resmi 1 tahun.</div>
+  <div class="card col" style="gap:4px"><div class="h2" style="font-size:13px">Syarat penukaran</div><div class="s" style="line-height:1.5">• Dikirim ke alamat di Indonesia, 7–14 hari kerja<br>• Berlaku hingga 31 Des 2026<br>• <u>Lihat S&amp;K lengkap</u></div></div>
+  <div style="flex:1"></div>
+  <div class="row s"><span>Poin Anda 885.000</span><span>Sisa setelah tukar <b>635.000</b></span></div>
+  <div class="btn">Tukar 250.000 poin</div>
+</div></div>
+<ul class="note"><li>Informasi sesuai PRD 10.8. Varian tombol: "Poin kurang 115.000" (nonaktif + link cara mendapat poin), "Stok habis", "Khusus Distributor".</li><li>Tidak ada "beli poin" (benchmark tidak diadopsi).</li></ul>
+</div>
+
+<!-- M-17 -->
+<div class="fw"><p class="lbl">M-17 Konfirmasi Penukaran <span>· bottom sheet</span></p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ab"><span class="bk">‹</span></div>
+<div class="ct"><div class="ph" style="height:230px;margin:0 -16px;border-radius:0">Foto reward</div><div class="h">Rice cooker 1,8 L</div></div>
+<div class="ov"></div>
+<div class="sheet">
+  <div class="grab"></div>
+  <div class="h2">Konfirmasi penukaran</div>
+  <div class="row"><div class="ph" style="width:56px;height:56px">Foto</div><div class="grow col" style="gap:2px"><div class="s" style="color:var(--ink);font-weight:600">Rice cooker 1,8 L</div><div class="mu">1 unit</div></div><b>250.000</b></div>
+  <table class="tbl"><tr><td>Poin siap ditukar</td><td>885.000</td></tr><tr><td>Ditukar</td><td>−250.000</td></tr><tr class="t"><td>Sisa poin</td><td>635.000</td></tr></table>
+  <div class="card col" style="gap:2px"><div class="row"><div class="h2" style="font-size:13px">Dikirim ke</div><span class="s" style="text-decoration:underline">Ubah</span></div><div class="s">Budi Santoso · 0812-3456-4567<br>Jl. Raya Cikampek No. 12, Karawang</div></div>
+  <div class="mu" style="line-height:1.5">Poin langsung dipotong. Jika penukaran ditolak atau Anda batalkan sebelum diproses, poin dikembalikan penuh.</div>
+  <div class="btn">Konfirmasi tukar</div>
+</div>
+</div>
+<ul class="note"><li>Model "potong saat request, kembalikan via ledger" (TD-13) dijelaskan langsung di layar, sehingga menjawab kekhawatiran pengguna.</li><li>Server memvalidasi ulang harga, stok, dan saldo. Error <b>PRICE_CHANGED / OUT_OF_STOCK / POINTS_INSUFFICIENT</b> tampil di sheet ini dengan aksi berikutnya.</li><li>Tombol dikunci setelah ditekan + Idempotency-Key (EC-P10).</li></ul>
+</div>
+
+<!-- M-18 -->
+<div class="fw"><p class="lbl">M-18 Penukaran Berhasil</p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ct" style="padding:24px;align-items:center;text-align:center">
+  <div style="flex:1"></div>
+  <div class="ph" style="width:120px;height:120px;border-radius:60px">Ikon sukses</div>
+  <div class="h" style="margin-top:8px">Penukaran diajukan</div>
+  <div class="s" style="line-height:1.5">Rice cooker 1,8 L sedang diproses tim Egafood. Kami kabari setiap ada perkembangan.</div>
+  <div class="soft col" style="width:100%;gap:4px;margin-top:6px"><div class="row s"><span>No. penukaran</span><b>RDM-2611-0051</b></div><div class="row s"><span>Sisa poin</span><b>635.000</b></div></div>
+  <div style="flex:1"></div>
+  <div class="btn" style="width:100%">Lihat status penukaran</div>
+  <div class="btn t">Kembali ke katalog</div>
+</div></div>
+<ul class="note"><li>Feedback sukses jelas dengan nomor referensi (PRD 10.9 langkah 7).</li><li>Animasi sukses singkat (≤ 250 ms), hormati pengaturan "kurangi animasi".</li></ul>
+</div>
+
+<!-- M-20 -->
+<div class="fw"><p class="lbl">M-20 Detail Penukaran <span>· pelacak status</span></p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ab"><span class="bk">‹</span>RDM-2611-0042</div>
+<div class="ct">
+  <div class="row"><div class="ph" style="width:64px;height:64px">Foto</div><div class="grow col" style="gap:2px"><div class="h2">Rice cooker 1,8 L</div><div class="mu">250.000 poin · 18 Nov 2026</div></div><span class="tag f">Dikirim</span></div>
+  <div class="tl" style="margin-top:6px">
+    <div class="st"><div class="dot ok">✓</div><div class="col" style="gap:0"><div class="s" style="color:var(--ink);font-weight:600">Diajukan</div><div class="mu">18 Nov, 09.30</div></div></div>
+    <div class="st"><div class="dot ok">✓</div><div class="col" style="gap:0"><div class="s" style="color:var(--ink);font-weight:600">Disetujui</div><div class="mu">18 Nov, 14.05</div></div></div>
+    <div class="st"><div class="dot ok">✓</div><div class="col" style="gap:0"><div class="s" style="color:var(--ink);font-weight:600">Diproses</div><div class="mu">19 Nov, 10.00</div></div></div>
+    <div class="st"><div class="dot ok">✓</div><div class="col" style="gap:0"><div class="s" style="color:var(--ink);font-weight:600">Dikirim</div><div class="mu">21 Nov · JNE <b>JNE0123456789</b> <u>Salin</u></div></div></div>
+    <div class="st"><div class="dot no"></div><div class="s" style="color:var(--ink3)">Selesai</div></div>
+  </div>
+  <div class="card col" style="gap:2px"><div class="h2" style="font-size:13px">Alamat pengiriman</div><div class="s">Budi Santoso · Jl. Raya Cikampek No. 12, Karawang</div></div>
+  <div style="flex:1"></div>
+  <div class="btn o">Butuh bantuan?</div>
+</div></div>
+<ul class="note"><li>Status PRD 10.9. "Batalkan penukaran" hanya muncul saat status Diajukan (OBD-19).</li><li>Varian Ditolak: alasan + "Poin 250.000 telah dikembalikan" + link ke entri riwayat poin.</li><li>Status "Gagal kirim" menunggu OBD-33.</li></ul>
+</div>
+
+<!-- M-19 -->
+<div class="fw"><p class="lbl">M-19 Penukaran Saya <span>· state kosong</span></p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ct" style="gap:10px">
+  <div class="h">Reward</div>
+  <div class="seg"><div>Katalog</div><div class="on">Penukaran saya</div></div>
+  <div style="flex:1"></div>
+  <div class="col" style="align-items:center;text-align:center;gap:10px;padding:0 20px">
+    <div class="ph" style="width:120px;height:120px;border-radius:60px">Ilustrasi</div>
+    <div class="h2">Belum ada penukaran</div>
+    <div class="s" style="line-height:1.5">Anda punya <b>885.000 poin</b> siap ditukar. Ada 4 reward yang bisa langsung Anda tukar.</div>
+    <div class="btn sm">Lihat reward</div>
+  </div>
+  <div style="flex:1.4"></div>
+</div>
+<div class="nav"><div><i></i>Beranda</div><div><i></i>Transaksi</div><div class="on"><i></i>Reward</div><div><i></i>Notifikasi</div><div><i></i>Profil</div></div>
+</div>
+<ul class="note"><li>Perbaikan dari benchmark: empty state memberi konteks dan aksi berikutnya, bukan hanya teks "tidak ada riwayat".</li><li>Jika saldo 0: teks berganti "Kumpulkan poin dari pembelian Maizenaku" + link "Cara mendapat poin".</li></ul>
+</div>
+</div>
+
+<h2 class="sec">F. Notifikasi, Profil, State Global</h2>
+<div class="board">
+
+<!-- M-21 -->
+<div class="fw"><p class="lbl">M-21 Notifikasi</p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ct" style="gap:8px">
+  <div class="row"><div class="h">Notifikasi</div><span class="s" style="text-decoration:underline">Tandai semua dibaca</span></div>
+  <div class="mu" style="margin-top:6px">HARI INI</div>
+  <div class="li"><div class="ic"></div><div class="grow col" style="gap:2px"><div class="s" style="color:var(--ink);font-weight:700">Poin tertunda +453.888</div><div class="s">Dari DO-2026-00231 (CV EGAFOOD). Siap ditukar setelah faktur lunas.</div><div class="mu">10.15</div></div><span style="width:8px;height:8px;border-radius:4px;background:var(--dark);margin-top:6px"></span></div>
+  <div class="li"><div class="ic"></div><div class="grow col" style="gap:2px"><div class="s" style="color:var(--ink);font-weight:700">Rice cooker sedang dikirim</div><div class="s">Penukaran RDM-2611-0042 · Resi JNE0123456789</div><div class="mu">08.02</div></div><span style="width:8px;height:8px;border-radius:4px;background:var(--dark);margin-top:6px"></span></div>
+  <div class="mu" style="margin-top:6px">19 NOV</div>
+  <div class="li"><div class="ic"></div><div class="grow col" style="gap:2px"><div class="s" style="color:var(--ink);font-weight:600">Poin dikoreksi −15.000</div><div class="s">Ada retur RT-2026-0012 untuk DO-2026-00098.</div><div class="mu">16.40</div></div></div>
+  <div class="mu" style="margin-top:6px">15 NOV</div>
+  <div class="li"><div class="ic"></div><div class="grow col" style="gap:2px"><div class="s" style="color:var(--ink);font-weight:600">1.000.000 poin siap ditukar</div><div class="s">Faktur untuk DO-2026-00125 sudah lunas.</div><div class="mu">09.00</div></div></div>
+</div>
+<div class="nav"><div><i></i>Beranda</div><div><i></i>Transaksi</div><div><i></i>Reward</div><div class="on"><span class="bd">3</span><i></i>Notifikasi</div><div><i></i>Profil</div></div>
+</div>
+<ul class="note"><li>Jenis notifikasi PRD 10.10. Setiap item deep link ke objek terkait.</li><li>Notifikasi koreksi selalu menyebut dokumen penyebab (retur/revisi/pembatalan) agar tidak terasa sewenang-wenang.</li><li>Push via FCM. Inbox in-app menyimpan riwayat.</li></ul>
+</div>
+
+<!-- M-23 -->
+<div class="fw"><p class="lbl">M-23 Profil</p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ct" style="gap:10px">
+  <div class="card row" style="align-items:flex-start">
+    <div class="col grow" style="gap:3px"><div class="h2">Toko Makmur</div><div class="mu">Budi Santoso · Agen</div><div class="mu">ID Member EGF-7K2M9QX4</div><span class="tag" style="align-self:flex-start;margin-top:4px">Terverifikasi</span></div>
+  </div>
+  <div class="row"><div class="h2">Akun pelanggan terhubung</div><span class="s" style="text-decoration:underline">+ Tambah</span></div>
+  <div class="card col" style="gap:0;padding:2px 12px">
+    <div class="li"><div class="grow col" style="gap:2px"><div class="s" style="color:var(--ink);font-weight:600">PT EGA MULTI CIPTA</div><div class="mu">No. Pelanggan CUST-00125</div></div><span class="tag">Terhubung</span></div>
+    <div class="li"><div class="grow col" style="gap:2px"><div class="s" style="color:var(--ink);font-weight:600">CV EGAFOOD</div><div class="mu">No. Pelanggan C-0441</div></div><span class="tag">Terhubung</span></div>
+  </div>
+  <div class="col" style="gap:0">
+    <div class="li"><div class="grow s" style="color:var(--ink)">Distributor saya</div><span class="mu">CV Sumber Jaya ›</span></div>
+    <div class="li"><div class="grow s" style="color:var(--ink)">Data profil</div><span class="mu">›</span></div>
+    <div class="li"><div class="grow s" style="color:var(--ink)">Pengaturan</div><span class="mu">›</span></div>
+    <div class="li"><div class="grow s" style="color:var(--ink)">Bantuan &amp; hubungi kami</div><span class="mu">›</span></div>
+    <div class="li"><div class="grow s" style="color:var(--ink)">Syarat &amp; Ketentuan · Privasi</div><span class="mu">›</span></div>
+    <div class="li"><div class="grow s" style="color:var(--ink)">Keluar</div></div>
+  </div>
+  <div class="mu" style="text-align:center">Versi 1.0.0</div>
+</div>
+<div class="nav"><div><i></i>Beranda</div><div><i></i>Transaksi</div><div><i></i>Reward</div><div><i></i>Notifikasi</div><div class="on"><i></i>Profil</div></div>
+</div>
+<ul class="note"><li>Informasi PRD 10.4 (ID, kategori, Customer ID, database perusahaan, status). QR Member dihapus 23 Nov 2026, lihat dokumen 03 §12. Tanggal bergabung ada di "Data profil".</li><li>"Hapus akun" ada di Pengaturan (G-34). Setiap item menu muncul sekali (pelajaran benchmark: menu duplikat).</li><li>Status mapping per perusahaan: Terhubung / Menunggu verifikasi / Ditolak / Ditangguhkan.</li></ul>
+</div>
+
+<!-- M-28 -->
+<div class="fw"><p class="lbl">M-28 Error &amp; Offline</p>
+<div class="phone"><div class="sb"><span>9:41</span><span>✕ offline</span></div>
+<div class="ct">
+  <div class="soft row s" style="padding:10px 12px"><span>Anda sedang offline. Menampilkan data terakhir (diperbarui 10.42).</span></div>
+  <div class="mu">Saldo dan transaksi tetap bisa dilihat dari data tersimpan. Penukaran poin butuh koneksi.</div>
+  <div style="flex:1"></div>
+  <div class="col" style="align-items:center;text-align:center;gap:10px;padding:0 24px">
+    <div class="ph" style="width:110px;height:110px;border-radius:55px">Ilustrasi</div>
+    <div class="h2">Tidak dapat memuat reward</div>
+    <div class="s" style="line-height:1.5">Periksa koneksi internet Anda, lalu coba lagi.</div>
+    <div class="btn sm">Coba lagi</div>
+  </div>
+  <div style="flex:1.3"></div>
+</div>
+<div class="nav"><div><i></i>Beranda</div><div><i></i>Transaksi</div><div class="on"><i></i>Reward</div><div><i></i>Notifikasi</div><div><i></i>Profil</div></div>
+</div>
+<ul class="note"><li>Dua pola: <b>banner offline</b> (data cache tetap tampil) dan <b>error penuh</b> (data belum pernah dimuat).</li><li>Error server: "Terjadi gangguan di sistem kami" + Coba lagi + ID referensi kecil untuk CS (request_id). Tanpa kode teknis.</li></ul>
+</div>
+
+<!-- M-29 -->
+<div class="fw"><p class="lbl">M-29 Skeleton Loading <span>· Beranda</span></p>
+<div class="phone"><div class="sb"><span>9:41</span><span>▮▮▮</span></div>
+<div class="ct">
+  <div class="sk" style="height:18px;width:60%"></div><div class="sk" style="height:12px;width:40%"></div>
+  <div class="sk" style="height:150px;border-radius:14px"></div>
+  <div class="row"><div class="sk" style="height:56px;flex:1"></div><div class="sk" style="height:56px;flex:1"></div><div class="sk" style="height:56px;flex:1"></div><div class="sk" style="height:56px;flex:1"></div></div>
+  <div class="sk" style="height:70px;border-radius:14px"></div>
+  <div class="sk" style="height:84px;border-radius:14px"></div>
+  <div class="sk" style="height:14px;width:45%"></div>
+  <div class="sk" style="height:44px"></div>
+</div>
+<div class="nav"><div class="on"><i></i>Beranda</div><div><i></i>Transaksi</div><div><i></i>Reward</div><div><i></i>Notifikasi</div><div><i></i>Profil</div></div>
+</div>
+<ul class="note"><li>Skeleton mengikuti bentuk layout asli (PRD 18.6), tanpa spinner layar penuh.</li><li>Jika cache tersedia, tampilkan cache dulu lalu segarkan diam-diam (pull-to-refresh tersedia).</li></ul>
+</div>
+</div>
+
+<div style="height:40px"></div>
+</body>
+</html>

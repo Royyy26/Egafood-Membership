@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Wireframe Low-Fi Web Admin, Bagian 3 (Phase 2.1b)</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="doc">
+  <h1>Web Admin · Bagian 3: Poin, Reward, Campaign, Laporan, Integrasi, Sistem</h1>
+  <p><b>Phase 2.1b</b> · <a href="admin-lowfi.html">Bagian 1 (A-01–A-05)</a> · <a href="admin-lowfi-2.html">Bagian 2 (A-06–A-16)</a> · Bagian 3 (A-17–A-32).</p>
+  <p>Semua nilai bisnis (persentase, masa berlaku, ambang approval, nilai poin) ditampilkan sebagai <b>konfigurasi</b>. Nilai yang belum diputuskan diberi label OBD.</p>
+  <p><span class="ann">kuning</span> = anotasi desain, bukan UI.</p>
+</header>
+
+<!-- A-17 -->
+<div class="fw"><p class="lbl">A-17 Ledger Poin</p>
+<div class="scr" data-nav="ledger" data-crumb="Poin / Ledger poin" data-user="Finance">
+  <div class="body">
+    <div class="row between"><div class="col" style="gap:2px"><div class="h">Ledger poin</div><div class="mu">Catatan permanen. Entri tidak bisa diubah atau dihapus; koreksi selalu berupa entri baru.</div></div><span class="btn g">Ekspor</span></div>
+    <div class="row" style="flex-wrap:wrap"><div class="in" style="width:220px">Member / No. DO / referensi…</div><span class="chip">Jenis entri ▾</span><span class="chip">Bucket ▾</span><span class="chip">Perusahaan ▾</span><span class="chip">Tanggal ▾</span><span class="chip">Dibuat oleh ▾</span></div>
+    <table class="t">
+      <tr><th>Waktu</th><th>Member</th><th>Jenis</th><th>Bucket</th><th class="n">Poin</th><th class="n">Saldo bucket sebelum → sesudah</th><th>Sumber</th><th>Oleh</th></tr>
+      <tr><td>19 Nov 16.40</td><td>EGF-7K2M9QX4</td><td>RETURN_REVERSAL</td><td>AVAILABLE</td><td class="n">−15.000</td><td class="n">900.000 → 885.000</td><td>PT EGA MULTI CIPTA · RT-2026-0012 → DO-2026-00098</td><td>Sistem</td></tr>
+      <tr><td>18 Nov 09.30</td><td>EGF-7K2M9QX4</td><td>REDEEM</td><td>AVAILABLE</td><td class="n">−250.000</td><td class="n">1.150.000 → 900.000</td><td>RDM-2611-0042</td><td>Member</td></tr>
+      <tr><td>15 Nov 09.00</td><td>EGF-7K2M9QX4</td><td>ACTIVATE</td><td>PENDING → AVAILABLE</td><td class="n">1.000.000</td><td class="n">150.000 → 1.150.000</td><td>PT EGA MULTI CIPTA · DO-2026-00125 · faktur lunas</td><td>Sistem</td></tr>
+      <tr><td>14 Nov 15.05</td><td>EGF-7K2M9QX4</td><td>ACCRUAL_DELTA</td><td>PENDING</td><td class="n">−18.757</td><td class="n">1.472.645 → 1.453.888</td><td>CV EGAFOOD · DO-2026-00231 rev 2</td><td>Sistem</td></tr>
+      <tr><td>10 Nov 11.00</td><td>EGF-3QW8D1MZ</td><td>ADJUST_BONUS</td><td>AVAILABLE</td><td class="n">+50.000</td><td class="n">4.070.500 → 4.120.500</td><td>ADJ-0031 · kompensasi keterlambatan kirim</td><td>Marketing · Lina ✓ Sari</td></tr>
+    </table>
+  </div>
+</div>
+<ul class="note"><li>PRD 15.9 (ledger_type, points, balance_before, balance_after, description) + tambahan Phase 1: bucket, sumber (DB + dokumen), idempotency key (di detail baris), pembuat dan penyetuju.</li><li>Jenis entri final ditetapkan di Phase 3; nama di sini ilustrasi. Di UI member jenis ini diterjemahkan ke bahasa awam (Phase 2.1 §7.1).</li></ul>
+</div>
+
+<!-- A-18 -->
+<div class="fw"><p class="lbl">A-18 Adjustment &amp; Bonus <span>· form pengajuan</span></p>
+<div class="scr" data-nav="adjust" data-crumb="Poin / Adjustment &amp; bonus / Pengajuan baru" data-user="Marketing">
+  <div class="body">
+    <div class="h">Pengajuan adjustment</div>
+    <div class="two" style="grid-template-columns:1.3fr 1fr">
+      <div class="card"><div class="form">
+        <span class="k">Member</span><div class="in f">Toko Makmur · EGF-7K2M9QX4</div>
+        <span class="k">Jenis</span><div class="row"><span class="chip on">Bonus (+)</span><span class="chip">Koreksi (+)</span><span class="chip">Koreksi (−)</span></div>
+        <span class="k">Jumlah poin</span><div class="in f">50.000</div>
+        <span class="k">Kategori alasan</span><div class="in f">Kompensasi layanan ▾</div>
+        <span class="k">Dokumen terkait</span><div class="in">Opsional: No. DO / redemption / tiket…</div>
+        <span class="k">Penjelasan</span><div class="in f" style="height:60px;align-items:flex-start;padding-top:8px">Pengiriman reward RDM-2611-0042 terlambat 10 hari.</div>
+        <span class="k">Lampiran</span><div class="ph" style="height:44px">Unggah bukti</div>
+        <span class="k">Tampil ke member sebagai</span><div class="in f">Bonus dari Egafood</div>
+      </div></div>
+      <div class="col" style="gap:12px">
+        <div class="card col"><div class="h2">Pratinjau</div><div class="kv" style="grid-template-columns:140px 1fr"><span class="k">Siap ditukar sekarang</span><span>885.000</span><span class="k">Setelah disetujui</span><b>935.000</b></div></div>
+        <div class="soft s" style="line-height:1.6">Pengajuan masuk <b>Approval</b>. Penyetuju harus pengguna lain dengan izin approve adjustment. Ambang yang butuh approval dari konfigurasi.</div>
+        <div class="row"><span class="btn">Ajukan</span><span class="btn g">Batal</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<ul class="note"><li>PRD 11.5: bonus poin, adjustment, reversal. Reversal per DO terjadi otomatis dari retur/pembatalan; reversal manual memakai "Koreksi (−)" dengan dokumen terkait.</li><li>Koreksi (−) yang melebihi saldo membuat koreksi tertunda (point debt) sesuai OBD-13; pratinjau menampilkannya.</li><li>Daftar pengajuan (tab Menunggu / Disetujui / Ditolak) memakai pola tabel standar, tidak digambar ulang.</li></ul>
+</div>
+
+<!-- A-19 -->
+<div class="fw"><p class="lbl">A-19 Aturan Poin <span>· berversi</span></p>
+<div class="scr" data-nav="rules" data-crumb="Poin / Aturan poin" data-user="Super Admin">
+  <div class="body">
+    <div class="row between"><div class="col" style="gap:2px"><div class="h">Aturan poin</div><div class="mu">Aturan dipilih berdasarkan <b>tanggal DO</b>. Perubahan tidak berlaku surut.</div></div><span class="btn">+ Versi baru</span></div>
+    <table class="t">
+      <tr><th>Versi</th><th>Berlaku</th><th>Cakupan</th><th class="n">Distributor</th><th class="n">Agen</th><th class="n">Pelanggan</th><th>Pembulatan</th><th>Status</th></tr>
+      <tr><td>v2</td><td>01 Jan 2027 – </td><td>Semua perusahaan</td><td class="n">10%</td><td class="n">10%</td><td class="n">10%</td><td>Ke bawah, per DO</td><td><span class="tag">Menunggu approval</span></td></tr>
+      <tr><td>v1</td><td>Tanggal mulai program – 31 Des 2026</td><td>Semua perusahaan</td><td class="n">10%</td><td class="n">10%</td><td class="n">10%</td><td>Ke bawah, per DO</td><td><span class="tag f">Aktif</span></td></tr>
+    </table>
+    <div class="card col"><div class="h2">Pengecualian dan aturan tambahan</div><div class="s" style="line-height:1.7">Basis perhitungan: nilai baris setelah diskon baris dan porsi diskon faktur, tanpa pajak (TD-28) · Produk yang ikut: lihat Produk program (per database) · Customer dikecualikan: lihat Produk program → tab Customer dikecualikan · Bonus campaign: dihitung terpisah, tidak mengubah aturan dasar</div></div>
+  </div>
+</div>
+<ul class="note"><li>PRD 11.5: atur persentase dan aturan per kategori. 10% adalah nilai awal dari PRD dan disimpan sebagai data versi v1, bukan konstanta.</li><li>Versi baru: form dengan tanggal berlaku (tidak boleh di masa lalu), persentase per kategori, opsional per database, lalu masuk Approval. Riwayat versi menjawab "riwayat perubahan" PRD 11.5.</li><li>Perubahan kategori member di tengah periode: aturan mengikuti kategori pada tanggal DO (perlu konfirmasi bisnis).</li></ul>
+</div>
+
+<!-- A-20 -->
+<div class="fw"><p class="lbl">A-20 Produk Program &amp; Customer Dikecualikan <span>· per database</span></p>
+<div class="scr" data-nav="products" data-crumb="Poin / Produk program" data-scope="PT CONTOH BARU" data-user="Super Admin">
+  <div class="body">
+    <div class="row between"><div class="col" style="gap:2px"><div class="h">Produk program · PT CONTOH BARU</div><div class="mu">Item diambil dari Accurate (item_view). Pilih item Maizenaku yang ikut program di database ini.</div></div><div class="row"><span class="btn g">Muat ulang item</span><span class="btn">Simpan &amp; ajukan</span></div></div>
+    <div class="alert">Database ini belum punya produk program. DO-nya <b>ditahan</b> (61 DO) dan akan diproses setelah konfigurasi disetujui.</div>
+    <div class="tabs"><div class="on">Produk program</div><div>Customer dikecualikan (1)</div><div>Riwayat perubahan</div></div>
+    <div class="row"><div class="in" style="width:260px">Cari kode / nama item…</div><span class="chip">Hanya yang dipilih</span><span class="chip">Kategori item ▾</span></div>
+    <table class="t">
+      <tr><th>Ikut</th><th>Kode item</th><th>Nama item (Accurate)</th><th>Satuan</th><th>Berlaku sejak</th><th>Saran sistem</th></tr>
+      <tr><td>☑</td><td>MZN-100</td><td>MAIZENAKU 100 GR</td><td>PCS</td><td>01 Des 2026</td><td>Nama mengandung "MAIZENAKU"</td></tr>
+      <tr><td>☑</td><td>MZN-1KG</td><td>MAIZENAKU 1 KG</td><td>PCS</td><td>01 Des 2026</td><td>Nama mengandung "MAIZENAKU"</td></tr>
+      <tr><td>☐</td><td>TPG-JGN-25</td><td>TEPUNG JAGUNG CURAH 25 KG</td><td>SAK</td><td>—</td><td>—</td></tr>
+      <tr><td>☐</td><td>MZN-SAMPLE</td><td>MAIZENAKU SAMPLE (FREE)</td><td>PCS</td><td>—</td><td>Kemungkinan bukan produk jual</td></tr>
+    </table>
+  </div>
+</div>
+<ul class="note"><li>Kode item berbeda per database, jadi daftar produk dikonfigurasi per DB (TD-25). Saran sistem hanya membantu; keputusan tetap manusia, lalu Approval.</li><li>Tab Customer dikecualikan: customer intercompany atau internal per DB (konflik intercompany Phase 1). Dikecualikan berarti DO-nya tidak menghasilkan poin.</li><li>Mengubah produk program tidak menghitung ulang DO lama kecuali admin menjalankan "hitung ulang rentang" (dengan Approval).</li></ul>
+</div>
+
+<!-- A-21 -->
+<div class="fw"><p class="lbl">A-21 Pengaturan Poin <span>· aktivasi, kedaluwarsa, batas</span></p>
+<div class="scr" data-nav="point-settings" data-crumb="Poin / Pengaturan poin" data-user="Super Admin">
+  <div class="body">
+    <div class="h">Pengaturan poin</div>
+    <div class="two">
+      <div class="card col"><div class="h2">Aktivasi poin (Tertunda → Siap ditukar)</div>
+        <div class="s" style="line-height:1.8">○ Saat faktur terbit<br>◉ Saat faktur lunas<br>○ Validasi manual oleh Finance</div>
+        <div class="form" style="grid-template-columns:200px 1fr"><span class="k">Berlaku untuk</span><div class="in f">Semua database ▾</div><span class="k">Batas tertunda maksimum</span><div class="in f">180 hari, lalu masuk Perlu ditinjau</div></div>
+        <span class="ann">OBD-04 belum diputuskan</span>
+      </div>
+      <div class="card col"><div class="h2">Masa berlaku poin</div>
+        <div class="s" style="line-height:1.8">○ Tidak kedaluwarsa<br>◉ Kedaluwarsa N bulan sejak poin siap ditukar (FIFO)<br>○ Kedaluwarsa tiap akhir tahun</div>
+        <div class="form" style="grid-template-columns:200px 1fr"><span class="k">N bulan</span><div class="in f">12</div><span class="k">Pengingat ke member</span><div class="in f">30 dan 7 hari sebelumnya</div></div>
+        <span class="ann">Nilai menunggu OBD masa berlaku</span>
+      </div>
+      <div class="card col"><div class="h2">Klaim transaksi lama</div><div class="form" style="grid-template-columns:200px 1fr"><span class="k">Claim window</span><div class="in f">90 hari sebelum mapping</div></div><span class="ann">OBD-06</span></div>
+      <div class="card col"><div class="h2">Approval</div><div class="form" style="grid-template-columns:200px 1fr"><span class="k">Adjustment butuh approval di atas</span><div class="in f">0 poin (semua)</div><span class="k">Redemption "nilai tinggi" di atas</span><div class="in f">1.000.000 poin</div></div></div>
+    </div>
+    <div class="row"><span class="btn">Ajukan perubahan</span><span class="mu">Perubahan pengaturan masuk Approval dan berlaku mulai tanggal yang ditentukan.</span></div>
+  </div>
+</div>
+<ul class="note"><li>PRD 11.5 "mengatur masa berlaku" + keputusan Phase 1 yang menjadi konfigurasi. Angka di wireframe hanya contoh pengisian.</li><li>Perubahan mode aktivasi hanya berlaku ke DO baru; DO yang sudah tertunda tetap memakai mode lama (dicatat per accrual).</li></ul>
+</div>
+
+<!-- A-22 -->
+<div class="fw"><p class="lbl">A-22 Katalog Reward</p>
+<div class="scr" data-nav="catalog" data-crumb="Reward / Katalog reward" data-scope="none" data-user="Admin Reward">
+  <div class="body">
+    <div class="row between"><div class="h">Katalog reward</div><div class="row"><span class="btn g">Kategori</span><span class="btn">+ Reward baru</span></div></div>
+    <div class="row"><div class="in" style="width:240px">Cari reward…</div><span class="chip on">Aktif (18)</span><span class="chip">Draf (2)</span><span class="chip">Nonaktif (4)</span><span class="chip">Stok rendah (3)</span><span class="chip">Kategori ▾</span><span class="chip">Target ▾</span></div>
+    <table class="t">
+      <tr><th></th><th>Reward</th><th>Kategori</th><th class="n">Poin</th><th class="n">Stok</th><th>Target</th><th>Periode</th><th class="n">Ditukar</th><th>Status</th></tr>
+      <tr><td><div class="ph" style="width:40px;height:40px">F</div></td><td><b>Rice cooker 1,8 L</b></td><td>Rumah tangga</td><td class="n">250.000</td><td class="n">24</td><td>Semua</td><td>s.d. 31 Des 2026</td><td class="n">41</td><td><span class="tag f">Aktif</span></td></tr>
+      <tr><td><div class="ph" style="width:40px;height:40px">F</div></td><td><b>Kaos Egafood</b></td><td>Merchandise</td><td class="n">75.000</td><td class="n"><b>3</b></td><td>Semua</td><td>—</td><td class="n">112</td><td><span class="tag f">Aktif</span></td></tr>
+      <tr><td><div class="ph" style="width:40px;height:40px">F</div></td><td><b>Kulkas 1 pintu</b></td><td>Elektronik</td><td class="n">3.500.000</td><td class="n">5</td><td>Distributor</td><td>—</td><td class="n">2</td><td><span class="tag f">Aktif</span></td></tr>
+      <tr><td><div class="ph" style="width:40px;height:40px">F</div></td><td><b>Voucher Rp250.000</b></td><td>Voucher</td><td class="n">250.000</td><td class="n">—</td><td>Agen</td><td>mulai 01 Des</td><td class="n">0</td><td><span class="tag">Draf</span></td></tr>
+    </table>
+  </div>
+</div>
+<ul class="note"><li>Katalog bersifat global (tidak per perusahaan), sehingga pemilih cakupan disembunyikan. Jika bisnis ingin reward per perusahaan, ini perlu keputusan baru.</li><li>Hapus hanya tersedia untuk reward tanpa riwayat penukaran (PRD 11.6); lainnya hanya bisa dinonaktifkan.</li></ul>
+</div>
+
+<!-- A-23 -->
+<div class="fw"><p class="lbl">A-23 Form Reward</p>
+<div class="scr" data-nav="catalog" data-crumb="Reward / Katalog reward / Rice cooker 1,8 L" data-scope="none" data-user="Admin Reward">
+  <div class="body">
+    <div class="row between"><div class="h">Ubah reward</div><div class="row"><span class="btn g">Pratinjau di aplikasi</span><span class="btn">Simpan</span></div></div>
+    <div class="two" style="grid-template-columns:1.4fr 1fr">
+      <div class="card"><div class="form">
+        <span class="k">Nama reward</span><div class="in f">Rice cooker 1,8 L</div>
+        <span class="k">Kategori</span><div class="in f">Peralatan rumah tangga ▾</div>
+        <span class="k">Deskripsi</span><div class="in f" style="height:60px;align-items:flex-start;padding-top:8px">Kapasitas 1,8 liter, 3 fungsi. Garansi resmi 1 tahun.</div>
+        <span class="k">Poin dibutuhkan</span><div class="in f">250.000</div>
+        <span class="k">Stok</span><div class="row"><div class="in f" style="width:120px">24</div><span class="mu">Ambang stok rendah</span><div class="in f" style="width:80px">5</div></div>
+        <span class="k">Periode</span><div class="row"><div class="in f" style="width:150px">01 Nov 2026</div>–<div class="in f" style="width:150px">31 Des 2026</div></div>
+        <span class="k">Target member</span><div class="row"><span class="chip on">Distributor</span><span class="chip on">Agen</span><span class="chip on">Pelanggan</span></div>
+        <span class="k">Batas per member</span><div class="in f">Tidak dibatasi</div>
+        <span class="k">Jenis pemenuhan</span><div class="in f">Barang dikirim (butuh alamat) ▾</div>
+        <span class="k">Syarat &amp; ketentuan</span><div class="in" style="height:44px">Teks S&amp;K reward…</div>
+      </div></div>
+      <div class="col" style="gap:12px">
+        <div class="card col"><div class="h2">Gambar</div><div class="row"><div class="ph" style="width:110px;height:110px">Utama</div><div class="ph" style="width:70px;height:70px">2</div><div class="ph" style="width:70px;height:70px">+</div></div><div class="mu">Rasio 1:1, min 800 px. Dikompresi otomatis.</div></div>
+        <div class="soft s" style="line-height:1.6">Mengubah poin dibutuhkan tidak memengaruhi penukaran yang sudah diajukan. Member yang sedang di layar konfirmasi akan mendapat pesan "harga berubah".</div>
+      </div>
+    </div>
+  </div>
+</div>
+<ul class="note"><li>Field PRD 11.6 dan 15.10 (nama, deskripsi, gambar, poin, stok, kategori, status, periode, target membership). "Batas per member" dan "Jenis pemenuhan" adalah usulan tambahan (perlu persetujuan), karena voucher digital tidak butuh alamat.</li></ul>
+</div>
+
+<!-- A-24 -->
+<div class="fw"><p class="lbl">A-24 Campaign &amp; Banner</p>
+<div class="scr" data-nav="campaign" data-crumb="Marketing / Campaign / Double Points Desember" data-user="Marketing">
+  <div class="body">
+    <div class="row between"><div class="row"><div class="h">Double Points Desember</div><span class="tag">Draf</span></div><div class="row"><span class="btn g">Simpan draf</span><span class="btn">Ajukan</span></div></div>
+    <div class="two" style="grid-template-columns:1.4fr 1fr">
+      <div class="card"><div class="form">
+        <span class="k">Jenis campaign</span><div class="in f">Double Points ▾</div>
+        <span class="k">Nama</span><div class="in f">Double Points Desember</div>
+        <span class="k">Deskripsi</span><div class="in f">Poin 2× untuk pembelian Maizenaku 1 kg selama Desember.</div>
+        <span class="k">Periode</span><div class="row"><div class="in f" style="width:150px">01 Des 2026</div>–<div class="in f" style="width:150px">31 Des 2026</div><span class="mu">berdasarkan tanggal DO</span></div>
+        <span class="k">Target</span><div class="row"><span class="chip">Distributor</span><span class="chip on">Agen</span><span class="chip on">Pelanggan</span></div>
+        <span class="k">Syarat</span><div class="in f">Produk: MAIZENAKU 1 KG (semua database) · Perusahaan: semua</div>
+        <span class="k">Bonus</span><div class="in f">+100% dari poin dasar</div>
+        <span class="k">Batas bonus</span><div class="in f">Maks. 500.000 poin bonus per member</div>
+      </div></div>
+      <div class="col" style="gap:12px">
+        <div class="card col"><div class="h2">Banner</div><div class="ph" style="height:110px">Banner 3:1</div><div class="form" style="grid-template-columns:110px 1fr"><span class="k">Tampil di</span><span>Beranda (carousel)</span><span class="k">Tautan</span><span>Halaman campaign</span></div></div>
+        <div class="card col"><div class="h2">Perkiraan biaya</div><div class="s">±4,2 jt poin bonus (berdasarkan Desember 2025)</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<ul class="note"><li>PRD 11.8 (7 jenis campaign, field nama, deskripsi, banner, tanggal, target, eligibility, bonus %, status). Roadmap Bagian A menempatkan Campaign <b>setelah MVP</b>; wireframe ini agar struktur data dan ledger (entri bonus terpisah) disiapkan sejak awal.</li><li>Bonus dicatat sebagai entri ledger terpisah dari poin dasar, mengikuti siklus Tertunda → Siap dan ikut terkoreksi jika DO diretur.</li><li>"Perkiraan biaya" memberi gambaran liabilitas sebelum campaign diajukan.</li></ul>
+</div>
+
+<!-- A-25 -->
+<div class="fw"><p class="lbl">A-25 Laporan</p>
+<div class="scr" data-nav="reports" data-crumb="Laporan / Transaksi" data-user="Management (read-only)">
+  <div class="body">
+    <div class="row between"><div class="h">Laporan</div><div class="row"><span class="btn g">Ekspor Excel</span><span class="btn g">Ekspor PDF</span></div></div>
+    <div class="two" style="grid-template-columns:230px 1fr">
+      <div class="card col" style="gap:2px;padding:8px">
+        <div class="mu" style="padding:4px 8px">MEMBER</div><div class="it" style="padding:6px 8px">Registrasi member</div><div class="it" style="padding:6px 8px">Pertumbuhan member</div><div class="it" style="padding:6px 8px">Aktivitas customer</div>
+        <div class="mu" style="padding:4px 8px">TRANSAKSI</div><div style="padding:6px 8px;background:var(--fill);border-radius:6px;font-weight:700">Transaksi</div><div class="it" style="padding:6px 8px">DO</div><div class="it" style="padding:6px 8px">Penjualan</div><div class="it" style="padding:6px 8px">Performa produk</div>
+        <div class="mu" style="padding:4px 8px">POIN &amp; REWARD</div><div class="it" style="padding:6px 8px">Distribusi poin</div><div class="it" style="padding:6px 8px">Penukaran poin</div><div class="it" style="padding:6px 8px">Performa reward</div><div class="it" style="padding:6px 8px">Performa campaign</div>
+      </div>
+      <div class="col" style="gap:12px">
+        <div class="row"><span class="chip on">Konsolidasi</span><span class="chip">Per perusahaan</span><span class="chip">Nov 2026 ▾</span><span class="chip">Kategori member ▾</span><span class="chip">Status poin ▾</span></div>
+        <div class="ph" style="height:150px">Grafik batang per perusahaan</div>
+        <table class="t">
+          <tr><th>Perusahaan</th><th class="n">DO</th><th class="n">Nilai dihitung (Rp)</th><th class="n">Poin terbit</th><th class="n">Poin tertunda</th><th class="n">Poin dibatalkan</th></tr>
+          <tr><td>PT EGA MULTI CIPTA</td><td class="n">1.108</td><td class="n">382.400.000</td><td class="n">38.240.000</td><td class="n">31.002.400</td><td class="n">410.000</td></tr>
+          <tr><td>…</td><td class="n">…</td><td class="n">…</td><td class="n">…</td><td class="n">…</td><td class="n">…</td></tr>
+          <tr class="tot"><td>Total</td><td class="n">3.266</td><td class="n">1.025.803.000</td><td class="n">102.580.300</td><td class="n">96.415.200</td><td class="n">1.322.000</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<ul class="note"><li>11 laporan PRD 11.9 dengan mode konsolidasi/per perusahaan, filter tanggal, ekspor Excel dan PDF. Filter PRD 12.5 tersedia sesuai jenis laporan.</li><li>Role Management/BOD: read-only (PRD 13.6). Ekspor berisi data pribadi tercatat di audit log; kolom HP disamarkan kecuali role berizin.</li><li>Ekspor besar diproses di latar belakang dan diunduh dari daftar "Ekspor saya".</li></ul>
+</div>
+
+<!-- A-26 -->
+<div class="fw"><p class="lbl">A-26 Koneksi Akun Accurate</p>
+<div class="scr" data-nav="acc-conn" data-crumb="Integrasi Accurate / Koneksi akun" data-scope="none" data-user="Super Admin">
+  <div class="body">
+    <div class="h">Koneksi akun Accurate Online</div>
+    <div class="two">
+      <div class="card col"><div class="row between"><div class="h2">Status</div><span class="tag f">Terhubung</span></div>
+        <div class="kv"><span class="k">Metode</span><span>OAuth (Authorization Code)</span><span class="k">Akun</span><span>akun integrasi Egafood</span><span class="k">Terhubung sejak</span><span>20 Nov 2026 oleh Super Admin · Andi</span><span class="k">Token berakhir</span><span>05 Des 2026 (diperbarui otomatis)</span><span class="k">Refresh terakhir</span><span>20 Nov 2026 · berhasil</span><span class="k">Database terlihat</span><span>6 (lihat Database)</span></div>
+        <div class="row"><span class="btn o">Hubungkan ulang</span><span class="btn g">Putuskan…</span></div>
+      </div>
+      <div class="card col"><div class="h2">Izin (scope)</div>
+        <div class="s" style="line-height:1.8">✓ customer_view<br>✓ delivery_order_view<br>✓ sales_invoice_view<br>✓ sales_return_view<br>✓ item_view</div>
+        <div class="mu">Hanya izin baca. Sistem membership tidak menulis apa pun ke Accurate.</div>
+      </div>
+    </div>
+    <div class="soft s" style="line-height:1.6">Masa berlaku token 15 hari dan refresh token tersedia (VERIFIED dokumentasi Accurate). Perilaku refresh di akun Egafood diuji di POC (P-02). Alternatif "API Token per database" (VERIFIED-PARSIAL) disiapkan sebagai opsi jika OAuth tidak cocok.</div>
+  </div>
+</div>
+<ul class="note"><li>PRD 12.1 dan 15.3. Token disimpan terenkripsi; layar tidak pernah menampilkan token.</li><li>"Putuskan" menghentikan semua sinkronisasi DB, butuh konfirmasi ketik nama + Approval.</li><li>Akun yang dipakai sebaiknya akun khusus integrasi (bukan akun pribadi), agar tidak terputus saat karyawan keluar (risiko Phase 1).</li></ul>
+</div>
+
+<!-- A-27 -->
+<div class="fw"><p class="lbl">A-27 Detail Database</p>
+<div class="scr" data-nav="acc-db" data-crumb="Integrasi Accurate / Database / CV EGAFOOD" data-scope="CV EGAFOOD" data-user="Admin Integrasi">
+  <div class="body">
+    <div class="row between"><div class="col" style="gap:2px"><div class="row"><div class="h">CV EGAFOOD</div><span class="tag f">Active</span><span class="tag">Sesi gagal dibuka</span></div><div class="mu">Database ID 1203360 · alias di Accurate · ditambahkan 20 Nov 2026</div></div><div class="row"><span class="btn o">Sinkron sekarang</span><span class="btn g">Muat ulang sesi</span><span class="btn g">⋯</span></div></div>
+    <div class="tabs"><div class="on">Ringkasan</div><div>Jadwal &amp; cursor</div><div>Customer (1.205)</div><div>DO (7.310)</div><div>Produk program</div><div>Log</div><div>Error (3)</div></div>
+    <div class="grid3">
+      <div class="card col"><div class="h2">Sinkronisasi</div><div class="kv" style="grid-template-columns:120px 1fr"><span class="k">Interval</span><span>15 menit</span><span class="k">Cursor DO</span><span class="mono">lastUpdate ≥ 23/11/2026 08:57:00</span><span class="k">Overlap</span><span>15 menit</span><span class="k">Terakhir berhasil</span><span>09.12</span><span class="k">Berikutnya</span><span>coba ulang 10.45 (backoff)</span></div></div>
+      <div class="card col"><div class="h2">Rekonsiliasi</div><div class="kv" style="grid-template-columns:120px 1fr"><span class="k">Harian</span><span>02.00 · OK · 0 selisih</span><span class="k">Mingguan (DO terhapus)</span><span>Minggu 03.00 · 1 DO dibatalkan</span></div></div>
+      <div class="card col"><div class="h2">Webhook</div><div class="s">Belum aktif. Konfigurasi webhook ada di area developer Accurate; dukungan diverifikasi di POC.</div><span class="ann">PERLU VERIFIKASI</span></div>
+    </div>
+    <div class="card col" style="padding:0"><div class="h2" style="padding:12px 14px 2px">Error terakhir</div>
+      <table class="t"><tr><th>Waktu</th><th>Tahap</th><th>Pesan</th><th>Percobaan</th></tr>
+      <tr><td>09.42</td><td>open-db</td><td>Sesi database tidak dapat dibuka (respons <span class="mono">s:false</span>)</td><td>3 / 5</td></tr></table>
+    </div>
+  </div>
+</div>
+<ul class="note"><li>PRD 12.6: tiap database punya konfigurasi koneksi, jadwal, log, penanganan error, dan status integrasi sendiri. Kegagalan DB ini tidak menghentikan DB lain.</li><li>Cursor memakai filter <span class="mono">filter.lastUpdate</span> dengan overlap (VERIFIED), ditambah rekonsiliasi untuk DO yang dihapus (Accurate tidak memberi tanda hapus pada list).</li><li>Mengubah cursor manual (backfill) butuh Approval.</li></ul>
+</div>
+
+<!-- A-28 -->
+<div class="fw"><p class="lbl">A-28 Log &amp; Error Sinkronisasi</p>
+<div class="scr" data-nav="acc-logs" data-crumb="Integrasi Accurate / Log &amp; error sinkron" data-user="Admin Integrasi">
+  <div class="body">
+    <div class="row between"><div class="h">Log sinkronisasi</div><div class="row"><span class="btn o">Sinkron semua database aktif</span></div></div>
+    <div class="tabs"><div class="on">Job</div><div>Error terbuka (3)</div></div>
+    <div class="row"><span class="chip">Perusahaan ▾</span><span class="chip">Jenis job ▾</span><span class="chip">Hasil ▾</span><span class="chip">24 jam ▾</span></div>
+    <table class="t">
+      <tr><th>Mulai</th><th>Perusahaan</th><th>Job</th><th>Pemicu</th><th class="n">Durasi</th><th class="n">Halaman</th><th class="n">Diterima</th><th class="n">Berubah</th><th>Hasil</th></tr>
+      <tr><td>10.40</td><td>PT EGA MULTI CIPTA</td><td>DO incremental</td><td>Jadwal</td><td class="n">14 dtk</td><td class="n">2</td><td class="n">38</td><td class="n">6</td><td>Berhasil</td></tr>
+      <tr><td>10.40</td><td>PT EGA MULTI CIPTA</td><td>Customer incremental</td><td>Jadwal</td><td class="n">5 dtk</td><td class="n">1</td><td class="n">4</td><td class="n">1</td><td>Berhasil</td></tr>
+      <tr><td>10.30</td><td>Semua aktif</td><td>DO incremental</td><td>Manual · Admin Integrasi</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>5 job dibuat</td></tr>
+      <tr><td>09.42</td><td>CV EGAFOOD</td><td>DO incremental</td><td>Coba ulang</td><td class="n">2 dtk</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td><b>Gagal</b> · open-db</td></tr>
+      <tr><td>02.00</td><td>PT TEPUNG JAGUNG NOMOR SATU</td><td>Rekonsiliasi harian</td><td>Jadwal</td><td class="n">3 mnt</td><td class="n">41</td><td class="n">4.020</td><td class="n">0</td><td>Berhasil</td></tr>
+    </table>
+    <div class="mu">Tab Error: per error ada aksi Coba ulang / Abaikan (wajib alasan) / Lihat payload.</div>
+  </div>
+</div>
+<ul class="note"><li>PRD 12.4: "Sync Selected Database" (di A-02/A-27) dan "Sync All Active Databases" (tombol di sini). "Sinkron semua" membuat satu job per database yang berjalan independen.</li><li>Rate limit Accurate (8 panggilan/detik, VERIFIED) dikelola antrean; admin tidak perlu memikirkannya, tetapi durasi terlihat di log.</li></ul>
+</div>
+
+<!-- A-29 -->
+<div class="fw"><p class="lbl">A-29 Approval <span>· maker-checker</span></p>
+<div class="scr" data-nav="approval" data-crumb="Sistem / Approval" data-user="Super Admin · Sari" data-drawer="1">
+  <div class="body">
+    <div class="row between"><div class="h">Approval</div></div>
+    <div class="row"><span class="chip on">Menunggu saya (3)</span><span class="chip">Diajukan saya</span><span class="chip">Riwayat</span></div>
+    <table class="t">
+      <tr><th>Diajukan</th><th>Jenis</th><th>Ringkasan</th><th>Pengaju</th></tr>
+      <tr class="sel"><td>23 Nov 10.20</td><td>Aturan poin</td><td>Versi v2 berlaku 01 Jan 2027</td><td>Andi</td></tr>
+      <tr><td>23 Nov 09.55</td><td>Adjustment</td><td>+50.000 · EGF-7K2M9QX4</td><td>Lina</td></tr>
+      <tr><td>22 Nov 17.10</td><td>Integrasi</td><td>Aktifkan PT CONTOH BARU + 2 produk program</td><td>Dimas</td></tr>
+    </table>
+  </div>
+  <aside class="drawer">
+    <div class="row between"><div class="h2">Aturan poin v2</div><span class="tag">Menunggu</span></div>
+    <table class="t diff"><tr><th>Field</th><th>Sekarang (v1)</th><th>Diajukan</th></tr>
+      <tr><td>Berlaku</td><td>—</td><td>01 Jan 2027</td></tr>
+      <tr><td>Distributor</td><td>10%</td><td>10%</td></tr>
+      <tr><td>Agen</td><td>10%</td><td>10%</td></tr>
+      <tr><td>Pelanggan</td><td>10%</td><td>10%</td></tr></table>
+    <div class="soft s">Alasan pengaju: "Membuka versi tahun 2027 tanpa perubahan persentase, untuk persiapan campaign."</div>
+    <div class="in" style="height:50px;align-items:flex-start;padding-top:8px">Catatan penyetuju…</div>
+    <div class="sp"></div>
+    <div class="row"><span class="btn" style="flex:1">Setujui</span><span class="btn o" style="flex:1">Tolak</span></div>
+    <div class="mu">Pengaju tidak bisa menyetujui pengajuannya sendiri.</div>
+  </aside>
+</div>
+<ul class="note"><li>Satu kotak masuk untuk semua aksi sensitif: adjustment, aturan poin, pengaturan, produk program, aktivasi DB, backfill, unmapping, pemindahan mapping, putuskan koneksi.</li><li>Tampilan <b>diff</b> (sebelum vs sesudah) wajib agar penyetuju tahu persis apa yang berubah.</li></ul>
+</div>
+
+<!-- A-30 -->
+<div class="fw"><p class="lbl">A-30 Pengguna &amp; Role</p>
+<div class="scr" data-nav="users" data-crumb="Sistem / Pengguna &amp; role" data-scope="none" data-user="Super Admin">
+  <div class="body">
+    <div class="row between"><div class="h">Pengguna &amp; role</div><span class="btn">+ Undang pengguna</span></div>
+    <div class="tabs"><div class="on">Pengguna (9)</div><div>Role (6)</div><div>Matriks izin</div></div>
+    <table class="t">
+      <tr><th>Nama</th><th>Email</th><th>Role</th><th>Cakupan data</th><th>2FA</th><th>Login terakhir</th><th>Status</th></tr>
+      <tr><td>Andi</td><td>andi@…</td><td>Super Admin</td><td>Semua perusahaan</td><td>✓</td><td>23 Nov 10.02</td><td><span class="tag f">Aktif</span></td></tr>
+      <tr><td>Rina</td><td>rina@…</td><td>Membership Admin</td><td>Semua perusahaan</td><td>✓</td><td>23 Nov 09.40</td><td><span class="tag f">Aktif</span></td></tr>
+      <tr><td>Bayu</td><td>bayu@…</td><td>Finance</td><td>PT EGA NUSANTARA BERSATU</td><td>✓</td><td>22 Nov 16.10</td><td><span class="tag f">Aktif</span></td></tr>
+      <tr><td>Lina</td><td>lina@…</td><td>Marketing</td><td>Semua perusahaan</td><td>✓</td><td>23 Nov 09.50</td><td><span class="tag f">Aktif</span></td></tr>
+      <tr><td>Pak Hadi</td><td>hadi@…</td><td>Management (read-only)</td><td>Semua perusahaan</td><td>✕ belum</td><td>—</td><td><span class="tag">Undangan terkirim</span></td></tr>
+    </table>
+  </div>
+</div>
+<ul class="note"><li>Role awal sesuai PRD 13.1–13.6 (Super Admin, Membership Admin, Finance, Marketing, Reward Admin, Management/BOD). Izin granular PRD 13.7 diatur di tab Matriks izin.</li><li>Cakupan data per pengguna (satu atau beberapa database) membatasi semua layar dan ekspor (G-28).</li><li>Login tidak diizinkan sebelum 2FA diaktifkan.</li></ul>
+</div>
+
+<!-- A-31 -->
+<div class="fw"><p class="lbl">A-31 Audit Log</p>
+<div class="scr" data-nav="audit" data-crumb="Sistem / Audit log" data-user="Super Admin">
+  <div class="body">
+    <div class="row between"><div class="h">Audit log</div><span class="btn g">Ekspor</span></div>
+    <div class="row"><span class="chip">Pelaku ▾</span><span class="chip">Modul ▾</span><span class="chip">Objek ▾</span><span class="chip">Tanggal ▾</span></div>
+    <table class="t">
+      <tr><th>Waktu</th><th>Pelaku</th><th>Aksi</th><th>Objek</th><th>Perubahan</th><th>IP / perangkat</th></tr>
+      <tr><td>23 Nov 10.43</td><td>Rina</td><td>mapping.approve</td><td>MAP-2611-0087</td><td>status: PENDING → LINKED</td><td>10.0.4.21 · Chrome</td></tr>
+      <tr><td>23 Nov 10.20</td><td>Andi</td><td>point_rule.submit</td><td>Aturan v2</td><td>Lihat diff</td><td>10.0.4.11 · Edge</td></tr>
+      <tr><td>23 Nov 09.31</td><td>Lina</td><td>report.export</td><td>Laporan Transaksi Nov</td><td>Excel · 3.266 baris · HP disamarkan</td><td>10.0.4.30 · Chrome</td></tr>
+      <tr><td>22 Nov 17.10</td><td>Dimas</td><td>database.activate.submit</td><td>PT CONTOH BARU</td><td>integration_status: INACTIVE → ACTIVE (menunggu)</td><td>10.0.4.18 · Chrome</td></tr>
+    </table>
+  </div>
+</div>
+<ul class="note"><li>Append-only, tidak bisa dihapus dari UI (PRD 15.13 Audit Logs). Melihat data pribadi lengkap dan ekspor juga tercatat.</li><li>Masa simpan audit log menunggu kebijakan Egafood.</li></ul>
+</div>
+
+<!-- A-32 -->
+<div class="fw"><p class="lbl">A-32 Konfigurasi Sistem</p>
+<div class="scr" data-nav="config" data-crumb="Sistem / Konfigurasi sistem" data-scope="none" data-user="Super Admin">
+  <div class="body">
+    <div class="h">Konfigurasi sistem</div>
+    <div class="tabs"><div class="on">Umum</div><div>Kategori member</div><div>OTP &amp; keamanan</div><div>Notifikasi</div><div>Dokumen legal</div><div>Aplikasi mobile</div></div>
+    <div class="card"><div class="form">
+      <span class="k">Nama program</span><div class="in f">Egafood Membership</div>
+      <span class="k">Nilai 1 poin untuk laporan liabilitas</span><div class="in f">Rp1 <span class="mu" style="margin-left:8px">(OBD nilai poin)</span></div>
+      <span class="k">Zona waktu</span><div class="in f">Asia/Jakarta (WIB)</div>
+      <span class="k">Kontak bantuan di aplikasi</span><div class="in f">WhatsApp CS · email CS</div>
+      <span class="k">SLA verifikasi (ditampilkan ke member)</span><div class="in f">1×24 jam kerja <span class="mu" style="margin-left:8px">(OBD-36)</span></div>
+    </div></div>
+    <div class="soft s">Tab lain: <b>Kategori member</b> (label dan deskripsi Distributor/Agen/Pelanggan, field profil per kategori) · <b>OTP &amp; keamanan</b> (channel, masa berlaku, percobaan, cooldown) · <b>Notifikasi</b> (template push per jenis) · <b>Dokumen legal</b> (versi S&amp;K dan Privasi, wajib disetujui ulang saat versi baru) · <b>Aplikasi mobile</b> (versi minimum, pesan wajib update).</div>
+  </div>
+</div>
+<ul class="note"><li>Tempat semua nilai yang dilarang di-hardcode (aturan F dan G instruksi proyek). Perubahan konfigurasi masuk Approval dan audit.</li></ul>
+</div>
+
+<div style="height:40px"></div>
+<script src="admin-shell.js"></script>
+</body>
+</html>

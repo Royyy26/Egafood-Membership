@@ -1,0 +1,287 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { Icon } from "@/components/Icon";
+import { request } from "@/lib/client/api";
+import { locateNav, visibleNav } from "@/lib/nav";
+import type { Me } from "@/lib/server/me";
+
+// Cakupan perusahaan yang dipilih di top bar (A-01, dokumen 17 §6.1). null = semua dalam data scope.
+// Halaman yang memakai data (mulai I-2) mengirimnya sebagai parameter database_id; backend tetap menolak
+// database di luar data scope.
+const ScopeContext = createContext<string | null>(null);
+export const useScope = () => useContext(ScopeContext);
+
+// Database dalam data scope admin (dari /me), untuk filter perusahaan di layar.
+const DatabasesContext = createContext<Me["data_scope"]["databases"]>([]);
+export const useScopeDatabases = () => useContext(DatabasesContext);
+
+// Breadcrumb tambahan dari halaman turunan, mis. nama database di A-27.
+const CrumbContext = createContext<(label: string | null) => void>(() => undefined);
+export function useCrumb(label: string | null) {
+  const set = useContext(CrumbContext);
+  useEffect(() => {
+    set(label);
+    return () => set(null);
+  }, [label, set]);
+}
+
+// Badge menu dari backend. Error sinkron: jumlah error terbuka dalam data scope admin (dokumen 23 §3 butir 17),
+// dimuat ulang tiap menit dan saat layar log memberi tahu ada perubahan.
+const SYNC_ERRORS_EVENT = "eg:sync-errors";
+function useBadges(perms: ReadonlySet<string>): Record<string, number | null> {
+  const [syncErrors, setSyncErrors] = useState<number | null>(null);
+  const can = perms.has("sync_logs:view");
+  useEffect(() => {
+    if (!can) return;
+    let live = true;
+    const load = () =>
+      request<{ meta: { total: number } }>("GET", "/api/bff/integrations/accurate/sync-errors?limit=1")
+        .then((r) => { if (live) setSyncErrors(r.meta.total); })
+        .catch(() => undefined);
+    void load();
+    const t = setInterval(load, 60_000);
+    window.addEventListener(SYNC_ERRORS_EVENT, load);
+    return () => {
+      live = false;
+      clearInterval(t);
+      window.removeEventListener(SYNC_ERRORS_EVENT, load);
+    };
+  }, [can]);
+  return { sync_errors: syncErrors };
+}
+
+const RAIL_KEY = "eg_rail";
+const SCOPE_KEY = "eg_scope";
+
+function initials(name: string) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
+}
+
+export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const perms = useMemo(() => new Set(me.permissions), [me.permissions]);
+  const nav = useMemo(() => visibleNav(perms), [perms]);
+  const here = locateNav(pathname);
+  const badges = useBadges(perms);
+  const [crumb, setCrumb] = useState<string | null>(null);
+
+  const [rail, setRail] = useState(false);
+  const [open, setOpen] = useState<string | undefined>(here?.group.label);
+  const [menu, setMenu] = useState<"scope" | "user" | null>(null);
+  const [scope, setScope] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
+
+  const dbs = me.data_scope.databases;
+  useEffect(() => {
+    setRail(localStorage.getItem(RAIL_KEY) === "1");
+    const saved = localStorage.getItem(SCOPE_KEY);
+    // Pilihan tersimpan hanya dipakai bila masih dalam data scope admin.
+    setScope(saved && dbs.some((d) => d.database_id === saved) ? saved : null);
+  }, [dbs]);
+
+  useEffect(() => setOpen(here?.group.label), [here?.group.label]);
+
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest("[data-pop]")) setMenu(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
+  }, [menu]);
+
+  function toggleRail() {
+    setRail((r) => {
+      localStorage.setItem(RAIL_KEY, r ? "0" : "1");
+      return !r;
+    });
+  }
+
+  function pickScope(id: string | null) {
+    setScope(id);
+    if (id) localStorage.setItem(SCOPE_KEY, id);
+    else localStorage.removeItem(SCOPE_KEY);
+    setMenu(null);
+  }
+
+  async function logout() {
+    setLeaving(true);
+    await request("POST", "/api/auth/logout").catch(() => undefined);
+    router.replace("/masuk");
+    router.refresh();
+  }
+
+  const allLabel = me.data_scope.all_databases ? "Semua perusahaan" : "Semua dalam cakupan";
+  const scopeLabel = scope ? dbs.find((d) => d.database_id === scope)?.name ?? allLabel : allLabel;
+  const role = me.roles.join(", ") || "Tanpa role";
+
+  return (
+    <ScopeContext.Provider value={scope}>
+    <DatabasesContext.Provider value={dbs}>
+    <CrumbContext.Provider value={setCrumb}>
+      <div className={"a-app shell" + (rail ? " rail" : "")}>
+        <aside className="a-side">
+          <div className="a-brand">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/egafood-logo.webp" alt="Egafood" />
+            <span><b>Membership</b><small>Web admin</small></span>
+          </div>
+          <nav className="a-nav" aria-label="Menu utama">
+            {nav.map((g) => {
+              if (!g.items) {
+                return (
+                  <Link key={g.label} href={g.href!} className="g" aria-current={pathname === g.href ? "page" : undefined} title={rail ? g.label : undefined}>
+                    <Icon id={g.icon} />
+                    <span className="lbl">{g.label}</span>
+                  </Link>
+                );
+              }
+              const isOpen = open === g.label;
+              return (
+                <div key={g.label}>
+                  <button type="button" className="g" aria-expanded={isOpen} title={rail ? g.label : undefined}
+                    onClick={() => {
+                      if (rail) {
+                        setRail(false);
+                        localStorage.setItem(RAIL_KEY, "0");
+                        setOpen(g.label);
+                      } else setOpen(isOpen ? undefined : g.label);
+                    }}>
+                    <Icon id={g.icon} />
+                    <span className="lbl">{g.label}</span>
+                    {(() => {
+                      const sum = g.items.reduce((a, it) => a + (it.badge ? badges[it.badge] ?? 0 : 0), 0);
+                      return sum > 0 ? <span className={"a-cnt" + (isOpen ? "" : " mute")} aria-label={`${sum} perlu perhatian`}>{sum}</span> : null;
+                    })()}
+                    <Icon id={isOpen ? "i-chev-u" : "i-chev-d"} className="chev" />
+                  </button>
+                  {isOpen && g.items.map((it) => {
+                    const n = it.badge ? badges[it.badge] : null;
+                    return (
+                      <Link key={it.href} href={it.href} className="it" aria-current={here?.item?.href === it.href ? "page" : undefined}>
+                        <span className="lbl">{it.label}</span>
+                        {!!n && <span className="a-cnt" aria-label={`${n} error terbuka`}>{n}</span>}
+                      </Link>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </nav>
+          <div className="a-side-ft">
+            <button type="button" className="g" onClick={toggleRail} aria-label={rail ? "Lebarkan menu" : "Ciutkan menu"}>
+              <Icon id="i-chev-l" size="md" />
+              <span className="lbl">Ciutkan menu</span>
+            </button>
+          </div>
+        </aside>
+
+        <div className="a-main">
+          <header className="a-top">
+            <button type="button" className="a-btn gho ico" onClick={toggleRail} aria-label="Buka atau ciutkan menu">
+              <Icon id="i-menu" size="md" />
+            </button>
+            <div className="a-crumb">
+              {here?.item && crumb ? (
+                <>
+                  <span>{here.group.label}</span>
+                  <Icon id="i-chev-r" />
+                  <Link href={here.item.href}>{here.item.label}</Link>
+                  <Icon id="i-chev-r" />
+                  <b>{crumb}</b>
+                </>
+              ) : here?.item ? (
+                <>
+                  <span>{here.group.label}</span>
+                  <Icon id="i-chev-r" />
+                  <b>{here.item.label}</b>
+                </>
+              ) : (
+                <b>{here?.group.label ?? "Web admin"}</b>
+              )}
+            </div>
+            <span className="a-sp" />
+
+            <div data-pop>
+              <button type="button" className="a-scope" aria-haspopup="menu" aria-expanded={menu === "scope"}
+                onClick={() => setMenu(menu === "scope" ? null : "scope")}>
+                <Icon id="i-building" size="sm" />
+                {scopeLabel}
+                <Icon id="i-chev-d" size="sm" />
+              </button>
+              {menu === "scope" && (
+                <div className="a-menu pop" role="menu" style={{ right: 0, width: 300 }}>
+                  <div className="mh">Cakupan data</div>
+                  <button type="button" className="mi" role="menuitemradio" aria-checked={scope === null} onClick={() => pickScope(null)}>
+                    <Icon id="i-grid" />
+                    <span className="tx">{allLabel}<small>Gabungan semua database dalam cakupan Anda</small></span>
+                    {scope === null && <Icon id="i-check" className="ck" />}
+                  </button>
+                  {dbs.length > 0 && <hr />}
+                  {dbs.map((d) => (
+                    <button key={d.database_id} type="button" className="mi" role="menuitemradio" aria-checked={scope === d.database_id}
+                      onClick={() => pickScope(d.database_id)}>
+                      <Icon id="i-building" />
+                      <span className="tx">{d.name}</span>
+                      {scope === d.database_id && <Icon id="i-check" className="ck" />}
+                    </button>
+                  ))}
+                  {me.data_scope.all_databases && dbs.length === 0 && (
+                    <p className="a-xs" style={{ margin: "6px 10px 4px" }}>Perusahaan muncul di sini setelah database Accurate-nya diaktifkan.</p>
+                  )}
+                  {!me.data_scope.all_databases && dbs.length === 0 && (
+                    <p className="a-xs" style={{ margin: "6px 10px 4px" }}>Belum ada database dalam cakupan Anda. Hubungi Super Admin.</p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div data-pop>
+              <button type="button" className="a-user" aria-haspopup="menu" aria-expanded={menu === "user"}
+                onClick={() => setMenu(menu === "user" ? null : "user")}>
+                <span className="av" aria-hidden="true">{initials(me.name)}</span>
+                <span className="who"><b>{me.name}</b><small>{role}</small></span>
+                <Icon id="i-chev-d" size="sm" />
+              </button>
+              {menu === "user" && (
+                <div className="a-menu pop" role="menu" style={{ right: 0, width: 280 }}>
+                  <div style={{ padding: "8px 10px 6px" }}>
+                    <b style={{ display: "block", font: "600 13px/18px Inter, sans-serif" }}>{me.name}</b>
+                    <span className="a-xs" style={{ wordBreak: "break-all" }}>{me.email}</span>
+                  </div>
+                  <hr />
+                  <button type="button" className="mi" role="menuitem" onClick={logout} disabled={leaving}>
+                    <Icon id="i-logout" />
+                    <span className="tx">{leaving ? "Keluar…" : "Keluar"}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </header>
+          <main className="a-content">{children}</main>
+        </div>
+      </div>
+
+      <div className="narrow">
+        <div className="a-card" style={{ maxWidth: 420, padding: 24 }}>
+          <div className="a-empty" style={{ padding: 0 }}>
+            <Icon id="i-alert" />
+            <h3>Layar terlalu sempit</h3>
+            <p>Web admin dirancang untuk layar minimal 1024 piksel. Buka di komputer atau perbesar jendela browser.</p>
+          </div>
+        </div>
+      </div>
+    </CrumbContext.Provider>
+    </DatabasesContext.Provider>
+    </ScopeContext.Provider>
+  );
+}

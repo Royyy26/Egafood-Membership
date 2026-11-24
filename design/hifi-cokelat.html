@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi Cokelat Kemasan, revisi 2 (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+</head>
+<body>
+
+<!-- Set ikon + ilustrasi: egafood-icons.js. Grid 24, garis 1,75. Lapisan "tint" = isian lembut untuk keadaan aktif. -->
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi Mobile · Arah C "Cokelat Kemasan" · revisi 2</h1>
+  <p>Revisi setelah masukan Product Owner: <b>QR Member dihapus</b> (poin otomatis dari Delivery Order Accurate, tidak ada pemindaian), dan UI disusun ulang mengikuti standar aplikasi Android profesional. Lima layar: Beranda, Detail Transaksi, Katalog Reward, Konfirmasi Penukaran (bottom sheet), Profil. Struktur dan data tetap dari wireframe yang disetujui.</p>
+  <p>Frame 360×800 dp (ukuran Android paling umum, lebih sempit dari 375 sehingga lebih ketat diuji). Isi setiap layar bisa di-scroll. Detail keputusan: <a href="../docs/05-phase-2-2-hifi-cokelat-kemasan.md">dokumen 05</a>.</p>
+  <div class="chg"><span>QR Member dihapus</span><span>Pintasan ke-4 → Akun pelanggan</span><span>Target sentuh 48 dp</span><span>Ikon 3 ukuran, duotone untuk keadaan aktif</span><span>Token semantik</span><span>State tekan, fokus, nonaktif, memuat</span><span>+ Profil, + Konfirmasi penukaran</span></div>
+</header>
+
+<div class="board">
+
+<!-- ======================= M-10b BERANDA ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar"><span class="num">09.41</span><span class="r"><svg width="15" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-wifi"/></svg><svg width="11" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-cell"/></svg><svg width="8" height="14" fill="currentColor" aria-hidden="true"><use href="#sb-batt"/></svg></span></div>
+  <header class="hhead">
+    <div class="ava" aria-hidden="true">TM</div>
+    <div class="t"><span class="t-cap">Selamat pagi,</span><b>Toko Makmur</b></div>
+    <button class="ibtn tonal tap" aria-label="Bantuan"><svg class="i"><use href="#i-headset"/></svg></button>
+  </header>
+  <main class="scroll">
+    <section class="mcard mt8" aria-label="Kartu member">
+      <div class="bd">
+        <div class="mc-top">
+          <span class="brand"><img src="assets/egafood-logo.webp" alt="">Egafood Membership</span>
+          <span class="verif"><svg class="i sm"><use href="#i-shield"/></svg>Terverifikasi</span>
+        </div>
+        <div class="mc-lab t-over">Poin siap ditukar</div>
+        <div class="mc-bal"><b class="t-display num">885.000</b><span>poin</span></div>
+        <button class="mc-stats tap" aria-label="Lihat riwayat poin. Tertunda 453.888, akan kedaluwarsa 0">
+          <span class="st2"><svg class="i sm"><use href="#i-hourglass"/></svg><span><small>Tertunda</small><b class="num">453.888</b></span></span>
+                    <span class="st2"><svg class="i sm"><use href="#i-calendar"/></svg><span><small>Akan kedaluwarsa</small><b class="num">0</b></span></span>
+          <svg class="i md"><use href="#i-chev-r"/></svg>
+        </button>
+      </div>
+      <div class="pita"><span class="t-over">Member Agen</span><span class="id num">EGF-7K2M9QX4</span></div>
+    </section>
+
+    <nav class="qa mt24" aria-label="Pintasan">
+      <a href="#" class="tap"><span class="ic"><svg class="i"><use href="#i-receipt"/></svg></span>Transaksi</a>
+      <a href="#" class="tap"><span class="ic"><svg class="i"><use href="#i-history"/></svg></span>Riwayat poin</a>
+      <a href="#" class="tap"><span class="ic"><svg class="i"><use href="#i-redeem"/></svg></span>Tukar poin</a>
+      <a href="#" class="tap"><span class="ic"><svg class="i"><use href="#i-idcard"/></svg></span>Akun pelanggan</a>
+    </nav>
+
+    <a href="#" class="surface goal tap mt16" aria-label="Target berikutnya: Kompor 2 tungku, kurang 115.000 poin">
+      <span class="th"><svg width="48" height="37" aria-hidden="true"><use href="#ill-stove"/></svg></span>
+      <span class="bd">
+        <span class="t-over" style="color:var(--text-2)">Target berikutnya</span>
+        <span class="nm" style="display:block">Kompor 2 tungku</span>
+        <span class="bar" style="display:block"><b style="width:88.5%"></b><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></span>
+        <span class="m"><span>Kurang <b class="num">115.000</b></span><span class="num">dari 1.000.000</span></span>
+      </span>
+      <svg class="i md"><use href="#i-chev-r"/></svg>
+    </a>
+
+    <div class="banner mt16" role="group" aria-roledescription="slide" aria-label="Promo 1 dari 3">
+      <span class="arc"></span><span class="arc2"></span>
+      <div class="tx"><span class="tag t-over">Program poin</span><h4>Setiap pembelian Maizenaku jadi poin</h4><p>10% dari belanja produk program</p><div class="pager" aria-hidden="true"><i class="on"></i><i></i><i></i></div></div>
+      <img src="assets/maizenaku-box.png" alt="Kemasan Maizenaku">
+    </div>
+
+    <div class="sh mt16"><h2 class="t-title" style="margin:0">Transaksi terbaru</h2><a href="#" class="tbtn tap">Lihat semua<svg class="i sm"><use href="#i-chev-r"/></svg></a></div>
+    <div class="surface list">
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="mid"><b class="num">DO-2026-00231</b><small>CV EGAFOOD</small><span class="st wait mt8"><svg class="i"><use href="#i-hourglass"/></svg>Tertunda</span></span><span class="end"><span class="pts num">+453.888</span><span class="t-cap num">12 Nov</span></span></a>
+      <a href="#" class="li tap" style="align-items:flex-start"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="mid"><b class="num">DO-2026-00125</b><small>PT EGA MULTI CIPTA</small><span class="st ok mt8"><svg class="i"><use href="#i-check-circle"/></svg>Siap ditukar</span></span><span class="end"><span class="pts ok num">+1.000.000</span><span class="t-cap num">02 Nov</span></span></a>
+    </div>
+  </main>
+  <nav class="nav" aria-label="Navigasi utama">
+    <a href="#" class="tap" aria-current="page"><span class="ind"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a>
+    <a href="#" class="tap"><span class="ind"><svg class="i"><use href="#i-receipt"/></svg></span>Transaksi</a>
+    <a href="#" class="tap"><span class="ind"><svg class="i"><use href="#i-gift"/></svg></span>Reward</a>
+    <a href="#" class="tap" aria-label="Notifikasi, 3 belum dibaca"><span class="ind"><svg class="i"><use href="#i-bell"/></svg><span class="bdg" aria-hidden="true">3</span></span>Notifikasi</a>
+    <a href="#" class="tap"><span class="ind"><svg class="i"><use href="#i-user"/></svg></span>Profil</a>
+  </nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-10b Beranda</p>
+<p class="capn">Tombol QR di kanan atas diganti Bantuan. Pintasan ke-4 sekarang <b>Akun pelanggan</b>: status keterhubungan No. Pelanggan Accurate per perusahaan, yang menentukan DO mana yang menghasilkan poin. Baris stat di kartu menjadi satu tombol ke Riwayat poin.</p>
+</div>
+
+<!-- ======================= M-13 DETAIL TRANSAKSI ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar"><span class="num">09.41</span><span class="r"><svg width="15" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-wifi"/></svg><svg width="11" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-cell"/></svg><svg width="8" height="14" fill="currentColor" aria-hidden="true"><use href="#sb-batt"/></svg></span></div>
+  <header class="top">
+    <button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button>
+    <h1 class="ttl">Detail transaksi</h1>
+  </header>
+  <main class="scroll">
+    <section class="surface dsum">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="cochip"><svg class="i sm"><use href="#i-building"/></svg>CV EGAFOOD</span><span class="st wait"><svg class="i"><use href="#i-hourglass"/></svg>Tertunda</span></div>
+      <div class="t-cap mt16">Poin dari transaksi ini</div>
+      <div class="big"><b class="num">+453.888</b><span>poin</span></div>
+      <div class="kv">
+        <div><span>No. Delivery Order</span><b class="num">DO-2026-00231<button class="ibtn tap" aria-label="Salin nomor DO"><svg class="i md"><use href="#i-copy"/></svg></button></b></div>
+        <div style="border-top:1px solid var(--line)"><span>Tanggal kirim</span><b class="num">12 Nov 2026</b></div>
+      </div>
+    </section>
+
+    <div class="sh mt16"><h2 class="t-title" style="margin:0">Status poin</h2></div>
+    <ol class="surface steps" style="margin:0;list-style:none">
+      <li class="step done"><span class="node"><svg class="i md"><use href="#i-truck"/></svg></span><div class="tx"><b><span class="sr">Selesai: </span>DO tercatat</b><small>Pengiriman 500 pcs Maizenaku</small></div><span class="when num">12 Nov</span></li>
+      <li class="step done"><span class="node"><svg class="i md"><use href="#i-receipt"/></svg></span><div class="tx"><b><span class="sr">Selesai: </span>Faktur terbit</b><small class="num">INV-2026-01187</small></div><span class="when num">14 Nov</span></li>
+      <li class="step now" aria-current="step"><span class="node"><svg class="i md"><use href="#i-wallet"/></svg></span><div class="tx"><b><span class="sr">Sedang berjalan: </span>Pembayaran lunas</b><small>Menunggu · jatuh tempo 14 Des 2026</small></div></li>
+      <li class="step next"><span class="node"><svg class="i md"><use href="#i-sparkle"/></svg></span><div class="tx"><b><span class="sr">Belum: </span>Poin siap ditukar</b><small>Otomatis setelah lunas</small></div></li>
+    </ol>
+
+    <section class="receipt mt24">
+      <div class="hd"><h2 class="t-title" style="margin:0;font-size:15px">Rincian perhitungan</h2><button class="ibtn tap" aria-label="Cara poin dihitung" style="color:var(--text-2)"><svg class="i md"><use href="#i-info"/></svg></button></div>
+      <div class="ln"><span class="th"><img src="assets/maizenaku-box.png" alt=""></span><div class="d"><b>Maizenaku 100 gr</b><small class="num">500 pcs × Rp10.000 · diskon 5%</small><span class="elig"><svg class="i sm" style="width:13px;height:13px"><use href="#i-corn"/></svg>Termasuk program</span></div><span class="v num">Rp4.750.000</span></div>
+      <div class="ln mute"><span class="th"><svg class="i md"><use href="#i-box"/></svg></span><div class="d"><b>Produk lain</b><small>Tidak termasuk program</small></div><span class="v num">Rp2.000.000</span></div>
+      <div class="dash"></div>
+      <div class="calc"><span>Porsi potongan faktur</span><b class="num">−Rp211.111</b></div>
+      <div class="calc"><span>Nilai yang dihitung</span><b class="num">Rp4.538.889</b></div>
+      <div class="total"><div><small>× 10% · dibulatkan ke bawah</small>Poin diperoleh</div><b class="num">453.888</b></div>
+    </section>
+  </main>
+  <div class="bbar"><button class="btn sec tap"><svg class="i md"><use href="#i-headset"/></svg>Tanya soal transaksi ini</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-13 Detail Transaksi · tertunda</p>
+<p class="capn">Judul app bar rata kiri sesuai konvensi Android. Nomor DO bisa disalin (berguna saat menghubungi admin). Timeline berupa daftar berurutan dengan label tersembunyi untuk pembaca layar (Selesai / Sedang berjalan / Belum), jadi status tidak bergantung pada warna.</p>
+</div>
+
+<!-- ======================= M-15 KATALOG ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar"><span class="num">09.41</span><span class="r"><svg width="15" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-wifi"/></svg><svg width="11" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-cell"/></svg><svg width="8" height="14" fill="currentColor" aria-hidden="true"><use href="#sb-batt"/></svg></span></div>
+  <header class="top pad"><h1 class="ttl t-head" style="padding:0;font-size:22px">Reward</h1><span class="balpill num" aria-label="Poin siap ditukar 885.000"><span class="coin"><svg class="i"><use href="#i-corn"/></svg></span>885.000</span></header>
+  <main class="scroll">
+    <div class="seg" role="tablist"><button role="tab" aria-selected="true" class="tap">Katalog</button><button role="tab" aria-selected="false" class="tap">Penukaran saya<span class="n" aria-label="1 sedang diproses">1</span></button></div>
+    <div class="chips mt12" role="group" aria-label="Kategori">
+      <button class="chip tap" aria-pressed="true"><svg class="i sm"><use href="#i-check"/></svg>Semua</button>
+      <button class="chip tap" aria-pressed="false"><svg class="i sm"><use href="#i-corn"/></svg>Produk Maizenaku</button>
+      <button class="chip tap" aria-pressed="false"><svg class="i sm"><use href="#i-shirt"/></svg>Merchandise</button>
+      <button class="chip tap" aria-pressed="false"><svg class="i sm"><use href="#i-pot"/></svg>Rumah tangga</button>
+      <button class="chip tap" aria-pressed="false"><svg class="i sm"><use href="#i-ticket"/></svg>Voucher</button>
+    </div>
+    <div class="tools mt8">
+      <label class="sw"><span class="track off" role="switch" aria-checked="false"></span>Poin saya cukup</label>
+      <button class="sortb tap" aria-label="Urutkan: terdekat"><svg class="i sm"><use href="#i-sort"/></svg>Terdekat<svg class="i sm"><use href="#i-chev-d"/></svg></button>
+    </div>
+    <div class="grid mt12">
+      <a href="#" class="rw tap"><span class="pic"><img class="box" src="assets/maizenaku-box.png" alt=""><span class="flag"><svg class="i"><use href="#i-corn"/></svg>Produk program</span></span><span class="b"><span class="cat t-over">Produk Maizenaku</span><span class="nm">Maizenaku 1 karton</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>120.000</span></span></a>
+      <a href="#" class="rw tap"><span class="pic"><svg width="92" height="86" aria-hidden="true"><use href="#ill-shirt"/></svg><span class="flag low"><svg class="i"><use href="#i-flame"/></svg>Sisa 3</span></span><span class="b"><span class="cat t-over">Merchandise</span><span class="nm">Kaos Egafood</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>75.000</span></span></a>
+      <a href="#" class="rw tap"><span class="pic"><svg width="96" height="90" aria-hidden="true"><use href="#ill-rice"/></svg></span><span class="b"><span class="cat t-over">Rumah tangga</span><span class="nm">Rice cooker 1,8 L</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>250.000</span></span></a>
+      <a href="#" class="rw lock tap"><span class="pic"><svg width="104" height="80" aria-hidden="true"><use href="#ill-stove"/></svg></span><span class="b"><span class="cat t-over">Rumah tangga</span><span class="nm">Kompor 2 tungku</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>1.000.000</span><span class="need"><span><svg class="i sm"><use href="#i-lock"/></svg>Kurang <b class="num">115.000</b></span><span class="bar"><b style="width:88.5%"></b></span></span></span></a>
+      <a href="#" class="rw tap"><span class="pic"><svg width="124" height="76" aria-hidden="true"><use href="#ill-voucher"/></svg></span><span class="b"><span class="cat t-over">Voucher</span><span class="nm">Voucher belanja Rp100.000</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>100.000</span></span></a>
+      <a href="#" class="rw lock tap"><span class="pic"><svg width="70" height="96" aria-hidden="true"><use href="#ill-fridge"/></svg></span><span class="b"><span class="cat t-over">Elektronik</span><span class="nm">Kulkas 1 pintu</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>3.500.000</span><span class="need"><span><svg class="i sm"><use href="#i-lock"/></svg>Kurang <b class="num">2.615.000</b></span><span class="bar"><b style="width:25.3%"></b></span></span></span></a>
+    </div>
+  </main>
+  <nav class="nav" aria-label="Navigasi utama">
+    <a href="#" class="tap"><span class="ind"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a>
+    <a href="#" class="tap"><span class="ind"><svg class="i"><use href="#i-receipt"/></svg></span>Transaksi</a>
+    <a href="#" class="tap" aria-current="page"><span class="ind"><svg class="i"><use href="#i-gift"/></svg></span>Reward</a>
+    <a href="#" class="tap" aria-label="Notifikasi, 3 belum dibaca"><span class="ind"><svg class="i"><use href="#i-bell"/></svg><span class="bdg" aria-hidden="true">3</span></span>Notifikasi</a>
+    <a href="#" class="tap"><span class="ind"><svg class="i"><use href="#i-user"/></svg></span>Profil</a>
+  </nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-15 Katalog Reward</p>
+<p class="capn">Flag "Bisa ditukar" dihapus: dengan saldo 885.000 hampir semua reward bisa ditukar, jadi flag itu tidak memberi informasi. Yang ditandai hanya pengecualian: stok menipis, produk program, dan reward yang belum terjangkau (ikon gembok + "Kurang …" + progres). Chip terpilih memakai ikon centang, tidak hanya warna.</p>
+</div>
+
+<!-- ======================= M-16 + M-17 KONFIRMASI PENUKARAN ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar"><span class="num">09.41</span><span class="r"><svg width="15" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-wifi"/></svg><svg width="11" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-cell"/></svg><svg width="8" height="14" fill="currentColor" aria-hidden="true"><use href="#sb-batt"/></svg></span></div>
+  <div aria-hidden="true">
+    <div class="hero"><span class="ibtn"><svg class="i"><use href="#i-arrow-l"/></svg></span><svg width="200" height="188"><use href="#ill-rice"/></svg></div>
+    <div style="padding:16px">
+      <span class="t-over" style="color:var(--text-2)">Rumah tangga</span>
+      <div class="t-head" style="margin-top:4px">Rice cooker 1,8 L</div>
+      <div class="rw" style="background:none;box-shadow:none"><span class="pr num" style="font-size:18px"><span class="coin"><svg class="i"><use href="#i-corn"/></svg></span>250.000 poin</span></div>
+    </div>
+  </div>
+  <div class="scrim" aria-hidden="true"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+    <div class="handle" aria-hidden="true"></div>
+    <div class="in">
+      <div class="hd"><h3 id="sh-t">Konfirmasi penukaran</h3><button class="ibtn tap" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div class="rrow"><span class="th"><svg width="52" height="49" aria-hidden="true"><use href="#ill-rice"/></svg></span><span class="d"><b>Rice cooker 1,8 L</b><small>1 unit · Rumah tangga</small></span><span class="pr num" style="display:flex;align-items:center;gap:6px;font:800 15px Montserrat;color:var(--primary-ink)"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>250.000</span></div>
+      <div class="math num">
+        <div><span>Poin siap ditukar</span><b>885.000</b></div>
+        <div><span>Ditukar</span><b>−250.000</b></div>
+        <div class="sum"><span>Sisa poin</span><b>635.000</b></div>
+      </div>
+      <div class="addr"><span class="lead" style="--tint:var(--or-100)"><svg class="i md"><use href="#i-pin"/></svg></span><span class="d"><span class="t-over" style="color:var(--text-2)">Dikirim ke</span><b>Budi Santoso</b><small><span class="num">0812-3456-4567</span><br>Jl. Raya Cikampek No. 12, Karawang</small></span><button class="tbtn tap" aria-label="Ubah alamat pengiriman">Ubah</button></div>
+      <p class="info"><svg class="i sm"><use href="#i-info"/></svg><span>Poin langsung dipotong. Jika penukaran ditolak atau Anda batalkan sebelum diproses, poin dikembalikan penuh.</span></p>
+      <button class="btn pri tap mt16">Tukar 250.000 poin</button>
+    </div>
+    <div class="gest" aria-hidden="true"></div>
+  </section>
+</div>
+<p class="cap">M-17 Konfirmasi Penukaran · bottom sheet</p>
+<p class="capn">Sheet di atas Detail Reward dengan scrim 56% agar latar tidak bersaing. Hitungan saldo ditulis lengkap (885.000 − 250.000 = 635.000). Label tombol memuat aksi dan jumlah ("Tukar 250.000 poin"), lebih jelas daripada "Konfirmasi". Penjelasan potong-dan-kembalikan (TD-13) tetap di layar.</p>
+</div>
+
+<!-- ======================= M-23 PROFIL ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar"><span class="num">09.41</span><span class="r"><svg width="15" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-wifi"/></svg><svg width="11" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-cell"/></svg><svg width="8" height="14" fill="currentColor" aria-hidden="true"><use href="#sb-batt"/></svg></span></div>
+  <header class="top pad"><h1 class="ttl t-head" style="padding:0;font-size:22px">Profil</h1></header>
+  <main class="scroll">
+    <section class="surface idc">
+      <div class="row">
+        <div class="ava" aria-hidden="true">TM</div>
+        <div style="flex:1;min-width:0"><div class="nm">Toko Makmur</div><small>Budi Santoso · Agen</small><span class="st ok" style="margin-top:6px"><svg class="i"><use href="#i-shield"/></svg>Terverifikasi</span></div>
+      </div>
+      <div class="kv" style="margin-top:16px">
+        <div><span>ID member</span><b class="num">EGF-7K2M9QX4<button class="ibtn tap" aria-label="Salin ID member"><svg class="i md"><use href="#i-copy"/></svg></button></b></div>
+      </div>
+    </section>
+
+    <div class="sh mt16"><h2 class="t-title" style="margin:0">Akun pelanggan terhubung</h2><button class="tbtn tap"><svg class="i sm"><use href="#i-plus"/></svg>Tambah</button></div>
+    <p class="t-cap" style="margin:-4px 0 12px">Poin dihitung otomatis dari Delivery Order Accurate milik akun berikut.</p>
+    <div class="surface list">
+      <a href="#" class="li tap"><span class="lead"><svg class="i md"><use href="#i-building"/></svg></span><span class="mid"><b>PT EGA MULTI CIPTA</b><small class="num">No. Pelanggan CUST-00125</small><span class="st ok mt8"><svg class="i"><use href="#i-check"/></svg>Terhubung</span></span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+      <a href="#" class="li tap"><span class="lead"><svg class="i md"><use href="#i-building"/></svg></span><span class="mid"><b>CV EGAFOOD</b><small class="num">No. Pelanggan C-0441</small><span class="st ok mt8"><svg class="i"><use href="#i-check"/></svg>Terhubung</span></span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+    </div>
+
+    <div class="surface list mt24">
+      <a href="#" class="li s tap"><svg class="i" style="color:var(--primary)"><use href="#i-store"/></svg><span class="mid"><b>Distributor saya</b></span><span class="val">CV Sumber Jaya</span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+      <a href="#" class="li s tap"><svg class="i" style="color:var(--primary)"><use href="#i-user"/></svg><span class="mid"><b>Data profil</b></span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+      <a href="#" class="li s tap"><svg class="i" style="color:var(--primary)"><use href="#i-sliders"/></svg><span class="mid"><b>Pengaturan</b></span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+      <a href="#" class="li s tap"><svg class="i" style="color:var(--primary)"><use href="#i-headset"/></svg><span class="mid"><b>Bantuan &amp; hubungi kami</b></span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+      <a href="#" class="li s tap"><svg class="i" style="color:var(--primary)"><use href="#i-doc"/></svg><span class="mid"><b>Syarat &amp; Ketentuan · Privasi</b></span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+    </div>
+    <div class="surface list mt16">
+      <button class="li s tap" style="width:100%;color:var(--err)"><svg class="i"><use href="#i-logout"/></svg><span class="mid"><b style="color:var(--err)">Keluar</b></span></button>
+    </div>
+    <p class="t-cap" style="text-align:center;margin:16px 0 0">Versi 1.0.0</p>
+  </main>
+  <nav class="nav" aria-label="Navigasi utama">
+    <a href="#" class="tap"><span class="ind"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a>
+    <a href="#" class="tap"><span class="ind"><svg class="i"><use href="#i-receipt"/></svg></span>Transaksi</a>
+    <a href="#" class="tap"><span class="ind"><svg class="i"><use href="#i-gift"/></svg></span>Reward</a>
+    <a href="#" class="tap" aria-label="Notifikasi, 3 belum dibaca"><span class="ind"><svg class="i"><use href="#i-bell"/></svg><span class="bdg" aria-hidden="true">3</span></span>Notifikasi</a>
+    <a href="#" class="tap" aria-current="page"><span class="ind"><svg class="i"><use href="#i-user"/></svg></span>Profil</a>
+  </nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-23 Profil</p>
+<p class="capn">Tanpa QR. Identitas cukup nama, kategori, status verifikasi, dan ID member yang bisa disalin. Bagian utama adalah <b>akun pelanggan terhubung</b> per perusahaan, dengan kalimat singkat yang menjelaskan dari mana poin berasal. Setiap menu muncul sekali; "Keluar" dipisah dan berwarna merah.</p>
+</div>
+
+</div>
+
+<!-- =====================================================================
+     LEMBAR SPESIFIKASI
+     ===================================================================== -->
+<section class="spec">
+  <h2>Fondasi: spasi, radius, ukuran ikon, target sentuh, elevasi</h2>
+  <p class="sub">Semua jarak memakai kelipatan 4 dp. Jarak antar-bagian bertingkat: 8 (dalam grup), 16 (antar-komponen), 24 (antar-bagian utama). Margin layar 16 dp.</p>
+  <div class="panel"><div class="cols">
+    <div class="cell"><h6>Spasi</h6><div class="scale" style="display:flex;flex-direction:column;gap:8px">
+      <div><i style="width:4px"></i>s1 · 4</div><div><i style="width:8px"></i>s2 · 8</div><div><i style="width:12px"></i>s3 · 12</div><div><i style="width:16px"></i>s4 · 16 (margin layar)</div><div><i style="width:24px"></i>s6 · 24 (antar-bagian)</div><div><i style="width:32px"></i>s8 · 32</div></div></div>
+    <div class="cell"><h6>Radius</h6><div class="rad">
+      <div style="border-radius:8px"></div><div style="border-radius:12px"></div><div style="border-radius:16px"></div><div style="border-radius:20px"></div><div style="border-radius:28px 28px 0 0"></div></div>
+      <div class="rad" style="margin-top:-6px"><span style="width:44px">8</span><span style="width:44px">12</span><span style="width:44px">16</span><span style="width:44px">20</span><span style="width:44px">28 sheet</span></div>
+      <span class="lbl">8 chip kecil · 12 tile/lead · 16 kartu, tombol, input · 20 kartu member, banner · 28 bottom sheet</span></div>
+    <div class="cell"><h6>Ikon & target sentuh</h6>
+      <div class="icsz"><div><svg class="i"><use href="#i-gift"/></svg><span>24</span></div><div><svg class="i md"><use href="#i-gift"/></svg><span>20</span></div><div><svg class="i sm"><use href="#i-gift"/></svg><span>16</span></div><div><span class="hit"><svg class="i"><use href="#i-headset"/></svg></span><span>48 area</span></div></div>
+      <span class="lbl">24 navigasi & app bar · 20 dalam daftar & tombol · 16 dalam chip & teks. Semua kontrol minimal 48×48 dp walau ikonnya lebih kecil.</span></div>
+    <div class="cell"><h6>Elevasi</h6><div class="elev"><div style="box-shadow:var(--e1),inset 0 0 0 1px var(--line)">e1</div><div style="box-shadow:var(--e2)">e2</div><div style="box-shadow:var(--e3)">e3</div></div>
+      <span class="lbl">e1 kartu & daftar · e2 struk, menu · e3 kartu member. Bayangan berwarna cokelat agar menyatu dengan latar krem. Sheet memakai bayangan ke atas.</span></div>
+  </div></div>
+
+  <h2>Set ikon</h2>
+  <p class="sub">Satu keluarga ikon, digambar khusus di grid 24, garis 1,75. Ikon pada keadaan aktif (tab terpilih, pintasan, lead daftar) memakai isian lembut (duotone); di tempat lain hanya garis. Ikon dekoratif di samping teks disembunyikan dari pembaca layar; tombol ikon diberi label.</p>
+  <div class="panel"><div class="icons" id="iconGrid"></div></div>
+
+  <h2>Token warna semantik</h2>
+  <p class="sub">Komponen hanya memakai token semantik, tidak memakai kode hex langsung. Jika warna resmi Egafood berbeda, cukup ganti nilai primitif. Semua kode warna masih <b>PERLU VERIFIKASI</b> ke tim brand.</p>
+  <div class="panel"><table class="tokt">
+    <tr><th>Token</th><th>Nilai</th><th>Pemakaian</th><th>Kontras (AA 4,5 / non-teks 3)</th></tr>
+    <tr><td>primary</td><td><span class="sw2" style="background:#5A2410"></span>brown-700 #5A2410</td><td>Kartu member, tombol utama, chip terpilih</td><td>Putih di atasnya 12,39</td></tr>
+    <tr><td>title</td><td><span class="sw2" style="background:#3A160A"></span>brown-900 #3A160A</td><td>Judul layar dan bagian</td><td>Di krem 200: 13,16</td></tr>
+    <tr><td>accent / point</td><td><span class="sw2" style="background:#E77C16"></span>orange-500 #E77C16</td><td>Pita kartu, banner, koin poin. Teks di atasnya wajib cokelat tua</td><td>brown-950 6,24 · brown-900 5,61 · putih 2,88 (dilarang)</td></tr>
+    <tr><td>link</td><td><span class="sw2" style="background:#B54A0A"></span>orange-700 #B54A0A</td><td>Tombol teks, tautan</td><td>Putih 5,32 · krem 100 4,87</td></tr>
+    <tr><td>progress</td><td><span class="sw2" style="background:#C9650C"></span>orange-600 #C9650C</td><td>Isi bar progres</td><td>Terhadap track krem 200: 3,2</td></tr>
+    <tr><td>bg / surface</td><td><span class="sw2" style="background:#FBF4E9"></span>cream-100 · <span class="sw2" style="background:#fff"></span>putih</td><td>Latar aplikasi · kartu</td><td>—</td></tr>
+    <tr><td>text / text-2</td><td><span class="sw2" style="background:#24170F"></span>#24170F · <span class="sw2" style="background:#6B5A4E"></span>#6B5A4E</td><td>Teks isi · teks sekunder, garis switch nonaktif</td><td>text-2 di putih 6,57 · di krem 6,01</td></tr>
+    <tr><td>icon-muted</td><td><span class="sw2" style="background:#9C8B7E"></span>#9C8B7E</td><td>Chevron dan ikon dekoratif saja</td><td>3,28 (tidak untuk teks)</td></tr>
+    <tr><td>ok / wait / err</td><td><span class="sw2" style="background:#1A733B"></span>#1A733B · <span class="sw2" style="background:#8A5300"></span>#8A5300 · <span class="sw2" style="background:#B3261E"></span>#B3261E</td><td>Siap & terhubung · tertunda · error, keluar</td><td>Di latar chip: 5,06 · 5,63 · 5,55</td></tr>
+    <tr><td>scrim</td><td>rgba(36,23,15,.56)</td><td>Di belakang bottom sheet dan dialog</td><td>Latar jadi gelap, sheet putih terpisah jelas</td></tr>
+  </table></div>
+
+  <h2>Tipografi</h2>
+  <p class="sub">Montserrat untuk judul dan angka (angka tabular), Inter untuk isi. Teks terkecil 11 sp hanya untuk label huruf kapital; teks isi minimal 12 sp. Ukuran dalam sp agar ikut pengaturan ukuran huruf sistem.</p>
+  <div class="panel typ">
+    <div><span>Display · Montserrat 800 · 36/40</span><b class="t-display num" style="color:var(--title)">885.000</b></div>
+    <div><span>Headline · Montserrat 700 · 22/28</span><b class="t-head">Reward</b></div>
+    <div><span>Title · Montserrat 700 · 16/22</span><b class="t-title">Transaksi terbaru</b></div>
+    <div><span>Body · Inter 400–600 · 14/20</span><span class="t-body" style="width:auto">Poin siap ditukar setelah faktur lunas.</span></div>
+    <div><span>Caption · Inter 500 · 12/16</span><span class="t-cap" style="width:auto">CV EGAFOOD · 12 Nov 2026</span></div>
+    <div><span>Overline · Inter 600 · 11/16 · kapital</span><span class="t-over" style="width:auto;color:var(--text-2)">Poin siap ditukar</span></div>
+  </div>
+
+  <h2>Komponen dan state</h2>
+  <p class="sub">Setiap komponen interaktif punya state tekan (lapisan warna 10%, tanpa menggeser layout), fokus (cincin oranye 3 px untuk keyboard/D-pad), dan nonaktif (warna redup + atribut disabled). Coba tekan elemen di layar di atas.</p>
+  <div class="panel"><div class="cols3">
+    <div class="cell"><h6>Tombol</h6>
+      <span class="lbl">Default · ditekan</span>
+      <div style="display:flex;gap:8px"><button class="btn pri tap">Tukar poin</button><button class="btn pri tap is-pressed">Tukar poin</button></div>
+      <span class="lbl">Memuat · nonaktif (alasan ditulis di tombol)</span>
+      <div style="display:flex;gap:8px"><button class="btn pri" aria-busy="true"><span class="spin" aria-hidden="true"></span><span class="sr">Memproses</span></button><button class="btn pri" disabled>Kurang 115.000</button></div>
+      <span class="lbl">Sekunder · bahaya</span>
+      <div style="display:flex;gap:8px"><button class="btn sec tap"><svg class="i md"><use href="#i-headset"/></svg>Bantuan</button><button class="btn dan tap">Batalkan</button></div>
+    </div>
+    <div class="cell"><h6>Chip, switch, segmented</h6>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip tap" aria-pressed="true"><svg class="i sm"><use href="#i-check"/></svg>Terpilih</button><button class="chip tap" aria-pressed="false"><svg class="i sm"><use href="#i-ticket"/></svg>Default</button><button class="chip tap is-pressed" aria-pressed="false"><svg class="i sm"><use href="#i-ticket"/></svg>Ditekan</button></div>
+      <div style="display:flex;gap:16px"><label class="sw"><span class="track" role="switch" aria-checked="true"></span>Aktif</label><label class="sw"><span class="track off" role="switch" aria-checked="false"></span>Nonaktif</label></div>
+      <div class="seg" role="tablist"><button role="tab" aria-selected="true">Katalog</button><button role="tab" aria-selected="false">Penukaran saya</button></div>
+      <span class="lbl">Switch nonaktif memakai garis tepi gelap (kontras 6,0), bukan krem pucat yang tidak terlihat.</span>
+    </div>
+    <div class="cell"><h6>Status (ikon + teks)</h6>
+      <span class="lbl">Poin</span>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><span class="st wait"><svg class="i"><use href="#i-hourglass"/></svg>Tertunda</span><span class="st ok"><svg class="i"><use href="#i-check-circle"/></svg>Siap ditukar</span><span class="st neu"><svg class="i"><use href="#i-history"/></svg>Dikoreksi</span><span class="st err"><svg class="i"><use href="#i-alert"/></svg>Dibatalkan</span></div>
+      <span class="lbl">Penukaran</span>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><span class="st neu"><svg class="i"><use href="#i-box"/></svg>Diproses</span><span class="st neu"><svg class="i"><use href="#i-truck"/></svg>Dikirim</span><span class="st ok"><svg class="i"><use href="#i-check"/></svg>Selesai</span></div>
+      <span class="lbl">Akun pelanggan (pemetaan per perusahaan)</span>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><span class="st ok"><svg class="i"><use href="#i-check"/></svg>Terhubung</span><span class="st wait"><svg class="i"><use href="#i-hourglass"/></svg>Menunggu verifikasi</span><span class="st err"><svg class="i"><use href="#i-x"/></svg>Ditolak</span><span class="st neu"><svg class="i"><use href="#i-lock"/></svg>Ditangguhkan</span></div>
+    </div>
+    <div class="cell"><h6>Input</h6>
+      <div class="field"><label for="f1">Nomor HP</label><div class="box" id="f1"><span style="color:var(--text-2);padding-right:10px;box-shadow:1px 0 0 var(--line-strong)">+62</span>812 3456 4567</div><span class="hint">Kode verifikasi dikirim lewat WhatsApp</span></div>
+      <div class="field"><label>No. Pelanggan · fokus</label><div class="box focus">CUST-00125<span style="width:1.5px;height:20px;background:var(--primary)"></span></div></div>
+      <div class="field"><label>Kode verifikasi · error</label><div class="box error">481902</div><span class="hint err"><svg class="i sm"><use href="#i-alert"/></svg>Kode salah. Sisa 3 percobaan.</span></div>
+    </div>
+    <div class="cell"><h6>Baris daftar</h6>
+      <div class="surface list">
+        <a href="#" class="li tap"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="mid"><b>Default · 72 dp</b><small>Dua baris teks</small></span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+        <a href="#" class="li tap is-pressed"><span class="lead"><svg class="i md"><use href="#i-truck"/></svg></span><span class="mid"><b>Ditekan</b><small>Lapisan 10%</small></span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+        <a href="#" class="li s tap"><svg class="i" style="color:var(--primary)"><use href="#i-sliders"/></svg><span class="mid"><b>Satu baris · 56 dp</b></span><svg class="i md"><use href="#i-chev-r"/></svg></a>
+      </div>
+      <span class="lbl">Garis pemisah menjorok sejajar teks, bukan penuh dari tepi.</span>
+    </div>
+    <div class="cell"><h6>Tombol ikon</h6>
+      <div style="display:flex;gap:12px;align-items:center"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><button class="ibtn tonal tap" aria-label="Bantuan"><svg class="i"><use href="#i-headset"/></svg></button><button class="ibtn tap is-pressed" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button><span class="hit"><svg class="i md"><use href="#i-copy"/></svg></span></div>
+      <span class="lbl">Standar · tonal · ditekan · area sentuh 48 untuk ikon 20. Semua tombol ikon wajib punya label untuk pembaca layar (mis. "Salin nomor DO").</span>
+    </div>
+  </div></div>
+
+  <h2>Daftar periksa kualitas</h2>
+  <p class="sub">Hasil pemeriksaan revisi ini terhadap daftar periksa UI mobile profesional. Butir kuning belum bisa diuji di mockup HTML dan dijadwalkan ke tahap prototipe/Flutter.</p>
+  <div class="panel"><ul class="chk">
+    <li class="y"><svg class="i md"><use href="#i-check-circle"/></svg>Tidak ada emoji sebagai ikon; satu keluarga ikon vektor dengan garis konsisten</li>
+    <li class="y"><svg class="i md"><use href="#i-check-circle"/></svg>Target sentuh semua kontrol ≥ 48×48 dp</li>
+    <li class="y"><svg class="i md"><use href="#i-check-circle"/></svg>Kontras teks ≥ 4,5:1, elemen non-teks yang bermakna ≥ 3:1</li>
+    <li class="y"><svg class="i md"><use href="#i-check-circle"/></svg>Status tidak hanya dengan warna (ikon + teks, label tersembunyi di timeline)</li>
+    <li class="y"><svg class="i md"><use href="#i-check-circle"/></svg>State tekan tanpa pergeseran layout; state nonaktif jelas dan tidak bisa ditekan</li>
+    <li class="y"><svg class="i md"><use href="#i-check-circle"/></svg>Ritme spasi 4/8 dp dan tingkatan 8/16/24</li>
+    <li class="y"><svg class="i md"><use href="#i-check-circle"/></svg>Area gestur sistem dan navigation bar tidak menutupi isi yang bisa di-scroll</li>
+    <li class="y"><svg class="i md"><use href="#i-check-circle"/></svg>Scrim di belakang sheet; sheet punya judul dan tombol tutup berlabel</li>
+    <li class="y"><svg class="i md"><use href="#i-check-circle"/></svg>Banner tidak berputar otomatis (geser manual), jadi tidak perlu tombol jeda</li>
+    <li class="y"><svg class="i md"><use href="#i-check-circle"/></svg>Token semantik; tidak ada kode warna langsung di komponen</li>
+    <li class="n"><svg class="i md"><use href="#i-alert"/></svg>Ukuran huruf sistem terbesar (200%) dan mode lanskap belum diuji</li>
+    <li class="n"><svg class="i md"><use href="#i-alert"/></svg>Mode gelap belum dirancang (perlu keputusan apakah masuk rilis 1)</li>
+    <li class="n"><svg class="i md"><use href="#i-alert"/></svg>Logo dan foto kemasan masih resolusi rendah; butuh aset resmi</li>
+    <li class="n"><svg class="i md"><use href="#i-alert"/></svg>Kode warna masih perkiraan dari poster dan situs</li>
+  </ul></div>
+</section>
+
+<script>
+  // Presentasi saja. Semua ikon .i bersifat dekoratif (makna dibawa teks atau label tombol).
+  document.querySelectorAll('svg.i').forEach(function(s){s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');});
+  // Grid ikon
+  var names=[['i-home','Beranda',1],['i-receipt','Transaksi',1],['i-gift','Reward',1],['i-bell','Notifikasi',1],['i-user','Profil',1],['i-history','Riwayat poin',1],['i-redeem','Tukar poin',1],['i-idcard','Akun pelanggan',1],['i-truck','Delivery order',1],['i-wallet','Pembayaran',1],['i-hourglass','Tertunda',1],['i-calendar','Kedaluwarsa',1],['i-sparkle','Siap ditukar',1],['i-corn','Poin',1],['i-shield','Terverifikasi',1],['i-building','Perusahaan',1],['i-pin','Alamat',1],['i-store','Distributor',0],['i-lock','Belum cukup',0],['i-sliders','Pengaturan',0],['i-doc','Dokumen',0],['i-logout','Keluar',0],['i-headset','Bantuan',0],['i-copy','Salin',0],['i-info','Info',0],['i-alert','Peringatan',0],['i-check','Centang',0],['i-check-circle','Berhasil',0],['i-x','Tutup',0],['i-plus','Tambah',0],['i-arrow-l','Kembali',0],['i-chev-r','Lanjut',0],['i-box','Produk',0],['i-shirt','Merchandise',0],['i-pot','Rumah tangga',0],['i-ticket','Voucher',0],['i-grid','Semua',0],['i-sort','Urutkan',0],['i-flame','Stok menipis',0]];
+  var g=document.getElementById('iconGrid');
+  names.forEach(function(n){g.insertAdjacentHTML('beforeend','<div class="'+(n[2]?'duo':'')+'"><svg class="i" aria-hidden="true"><use href="#'+n[0]+'"/></svg><span>'+n[1]+(n[2]?' · duo':'')+'</span></div>');});
+  // Demo: switch bisa diklik
+  document.querySelectorAll('.sw').forEach(function(l){l.addEventListener('click',function(e){e.preventDefault();var t=l.querySelector('.track');var on=t.classList.toggle('off');t.setAttribute('aria-checked',String(!on));});});
+  document.querySelectorAll('a[href="#"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();});});
+</script>
+</body>
+</html>

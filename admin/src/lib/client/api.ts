@@ -1,0 +1,43 @@
+"use client";
+
+export type ApiError = { status: number; code: string; fields?: Record<string, string>; retryAfter?: number };
+
+function csrf(): string {
+  const m = document.cookie.match(/(?:^|;\s*)eg_csrf=([^;]+)/);
+  return m ? decodeURIComponent(m[1]) : "";
+}
+
+/** Memanggil route BFF. Melempar ApiError untuk status bukan 2xx; status 0 = jaringan. */
+export async function request<T = unknown>(method: string, url: string, body?: unknown, extra?: Record<string, string>): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method,
+      headers: { "content-type": "application/json", "x-csrf-token": csrf(), ...extra },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: "same-origin",
+    });
+  } catch {
+    throw { status: 0, code: "NETWORK" } satisfies ApiError;
+  }
+  if (res.status === 204) return undefined as T;
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    const e = json?.error ?? {};
+    throw {
+      status: res.status,
+      code: e.code ?? "INTERNAL_ERROR",
+      fields: e.details?.fields,
+      retryAfter: Number(res.headers.get("retry-after")) || undefined,
+    } satisfies ApiError;
+  }
+  return json as T;
+}
+
+export const isApiError = (e: unknown): e is ApiError => typeof e === "object" && e !== null && "code" in e;
+
+/** Lama tunggu yang mudah dibaca: "1 menit", "15 menit", "30 detik". */
+export function waitText(seconds?: number): string {
+  if (!seconds || seconds < 60) return `${seconds ?? 60} detik`;
+  return `${Math.ceil(seconds / 60)} menit`;
+}
