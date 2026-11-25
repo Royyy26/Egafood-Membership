@@ -269,7 +269,8 @@ func (e deactivationExecutor) Execute(ctx context.Context, tx pgx.Tx, req *admin
 		return err
 	}
 	// RDB-5: poin tertunda database ini ditahan. Pengaruhnya pada saldo dan evaluasi ulang ditangani mesin poin (I-3).
-	tag, err := tx.Exec(ctx, `UPDATE point_accruals SET state = 'ON_HOLD', hold_reason = 'DATABASE_DEACTIVATED'
+	tag, err := tx.Exec(ctx, `UPDATE point_accruals SET state = 'ON_HOLD', hold_reason = 'DATABASE_DEACTIVATED',
+		  activation_eligible_since = NULL
 		WHERE accurate_database_id = $1 AND state = 'PENDING'`, id)
 	if err != nil {
 		return err

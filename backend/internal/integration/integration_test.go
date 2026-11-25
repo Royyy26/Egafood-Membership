@@ -232,7 +232,7 @@ func TestSyncAllEntities(t *testing.T) {
 	later := time.Date(2026, 11, 23, 9, 0, 0, 0, time.UTC)
 	e.fx.Mutate(func(d *fixture.Dataset) {
 		x := &d.Databases[0].DeliveryOrders[2]
-		x.Status, x.LastUpdate = "Terproses", later
+		x.Status, x.LastUpdate = "INVOICED", later
 		y := &d.Databases[0].DeliveryOrders[3]
 		y.Lines[0].Quantity, y.LastUpdate = "12", later
 	})

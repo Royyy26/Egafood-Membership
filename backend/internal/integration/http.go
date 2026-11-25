@@ -29,6 +29,7 @@ func (s *Service) Mount(r chi.Router) {
 		r.With(admin.Require("accurate.databases:view")).Get(base+"/databases/{database_id}", w(s.handleGetDatabase))
 		r.With(admin.Require("accurate.databases:configure")).Post(base+"/databases/{database_id}/activate", w(s.handleActivate))
 		r.With(admin.Require("accurate.databases:configure")).Post(base+"/databases/{database_id}/deactivate", w(s.handleDeactivate))
+		r.With(admin.Require("accurate.databases:configure")).Post(base+"/databases/{database_id}/points/start", w(s.handlePointsStart))
 		r.With(admin.Require("accurate.databases:sync")).Post(base+"/databases/{database_id}/resync-range", w(s.handleResyncRange))
 		r.With(admin.Require("accurate.databases:sync")).Post(base+"/databases/{database_id}/sync", w(s.handleSync))
 		r.With(admin.Require("accurate.databases:sync")).Post(base+"/databases/{database_id}/session/reload", w(s.handleReloadSession))

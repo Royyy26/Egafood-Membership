@@ -68,14 +68,15 @@ type lastError struct {
 
 type databaseDetail struct {
 	databaseView
-	SyncIntervalMinutes   *int         `json:"sync_interval_minutes"`
-	BackfillFromDate      *string      `json:"backfill_from_date"`
-	LicenseEnd            *string      `json:"license_end"`
-	AccessibleUntil       *string      `json:"accessible_until"`
-	EligibleProductsCount int          `json:"eligible_products_count"`
-	Cursors               []cursorView `json:"cursors"`
-	RecentRuns            []runView    `json:"recent_runs"`
-	LastError             *lastError   `json:"last_error"`
+	SyncIntervalMinutes   *int             `json:"sync_interval_minutes"`
+	BackfillFromDate      *string          `json:"backfill_from_date"`
+	LicenseEnd            *string          `json:"license_end"`
+	AccessibleUntil       *string          `json:"accessible_until"`
+	EligibleProductsCount int              `json:"eligible_products_count"`
+	Cursors               []cursorView     `json:"cursors"`
+	RecentRuns            []runView        `json:"recent_runs"`
+	LastError             *lastError       `json:"last_error"`
+	PointsReadiness       *pointsReadiness `json:"points_readiness"`
 }
 
 // MarshalJSON meratakan databaseView ke detail (allOf di kontrak).
@@ -85,16 +86,17 @@ func (d databaseDetail) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 	extra, err := json.Marshal(struct {
-		SyncIntervalMinutes   *int         `json:"sync_interval_minutes"`
-		BackfillFromDate      *string      `json:"backfill_from_date"`
-		LicenseEnd            *string      `json:"license_end"`
-		AccessibleUntil       *string      `json:"accessible_until"`
-		EligibleProductsCount int          `json:"eligible_products_count"`
-		Cursors               []cursorView `json:"cursors"`
-		RecentRuns            []runView    `json:"recent_runs"`
-		LastError             *lastError   `json:"last_error"`
+		SyncIntervalMinutes   *int             `json:"sync_interval_minutes"`
+		BackfillFromDate      *string          `json:"backfill_from_date"`
+		LicenseEnd            *string          `json:"license_end"`
+		AccessibleUntil       *string          `json:"accessible_until"`
+		EligibleProductsCount int              `json:"eligible_products_count"`
+		Cursors               []cursorView     `json:"cursors"`
+		RecentRuns            []runView        `json:"recent_runs"`
+		LastError             *lastError       `json:"last_error"`
+		PointsReadiness       *pointsReadiness `json:"points_readiness"`
 	}{d.SyncIntervalMinutes, d.BackfillFromDate, d.LicenseEnd, d.AccessibleUntil, d.EligibleProductsCount,
-		d.Cursors, d.RecentRuns, d.LastError})
+		d.Cursors, d.RecentRuns, d.LastError, d.PointsReadiness})
 	if err != nil {
 		return nil, err
 	}
@@ -304,7 +306,10 @@ func (s *Service) detail(ctx context.Context, v *databaseView) (databaseDetail, 
 	if err := rows.Err(); err != nil {
 		return d, err
 	}
-	d.LastError, err = s.lastError(ctx, v, sessionAt, accErrAt, accErrCode)
+	if d.LastError, err = s.lastError(ctx, v, sessionAt, accErrAt, accErrCode); err != nil {
+		return d, err
+	}
+	d.PointsReadiness, err = s.pointsReadiness(ctx, s.pool, v.internalID)
 	return d, err
 }
 

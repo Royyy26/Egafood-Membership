@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi Admin A-13 Monitoring DO, A-15 Perlu ditinjau (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+<link rel="stylesheet" href="egafood-admin.css">
+<style>
+/* Gaya halaman presentasi (sama dengan hi-fi A-26–A-28) */
+.sec-pad{padding:20px 48px 8px;max-width:1376px}
+.frame{position:relative;overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px var(--line-strong),0 24px 48px -24px rgba(42,15,5,.35);width:1280px;height:800px}
+.frame-lbl{font:700 13px/18px Inter,sans-serif;color:var(--br-800);margin:0 0 10px}
+.frame-lbl span{font-weight:500;color:var(--text-2)}
+.fr{margin-bottom:36px}
+.fr .capn{max-width:1100px;margin-top:12px}
+.nw{white-space:nowrap}
+
+/* Disalin dari hi-fi sebelumnya: c- (A-26–A-28), v-rad (A-03), b-imp (A-02) */
+.c-tbl td,.c-tbl th{padding-left:10px;padding-right:10px}
+.c-tbl td.n,.c-tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.c-tbl td .sub{white-space:nowrap}
+.c-tbl td b{white-space:nowrap}
+.c-tbl tr.sel td{background:var(--a-row-sel)}
+.c-tbl td .a-st{height:20px;display:flex;width:max-content}
+.c-zero{color:var(--text-2)}
+.b-imp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font:400 13px/18px Inter,sans-serif}
+.b-imp li{display:flex;gap:8px}
+.b-imp li .i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--icon-muted)}
+.b-imp b{font-weight:600}
+.v-rad{display:flex;flex-direction:column;gap:4px}
+.v-rad label{display:flex;align-items:flex-start;gap:10px;min-height:34px;padding:8px 10px;border-radius:8px;font:500 13px/18px Inter,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.v-rad label.on{background:var(--surface-soft);box-shadow:inset 0 0 0 1.5px var(--primary);font-weight:600}
+.v-rad .r{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--text-2);flex:none;margin-top:1px}
+.v-rad label.on .r{box-shadow:inset 0 0 0 5px var(--primary)}
+
+/* Komponen halaman ini (awalan m-, kandidat egafood-admin.css) */
+.m-st{display:flex;flex-direction:column;gap:2px}
+.m-st .sub{font-size:12px;line-height:14px}
+.c-tbl td .m-st .a-st{height:18px}
+.m-mono{font:500 12px/16px "JetBrains Mono",monospace;color:var(--text-2)}
+.m-dup{display:inline-flex;align-items:center;gap:4px;font:600 12px/16px Inter,sans-serif;color:var(--primary-ink)}
+.m-dup .i{width:12px;height:12px}
+.m-steps{margin:0;padding:0 0 0 18px;font:400 13px/20px Inter,sans-serif;color:var(--text)}
+.m-cand{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.m-cand .l1{display:flex;gap:8px;align-items:baseline}
+.m-cand .l1 .a-mono{font-size:13px}
+.m-cand .l1 .imp{margin-left:auto;font:700 13px/18px Inter,sans-serif;color:var(--err);font-variant-numeric:tabular-nums}
+.m-cand small{font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.m-pts{display:flex;align-items:baseline;gap:8px}
+.m-pts .a-pnum{font-size:22px;line-height:28px}
+.m-mini{width:100%;border-collapse:collapse;font:400 13px/18px Inter,sans-serif}
+.m-mini td{padding:6px 0;box-shadow:inset 0 -1px 0 var(--line)}
+.m-mini td.n{text-align:right;font-variant-numeric:tabular-nums}
+.m-mini tr.tot td{font-weight:700;box-shadow:none}
+.m-mini tr.tot td.n{color:var(--err)}
+</style>
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi Admin A-13 Monitoring DO · A-15 Perlu ditinjau</h1>
+  <p><b>Disetujui 24 Nov 2026</b> (termasuk RV-1–RV-10). Bagian pertama I-3c (rencana I-3, dokumen 25): dua layar menu Transaksi yang menjadi jalan masuk ke Detail DO (A-04, sudah disetujui). Mengikuti wireframe A-13 dan A-15 (Phase 2.1), fondasi desktop, pola A-05 (daftar + panel) dan A-28 (tabel log), serta perilaku mesin poin I-3a yang sudah berjalan. Detail, koreksi wireframe, usulan endpoint, dan hal yang perlu keputusan ada di <a href="../docs/27-phase-2-2-hifi-admin-monitoring-do-tinjau.md">dokumen 27</a>.</p>
+  <p>Data contoh menyambung dengan A-04 dan A-28: DO-2026-00231 (CV EGAFOOD, 453.888 tertunda), DO-2026-00244 (harga kosong), PT CONTOH BARU dengan poin dijeda, badge Perlu ditinjau 5. Nama perusahaan, customer, angka, dan persentase hanya contoh. Di aplikasi semuanya berasal dari Accurate dan tabel backend.</p>
+  <div class="chg"><span>9 frame</span><span>Perusahaan selalu tampil</span><span>Status poin dari mesin</span><span>Cari nomor DO di semua tanggal</span><span>Tinjau DO dan retur di satu antrean</span><span>Penautan retur lewat maker-checker</span></div>
+</header>
+
+<h2 class="grp-h">A · Monitoring DO (A-13)</h2>
+<div class="sec-pad" id="gA"></div>
+<h2 class="grp-h">B · Perlu ditinjau (A-15)</h2>
+<div class="sec-pad" id="gB"></div>
+
+<script>
+(function(){
+var ic=function(id,cls){return '<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"/></svg>'};
+var mono=function(t){return '<span class="a-mono">'+t+'</span>'};
+
+/* ---------- SHELL (sama dengan A-02, A-28) ---------- */
+var NAV=[
+  {g:'Overview',i:'i-grid'},
+  {g:'Member',i:'i-user',it:[['Daftar member'],['Verifikasi member',4]]},
+  {g:'Customer mapping',i:'i-link',it:[['Verifikasi mapping',7],['Konflik & duplikat',2],['Customer Accurate'],['Riwayat mapping']]},
+  {g:'Transaksi',i:'i-receipt',it:[['Monitoring DO'],['Belum diklaim'],['Perlu ditinjau',5],['Validasi poin']]},
+  {g:'Poin',i:'i-wallet',it:[['Ledger poin'],['Adjustment & bonus'],['Aturan poin'],['Produk program'],['Pengaturan poin']]},
+  {g:'Reward',i:'i-gift',it:[['Katalog reward'],['Redemption',12]]},
+  {g:'Campaign & banner',i:'i-megaphone'},
+  {g:'Laporan',i:'i-chart'},
+  {g:'Integrasi Accurate',i:'i-server',it:[['Koneksi akun'],['Database'],['Log & error sinkron',3]]},
+  {g:'Sistem',i:'i-shield',it:[['Approval',3],['Pengguna & role'],['Audit log'],['Konfigurasi sistem']]}
+];
+function side(cur,rev){
+  var h='<aside class="a-side"><div class="a-brand"><img src="assets/egafood-logo.webp" alt="Egafood"><span><b>Membership</b><small>Web admin</small></span></div><nav class="a-nav" aria-label="Menu utama">';
+  NAV.forEach(function(n){
+    var open=n.g==='Transaksi';
+    var items=(n.it||[]).map(function(x){return x[0]==='Perlu ditinjau'&&rev!=null?[x[0],rev]:x});
+    var sum=items.reduce(function(a,x){return a+(x[1]||0)},0);
+    if(!n.it){h+='<a href="#" class="g">'+ic(n.i)+'<span class="lbl">'+n.g+'</span></a>';return;}
+    h+='<button class="g" aria-expanded="'+open+'">'+ic(n.i)+'<span class="lbl">'+n.g+'</span>'+(sum?'<span class="a-cnt'+(open?'':' mute')+'">'+sum+'</span>':'')+ic(open?'i-chev-u':'i-chev-d','chev')+'</button>';
+    if(open)items.forEach(function(x){h+='<a href="#" class="it"'+(x[0]===cur?' aria-current="page"':'')+'><span class="lbl">'+x[0]+'</span>'+(x[1]?'<span class="a-cnt">'+x[1]+'</span>':'')+'</a>';});
+  });
+  return h+'</nav><div class="a-side-ft"><button class="g" style="display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:8px;font:600 13px/1 Inter;color:var(--a-side-muted)">'+ic('i-chev-l','md')+'<span class="lbl">Ciutkan menu</span></button></div></aside>';
+}
+function top(crumbs,o){
+  o=o||{};
+  var c='<span>Transaksi</span>';
+  crumbs.forEach(function(x,i){c+=ic('i-chev-r')+(i===crumbs.length-1?'<b>'+x+'</b>':'<a href="#">'+x+'</a>')});
+  var u=o.user||['AP','Andi Pratama','Super Admin'];
+  return '<header class="a-top"><button class="a-btn gho ico" aria-label="Buka atau ciutkan menu">'+ic('i-menu','md')+'</button><div class="a-crumb">'+c+'</div><span class="a-sp"></span>'+
+    '<button class="a-scope" aria-haspopup="menu">'+ic('i-building','sm')+(o.scope||'Semua perusahaan')+ic('i-chev-d','sm')+'</button>'+
+    '<div class="a-user"><span class="av">'+u[0]+'</span><span><b>'+u[1]+'</b><small>'+u[2]+'</small></span>'+ic('i-chev-d','sm')+'</div></header>';
+}
+function frame(o){
+  var withPanel=!!o.panel;
+  var body=withPanel?'<div class="a-split">'+o.main+o.panel+'</div>':o.main;
+  var main='<div class="a-main">'+top(o.crumbs,o)+body+(o.toast?'<div class="a-toast-at">'+o.toast+'</div>':'')+(o.menu||'')+'</div>';
+  return '<div class="a-app'+(withPanel?' rail':'')+'">'+side(o.cur,o.rev)+main+'</div>'+(o.dialog?'<div class="a-overlay">'+o.dialog+'</div>':'');
+}
+function put(g,code,title,sub,o,cap){
+  var d=document.createElement('div');d.className='fr';
+  d.innerHTML='<p class="frame-lbl">'+code+' · '+title+' <span>· '+sub+'</span></p><div class="frame">'+frame(o)+'</div><p class="capn">'+cap+'</p>';
+  document.getElementById(g).appendChild(d);
+}
+function chip(label,val,on){return '<button class="a-fchip'+(on?' on':'')+'" aria-haspopup="listbox">'+label+(val?': <b style="font-weight:600;margin-left:2px">'+val+'</b>':'')+ic('i-chev-d')+'</button>'}
+function tabs(list,active){
+  return '<div class="a-tabs" role="tablist">'+list.map(function(t){return '<button role="tab" aria-selected="'+(t[0]===active)+'">'+t[0]+(t[1]!=null?' <span class="n">'+t[1]+'</span>':'')+'</button>'}).join('')+'</div>';
+}
+function kv(list){return '<dl class="a-kv">'+list.map(function(p){return '<dt>'+p[0]+'</dt><dd>'+p[1]+'</dd>'}).join('')+'</dl>'}
+function sec(t,h){return '<div class="a-sec">'+(t?'<span class="a-xs">'+t+'</span>':'')+h+'</div>'}
+var link=function(t){return '<a href="#" style="color:var(--link);font-weight:600">'+t+'</a>'};
+
+/* ---------- Status poin (dari mesin I-3a) ---------- */
+var ST={
+  PENDING:['wait','i-hourglass','Poin tertunda'],
+  AVAILABLE:['ok','i-check','Siap ditukar'],
+  ADJUSTED:['ok','i-check','Siap ditukar · dikoreksi'],
+  UNCLAIMED:['neu','i-user','Belum diklaim'],
+  ON_HOLD:['neu','i-lock','Ditahan'],
+  REVERSED:['neu','i-x','Dibatalkan'],
+  EXPIRED_UNCLAIMED:['neu','i-clock','Lewat batas klaim'],
+  NEEDS_REVIEW:['wait','i-alert','Perlu ditinjau'],
+  NOT_EVALUATED:['neu','i-hourglass','Belum dihitung'],
+  IGNORED:['neu','i-x','Diabaikan']
+};
+function st(code,sub){
+  if(code==='NO_POINTS')return '<span class="m-st"><span class="c-zero" style="font:500 13px/18px Inter">Tanpa poin</span>'+(sub?'<span class="sub c-zero">'+sub+'</span>':'')+'</span>';
+  var m=ST[code];
+  return '<span class="m-st"><span class="a-st '+m[0]+'">'+ic(m[1])+m[2]+'</span>'+(sub?'<span class="sub c-zero">'+sub+'</span>':'')+'</span>';
+}
+
+/* =========================================================
+   A · MONITORING DO (A-13)
+   ========================================================= */
+/* [tanggal, perusahaan, no DO, customer no, customer, member|null, status Accurate, nilai, poin, status, sub status, dup] */
+var DOS=[
+ ['23 Nov','PT CONTOH BARU','DO/CB/0312','CB-0118','Toko Sentosa',null,'SENT','—','—','NOT_EVALUATED','poin dijeda di database ini'],
+ ['22 Nov','PT EGA NUSANTARA BERSATU','DO-MJK-1131','MJK-0221','Toko Maju','Toko Maju','INVOICED','965.000,00','96.500','PENDING','menunggu faktur lunas'],
+ ['21 Nov','PT EGA MULTI CIPTA','DO-2026-00244','CUST-00317','Toko Berkah','Toko Berkah','SENT','—','—','NEEDS_REVIEW','harga satuan kosong'],
+ ['20 Nov','CV EGA MULTI GLOBAL 2','DO-G2-0441','G2-0102','PT Sumber Pangan',null,'INVOICED','—','—','NEEDS_REVIEW','mata uang USD'],
+ ['19 Nov','CV EGAFOOD','DO-2026-00240','C-0598','Warung Bu Yati','Warung Bu Yati','INVOICED','1.000.000,00','100.000','AVAILABLE',''],
+ ['18 Nov','PT EGA MULTI CIPTA','DO-2026-00239','CUST-00502','CV Pangan Nusa',null,'SENT','0,00','—','NO_POINTS','tanpa produk program'],
+ ['12 Nov','CV EGAFOOD','DO-2026-00231','C-0441','Toko Makmur','Toko Makmur','INVOICED','4.538.888,89','453.888','PENDING','menunggu faktur lunas',1],
+ ['12 Nov','PT EGA MULTI CIPTA','DO-2026-00231','CUST-00410','Toko Dua Putra',null,'INVOICED','1.200.000,00','120.000','UNCLAIMED','batas klaim 10 Feb 2027',1],
+ ['3 Nov','CV EGAFOOD','DO-2026-00188','C-0390','Toko Berkah','Toko Berkah','INVOICED','500.000,00','50.000','NEEDS_REVIEW','retur melebihi qty DO']
+];
+function doRow(r,o){
+  var member=r[5]?link(r[5]):'<span class="c-zero">Belum terhubung</span>';
+  return '<tr><td class="nw">'+r[0]+'</td>'+
+    '<td><b>'+mono(r[2])+'</b>'+(r[11]&&o.dup?' <span class="m-dup" title="Nomor yang sama ada di perusahaan lain">'+ic('i-copy')+'nomor sama</span>':'')+'<span class="sub">'+r[1]+'</span></td>'+
+    '<td><b class="clip" style="--clip:190px" title="'+r[4]+'">'+r[4]+'</b><span class="sub"><span class="m-mono">'+r[3]+'</span> · '+member+'</span></td>'+
+    '<td><span class="m-mono">'+r[6]+'</span></td>'+
+    '<td class="n">'+(r[7]==='—'?'<span class="c-zero">—</span>':r[7])+'</td>'+
+    '<td class="n">'+(r[8]==='—'?'<span class="c-zero">—</span>':'<b>'+r[8]+'</b>')+'</td>'+
+    '<td>'+st(r[9],r[10])+'</td></tr>';
+}
+var DOTABS=[['Semua','4.516'],['Tertunda','1.214'],['Siap ditukar','1.690'],['Belum diklaim','142'],['Perlu ditinjau','3'],['Tanpa poin','1.118'],['Belum dihitung','312']];
+function doTable(rows,o){
+  o=o||{};
+  return '<div class="a-card" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="a-tbl-wrap" style="flex:1;min-height:0;border-radius:12px 12px 0 0"><table class="a-tbl c-tbl"><thead><tr><th>Tanggal</th><th>No. DO · perusahaan</th><th>Customer · member</th><th>Status Accurate</th><th class="n">Nilai dihitung (Rp)</th><th class="n">Poin</th><th>Status poin</th></tr></thead><tbody>'+
+    rows.map(function(r){return doRow(r,o)}).join('')+'</tbody></table></div>'+
+    '<div class="a-tbl-ft"><span>'+o.foot+'</span><span class="a-sp"></span>'+(o.pg===false?'':'<div class="a-pg"><button disabled aria-label="Halaman sebelumnya">'+ic('i-chev-l')+'</button><button aria-label="Halaman berikutnya">'+ic('i-chev-r')+'</button></div>')+'</div></div>';
+}
+function doPage(o){
+  o=o||{};
+  var search='<div class="a-in'+(o.q?' focus':'')+'" style="width:260px">'+ic('i-search')+(o.q?'<span style="flex:1">'+o.q+'</span>'+ic('i-x'):'<span class="ph">Cari no. DO atau customer</span><kbd>/</kbd>')+'</div>';
+  var filters='<div class="a-filters" style="margin-bottom:12px">'+search+chip('Perusahaan',o.co||'Semua')+'<button class="a-fchip'+(o.q?'':' on')+'">'+ic('i-calendar')+(o.q?'Tanggal: semua':'Tanggal DO: 30 hari terakhir')+ic('i-chev-d')+'</button>'+chip('Kategori member')+chip('Status lain')+'</div>';
+  return '<main class="a-content" style="display:flex;flex-direction:column">'+
+    '<div class="a-pagehd"><div class="t"><h1 class="a-h1">Monitoring DO</h1><p class="a-sm">Delivery order dari semua database aktif dan status poinnya. Hanya baca; perubahan transaksi dilakukan di Accurate.</p></div><div class="a-acts"><button class="a-btn sec" disabled title="Ekspor dibangun bersama laporan (I-6)">'+ic('i-download')+'Ekspor</button></div></div>'+
+    (o.tabs===false?'':tabs(o.tabList||DOTABS,o.tab||'Semua'))+filters+(o.note||'')+(o.body||doTable(o.rows||DOS,o))+'</main>';
+}
+
+put('gA','A-13.1','Semua DO','30 hari terakhir, semua perusahaan',{cur:'Monitoring DO',crumbs:['Monitoring DO'],
+  main:doPage({foot:'Menampilkan 1–9 dari 4.516 DO · urut tanggal DO terbaru',dup:true})},
+  'Satu baris per DO, dari semua database dalam cakupan data admin. Nomor DO hanya label, jadi perusahaan selalu tampil di bawah nomor dan tidak bisa disembunyikan; dua baris DO-2026-00231 adalah DO berbeda dari dua perusahaan, ditandai "nomor sama". Status Accurate (enum apa adanya) terpisah dari status poin milik sistem ini. Tab mengikuti state mesin poin I-3a, bukan istilah wireframe "Diproses". Nilai dihitung dua desimal seperti A-04, poin bulat. Baris dibuka ke Detail DO (A-04). Ekspor nonaktif sampai laporan dibangun (I-6).');
+
+put('gA','A-13.2','Cari nomor DO','semua tanggal, dua perusahaan',{cur:'Monitoring DO',crumbs:['Monitoring DO'],
+  main:doPage({q:'DO-2026-00231',tabList:[['Semua','2'],['Tertunda','1'],['Siap ditukar'],['Belum diklaim','1'],['Perlu ditinjau'],['Tanpa poin'],['Belum dihitung']],
+    note:'<div class="a-note info" style="margin-bottom:12px">'+ic('i-info')+'<span><b>Nomor ini ada di 2 perusahaan.</b> Keduanya DO berbeda dengan customer dan poin masing-masing. Pastikan perusahaannya sebelum membuka detail.</span></div>',
+    rows:DOS.filter(function(r){return r[2]==='DO-2026-00231'}),foot:'2 DO cocok dengan "DO-2026-00231"',pg:false,dup:true})},
+  'Pencarian nomor DO, nomor customer, atau nama mencari di semua tanggal, karena admin yang mencari nomor tertentu biasanya tidak tahu tanggalnya. Filter tanggal berubah menjadi "semua" saat ada kata kunci dan kembali saat kata kunci dihapus (usulan RV-1). Bila hasilnya memuat nomor yang sama dari lebih dari satu perusahaan, pesan di atas tabel mengingatkan admin.');
+
+var NE_ROWS=[
+ ['23 Nov','PT CONTOH BARU','DO/CB/0312','CB-0118','Toko Sentosa',null,'SENT','—','—','NOT_EVALUATED','poin dijeda'],
+ ['23 Nov','PT CONTOH BARU','DO/CB/0311','CB-0044','UD Karya Tani',null,'INVOICED','—','—','NOT_EVALUATED','poin dijeda'],
+ ['22 Nov','PT CONTOH BARU','DO/CB/0309','CB-0031','Toko Barokah',null,'SENT','—','—','NOT_EVALUATED','poin dijeda'],
+ ['22 Nov','PT CONTOH BARU','DO/CB/0308','CB-0118','Toko Sentosa',null,'INVOICED','—','—','NOT_EVALUATED','poin dijeda'],
+ ['21 Nov','PT CONTOH BARU','DO/CB/0305','CB-0207','Warung Pak Darto',null,'SENT','—','—','NOT_EVALUATED','poin dijeda'],
+ ['21 Nov','PT CONTOH BARU','DO/CB/0304','CB-0012','CV Mitra Pangan',null,'INVOICED','—','—','NOT_EVALUATED','poin dijeda']
+];
+put('gA','A-13.3','Belum dihitung','database dengan poin dijeda',{cur:'Monitoring DO',crumbs:['Monitoring DO'],
+  main:doPage({tab:'Belum dihitung',rows:NE_ROWS,foot:'Menampilkan 1–6 dari 312 DO belum dihitung',
+    note:'<div class="a-note warn" style="margin-bottom:12px">'+ic('i-hourglass')+'<span style="flex:1"><b>312 DO dari PT CONTOH BARU belum dihitung.</b> Perhitungan poin database ini dijeda sampai produk program dan tanggal mulai diisi. Saat dijalankan, semua DO ini dihitung bertahap.</span><a href="#" style="color:inherit;font-weight:700;text-decoration:underline;white-space:nowrap;margin-left:12px">Buka database</a></div>'})},
+  'DO dari database yang poinnya dijeda (TD-25) tersimpan tetapi belum dievaluasi. Statusnya "Belum dihitung", bukan "Tanpa poin", agar admin tidak mengira DO ini memang tidak berpoin. Pesan menyebut penyebab dan tautan ke Detail database (A-27), tempat tahap 2 aktivasi akan dijalankan. Angka 312 sama dengan A-27.1.');
+
+put('gA','A-13.4','Tidak ada hasil','admin satu perusahaan mencari DO perusahaan lain',{cur:'Monitoring DO',crumbs:['Monitoring DO'],scope:'PT EGA MULTI CIPTA',user:['SP','Sari Puspita','Finance'],
+  main:doPage({q:'DO-2026-00071',co:'PT EGA MULTI CIPTA',tabList:[['Semua','0'],['Tertunda'],['Siap ditukar'],['Belum diklaim'],['Perlu ditinjau'],['Tanpa poin'],['Belum dihitung']],
+    body:'<div class="a-card" style="flex:1;display:grid;place-items:center"><div class="a-empty"><svg width="120" height="104" aria-hidden="true"><use href="#ill-empty-receipt"/></svg><h3>Tidak ada DO yang cocok</h3><p>Tidak ada DO dengan nomor "DO-2026-00071" di perusahaan yang bisa Anda lihat. Periksa nomornya, atau hapus kata kunci untuk melihat semua DO.</p><div class="a-acts"><button class="a-btn sec">Hapus pencarian</button></div></div></div>'})},
+  'Daftar hanya berisi DO dari database dalam cakupan data admin (G-28). DO-2026-00071 milik CV EGAFOOD, di luar cakupan Sari; hasilnya sama dengan nomor yang tidak ada, sehingga daftar tidak bisa dipakai menebak nomor DO perusahaan lain (sama dengan RD-5). Pemilih cakupan di top bar hanya berisi perusahaan milik admin ini. Kolom perusahaan tetap tampil walau hanya satu perusahaan.');
+
+/* =========================================================
+   B · PERLU DITINJAU (A-15)
+   ========================================================= */
+/* [masuk, kind, label masalah, detail, no dokumen, perusahaan, poin dibekukan] */
+var RV=[
+ ['22 Nov','RET','Retur tanpa DO','tidak menyebut DO atau faktur','RT-2026-0019','PT EGA MULTI CIPTA','—'],
+ ['22 Nov','RET','Retur tanpa DO','tidak menyebut DO atau faktur','RT-2026-0021','CV EGAFOOD','—'],
+ ['21 Nov','DO','Data DO tidak lengkap','harga satuan baris 1 kosong','DO-2026-00244','PT EGA MULTI CIPTA','—'],
+ ['20 Nov','DO','Mata uang bukan IDR','DO dalam USD','DO-G2-0441','CV EGA MULTI GLOBAL 2','—'],
+ ['19 Nov','DO','Retur melebihi qty DO','2 retur, total 60 dari 50 pcs','DO-2026-00188','CV EGAFOOD','50.000']
+];
+var RVTABS=[['Semua','5'],['Data DO','2'],['Retur','3'],['Program & aturan'],['Gagal diproses']];
+function rvTable(rows,o){
+  o=o||{};
+  return '<div class="a-card" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="a-tbl-wrap" style="flex:1;min-height:0;border-radius:12px 12px 0 0"><table class="a-tbl c-tbl"><thead><tr><th>Masuk</th><th>Masalah</th><th>Dokumen · perusahaan</th><th class="n">Poin dibekukan</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr'+(o.sel===r[4]?' class="sel" aria-selected="true"':'')+'><td class="nw">'+r[0]+'</td>'+
+      '<td><b>'+r[2]+'</b><span class="sub">'+r[3]+'</span></td>'+
+      '<td><b>'+(r[1]==='RET'?'Retur ':'')+mono(r[4])+'</b><span class="sub">'+r[5]+'</span></td>'+
+      '<td class="n">'+(r[6]==='—'?'<span class="c-zero">—</span>':'<b>'+r[6]+'</b>')+'</td></tr>'}).join('')+
+    '</tbody></table></div><div class="a-tbl-ft"><span>'+(o.foot||'5 terbuka dari 4 perusahaan')+'</span><span class="a-sp"></span><span>Urut: terlama dulu</span></div></div>';
+}
+function rvPage(o){
+  o=o||{};
+  var inner=o.empty?o.empty:rvTable(o.rows||RV,o);
+  return '<main class="a-content" style="display:flex;flex-direction:column">'+
+    '<div class="a-pagehd"><div class="t"><h1 class="a-h1">Perlu ditinjau</h1><p class="a-sm">Kasus yang tidak boleh diputuskan sistem sendiri. Poin DO di sini dibekukan sampai kasusnya selesai.</p></div></div>'+
+    tabs(o.empty?[['Semua'],['Data DO'],['Retur'],['Program & aturan'],['Gagal diproses']]:RVTABS,'Semua')+
+    '<div class="a-filters" style="margin-bottom:12px">'+chip('Status','Terbuka')+chip('Perusahaan','Semua')+'</div>'+inner+'</main>';
+}
+// Urutan terlama dulu: antrean kerja (sama dengan usulan RX-1 di A-05).
+RV.reverse();
+function panel(p){
+  return '<aside class="a-panel" aria-label="Detail '+p.id+'"><div class="hd"><h2 class="a-h3 a-mono" style="font-size:15px;font-weight:600">'+p.id+'</h2>'+p.chip+
+    '<button class="a-btn gho ico sm" aria-label="Menu lain '+p.id+'">'+ic('i-more')+'</button><button class="a-btn gho ico sm" aria-label="Tutup panel">'+ic('i-x')+'</button></div>'+
+    '<div class="bd">'+p.body+'</div><div class="ft">'+p.ft+'</div></aside>';
+}
+var CH_REV='<span class="a-st wait">'+ic('i-alert')+'Perlu ditinjau</span>';
+
+/* A-15.1 DO harga kosong */
+var P244=panel({id:'DO-2026-00244',chip:CH_REV,
+  body:'<div class="a-note warn">'+ic('i-alert')+'<span><b>Harga satuan Maizenaku 100 gr kosong di Accurate.</b> Sistem tidak menebak harga, jadi poin DO ini belum dihitung.</span></div>'+
+    sec('Dokumen',kv([['Perusahaan','PT EGA MULTI CIPTA'],['Tanggal DO','21 Nov 2026'],['Customer','Toko Berkah · '+mono('CUST-00317')],['Member',link('Toko Berkah')+' · '+mono('EGF-3H8T2LQ9')],['Pemeriksaan','V8 Data nilai lengkap'],['Masuk antrean','21 Nov 2026 16.02']]))+
+    sec('Poin','<p class="a-sm" style="margin:0">Belum ada poin untuk DO ini. Tidak ada yang dibekukan.</p>')+
+    sec('Cara menyelesaikan','<ol class="m-steps"><li>Lengkapi harga di DO ini di Accurate.</li><li>Klik <b>Sinkron ulang DO</b>. DO dihitung ulang dan keluar dari antrean bila datanya lengkap.</li></ol>'),
+  ft:'<button class="a-btn sec">Buka detail DO</button><button class="a-btn pri">'+ic('i-refresh')+'Sinkron ulang DO</button>'});
+var M244='<div class="a-menu" role="menu" style="position:absolute;right:56px;top:100px;width:300px;z-index:5">'+
+  '<button class="mi" role="menuitem">'+ic('i-refresh')+'<span class="tx">Proses ulang<small>Hitung lagi dengan data yang tersimpan</small></span></button><hr>'+
+  '<button class="mi" role="menuitem">'+ic('i-x')+'<span class="tx">Abaikan DO…<small>Wajib alasan · DO tidak dihitung lagi</small></span></button></div>';
+put('gB','A-15.1','Daftar dan detail','DO dengan data tidak lengkap, menu lain terbuka',{cur:'Perlu ditinjau',crumbs:['Perlu ditinjau'],
+  main:rvPage({sel:'DO-2026-00244'}),panel:P244,menu:M244},
+  'Satu antrean untuk dua sumber yang sudah ada di sistem: DO yang dievaluasi mesin sebagai Perlu ditinjau, dan retur yang belum bisa dihubungkan ke DO. Tab mengelompokkan alasan dari mesin (dokumen 27 §3). Urutan terlama dulu karena ini antrean kerja. Kolom "Poin dibekukan" menunjukkan poin yang tidak berubah selama kasus terbuka. Panel menyebut penyebab dengan bahasa admin, data dokumen, dan langkah penyelesaian; tombol utama Sinkron ulang DO (I3-6) karena perbaikannya di Accurate. Menu lain: Proses ulang (endpoint yang sudah ada) dan Abaikan.');
+
+/* A-15.2 Retur tanpa DO */
+var P19=panel({id:'RT-2026-0019',chip:'<span class="a-st wait">'+ic('i-alert')+'Retur tanpa DO</span>',
+  body:'<div class="a-note warn">'+ic('i-alert')+'<span>Retur ini tidak menyebut DO atau faktur, jadi sistem tidak tahu poin DO mana yang dikoreksi.</span></div>'+
+    sec('Retur',kv([['Perusahaan','PT EGA MULTI CIPTA'],['Tanggal','22 Nov 2026'],['Customer','Toko Makmur · '+mono('CUST-00125')],['Barang','Maizenaku 100 gr · 20 pcs']]))+
+    sec('Pilih DO asal','<div class="v-rad" role="radiogroup" aria-label="DO asal">'+
+      '<label class="on"><span class="r"></span><span class="m-cand"><span class="l1">'+mono('DO-2026-00125')+'<span class="a-sm" style="margin:0">2 Nov</span><span class="imp">−20.000</span></span><small>1.000 pcs · sisa 1.000 · siap ditukar</small></span></label>'+
+      '<label><span class="r"></span><span class="m-cand"><span class="l1">'+mono('DO-2026-00098')+'<span class="a-sm" style="margin:0">20 Okt</span><span class="imp">−20.000</span></span><small>150 pcs · sisa 135 · siap ditukar</small></span></label></div>'+
+      '<p class="a-sm" style="margin:6px 0 0;font-size:12px">DO Toko Makmur di perusahaan ini dengan barang yang sama.</p>')+
+    sec('','<div class="a-note info">'+ic('i-info')+'<span>20 × Rp10.000 neto DO-2026-00125 = Rp200.000 → <b>−20.000 poin</b>. Saldo siap ditukar Toko Makmur 885.000 → 865.000.</span></div>')+
+    sec('','<div class="a-field" style="margin:0"><label>Catatan <span class="req">*</span></label><div class="a-in focus area" style="min-height:52px"><span>Dikonfirmasi gudang: barang dari pengiriman DO-2026-00125.</span></div><span class="hint">Diteruskan ke Finance lain untuk disetujui. Poin berubah setelah disetujui.</span></div>'),
+  ft:'<button class="a-btn sec">Abaikan…</button><button class="a-btn pri">Ajukan penautan</button>'});
+put('gB','A-15.2','Retur tanpa DO','pilih DO asal, dampak dihitung, maker-checker',{cur:'Perlu ditinjau',crumbs:['Perlu ditinjau'],
+  main:rvPage({sel:'RT-2026-0019'}),panel:P19},
+  'Wireframe memberi tiga pilihan: pilih DO asal, adjustment manual, atau abaikan. Hi-fi memakai dua: menautkan retur ke DO asal (jejaknya tetap retur Accurate, dan mesin menghitung ulang DO itu seperti retur biasa) atau mengabaikannya. Adjustment manual tetap ada di Detail DO. Kandidat DO dibatasi ke customer, perusahaan, dan barang yang sama sebelum tanggal retur; dampak dihitung dengan harga neto DO yang dipilih (OBD-31), lengkap dengan saldo member (885.000 sama dengan A-04). Karena admin memilih poin siapa yang dikurangi, penautan diusulkan lewat maker-checker (RV-3).');
+
+/* A-15.3 Abaikan retur */
+put('gB','A-15.3','Abaikan retur','tidak ada DO yang cocok, alasan wajib',{cur:'Perlu ditinjau',crumbs:['Perlu ditinjau'],
+  main:rvPage({sel:'RT-2026-0021'}),
+  dialog:'<div class="a-dlg" role="dialog" aria-labelledby="t153" style="width:560px"><div class="hd"><h2 class="a-h2" id="t153">Abaikan retur RT-2026-0021?</h2></div><div class="bd">'+
+   '<p>CV EGAFOOD · Warung Bu Yati · Maizenaku 1 kg · 2 pcs</p>'+
+   '<ul class="b-imp"><li>'+ic('i-search')+'<span>Tidak ada DO Warung Bu Yati di CV EGAFOOD yang memuat Maizenaku 1 kg dalam periode program.</span></li>'+
+   '<li>'+ic('i-wallet')+'<span>Poin tidak berubah. Retur keluar dari antrean dan tetap bisa dilihat dengan filter Status: Diabaikan.</span></li></ul>'+
+   '<div class="a-field"><label>Alasan <span class="req">*</span></label><div class="a-in focus area" style="min-height:64px"><span>Barang dari pengiriman Agustus 2026, sebelum program mulai.</span></div><span class="hint">5–500 karakter · tercatat di audit log</span></div>'+
+   '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn pri">Abaikan retur</button></div></div>'},
+  'Bila tidak ada kandidat DO, panel langsung menyarankan Abaikan. Mengabaikan retur tidak mengubah poin siapa pun, sehingga cukup alasan dan audit log, tanpa persetujuan kedua (sama dengan Abaikan error di A-28.4). Retur tanpa produk program sama sekali diusulkan ditutup otomatis oleh sistem agar tidak memenuhi antrean (RV-4).');
+
+/* A-15.4 Retur melebihi DO, poin dibekukan */
+var P188=panel({id:'DO-2026-00188',chip:CH_REV,
+  body:'<div class="a-note warn">'+ic('i-alert')+'<span><b>Total retur 60 pcs melebihi qty DO 50 pcs.</b> Kemungkinan retur tercatat dua kali di Accurate.</span></div>'+
+    sec('Retur atas DO ini','<table class="m-mini"><tbody><tr><td>'+mono('RT-2026-0017')+' · 18 Nov</td><td class="n">30 pcs</td></tr><tr><td>'+mono('RT-2026-0018')+' · 19 Nov</td><td class="n">30 pcs</td></tr><tr class="tot"><td>Total · qty DO 50 pcs</td><td class="n">60 pcs</td></tr></tbody></table>')+
+    sec('Poin','<div class="m-pts"><span class="a-pnum">50.000</span><span class="a-st ok">'+ic('i-check')+'Siap ditukar</span></div><p class="a-sm" style="margin:6px 0 0">Dibekukan: tidak dikurangi dan tidak ditambah selama DO ditinjau. Toko Berkah tetap melihat 50.000.</p>')+
+    sec('Cara menyelesaikan','<ol class="m-steps"><li>Perbaiki atau hapus retur yang salah di Accurate.</li><li>Klik <b>Sinkron ulang DO</b>. DO, faktur, dan returnya diambil ulang, termasuk retur yang sudah dihapus.</li></ol>'),
+  ft:'<button class="a-btn sec">Buka detail DO</button><button class="a-btn pri">'+ic('i-refresh')+'Sinkron ulang DO</button>'});
+var M188='<div class="a-menu" role="menu" style="position:absolute;right:56px;top:100px;width:320px;z-index:5">'+
+  '<button class="mi" role="menuitem">'+ic('i-refresh')+'<span class="tx">Proses ulang<small>Hitung lagi dengan data yang tersimpan</small></span></button><hr>'+
+  '<button class="mi" role="menuitem">'+ic('i-x')+'<span class="tx">Abaikan DO…<small>Ada 50.000 poin · perlu persetujuan kedua</small></span></button></div>';
+put('gB','A-15.4','DO dengan poin dibekukan','retur melebihi qty DO',{cur:'Perlu ditinjau',crumbs:['Perlu ditinjau'],
+  main:rvPage({sel:'DO-2026-00188'}),panel:P188},
+  'Perlu ditinjau membekukan accrual (dokumen 20 §3.2): poin yang sudah ada tidak berubah sampai kasusnya selesai, dan panel menyebutnya terang-terangan. Penghapusan retur di Accurate belum terdeteksi otomatis (P-15), jadi Sinkron ulang DO diusulkan ikut mengambil ulang faktur dan retur yang terhubung, satu per satu, lewat operasi yang sudah terverifikasi (RV-5). Abaikan DO yang sudah punya poin membuat poin itu tetap selamanya, jadi diusulkan perlu persetujuan kedua (RV-2). Adjustment tetap nonaktif selama DO ditinjau (RD-4).');
+
+/* A-15.5 Kosong */
+put('gB','A-15.5','Kosong','tidak ada yang perlu ditinjau',{cur:'Perlu ditinjau',crumbs:['Perlu ditinjau'],rev:0,
+  main:rvPage({empty:'<div class="a-card" style="flex:1;display:grid;place-items:center"><div class="a-empty"><svg width="120" height="104" aria-hidden="true"><use href="#ill-empty-receipt"/></svg><h3>Tidak ada yang perlu ditinjau</h3><p>Semua DO dan retur terbaru bisa diproses otomatis. Kasus yang sudah selesai atau diabaikan bisa dilihat dengan filter Status.</p></div></div>'})},
+  'State normal sehari-hari. Badge sidebar hilang saat 0. Kasus yang selesai sendiri (misalnya harga dilengkapi lalu sinkron berikutnya mengambilnya) langsung keluar dari antrean tanpa tindakan admin.');
+})();
+</script>
+</body>
+</html>

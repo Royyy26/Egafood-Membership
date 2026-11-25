@@ -28,29 +28,48 @@ export function useCrumb(label: string | null) {
   }, [label, set]);
 }
 
-// Badge menu dari backend. Error sinkron: jumlah error terbuka dalam data scope admin (dokumen 23 §3 butir 17),
-// dimuat ulang tiap menit dan saat layar log memberi tahu ada perubahan.
+// Badge menu dari backend, dalam data scope admin: error sinkron terbuka (dokumen 23 §3 butir 17) dan kasus Perlu
+// ditinjau yang terbuka (A-15), dan pengajuan Menunggu saya (A-29). Dimuat ulang tiap menit dan saat layar terkait memberi tahu ada perubahan.
 const SYNC_ERRORS_EVENT = "eg:sync-errors";
-function useBadges(perms: ReadonlySet<string>): Record<string, number | null> {
-  const [syncErrors, setSyncErrors] = useState<number | null>(null);
-  const can = perms.has("sync_logs:view");
+const REVIEW_EVENT = "eg:review-items";
+const APPROVALS_EVENT = "eg:approvals";
+function useCount(enabled: boolean, url: string, pick: (r: never) => number, event: string): number | null {
+  const [n, setN] = useState<number | null>(null);
   useEffect(() => {
-    if (!can) return;
+    if (!enabled) return;
     let live = true;
     const load = () =>
-      request<{ meta: { total: number } }>("GET", "/api/bff/integrations/accurate/sync-errors?limit=1")
-        .then((r) => { if (live) setSyncErrors(r.meta.total); })
+      request<never>("GET", url)
+        .then((r) => { if (live) setN(pick(r)); })
         .catch(() => undefined);
     void load();
     const t = setInterval(load, 60_000);
-    window.addEventListener(SYNC_ERRORS_EVENT, load);
+    window.addEventListener(event, load);
     return () => {
       live = false;
       clearInterval(t);
-      window.removeEventListener(SYNC_ERRORS_EVENT, load);
+      window.removeEventListener(event, load);
     };
-  }, [can]);
-  return { sync_errors: syncErrors };
+    // pick stabil (didefinisikan di modul)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, url, event]);
+  return n;
+}
+const pickTotal = (r: { meta: { total: number } }) => r.meta.total;
+const pickOpen = (r: { meta: { counts: { ALL: number } } }) => r.meta.counts.ALL;
+const pickToDecide = (r: { meta: { counts: { TO_DECIDE: number } } }) => r.meta.counts.TO_DECIDE;
+const BADGE_LABEL: Record<string, string> = {
+  sync_errors: "error terbuka", review_open: "kasus perlu ditinjau", approvals_to_decide: "pengajuan menunggu keputusan Anda",
+};
+
+function useBadges(perms: ReadonlySet<string>): Record<string, number | null> {
+  const syncErrors = useCount(perms.has("sync_logs:view"), "/api/bff/integrations/accurate/sync-errors?limit=1",
+    pickTotal as (r: never) => number, SYNC_ERRORS_EVENT);
+  const review = useCount(perms.has("delivery_orders:view"), "/api/bff/review-items?page_size=1",
+    pickOpen as (r: never) => number, REVIEW_EVENT);
+  const approvals = useCount(perms.has("approvals:view"), "/api/bff/approvals?tab=TO_DECIDE&page_size=1",
+    pickToDecide as (r: never) => number, APPROVALS_EVENT);
+  return { sync_errors: syncErrors, review_open: review, approvals_to_decide: approvals };
 }
 
 const RAIL_KEY = "eg_rail";
@@ -169,7 +188,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
                     return (
                       <Link key={it.href} href={it.href} className="it" aria-current={here?.item?.href === it.href ? "page" : undefined}>
                         <span className="lbl">{it.label}</span>
-                        {!!n && <span className="a-cnt" aria-label={`${n} error terbuka`}>{n}</span>}
+                        {!!n && <span className="a-cnt" aria-label={`${n} ${BADGE_LABEL[it.badge!]}`}>{n}</span>}
                       </Link>
                     );
                   })}

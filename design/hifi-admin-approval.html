@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi Admin A-29 Approval (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+<link rel="stylesheet" href="egafood-admin.css">
+<style>
+/* Gaya halaman presentasi (sama dengan hi-fi A-13/A-15) */
+.sec-pad{padding:20px 48px 8px;max-width:1376px}
+.frame{position:relative;overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px var(--line-strong),0 24px 48px -24px rgba(42,15,5,.35);width:1280px;height:800px}
+.frame-lbl{font:700 13px/18px Inter,sans-serif;color:var(--br-800);margin:0 0 10px}
+.frame-lbl span{font-weight:500;color:var(--text-2)}
+.fr{margin-bottom:36px}
+.fr .capn{max-width:1100px;margin-top:12px}
+.nw{white-space:nowrap}
+
+/* Disalin dari hi-fi sebelumnya: c- (A-26–A-28), b-imp (A-02), m-st (A-13) */
+.c-tbl td,.c-tbl th{padding-left:10px;padding-right:10px}
+.c-tbl td .sub{white-space:nowrap}
+.c-tbl td b{white-space:nowrap}
+.c-tbl tr.sel td{background:var(--a-row-sel)}
+.c-tbl td .a-st{height:20px;display:flex;width:max-content}
+.c-zero{color:var(--text-2)}
+.b-imp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font:400 13px/18px Inter,sans-serif}
+.b-imp li{display:flex;gap:8px}
+.b-imp li .i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--icon-muted)}
+.b-imp b{font-weight:600}
+.m-st{display:flex;flex-direction:column;gap:2px}
+.m-st .sub{font-size:12px;line-height:14px}
+.c-tbl td .m-st .a-st{height:18px}
+
+/* Komponen halaman ini (awalan q-, kandidat egafood-admin.css) */
+.q-sum{font:600 15px/22px Inter,sans-serif;color:var(--text);margin:0}
+.q-co{display:flex;align-items:center;gap:6px;font:400 13px/18px Inter,sans-serif;color:var(--text-2);margin-top:4px}
+.q-co .i{width:14px;height:14px}
+.q-diff{width:100%;border-collapse:collapse;font:400 13px/18px Inter,sans-serif}
+.q-diff th{font:600 12px/16px Inter,sans-serif;color:var(--text-2);text-align:left;padding:0 8px 6px 0}
+.q-diff th.n,.q-diff td.n{text-align:right;font-variant-numeric:tabular-nums}
+.q-diff td{padding:8px 8px 8px 0;box-shadow:inset 0 -1px 0 var(--line);vertical-align:top}
+.q-diff td:last-child,.q-diff th:last-child{padding-right:0}
+.q-diff td.old{color:var(--text-2)}
+.q-diff td.new{font-weight:700;color:var(--primary-ink)}
+.q-diff tr.same td{color:var(--text-2)}
+.q-diff tr.same td.new{font-weight:400;color:var(--text-2)}
+.q-diff small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.q-src{font:400 12px/16px Inter,sans-serif;color:var(--text-2);margin:6px 0 0}
+.q-ent{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);font:400 13px/18px Inter,sans-serif}
+.q-ent .i{width:16px;height:16px;color:var(--icon-muted);flex:none}
+.q-ent b{font-weight:600}
+.q-ent small{display:block;color:var(--text-2);font-size:12px;line-height:16px}
+.q-ent .go{margin-left:auto;color:var(--link);font-weight:600;white-space:nowrap}
+.q-tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font:400 13px/18px Inter,sans-serif}
+.q-tl li{display:flex;gap:10px}
+.q-tl .dot{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--surface-tint);color:var(--primary-ink)}
+.q-tl .dot .i{width:12px;height:12px;stroke-width:2.4}
+.q-tl .dot.ok{background:var(--ok-bg);color:var(--ok)}
+.q-tl .dot.err{background:var(--err-bg);color:var(--err)}
+.q-tl .dot.neu{background:var(--surface-soft);color:var(--text-2)}
+.q-tl b{font-weight:600}
+.q-tl small{display:block;color:var(--text-2);font-size:12px;line-height:16px}
+.q-tl q{display:block;margin-top:4px;padding:6px 10px;border-radius:6px;background:var(--surface-soft);quotes:none;color:var(--text)}
+.q-who{font:500 12px/16px Inter,sans-serif;color:var(--text-2)}
+.a-app.q-app{--a-panel:480px}
+.a-panel .bd>.a-note+div{margin-top:14px}
+.a-panel .bd>div+.a-note{margin-top:12px}
+.a-panel .ft.q-ft{flex-direction:column;align-items:stretch;gap:10px}
+.q-ft .row{display:flex;gap:8px}
+.q-ft .row .a-btn{flex:1}
+.q-ft .a-field .a-in.area{min-height:40px}
+</style>
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi Admin A-29 Approval</h1>
+  <p><b>Disetujui 25 Nov 2026</b> (termasuk AP-1–AP-12). Satu kotak masuk untuk semua aksi maker-checker: adjustment poin DO, abaikan DO berpoin, penautan retur, aturan poin, program, produk program, dan aksi database Accurate. Mengikuti wireframe A-29 (Phase 2.1), fondasi desktop, pola daftar + panel A-15, dan mesin approval yang sudah berjalan sejak I-1 (<code>internal/admin/approvals.go</code>). Detail, koreksi wireframe, usulan endpoint, dan hal yang perlu keputusan ada di <a href="../docs/31-phase-2-2-hifi-admin-approval.md">dokumen 31</a>.</p>
+  <p>Data contoh menyambung dengan A-02 (PT CONTOH BARU), A-15 (DO-2026-00125, Toko Makmur 885.000), dan A-19 (versi 2 aturan poin diajukan Sari Puspita). Nama orang, perusahaan, angka, dan persentase hanya contoh. Di aplikasi semuanya berasal dari tabel backend dan Accurate.</p>
+  <div class="chg"><span>8 frame</span><span>Satu kotak masuk</span><span>Perbandingan wajib</span><span>Pengaju tidak bisa menyetujui</span><span>Data divalidasi ulang saat disetujui</span><span>Tanpa nama perusahaan di kode</span></div>
+</header>
+
+<h2 class="grp-h">A · Menunggu keputusan saya</h2>
+<div class="sec-pad" id="gA"></div>
+<h2 class="grp-h">B · Diajukan saya, riwayat, kosong</h2>
+<div class="sec-pad" id="gB"></div>
+
+<script>
+(function(){
+var ic=function(id,cls){return '<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"/></svg>'};
+var mono=function(t){return '<span class="a-mono">'+t+'</span>'};
+
+/* ---------- SHELL (sama dengan A-13/A-15; grup Sistem terbuka) ---------- */
+var NAV=[
+  {g:'Overview',i:'i-grid'},
+  {g:'Member',i:'i-user',it:[['Daftar member'],['Verifikasi member',4]]},
+  {g:'Customer mapping',i:'i-link',it:[['Verifikasi mapping',7],['Konflik & duplikat',2],['Customer Accurate'],['Riwayat mapping']]},
+  {g:'Transaksi',i:'i-receipt',it:[['Monitoring DO'],['Belum diklaim'],['Perlu ditinjau',5],['Validasi poin']]},
+  {g:'Poin',i:'i-wallet',it:[['Ledger poin'],['Adjustment & bonus'],['Aturan poin'],['Produk program'],['Pengaturan poin']]},
+  {g:'Reward',i:'i-gift',it:[['Katalog reward'],['Redemption',12]]},
+  {g:'Campaign & banner',i:'i-megaphone'},
+  {g:'Laporan',i:'i-chart'},
+  {g:'Integrasi Accurate',i:'i-server',it:[['Koneksi akun'],['Database'],['Log & error sinkron',3]]},
+  {g:'Sistem',i:'i-shield',it:[['Approval',3],['Pengguna & role'],['Audit log'],['Konfigurasi sistem']]}
+];
+function side(cur,apr){
+  var h='<aside class="a-side"><div class="a-brand"><img src="assets/egafood-logo.webp" alt="Egafood"><span><b>Membership</b><small>Web admin</small></span></div><nav class="a-nav" aria-label="Menu utama">';
+  NAV.forEach(function(n){
+    var open=n.g==='Sistem';
+    var items=(n.it||[]).map(function(x){return x[0]==='Approval'&&apr!=null?[x[0],apr]:x});
+    var sum=items.reduce(function(a,x){return a+(x[1]||0)},0);
+    if(!n.it){h+='<a href="#" class="g">'+ic(n.i)+'<span class="lbl">'+n.g+'</span></a>';return;}
+    h+='<button class="g" aria-expanded="'+open+'">'+ic(n.i)+'<span class="lbl">'+n.g+'</span>'+(sum?'<span class="a-cnt'+(open?'':' mute')+'">'+sum+'</span>':'')+ic(open?'i-chev-u':'i-chev-d','chev')+'</button>';
+    if(open)items.forEach(function(x){h+='<a href="#" class="it"'+(x[0]===cur?' aria-current="page"':'')+'><span class="lbl">'+x[0]+'</span>'+(x[1]?'<span class="a-cnt">'+x[1]+'</span>':'')+'</a>';});
+  });
+  return h+'</nav><div class="a-side-ft"><button class="g" style="display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:8px;font:600 13px/1 Inter;color:var(--a-side-muted)">'+ic('i-chev-l','md')+'<span class="lbl">Ciutkan menu</span></button></div></aside>';
+}
+var RUDI=['RH','Rudi Hartono','Super Admin'], SARI=['SP','Sari Puspita','Finance'];
+function top(crumbs,o){
+  o=o||{};
+  var c='<span>Sistem</span>';
+  crumbs.forEach(function(x,i){c+=ic('i-chev-r')+(i===crumbs.length-1?'<b>'+x+'</b>':'<a href="#">'+x+'</a>')});
+  var u=o.user||RUDI;
+  return '<header class="a-top"><button class="a-btn gho ico" aria-label="Buka atau ciutkan menu">'+ic('i-menu','md')+'</button><div class="a-crumb">'+c+'</div><span class="a-sp"></span>'+
+    '<button class="a-scope" aria-haspopup="menu">'+ic('i-building','sm')+(o.scope||'Semua perusahaan')+ic('i-chev-d','sm')+'</button>'+
+    '<div class="a-user"><span class="av">'+u[0]+'</span><span><b>'+u[1]+'</b><small>'+u[2]+'</small></span>'+ic('i-chev-d','sm')+'</div></header>';
+}
+function frame(o){
+  var withPanel=!!o.panel;
+  var body=withPanel?'<div class="a-split">'+o.main+o.panel+'</div>':o.main;
+  var main='<div class="a-main">'+top(['Approval'],o)+body+(o.toast?'<div class="a-toast-at">'+o.toast+'</div>':'')+'</div>';
+  return '<div class="a-app q-app'+(withPanel?' rail':'')+'">'+side('Approval',o.apr)+main+'</div>'+(o.dialog?'<div class="a-overlay">'+o.dialog+'</div>':'');
+}
+function put(g,code,title,sub,o,cap){
+  var d=document.createElement('div');d.className='fr';
+  d.innerHTML='<p class="frame-lbl">'+code+' · '+title+' <span>· '+sub+'</span></p><div class="frame">'+frame(o)+'</div><p class="capn">'+cap+'</p>';
+  document.getElementById(g).appendChild(d);
+}
+function chip(label,val,on){return '<button class="a-fchip'+(on?' on':'')+'" aria-haspopup="listbox">'+label+(val?': <b style="font-weight:600;margin-left:2px">'+val+'</b>':'')+ic('i-chev-d')+'</button>'}
+function tabs(list,active){
+  return '<div class="a-tabs" role="tablist">'+list.map(function(t){return '<button role="tab" aria-selected="'+(t[0]===active)+'">'+t[0]+(t[1]!=null?' <span class="n">'+t[1]+'</span>':'')+'</button>'}).join('')+'</div>';
+}
+function kv(list){return '<dl class="a-kv">'+list.map(function(p){return '<dt>'+p[0]+'</dt><dd>'+p[1]+'</dd>'}).join('')+'</dl>'}
+function sec(t,h){return '<div class="a-sec">'+(t?'<span class="a-xs">'+t+'</span>':'')+h+'</div>'}
+var SHIELD=function(t){return '<div class="a-note info">'+ic('i-shield')+'<span>'+t+'</span></div>'};
+function toast(t){return '<div class="a-toast" role="status">'+ic('i-check-circle')+'<span class="tx">'+t+'</span></div>'}
+
+/* ---------- Status pengajuan (ApprovalStatus) ---------- */
+var STS={
+  PENDING:'<span class="a-st wait">'+ic('i-hourglass')+'Menunggu</span>',
+  EXECUTED:'<span class="a-st ok">'+ic('i-check')+'Disetujui</span>',
+  REJECTED:'<span class="a-st err">'+ic('i-x')+'Ditolak</span>',
+  CANCELLED:'<span class="a-st neu">'+ic('i-x')+'Dibatalkan</span>'
+};
+
+/* ---------- Daftar ----------
+   r: [waktu, umur, jenis, ringkasan, perusahaan, pengaju, status, keputusan] */
+var TO_ME=[
+  {k:'act',t:'22 Nov 09.40',age:'3 hari',j:'Aktivasi database',s:'Aktifkan sinkron PT CONTOH BARU, dokumen sejak 1 Nov 2026',co:'PT CONTOH BARU',m:'Andi Pratama'},
+  {k:'rule',t:'24 Nov 10.12',age:'1 hari',j:'Aturan poin',s:'Versi 2 berlaku untuk DO mulai 1 Jan 2027',co:null,m:'Sari Puspita'},
+  {k:'adj',t:'25 Nov 08.55',age:'2 jam',j:'Adjustment poin DO',s:'Kurangi 45.500 poin DO-2026-00125 (Toko Makmur)',co:'PT EGA MULTI CIPTA',m:'Sari Puspita'}
+];
+var TABS_CHECKER=[['Menunggu saya','3'],['Diajukan saya'],['Riwayat']];
+function coCell(co){return co?co:'<span class="c-zero">Semua perusahaan</span>'}
+function listTable(rows,o){
+  o=o||{};
+  var hist=!!o.hist;
+  var head='<tr><th style="width:132px">'+(hist?'Diputuskan':'Diajukan')+'</th><th style="width:'+(hist?150:170)+'px">Jenis</th><th>Ringkasan · perusahaan</th>'+(hist?'<th style="width:170px">Hasil</th>':'<th style="width:'+(o.mine?'150':'130')+'px">'+(o.mine?'Status':'Pengaju')+'</th>')+'</tr>';
+  return '<div class="a-card" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="a-tbl-wrap" style="flex:1;min-height:0;border-radius:12px 12px 0 0"><table class="a-tbl c-tbl"><thead>'+head+'</thead><tbody>'+
+    rows.map(function(r){
+      var last=hist?'<td><span class="m-st">'+STS[r.st]+'<span class="sub c-zero">'+r.by+'</span></span></td>':
+        (o.mine?'<td><span class="m-st">'+STS[r.st||'PENDING']+(r.by?'<span class="sub c-zero">'+r.by+'</span>':'')+'</span></td>':'<td class="nw">'+r.m+'</td>');
+      return '<tr'+(o.sel===r.k?' class="sel" aria-selected="true"':'')+'><td class="nw">'+r.t+(r.age?'<span class="sub c-zero">menunggu '+r.age+'</span>':'')+'</td>'+
+        '<td>'+r.j+'</td><td><b style="white-space:normal">'+r.s+'</b><span class="sub">'+coCell(r.co)+'</span></td>'+last+'</tr>'}).join('')+
+    '</tbody></table></div><div class="a-tbl-ft"><span>'+(o.foot||rows.length+' pengajuan')+'</span><span class="a-sp"></span><span>'+(o.sort||'Urut: terlama dulu')+'</span></div></div>';
+}
+function page(o){
+  o=o||{};
+  var inner=o.empty||listTable(o.rows||TO_ME,o);
+  var filters=o.hist?chip('Hasil','Semua')+chip('Jenis','Semua')+chip('Perusahaan','Semua')+chip('Diputuskan','30 hari terakhir'):chip('Jenis','Semua')+chip('Perusahaan','Semua');
+  return '<main class="a-content" style="display:flex;flex-direction:column">'+
+    '<div class="a-pagehd"><div class="t"><h1 class="a-h1">Approval</h1><p class="a-sm">Aksi sensitif yang menunggu persetujuan admin kedua. Data diperiksa ulang saat disetujui.</p></div></div>'+
+    tabs(o.tabs||TABS_CHECKER,o.tab||'Menunggu saya')+
+    '<div class="a-filters" style="margin-bottom:12px">'+filters+'</div>'+inner+'</main>';
+}
+
+/* ---------- Panel ---------- */
+function panel(p){
+  return '<aside class="a-panel" aria-label="Pengajuan '+p.title+'"><div class="hd"><h2 class="a-h3">'+p.title+'</h2>'+STS[p.st||'PENDING']+
+    '<button class="a-btn gho ico sm" aria-label="Salin tautan pengajuan">'+ic('i-copy')+'</button><button class="a-btn gho ico sm" aria-label="Tutup panel">'+ic('i-x')+'</button></div>'+
+    '<div class="bd">'+p.body+'</div>'+(p.ft?'<div class="ft'+(p.ft.indexOf('a-field')>=0?' q-ft':'')+'">'+p.ft+'</div>':'')+'</aside>';
+}
+function head(sum,co){return '<div><p class="q-sum">'+sum+'</p><div class="q-co">'+ic('i-building')+(co||'Semua perusahaan')+'</div></div>'}
+function diff(rows,src,cols){
+  cols=cols||['Sekarang','Setelah disetujui'];
+  return '<table class="q-diff"><thead><tr><th>Data</th><th class="n">'+cols[0]+'</th><th class="n">'+cols[1]+'</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr'+(r[3]?' class="same"':'')+'><td>'+r[0]+'</td><td class="n old">'+r[1]+'</td><td class="n new">'+r[2]+'</td></tr>'}).join('')+
+    '</tbody></table>'+(src?'<p class="q-src">'+src+'</p>':'');
+}
+function ent(icon,t,s,go){return '<div class="q-ent">'+ic(icon)+'<span><b>'+t+'</b><small>'+s+'</small></span><a href="#" class="go">'+go+'</a></div>'}
+function noteField(v,hint){
+  return '<div class="a-field" style="margin:0"><label>Catatan penyetuju <span class="c-zero" style="font-weight:400">(opsional)</span></label>'+
+    '<div class="a-in area" style="min-height:44px"><span class="c-zero">'+(v||'Tulis catatan untuk pengaju dan audit log')+'</span></div><span class="hint">'+(hint||'Maksimal 500 karakter')+'</span></div>';
+}
+var FT_DECIDE=noteField()+'<div class="row"><button class="a-btn sec">Tolak…</button><button class="a-btn pri">'+ic('i-check')+'Setujui</button></div>';
+
+/* =========================================================
+   A · MENUNGGU KEPUTUSAN SAYA
+   ========================================================= */
+
+/* A-29.1 Adjustment poin DO */
+var P_ADJ=panel({title:'Adjustment poin DO',body:
+  head('Kurangi 45.500 poin DO-2026-00125 (Toko Makmur)','PT EGA MULTI CIPTA')+
+  sec('Perubahan',diff([
+    ['Poin siap ditukar Toko Makmur','865.000','819.500'],
+    ['Adjustment manual DO-2026-00125','0','−45.500']],
+    'Dihitung dari data saat ini, bukan saat diajukan.'))+
+  sec('Pengajuan',kv([['Diajukan','Sari Puspita · 25 Nov 2026 08.55'],['Kode alasan','Koreksi diskon'],['Alasan pengaju','Diskon promo November Rp455.000 untuk DO ini tidak tercatat karena periode Accurate Oktober sudah ditutup. Memo Finance FIN/11/031.']]))+
+  sec('Objek',ent('i-receipt','DO-2026-00125','Toko Makmur · '+mono('EGF-7K2M9QX4')+' · siap ditukar','Buka DO')),
+  ft:FT_DECIDE});
+put('gA','A-29.1','Menunggu saya','adjustment poin DO dipilih',{main:page({sel:'adj'}),panel:P_ADJ},
+  'Tab pertama hanya berisi pengajuan yang boleh diputuskan admin ini: masih menunggu, bukan buatannya sendiri, izin checker sesuai jenisnya, dan dalam data scope (dokumen 31 §3). Urutan terlama dulu karena ini antrean kerja, dengan umur pengajuan di bawah waktunya. Perusahaan selalu tampil; aturan poin yang berlaku untuk semua perusahaan menulis "Semua perusahaan". Panel membuka dengan kalimat ringkasan dari backend, lalu tabel perbandingan yang wajib (wireframe) dengan label data dalam bahasa admin, bukan nama field. Angka dihitung dari data saat dibuka, jadi checker melihat dampak sebenarnya. Tombol Setujui menjalankan aksi saat itu juga.');
+
+/* A-29.2 Aturan poin */
+var P_RULE=panel({title:'Aturan poin',body:
+  head('Versi 2 berlaku untuk DO mulai 1 Jan 2027',null)+
+  '<div class="a-note warn">'+ic('i-clock')+'<span><b>Batas persetujuan 31 Des 2026 23.59.</b> Setelah itu pengajuan batal otomatis dan harus diajukan ulang dengan tanggal baru.</span></div>'+
+  sec('Perubahan',diff([
+    ['Umum · belum diklaim','10%','10%',1],
+    ['Distributor','10%','12%'],
+    ['Agen','10%','10%',1],
+    ['Pelanggan','ikut umum','ikut umum',1]],
+    'Contoh DO bernilai Rp1.000.000 dari Distributor: 100.000 → 120.000 poin.',['Versi 1','Versi 2']))+
+  sec('Berlaku',kv([['Untuk DO','bertanggal mulai 1 Jan 2027'],['Versi 1','berakhir 31 Des 2026'],['DO yang sudah dihitung','tidak berubah']]))+
+  sec('Pengajuan',kv([['Diajukan','Sari Puspita · 24 Nov 2026 10.12'],['Alasan pengaju','Insentif distributor 2027 sesuai keputusan direksi 20 Nov.']])),
+  ft:FT_DECIDE});
+put('gA','A-29.2','Aturan poin','perubahan berbatas waktu',{main:page({sel:'rule'}),panel:P_RULE},
+  'Pengajuan dari A-19.3 ("Tinjau di Approval"). Kolom perbandingan memakai nama versi karena keduanya akan berlaku berdampingan menurut tanggal DO, bukan "sekarang lawan nanti". Semua kategori ditampilkan dan yang tidak berubah diredupkan, agar checker yakin tidak ada perubahan tersembunyi. Batas persetujuan ditulis di atas karena pengajuan aturan dan program batal sendiri setelah tanggal berlakunya (PP-2). Executor POINT_RULE_CHANGE dan PROGRAM_CHANGE dibangun di I-3b2; bentuk data perbandingannya diusulkan di dokumen 31 §4.');
+
+/* A-29.3 Aktivasi database */
+var P_ACT=panel({title:'Aktivasi database',body:
+  head('Aktifkan sinkron PT CONTOH BARU, dokumen sejak 1 Nov 2026','PT CONTOH BARU')+
+  sec('Perubahan',diff([
+    ['Status integrasi','Baru','Aktif'],
+    ['Jadwal sinkron','—','Setiap 15 menit'],
+    ['Ambil dokumen sejak','—','1 Nov 2026']]))+
+  sec('Setelah disetujui','<ul class="b-imp"><li>'+ic('i-server')+'<span>Sistem membuka sesi database '+mono('1203402')+' di Accurate, lalu menyinkronkan customer, item, DO, faktur, dan retur sejak 1 Nov 2026.</span></li>'+
+    '<li>'+ic('i-wallet')+'<span><b>Belum ada poin.</b> Perhitungan poin tetap dijeda sampai produk program database ini dipilih (TD-25).</span></li></ul>')+
+  sec('Pengajuan',kv([['Diajukan','Andi Pratama · 22 Nov 2026 09.40'],['Alasan pengaju','Perusahaan baru grup mulai Desember. Data November diperlukan untuk uji mapping.']]))+
+  sec('Objek',ent('i-server','PT CONTOH BARU','Database ID '+mono('1203402')+' · akun Accurate utama','Buka database')),
+  ft:FT_DECIDE});
+put('gA','A-29.3','Aktivasi database','dengan dampak setelah disetujui',{main:page({sel:'act'}),panel:P_ACT},
+  'Untuk aksi yang memulai proses, panel menambah bagian "Setelah disetujui" dalam bahasa admin, sama dengan dialog A-02.6 yang dilihat pengaju. Nama perusahaan dan Database ID datang dari data database, bukan dari kode. Tautan Objek membuka layar asalnya. Ikon salin di kepala panel menyalin tautan langsung ke pengajuan ini (usulan AP-7), yang juga dipakai banner "Lihat pengajuan" di layar lain.');
+
+/* A-29.4 Tolak */
+put('gA','A-29.4','Tolak pengajuan','catatan wajib',{main:page({sel:'adj'}),panel:P_ADJ,
+  dialog:'<div class="a-dlg" role="dialog" aria-labelledby="t294" style="width:560px"><div class="hd"><h2 class="a-h2" id="t294">Tolak adjustment poin DO-2026-00125?</h2></div><div class="bd">'+
+   '<p>Kurangi 45.500 poin Toko Makmur · diajukan Sari Puspita</p>'+
+   '<ul class="b-imp"><li>'+ic('i-wallet')+'<span>Poin tidak berubah. Pengajuan pindah ke Riwayat dengan status Ditolak.</span></li>'+
+   '<li>'+ic('i-user')+'<span>Sari Puspita melihat catatan Anda di tab Diajukan saya dan bisa mengajukan ulang bila perlu.</span></li></ul>'+
+   '<div class="a-field"><label>Alasan penolakan <span class="req">*</span></label><div class="a-in focus area" style="min-height:64px"><span>Memo FIN/11/031 menyebut diskon Rp350.000, bukan Rp455.000. Mohon cek ulang jumlahnya sebelum diajukan lagi.</span></div><span class="hint">5–500 karakter · tercatat di audit log</span></div>'+
+   '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn pri">Tolak pengajuan</button></div></div>'},
+  'Menolak tidak mengubah data, tetapi pengaju perlu tahu alasannya, jadi catatan wajib 5–500 karakter (sesuai validasi backend). Catatan yang sudah diketik di panel dibawa ke dialog. Menyetujui tidak memakai dialog konfirmasi: tabel perbandingan di panel sudah menjadi konfirmasinya, dan tombol berubah menjadi "Menjalankan…" selama proses.');
+
+/* A-29.5 Gagal dijalankan */
+var P_FAIL=panel({title:'Adjustment poin DO',body:
+  '<div class="a-note err">'+ic('i-alert')+'<span><b>Tidak bisa dijalankan: poin siap ditukar Toko Makmur tinggal 30.000.</b> Sebagian poin sudah ditukar sejak pengajuan dibuat. Pengajuan masih menunggu dan tidak ada yang berubah.</span></div>'+
+  head('Kurangi 45.500 poin DO-2026-00125 (Toko Makmur)','PT EGA MULTI CIPTA')+
+  sec('Perubahan',diff([
+    ['Poin siap ditukar Toko Makmur','30.000','<span style="color:var(--err)">−15.500</span>'],
+    ['Adjustment manual DO-2026-00125','0','−45.500']],
+    'Saldo member tidak boleh negatif. Tolak pengajuan ini, lalu pengaju bisa mengajukan jumlah yang sesuai.'))+
+  sec('Pengajuan',kv([['Diajukan','Sari Puspita · 25 Nov 2026 08.55'],['Kode alasan','Koreksi diskon']]))+
+  sec('Objek',ent('i-receipt','DO-2026-00125','Toko Makmur · '+mono('EGF-7K2M9QX4')+' · siap ditukar','Buka DO')),
+  ft:noteField()+'<div class="row"><button class="a-btn sec">Tolak…</button><button class="a-btn pri" disabled title="Data tidak lagi memenuhi syarat">'+ic('i-check')+'Setujui</button></div>'});
+put('gA','A-29.5','Gagal dijalankan','data berubah sejak diajukan',{main:page({sel:'adj'}),panel:P_FAIL},
+  'Backend memvalidasi ulang payload saat Setujui dan menjalankannya dalam satu transaksi. Bila gagal (di sini INSUFFICIENT_BALANCE, atau STATE_CONFLICT bila DO sudah berubah status), seluruh transaksi dibatalkan dan pengajuan tetap Menunggu. Panel menulis penyebabnya di atas dengan bahasa admin, menghitung ulang perbandingan, menandai angka yang tidak sah, menonaktifkan Setujui dengan alasan, dan mengarahkan ke Tolak. Pesan galat tidak menampilkan kode teknis.');
+
+/* =========================================================
+   B · DIAJUKAN SAYA, RIWAYAT, KOSONG
+   ========================================================= */
+
+/* A-29.6 Diajukan saya (maker) */
+var MINE=[
+  {k:'adj',t:'25 Nov 08.55',j:'Adjustment poin DO',s:'Kurangi 45.500 poin DO-2026-00125 (Toko Makmur)',co:'PT EGA MULTI CIPTA',st:'PENDING'},
+  {k:'rule',t:'24 Nov 10.12',j:'Aturan poin',s:'Versi 2 berlaku untuk DO mulai 1 Jan 2027',co:null,st:'PENDING'},
+  {k:'link',t:'22 Nov 15.20',j:'Tautkan retur',s:'Tautkan RT-2026-0019 ke DO-2026-00125 (−20.000 poin)',co:'PT EGA MULTI CIPTA',st:'EXECUTED',by:'Rudi Hartono · 23 Nov'},
+  {k:'ign',t:'20 Nov 11.05',j:'Abaikan DO berpoin',s:'Abaikan DO-2026-00188, 50.000 poin tetap',co:'CV EGAFOOD',st:'REJECTED',by:'Rudi Hartono · 21 Nov'}
+];
+var P_MINE=panel({title:'Adjustment poin DO',body:
+  head('Kurangi 45.500 poin DO-2026-00125 (Toko Makmur)','PT EGA MULTI CIPTA')+
+  SHIELD('Pengajuan Anda sendiri tidak bisa Anda setujui. Admin lain dengan izin persetujuan adjustment poin akan memutuskannya.')+
+  sec('Perubahan',diff([
+    ['Poin siap ditukar Toko Makmur','865.000','819.500'],
+    ['Adjustment manual DO-2026-00125','0','−45.500']],
+    'Dihitung dari data saat ini.'))+
+  sec('Jejak','<ol class="q-tl"><li><span class="dot">'+ic('i-plus')+'</span><span><b>Diajukan Anda</b><small>25 Nov 2026 08.55 · Koreksi diskon</small><q>Diskon promo November Rp455.000 untuk DO ini tidak tercatat karena periode Accurate Oktober sudah ditutup. Memo Finance FIN/11/031.</q></span></li>'+
+    '<li><span class="dot neu">'+ic('i-hourglass')+'</span><span><b>Menunggu keputusan</b><small>sejak 2 jam</small></span></li></ol>'),
+  ft:'<button class="a-btn sec">Batalkan pengajuan…</button>'});
+put('gB','A-29.6','Diajukan saya','sudut pandang pengaju (Finance)',{user:SARI,apr:0,
+  main:page({tabs:[['Menunggu saya'],['Diajukan saya','2'],['Riwayat']],tab:'Diajukan saya',rows:MINE,mine:1,sel:'adj',foot:'2 menunggu · 2 sudah diputuskan',sort:'Urut: menunggu dulu, terbaru dulu'}),panel:P_MINE},
+  'Pengaju melihat semua pengajuannya, yang menunggu di atas (urutan API saat ini). Angka di tab adalah yang masih menunggu. Pengajuan sendiri tidak pernah punya tombol Setujui; sebagai gantinya panel menyebut siapa yang akan memutuskan menurut izin, tanpa menyebut nama orang. Jejak menggantikan "Alasan pengaju" agar keputusan dan catatan penyetuju terlihat di tempat yang sama setelah diputuskan. "Batalkan pengajuan" hanya untuk pembuatnya selama masih menunggu (perilaku backend sekarang), dengan konfirmasi singkat. Badge sidebar 0 karena Sari tidak punya pengajuan untuk diputuskan.');
+
+/* A-29.7 Riwayat, dibatalkan sistem */
+var HIST=[
+  {k:'sys',t:'24 Nov 00.05',j:'Aturan poin',s:'Versi 2 berlaku untuk DO mulai 24 Nov 2026',co:null,st:'CANCELLED',by:'Sistem · lewat tanggal berlaku'},
+  {k:'link',t:'23 Nov 09.12',j:'Tautkan retur',s:'Tautkan RT-2026-0019 ke DO-2026-00125 (−20.000 poin)',co:'PT EGA MULTI CIPTA',st:'EXECUTED',by:'Rudi Hartono'},
+  {k:'ign',t:'21 Nov 16.40',j:'Abaikan DO berpoin',s:'Abaikan DO-2026-00188, 50.000 poin tetap',co:'CV EGAFOOD',st:'REJECTED',by:'Rudi Hartono'},
+  {k:'res',t:'20 Nov 13.02',j:'Sinkron ulang rentang',s:'Sinkron ulang CV EGAFOOD, 1–15 Nov 2026',co:'CV EGAFOOD',st:'EXECUTED',by:'Andi Pratama'},
+  {k:'can',t:'19 Nov 10.30',j:'Adjustment poin DO',s:'Tambah 2.000 poin DO-2026-00117 (Warung Bu Yati)',co:'CV EGAFOOD',st:'CANCELLED',by:'Dibatalkan pengaju'}
+];
+var P_SYS=panel({title:'Aturan poin',st:'CANCELLED',body:
+  head('Versi 2 berlaku untuk DO mulai 24 Nov 2026',null)+
+  '<div class="a-note warn">'+ic('i-clock')+'<span><b>Dibatalkan otomatis.</b> Belum disetujui sampai tanggal berlakunya lewat. Tidak ada yang berubah; ajukan ulang dengan tanggal baru bila masih diperlukan.</span></div>'+
+  sec('Yang diajukan',diff([
+    ['Umum · belum diklaim','10%','10%',1],
+    ['Distributor','10%','12%'],
+    ['Agen','10%','10%',1],
+    ['Pelanggan','ikut umum','ikut umum',1]],
+    'Salinan saat pengajuan ditutup. Sari Puspita mengajukan ulang dengan tanggal 1 Jan 2027.',['Versi 1','Diajukan']))+
+  sec('Jejak','<ol class="q-tl"><li><span class="dot">'+ic('i-plus')+'</span><span><b>Diajukan Sari Puspita</b><small>20 Nov 2026 14.00</small><q>Insentif distributor sesuai keputusan direksi 20 Nov.</q></span></li>'+
+    '<li><span class="dot neu">'+ic('i-x')+'</span><span><b>Dibatalkan sistem</b><small>24 Nov 2026 00.05 · lewat tanggal berlaku</small></span></li></ol>')});
+put('gB','A-29.7','Riwayat','dibatalkan sistem dipilih',{
+  main:page({tab:'Riwayat',hist:1,rows:HIST,sel:'sys',foot:'5 pengajuan · 30 hari terakhir',sort:'Urut: terbaru diputuskan'}),panel:P_SYS},
+  'Riwayat berisi pengajuan yang sudah selesai dan terlihat oleh admin ini: disetujui, ditolak, dan dibatalkan, dengan siapa yang memutuskan. Pembatalan oleh sistem (PP-2) dibedakan dari pembatalan oleh pengaju. Untuk pengajuan yang sudah selesai, perbandingan "sekarang" tidak lagi bermakna, jadi panel memakai salinan perbandingan yang disimpan saat pengajuan ditutup (usulan AP-5). Riwayat tidak punya tombol: setiap keputusan sudah tercatat di audit log.');
+
+/* A-29.8 Kosong */
+put('gB','A-29.8','Kosong','tidak ada yang menunggu keputusan',{apr:0,
+  main:page({tabs:[['Menunggu saya'],['Diajukan saya'],['Riwayat']],
+    empty:'<div class="a-card" style="flex:1;display:grid;place-items:center"><div class="a-empty"><svg width="120" height="104" aria-hidden="true"><use href="#ill-empty-bell"/></svg><h3>Tidak ada yang menunggu keputusan Anda</h3><p>Pengajuan baru yang bisa Anda setujui akan muncul di sini dan di badge menu Approval. Pengajuan yang sudah selesai ada di Riwayat.</p></div></div>'}),
+  toast:toast('Adjustment poin DO-2026-00125 disetujui dan dijalankan.')},
+  'Keadaan setelah pengajuan terakhir diputuskan: toast menyebut hasilnya, baris hilang dari antrean, dan badge sidebar hilang saat 0. Setelah Setujui atau Tolak, panel pindah ke pengajuan berikutnya bila masih ada (sama dengan A-15). Admin tanpa izin checker apa pun tetap bisa membuka layar ini untuk melihat pengajuannya sendiri; tab Menunggu saya untuknya selalu kosong dengan teks yang sama.');
+})();
+</script>
+</body>
+</html>

@@ -89,6 +89,7 @@ func (s *Service) Workers(w *river.Workers) error {
 		func() error { return river.AddWorkerSafely(w, &resyncWorker{s: s}) },
 		func() error { return river.AddWorkerSafely(w, &reconcileWorker{s: s}) },
 		func() error { return river.AddWorkerSafely(w, &dispatchWorker{s: s}) },
+		func() error { return river.AddWorkerSafely(w, &syncDOWorker{s: s}) },
 		func() error { return river.AddWorkerSafely(w, &reconcileDispatchWorker{s: s}) },
 		func() error { return river.AddWorkerSafely(w, &tokenRefreshWorker{s: s}) },
 		func() error { return river.AddWorkerSafely(w, &retryDocWorker{s: s}) },

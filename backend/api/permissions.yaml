@@ -28,7 +28,7 @@ permissions:
   sync_logs:export: Ekspor log sinkron
   delivery_orders:view: Lihat DO dan simulasi hitung ulang
   delivery_orders:export: Ekspor DO
-  delivery_orders:sync: Proses ulang DO
+  delivery_orders:sync: Proses ulang, sinkron ulang, abaikan DO, dan tautkan retur
   unclaimed:view: Lihat transaksi belum diklaim
   unclaimed:approve: Assign atau tolak transaksi belum diklaim
   unclaimed:export: Ekspor transaksi belum diklaim
@@ -78,6 +78,10 @@ approval_checker_permission:
   DATABASE_DEACTIVATION: accurate.databases:approve
   DATABASE_RESYNC_RANGE: accurate.databases:approve
   ACCURATE_ACCOUNT_DISCONNECT: accurate.account:configure  # RAL-2, dokumen 23
+  DO_REVIEW_IGNORE: points.adjustment:approve  # RV-2, dokumen 27
+  RETURN_LINK: points.adjustment:approve  # RV-3, dokumen 27
+  PROGRAM_CHANGE: point_rules:approve  # PP-9, dokumen 28
+  ELIGIBLE_PRODUCTS_CHANGE: eligible_products:approve  # PP-5, dokumen 28
 
 # Nama tampilan template role (tahap I-1). Hanya dipakai saat role dibuat pertama kali; sesudahnya diubah lewat A-30.
 role_template_names:

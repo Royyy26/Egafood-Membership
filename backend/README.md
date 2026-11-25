@@ -53,6 +53,17 @@ Buat kunci acak: `openssl rand -base64 32`.
 - Satu akun integrasi (RAL-1): login dengan akun Accurate lain ditolak selama akun lama belum diputuskan.
   Pemutusan akun lewat maker-checker `ACCURATE_ACCOUNT_DISCONNECT`.
 - Uji integrasi butuh `TEST_DATABASE_URL` ke database yang sudah `migrate up` (lihat bawah).
+  Error dokumen yang terbuka ditutup sendiri (`RESOLVED`, tanpa admin) saat dokumen itu berhasil disimpan (I3-8).
+
+## Mesin poin (I-3a)
+
+- Paket `internal/points`, dokumen 20 dan 26. Sinkron DO, faktur, retur, dan penghapusan DO mengantrekan
+  `points.evaluate_do` bila status poin database `RUNNING`. Selama `PAUSED`, DO hanya ditandai belum dievaluasi.
+- Job berkala di worker: `points.activation_sweep` (15 menit), `points.expire_lots`, `unclaimed.expire`,
+  `balance.reconcile` (harian). Rekonsiliasi hanya mencatat peringatan di log.
+- Persentase, basis aktivasi, masa tunggu, kedaluwarsa, dan jendela klaim dibaca dari tabel program; tidak ada
+  nilai bawaan di kode. Lingkungan lokal memakai skrip data contoh di `dev-local/` (I3-2, tidak di-commit).
+- Skenario emas `docs/20-mesin-poin/skenario.yaml` dijalankan oleh `TestGoldenScenarios`.
 
 ## Menyiapkan lingkungan baru
 

@@ -10,5 +10,5 @@ export default async function LogPage() {
   const me = await getMe();
   const p = new Set(me.permissions);
   if (!p.has("sync_logs:view")) return <Placeholder title="Log & error sinkron" group="Integrasi Accurate" denied />;
-  return <LogScreen canSync={p.has("sync_logs:sync")} canSyncAll={p.has("accurate.databases:sync")} />;
+  return <LogScreen canSync={p.has("sync_logs:sync")} canSyncAll={p.has("accurate.databases:sync")} canViewDO={p.has("delivery_orders:view")} />;
 }

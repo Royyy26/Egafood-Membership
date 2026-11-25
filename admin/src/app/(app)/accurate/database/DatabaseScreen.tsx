@@ -190,6 +190,20 @@ export function DatabaseScreen({ can }: { can: Can }) {
     }
   }
 
+  // Tahap 2 aktivasi (A-02.7, I3b-3): menyalakan perhitungan poin setelah program dan produk program disetujui.
+  async function startPoints(d: Db) {
+    setBusy("points:" + d.id);
+    try {
+      await request("POST", `${BASE}/databases/${d.id}/points/start`, undefined, { "idempotency-key": crypto.randomUUID() });
+      setToast({ text: `Perhitungan poin ${d.name} dinyalakan. DO yang menunggu dihitung di latar belakang.` });
+      await load();
+    } catch (e) {
+      if (!fail(e)) setToast({ text: pointsErr(e), err: true });
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function syncOne(d: Db) {
     setBusy("sync:" + d.id);
     try {
@@ -438,7 +452,7 @@ export function DatabaseScreen({ can }: { can: Can }) {
 
       {panel && (
         <DetailPanel id={panel} version={loadedAt?.getTime() ?? 0} can={can} accountOk={accountOk} busy={busy} onClose={() => setPanel(null)} onAuth={fail}
-          onSync={(d) => syncOne(d)} onSession={(d) => reloadSession(d)} onConnect={connect} />
+          onSync={(d) => syncOne(d)} onSession={(d) => reloadSession(d)} onConnect={connect} onStart={(d) => startPoints(d)} />
       )}
 
       {dialog?.kind === "activate" && <ActivateDialog d={dialog.db} onClose={() => setDialog(null)} onAuth={fail} onDone={submitted} />}
@@ -529,9 +543,9 @@ function RowMenu({ d, at, can, accountOk, onClose, onDetail, onSync, onSession, 
 
 // ---------- panel detail ----------
 
-function DetailPanel({ id, version, can, accountOk, busy, onClose, onAuth, onSync, onSession, onConnect }: {
+function DetailPanel({ id, version, can, accountOk, busy, onClose, onAuth, onSync, onSession, onConnect, onStart }: {
   id: string; version: number; can: Can; accountOk: boolean; busy: string | null; onClose: () => void; onAuth: (e: unknown) => boolean;
-  onSync: (d: Db) => void; onSession: (d: Db) => void; onConnect: () => void;
+  onSync: (d: Db) => void; onSession: (d: Db) => void; onConnect: () => void; onStart: (d: Db) => void;
 }) {
   const [d, setD] = useState<Detail | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -557,6 +571,9 @@ function DetailPanel({ id, version, can, accountOk, busy, onClose, onAuth, onSyn
   const st = d ? statusCell(d) : null;
   const le = d?.last_error;
   const paused = d && isActive(d) && d.point_processing_status === "PAUSED";
+  const rd = d?.points_readiness ?? null;
+  // Panel persiapan hanya untuk jeda karena belum diaktifkan; jeda lain (mis. dijeda admin) tidak dinyalakan dari sini.
+  const preparing = !!(paused && rd?.startable);
   const synced = (e: string) => !!d?.cursors.find((c) => c.entity === e)?.watermark;
 
   let primary: React.ReactNode = null;
@@ -591,18 +608,26 @@ function DetailPanel({ id, version, can, accountOk, busy, onClose, onAuth, onSyn
                 </div>
               )}
 
-              {paused && !le && (
+              {preparing && !le && rd && (
                 <div className="a-sec">
                   <span className="a-xs">Persiapan perhitungan poin</span>
                   <ul className="b-steps">
-                    <li><Mk ok /><span><b>Sinkron aktif</b><small>Database ini sudah disinkronkan dari Accurate</small></span></li>
-                    <li><Mk ok={synced("CUSTOMER") && synced("ITEM")} />
-                      <span><b>Customer dan item tersinkron</b><small>{synced("CUSTOMER") && synced("ITEM") ? `${num.format(d.customer_count)} customer` : "Menunggu sinkron pertama selesai"}</small></span></li>
-                    <li><Mk ok={d.eligible_products_count > 0} />
-                      <span><b>Pilih produk program</b><small>{d.eligible_products_count > 0 ? `${d.eligible_products_count} produk dipilih` : "Belum ada item yang dipilih untuk database ini"}</small></span></li>
-                    <li><Mk ok={false} /><span><b>Tanggal mulai program</b><small>DO sebelum tanggal ini tidak menghasilkan poin</small></span></li>
+                    {rd.steps.map((st) => {
+                      const t = READY_STEP[st.code];
+                      return (
+                        <li key={st.code}><Mk ok={st.done} />
+                          <span><b>{t?.[0] ?? st.code}</b><small>{st.done ? t?.[1] : t?.[2]}</small>
+                            {!st.done && st.code === "ELIGIBLE_PRODUCTS" && <Link className="a-btn sec sm" href={`/poin/produk-program?database_id=${d.id}`}>Pilih produk program</Link>}
+                            {!st.done && st.code === "PROGRAM_ACTIVE" && <Link className="a-btn sec sm" href="/poin/pengaturan">Pengaturan poin</Link>}
+                          </span></li>
+                      );
+                    })}
                   </ul>
-                  <p className="a-sm" style={{ margin: "4px 0 0", fontSize: 12, lineHeight: "16px" }}>Pemilihan produk program, tanggal mulai, dan aktivasi perhitungan poin dibangun pada tahap I-3.</p>
+                  {rd.unevaluated_delivery_orders > 0 && (
+                    <p className="a-sm" style={{ margin: "6px 0 0", fontSize: 12, lineHeight: "16px" }}>
+                      {num.format(rd.unevaluated_delivery_orders)} DO yang sudah masuk menunggu dihitung. Semuanya dihitung sekali saat perhitungan poin dinyalakan.
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -673,11 +698,15 @@ function DetailPanel({ id, version, can, accountOk, busy, onClose, onAuth, onSyn
           )}
         </div>
         {d && (
-          <div className="ft" style={paused && !le ? { flexDirection: "column", gap: 6 } : undefined}>
-            {paused && !le ? (
+          <div className={preparing && !le && can.configure ? "ft q-ft" : "ft"} style={preparing && !le && can.configure ? { gap: 6 } : undefined}>
+            {preparing && !le && can.configure && rd ? (
               <>
-                <button type="button" className="a-btn pri b-block" disabled>Aktifkan perhitungan poin</button>
-                <span className="a-xs" style={{ textAlign: "center" }}>Tersedia pada tahap I-3</span>
+                <button type="button" className="a-btn pri b-block" disabled={!rd.ready || !!busy} onClick={() => onStart(d)}>
+                  {busy === "points:" + d.id ? "Menyalakan…" : "Aktifkan perhitungan poin"}
+                </button>
+                <span className="a-xs" style={{ textAlign: "center" }}>
+                  {rd.ready ? "Tanpa persetujuan kedua: program dan produk program sudah disetujui" : `Lengkapi ${rd.steps.filter((x) => !x.done).length} langkah lagi`}
+                </span>
               </>
             ) : (
               <>
@@ -690,6 +719,22 @@ function DetailPanel({ id, version, can, accountOk, busy, onClose, onAuth, onSyn
       </aside>
     </>
   );
+}
+
+// Langkah kesiapan dari backend (points_readiness, dokumen 32): [judul, teks selesai, teks belum].
+const READY_STEP: Record<string, [string, string, string]> = {
+  SYNC_ACTIVE: ["Sinkron aktif", "Database ini sudah disinkronkan dari Accurate", "Integrasi database ini belum aktif"],
+  MASTER_DATA: ["Item tersinkron", "Item Accurate database ini sudah masuk", "Menunggu sinkron item pertama selesai"],
+  PROGRAM_ACTIVE: ["Program berlaku", "Ada program poin yang sudah disetujui berlaku", "Belum ada program yang berlaku"],
+  ELIGIBLE_PRODUCTS: ["Produk program disetujui", "Produk program database ini sudah disetujui", "Belum ada produk program yang disetujui untuk database ini"],
+};
+
+function pointsErr(e: unknown): string {
+  if (isApiError(e)) {
+    if (e.code === "NOT_READY") return "Database ini belum siap menghitung poin. Lengkapi langkah persiapan dulu.";
+    if (e.code === "STATE_CONFLICT") return "Perhitungan poin database ini sudah tidak menunggu aktivasi. Muat ulang untuk melihat statusnya.";
+  }
+  return errText(e);
 }
 
 function Fragment2({ k, v }: { k: string; v: string }) {

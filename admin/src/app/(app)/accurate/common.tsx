@@ -69,6 +69,11 @@ export type Detail = Db & {
   cursors: { entity: string; watermark: string | null }[];
   recent_runs: Run[];
   last_error: { code: string; at: string; suggested_action: string } | null;
+  // A-02.7 (dokumen 32): langkah sebelum perhitungan poin bisa dinyalakan.
+  points_readiness: {
+    ready: boolean; startable: boolean; unevaluated_delivery_orders: number;
+    steps: { code: string; done: boolean; blocking: boolean }[];
+  } | null;
 };
 
 export type SyncError = {
@@ -306,7 +311,7 @@ export function useToast() {
 // ---------- formulir dan dialog ----------
 
 /** Kirim formulir: satu Idempotency-Key per dialog sehingga klik ganda tidak membuat dua pengajuan atau job. */
-export function useSubmit(url: string, onAuth: (e: unknown) => boolean, method = "POST") {
+export function useSubmit(url: string, onAuth: (e: unknown) => boolean, method = "POST", toText: (e: unknown) => string = errText) {
   const key = useRef<string>(crypto.randomUUID());
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -321,7 +326,7 @@ export function useSubmit(url: string, onAuth: (e: unknown) => boolean, method =
     } catch (e) {
       if (onAuth(e)) return { ok: false };
       if (isApiError(e) && e.fields) setFields(e.fields);
-      setError(errText(e));
+      setError(toText(e));
       return { ok: false };
     } finally {
       setSending(false);
@@ -335,6 +340,15 @@ export const FIELD_ERR: Record<string, string> = {
   BEFORE_FROM: "Harus sama atau setelah tanggal awal.", OUT_OF_RANGE: "Nilai di luar batas yang diizinkan.",
   TOO_SHORT: "Minimal 5 karakter.", TOO_LONG: "Maksimal 500 karakter.", MISMATCH: "Tidak sama dengan email akun.",
   BELOW_MINIMUM: "Lebih pendek dari batas minimum di Konfigurasi sistem.",
+  // Program poin (dokumen 32)
+  MIN_TOMORROW: "Paling cepat besok.", MUST_BE_PROGRAM_START: "Versi pertama berlaku sejak tanggal mulai program.",
+  NOT_AFTER_LATEST: "Harus setelah tanggal versi terakhir.", AFTER_PROGRAM_END: "Melewati tanggal berakhir program.",
+  BEFORE_PROGRAM_START: "Sebelum tanggal mulai program.", BEFORE_START: "Harus setelah tanggal mulai.",
+  NOT_EARLIER: "Harus lebih awal dari tanggal berakhir sekarang.", TAKEN: "Sudah dipakai program lain.",
+  NOT_SUPPORTED: "Belum didukung.", INVALID_LENGTH: "Panjang tidak sesuai.", EMPTY: "Belum ada perubahan.",
+  DUPLICATE_ITEM: "Item yang sama dipilih dua kali.", ITEM_NOT_FOUND: "Item tidak ada di database ini.",
+  ALREADY_SELECTED: "Item sudah menjadi produk program.", NOT_SELECTED: "Item bukan produk program.",
+  NOT_FOUND: "Tidak ditemukan di database ini.",
 };
 
 export function Hint({ code, text }: { code?: string; text?: string }) {
@@ -374,8 +388,9 @@ export function Frame({ title, alert, width = 560, children, foot, onClose }: {
 }
 
 /** Laci kanan (A-02 panel, A-28.2, A-28.5). */
-export function Drawer({ label, title, chip, children, foot, onClose }: {
+export function Drawer({ label, title, chip, children, foot, onClose, wide }: {
   label: string; title: React.ReactNode; chip?: React.ReactNode; children: React.ReactNode; foot?: React.ReactNode; onClose: () => void;
+  wide?: boolean;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -391,7 +406,7 @@ export function Drawer({ label, title, chip, children, foot, onClose }: {
   return (
     <>
       <div className="a-dim" onClick={onClose} aria-hidden="true" />
-      <aside className="a-panel a-drawer" role="dialog" aria-modal="false" aria-label={label}>
+      <aside className={"a-panel a-drawer" + (wide ? " wide" : "")} role="dialog" aria-modal="false" aria-label={label}>
         <div className="hd">
           <h2 className="a-h3">{title}</h2>
           {chip}

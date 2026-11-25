@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -209,6 +210,15 @@ func (s *Service) supersedeOpen(ctx context.Context, tx pgx.Tx, dbID int64, e ac
 	return err
 }
 
+// resolveOpen: error terbuka dokumen yang kini berhasil disimpan → RESOLVED tanpa admin (I3-8). Bila penyimpanan
+// itu berasal dari Coba ulang, RetryDocument kemudian mencatat admin yang memintanya.
+func (s *Service) resolveOpen(ctx context.Context, tx pgx.Tx, dbID int64, e accurate.Entity, accurateID int64) error {
+	_, err := tx.Exec(ctx, `UPDATE sync_record_errors SET status = 'RESOLVED', resolved_at = $4
+		WHERE accurate_database_id = $1 AND entity = $2 AND accurate_id = $3 AND status = 'OPEN'`,
+		dbID, string(e), accurateID, s.now())
+	return err
+}
+
 // call menjalankan panggilan adapter dengan pemulihan dokumen 20 §5.7: token diperbarui sekali saat ErrAuth,
 // sesi dibuka ulang sekali saat ErrSession.
 func (s *Service) call(ctx context.Context, d *database, c *accurate.Conn, fn func(accurate.Conn) error) error {
@@ -375,13 +385,15 @@ func checkDate(field, v string) error {
 }
 
 // doc menjalankan satu dokumen dalam transaksi. Error data dicatat (dengan payload mentah bila ada), error lain
-// menghentikan run.
+// menghentikan run. Dokumen yang berhasil disimpan menutup error terbukanya sendiri (I3-8, dokumen 25).
 func (s *Service) doc(ctx context.Context, r *run, e accurate.Entity, accurateID int64, raw json.RawMessage, fn func(tx pgx.Tx) (outcome, error)) error {
 	var o outcome
 	err := db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
 		var err error
-		o, err = fn(tx)
-		return err
+		if o, err = fn(tx); err != nil {
+			return err
+		}
+		return s.resolveOpen(ctx, tx, r.db.ID, e, accurateID)
 	})
 	var de *dataError
 	switch {
@@ -678,6 +690,9 @@ func (s *Service) processDO(ctx context.Context, tx pgx.Tx, dbID int64, f accura
 	if err := insertDOLines(ctx, tx, revID, v.Lines); err != nil {
 		return 0, err
 	}
+	if err := s.queueEvaluation(ctx, tx, dbID, "SYNC", doID); err != nil {
+		return 0, err
+	}
 	if isNew {
 		if err := s.resolveLate(ctx, tx, dbID, v.Number); err != nil {
 			return 0, err
@@ -685,6 +700,32 @@ func (s *Service) processDO(ctx context.Context, tx pgx.Tx, dbID int64, f accura
 		return created, nil
 	}
 	return updated, nil
+}
+
+// queueEvaluation: DO yang dokumennya berubah ditandai belum dievaluasi dan, bila pemrosesan poin database
+// berjalan, diantrekan ke points.evaluate_do dalam transaksi yang sama (dokumen 20 §3.1, §5.2 langkah 5).
+// Database dengan poin dijeda diproses points.evaluate_batch saat jeda dibuka (TD-25).
+func (s *Service) queueEvaluation(ctx context.Context, tx pgx.Tx, dbID int64, reason string, doIDs ...int64) error {
+	ids := make([]int64, 0, len(doIDs))
+	for _, id := range doIDs {
+		if id != 0 && !slices.Contains(ids, id) {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	if _, err := tx.Exec(ctx, `UPDATE delivery_orders SET last_evaluated_at = NULL WHERE id = ANY($1)`, ids); err != nil {
+		return err
+	}
+	var status string
+	if err := tx.QueryRow(ctx, `SELECT point_processing_status FROM accurate_databases WHERE id = $1`, dbID).Scan(&status); err != nil {
+		return err
+	}
+	if status != "RUNNING" || s.eval == nil {
+		return nil
+	}
+	return s.eval.Enqueue(ctx, tx, reason, ids...)
 }
 
 func insertDOLines(ctx context.Context, tx pgx.Tx, revID int64, lines []accurate.DOLine) error {
@@ -843,6 +884,15 @@ func (s *Service) processInvoice(ctx context.Context, tx pgx.Tx, dbID int64, f a
 	if err != nil {
 		return 0, err
 	}
+	rows, err := tx.Query(ctx, `SELECT DISTINCT delivery_order_id FROM sales_invoice_lines WHERE sales_invoice_id = $1
+		AND delivery_order_id IS NOT NULL`, id)
+	if err != nil {
+		return 0, err
+	}
+	affected, err := pgx.CollectRows(rows, pgx.RowTo[int64]) // DO yang dulu ditunjuk faktur ini ikut dievaluasi
+	if err != nil {
+		return 0, err
+	}
 	if _, err := tx.Exec(ctx, `DELETE FROM sales_invoice_lines WHERE sales_invoice_id = $1`, id); err != nil {
 		return 0, err
 	}
@@ -854,6 +904,9 @@ func (s *Service) processInvoice(ctx context.Context, tx pgx.Tx, dbID int64, f a
 		}
 		if amb {
 			ambiguous = append(ambiguous, l.DONumber)
+		}
+		if doID != nil {
+			affected = append(affected, *doID)
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO sales_invoice_lines (sales_invoice_id, line_no, accurate_item_id, quantity, amount,
 			delivery_order_number, delivery_order_id) VALUES ($1, $2, $3, $4::numeric, $5::numeric, NULLIF($6, ''), $7)`,
@@ -867,6 +920,9 @@ func (s *Service) processInvoice(ctx context.Context, tx pgx.Tx, dbID int64, f a
 			"nomor DO cocok dengan lebih dari satu DO: "+strings.Join(ambiguous, ", ")); err != nil {
 			return 0, err
 		}
+	}
+	if err := s.queueEvaluation(ctx, tx, dbID, "INVOICE", affected...); err != nil {
+		return 0, err
 	}
 	if inserted {
 		return created, nil
@@ -923,23 +979,38 @@ func (s *Service) processReturn(ctx context.Context, tx pgx.Tx, dbID int64, f ac
 	if err != nil {
 		return 0, err
 	}
-	review := "NOT_REQUIRED"
-	if doID == nil {
-		review = "PENDING_REVIEW" // retur tanpa referensi atau referensi ganda (EC-R4, EC-R5)
+	// DO yang dulu ditunjuk retur ini (referensi Accurate atau penautan admin) ikut dievaluasi: nilai retur bisa
+	// hilang darinya.
+	var prevDO, linked *int64
+	prevStatus := ""
+	if err := tx.QueryRow(ctx, `SELECT delivery_order_id, linked_delivery_order_id, review_status FROM sales_returns
+		WHERE accurate_database_id = $1 AND accurate_return_id = $2 FOR UPDATE`, dbID, v.ID).
+		Scan(&prevDO, &linked, &prevStatus); err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return 0, err
 	}
+	review, err := returnReview(ctx, tx, dbID, v, doID, prevStatus)
+	if err != nil {
+		return 0, err
+	}
+	// Penautan admin (linked_delivery_order_id) tidak pernah ditimpa sinkron (RV-3, dokumen 27 §4.2). Baris INSERT
+	// tidak pernah REVIEWED/IGNORED (retur baru belum ditinjau): CHECK sales_returns_reviewed diperiksa pada baris
+	// usulan sebelum ON CONFLICT, jadi status tinjau yang dipertahankan hanya dipakai di DO UPDATE.
 	var id int64
 	var inserted bool
 	err = tx.QueryRow(ctx, `
 		INSERT INTO sales_returns (accurate_database_id, accurate_return_id, return_number, trans_date, accurate_customer_id,
-		  return_type, invoice_number, delivery_order_number, delivery_order_id, review_status, accurate_last_update,
-		  raw_document_id, synced_at)
-		VALUES ($1, $2, $3, $4::date, $5, NULLIF($6, ''), NULLIF($7, ''), NULLIF($8, ''), $9, $10, $11, $12, $13)
+		  return_type, invoice_number, delivery_order_number, delivery_order_id, review_status, review_since,
+		  accurate_last_update, raw_document_id, synced_at)
+		VALUES ($1, $2, $3, $4::date, $5, NULLIF($6, ''), NULLIF($7, ''), NULLIF($8, ''), $9,
+		  CASE WHEN $10::text IN ('REVIEWED', 'IGNORED') THEN 'NOT_REQUIRED' ELSE $10::text END,
+		  CASE WHEN $10::text = 'PENDING_REVIEW' THEN $13::timestamptz END, $11, $12, $13)
 		ON CONFLICT (accurate_database_id, accurate_return_id) DO UPDATE SET
 		  return_number = EXCLUDED.return_number, trans_date = EXCLUDED.trans_date,
 		  accurate_customer_id = EXCLUDED.accurate_customer_id, return_type = EXCLUDED.return_type,
 		  invoice_number = EXCLUDED.invoice_number, delivery_order_number = EXCLUDED.delivery_order_number,
-		  delivery_order_id = EXCLUDED.delivery_order_id,
-		  review_status = CASE WHEN sales_returns.review_status = 'REVIEWED' THEN 'REVIEWED' ELSE EXCLUDED.review_status END,
+		  delivery_order_id = EXCLUDED.delivery_order_id, review_status = $10::text,
+		  review_since = CASE WHEN $10::text = 'PENDING_REVIEW'
+		                      THEN COALESCE(sales_returns.review_since, $13::timestamptz) END,
 		  accurate_last_update = EXCLUDED.accurate_last_update, deleted_in_source = false,
 		  raw_document_id = EXCLUDED.raw_document_id, synced_at = EXCLUDED.synced_at
 		WHERE sales_returns.raw_document_id IS DISTINCT FROM EXCLUDED.raw_document_id
@@ -951,6 +1022,20 @@ func (s *Service) processReturn(ctx context.Context, tx pgx.Tx, dbID int64, f ac
 	if err != nil {
 		return 0, err
 	}
+	if linked != nil && doID != nil && prevDO == nil {
+		// Accurate kini menyebut DO sendiri: referensi Accurate yang dipakai, penautan admin tidak berlaku lagi.
+		var linkedPub, doPub uuid.UUID
+		if err := tx.QueryRow(ctx, `SELECT (SELECT public_id FROM delivery_orders WHERE id = $1),
+			(SELECT public_id FROM delivery_orders WHERE id = $2)`, *linked, *doID).Scan(&linkedPub, &doPub); err != nil {
+			return 0, err
+		}
+		if err := admin.Audit(ctx, tx, admin.AuditEntry{ActorType: "SYSTEM", Action: "sales_return.link_superseded",
+			EntityType: "sales_return", EntityID: s.retIDs.UUID(id).String(), DBID: &dbID,
+			Before: map[string]any{"linked_delivery_order_id": linkedPub},
+			After:  map[string]any{"accurate_delivery_order_id": doPub}}); err != nil {
+			return 0, err
+		}
+	}
 	if _, err := tx.Exec(ctx, `DELETE FROM sales_return_lines WHERE sales_return_id = $1`, id); err != nil {
 		return 0, err
 	}
@@ -960,10 +1045,49 @@ func (s *Service) processReturn(ctx context.Context, tx pgx.Tx, dbID int64, f ac
 			return 0, err
 		}
 	}
+	if err := s.queueEvaluation(ctx, tx, dbID, "RETURN", deref64(prevDO), deref64(doID), deref64(linked)); err != nil {
+		return 0, err
+	}
 	if inserted {
 		return created, nil
 	}
 	return updated, nil
+}
+
+// returnReview: status tinjauan retur setelah sinkron.
+//   - Accurate menyebut DO: tidak perlu ditinjau (REVIEWED tetap REVIEWED sebagai jejak penautan).
+//   - Tanpa DO: keputusan admin (REVIEWED, IGNORED) dipertahankan. Selain itu masuk antrean, kecuali retur tidak
+//     memuat produk program dan perhitungan poin database berjalan (RV-4, I3b-8): selama poin dijeda produk program
+//     belum tentu ada, padahal konfigurasi pertama boleh berlaku mundur (PP-5).
+func returnReview(ctx context.Context, tx pgx.Tx, dbID int64, v accurate.SalesReturnDoc, doID *int64, prev string) (string, error) {
+	if doID != nil {
+		if prev == "REVIEWED" {
+			return prev, nil
+		}
+		return "NOT_REQUIRED", nil
+	}
+	if prev == "REVIEWED" || prev == "IGNORED" {
+		return prev, nil
+	}
+	items := make([]int64, 0, len(v.Lines))
+	for _, l := range v.Lines {
+		items = append(items, l.ItemID)
+	}
+	// Produk program pada periode mana pun yang dimulai sebelum tanggal retur: DO asalnya bertanggal sebelum retur,
+	// jadi periode yang sudah berakhir pun bisa berlaku.
+	var autoClose bool
+	err := tx.QueryRow(ctx, `SELECT d.point_processing_status = 'RUNNING' AND NOT EXISTS (
+		  SELECT 1 FROM eligible_products e JOIN loyalty_programs p ON p.id = e.program_id
+		  WHERE e.accurate_database_id = d.id AND e.accurate_item_id = ANY($2) AND p.status IN ('ACTIVE', 'ENDED')
+		    AND e.effective_from <= $3::date)
+		FROM accurate_databases d WHERE d.id = $1`, dbID, items, v.TransDate).Scan(&autoClose)
+	if err != nil {
+		return "", err
+	}
+	if autoClose {
+		return "NOT_REQUIRED", nil
+	}
+	return "PENDING_REVIEW", nil // retur tanpa referensi atau referensi ganda (EC-R4, EC-R5)
 }
 
 // returnDO: nomor DO pada retur; bila kosong, lewat faktur di database yang sama, hanya jika item retur
@@ -1145,7 +1269,16 @@ func (s *Service) markDeleted(ctx context.Context, tx pgx.Tx, dbID, accurateID i
 		VALUES ($1, $2, $3, 'DELETED', $4)`, doID, rev+1, sum[:], s.now()); err != nil {
 		return 0, err
 	}
-	_, err = tx.Exec(ctx, `UPDATE delivery_orders SET deleted_in_source = true, current_revision_no = $2, last_evaluated_at = NULL
-		WHERE id = $1`, doID, rev+1)
-	return updated, err
+	if _, err := tx.Exec(ctx, `UPDATE delivery_orders SET deleted_in_source = true, current_revision_no = $2, last_evaluated_at = NULL
+		WHERE id = $1`, doID, rev+1); err != nil {
+		return 0, err
+	}
+	return updated, s.queueEvaluation(ctx, tx, dbID, "DELETED", doID)
+}
+
+func deref64(p *int64) int64 {
+	if p == nil {
+		return 0
+	}
+	return *p
 }

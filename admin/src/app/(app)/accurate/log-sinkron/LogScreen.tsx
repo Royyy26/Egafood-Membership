@@ -33,7 +33,7 @@ export function useOpenErrorCount(db?: string) {
   return n;
 }
 
-export function LogScreen({ canSync, canSyncAll }: { canSync: boolean; canSyncAll: boolean }) {
+export function LogScreen({ canSync, canSyncAll, canViewDO }: { canSync: boolean; canSyncAll: boolean; canViewDO: boolean }) {
   const router = useRouter();
   const fail = useAuthFail();
   const scope = useScope();
@@ -109,7 +109,7 @@ export function LogScreen({ canSync, canSyncAll }: { canSync: boolean; canSyncAl
       <div role="tabpanel">
         {tab === "job"
           ? <RunsView initialDb={db} onAuth={fail} setToast={setToast} onShowErrors={showErrors} />
-          : <ErrorsView preset={preset} canSync={canSync} onAuth={fail} setToast={setToast} />}
+          : <ErrorsView preset={preset} canSync={canSync} canViewDO={canViewDO} onAuth={fail} setToast={setToast} />}
       </div>
       {toastEl}
     </>

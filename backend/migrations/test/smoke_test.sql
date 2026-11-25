@@ -43,8 +43,8 @@ INSERT INTO loyalty_programs (public_id, code, name, effective_from, claim_windo
                               value_source, expiry_policy)
 VALUES ('00000000-0000-7000-8000-000000000040', 'PROGRAM_UJI', 'Program Uji', '2026-01-01', 90,
         'INVOICE_PAID', 'DELIVERY_ORDER', 'NONE');
-INSERT INTO point_rule_versions (program_id, percentage, effective_from, created_by_admin_id)
-VALUES (1, 10.0000, '2026-01-01', 1);
+INSERT INTO point_rule_versions (program_id, version_no, percentage, effective_from, created_by_admin_id)
+VALUES (1, 1, 10.0000, '2026-01-01', 1);
 
 INSERT INTO member_users (public_id, name, phone_e164, account_status)
 VALUES ('00000000-0000-7000-8000-000000000050', 'Member Uji', '+6281200000001', 'VERIFIED'),
@@ -116,15 +116,15 @@ SELECT pg_temp.expect_error(13, 'Menunggu dokumen member wajib punya batas waktu
   $q$INSERT INTO membership_customer_mappings (public_id, membership_id, accurate_database_id, accurate_customer_id, status, match_method)
      VALUES ('00000000-0000-7000-8000-0000000000ad', 2, 1, 7002, 'WAITING_MEMBER_DOCUMENT', 'MANUAL')$q$, '23514');
 SELECT pg_temp.expect_error(14, 'Periode aturan poin tidak boleh tumpang tindih',
-  $q$INSERT INTO point_rule_versions (program_id, percentage, effective_from, created_by_admin_id)
-     VALUES (1, 12.0000, '2026-06-01', 1)$q$, '23P01');
+  $q$INSERT INTO point_rule_versions (program_id, version_no, percentage, effective_from, created_by_admin_id)
+     VALUES (1, 2, 12.0000, '2026-06-01', 1)$q$, '23P01');
 SELECT pg_temp.expect_error(15, 'Maker tidak boleh menjadi checker',
   $q$INSERT INTO approval_requests (public_id, action_type, status, payload, summary, maker_admin_id, checker_admin_id,
        idempotency_key, decided_at)
      VALUES ('00000000-0000-7000-8000-0000000000af', 'DO_POINT_ADJUSTMENT', 'EXECUTED', '{}', 'uji', 1, 1, 'k1', now())$q$, '23514');
-SELECT pg_temp.expect_error(16, 'Program wajib memilih basis aktivasi (tanpa bawaan)',
-  $q$INSERT INTO loyalty_programs (public_id, code, name, effective_from, claim_window_days, value_source, expiry_policy)
-     VALUES ('00000000-0000-7000-8000-0000000000b0', 'P2', 'P2', '2026-01-01', 90, 'DELIVERY_ORDER', 'NONE')$q$, '23502');
+SELECT pg_temp.expect_error(16, 'Program berlaku wajib memilih basis aktivasi (tanpa bawaan, PP-11)',
+  $q$INSERT INTO loyalty_programs (public_id, code, name, status, effective_from, claim_window_days, value_source, expiry_policy)
+     VALUES ('00000000-0000-7000-8000-0000000000b0', 'P2', 'P2', 'ACTIVE', '2026-01-01', 90, 'DELIVERY_ORDER', 'NONE')$q$, '23514');
 SELECT pg_temp.expect_error(17, 'Tolak redemption wajib memilih kembalikan stok atau tidak (RX-4)',
   $q$WITH r AS (INSERT INTO rewards (public_id, name, required_points, stock, status)
                 VALUES ('00000000-0000-7000-8000-0000000000b1', 'Reward Uji', 1000, 5, 'ACTIVE') RETURNING id)

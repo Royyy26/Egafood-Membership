@@ -8,7 +8,9 @@ export type NavItem = {
   href: string;
   anyOf: string[]; // cukup salah satu izin
   stage: string;
-  badge?: "sync_errors"; // jumlah dari backend, mis. error sinkron terbuka dalam data scope (dokumen 23 §3 butir 17)
+  // Jumlah dari backend dalam data scope admin: error sinkron terbuka (dokumen 23 §3 butir 17) dan kasus
+  // Perlu ditinjau yang terbuka (A-15, dokumen 27).
+  badge?: "sync_errors" | "review_open" | "approvals_to_decide"; // A-29: jumlah Menunggu saya (AP-4)
 };
 
 export type NavGroup = {
@@ -42,7 +44,7 @@ export const NAV: NavGroup[] = [
     label: "Transaksi", icon: "i-receipt", items: [
       { label: "Monitoring DO", href: "/transaksi/do", anyOf: ["delivery_orders:view"], stage: "I-3" },
       { label: "Belum diklaim", href: "/transaksi/belum-diklaim", anyOf: ["unclaimed:view"], stage: "I-3" },
-      { label: "Perlu ditinjau", href: "/transaksi/perlu-ditinjau", anyOf: ["delivery_orders:view"], stage: "I-3" },
+      { label: "Perlu ditinjau", href: "/transaksi/perlu-ditinjau", anyOf: ["delivery_orders:view"], stage: "I-3", badge: "review_open" },
       { label: "Validasi poin", href: "/transaksi/validasi-poin", anyOf: ["points.activation:approve"], stage: "I-3" },
     ],
   },
@@ -76,7 +78,7 @@ export const NAV: NavGroup[] = [
   },
   {
     label: "Sistem", icon: "i-shield", items: [
-      { label: "Approval", href: "/sistem/approval", anyOf: ["approvals:view"], stage: SYSTEM_STAGE },
+      { label: "Approval", href: "/sistem/approval", anyOf: ["approvals:view"], stage: "I-3", badge: "approvals_to_decide" },
       { label: "Pengguna & role", href: "/sistem/pengguna", anyOf: ["admin_users:view"], stage: SYSTEM_STAGE },
       { label: "Audit log", href: "/sistem/audit-log", anyOf: ["audit_logs:view"], stage: SYSTEM_STAGE },
       { label: "Konfigurasi sistem", href: "/sistem/konfigurasi", anyOf: ["settings:view"], stage: SYSTEM_STAGE },

@@ -445,4 +445,42 @@ func TestOneOpenErrorPerDocument(t *testing.T) {
 	if count("OPEN") != 1 || count("RETRIED") != 2 {
 		t.Fatalf("setelah coba ulang: OPEN %d, RETRIED %d", count("OPEN"), count("RETRIED"))
 	}
+
+	// I3-8: dokumen diperbaiki di Accurate → run berikutnya menutup error terbukanya tanpa admin.
+	third := e.one(`SELECT id FROM sync_record_errors WHERE accurate_database_id = $1 AND status = 'OPEN'`, ci)
+	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].DeliveryOrders[1].TransDate = "2026-11-23" })
+	if err := e.s.Reconcile(ctx, ci, 30); err != nil {
+		t.Fatal(err)
+	}
+	if n := e.one(`SELECT count(*) FROM sync_record_errors WHERE id = $1 AND status = 'RESOLVED' AND resolved_by_admin_id IS NULL
+		AND resolved_at IS NOT NULL`, third); n != 1 || count("OPEN") != 0 {
+		t.Fatalf("error harus RESOLVED oleh sistem; OPEN %d", count("OPEN"))
+	}
+
+	// Coba ulang yang berhasil: sistem menutup error di run itu, lalu admin peminta tetap dicatat. DO yang sudah
+	// tersimpan hanya dibaca ulang lewat sinkron biasa, jadi last_update dimajukan melewati watermark.
+	var orig time.Time
+	e.fx.Mutate(func(x *fixture.Dataset) {
+		d := &x.Databases[0].DeliveryOrders[1]
+		orig, d.TransDate = d.LastUpdate, "2026-11-23x"
+		for _, o := range x.Databases[0].DeliveryOrders {
+			if o.LastUpdate.After(d.LastUpdate) {
+				d.LastUpdate = o.LastUpdate
+			}
+		}
+		d.LastUpdate = d.LastUpdate.Add(time.Minute)
+	})
+	t.Cleanup(func() { e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].DeliveryOrders[1].LastUpdate = orig }) })
+	if err := e.s.SyncEntity(ctx, ci, accurate.DeliveryOrder, "MANUAL", nil); err != nil {
+		t.Fatal(err)
+	}
+	fourth := e.one(`SELECT id FROM sync_record_errors WHERE accurate_database_id = $1 AND status = 'OPEN'`, ci)
+	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].DeliveryOrders[1].TransDate = "2026-11-23" })
+	if err := e.s.RetryDocument(ctx, fourth, adminID); err != nil {
+		t.Fatal(err)
+	}
+	if n := e.one(`SELECT count(*) FROM sync_record_errors WHERE id = $1 AND status = 'RESOLVED' AND resolved_by_admin_id = $2`,
+		fourth, adminID); n != 1 {
+		t.Fatal("Coba ulang yang berhasil harus RESOLVED atas nama admin")
+	}
 }

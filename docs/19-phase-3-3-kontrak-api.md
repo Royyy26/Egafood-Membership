@@ -104,7 +104,7 @@ Tanda **(+)** berarti endpoint tidak ada di outline Phase 1 dan ditambahkan kare
 | GET `/notifications`, POST `/{id}/read`, POST `/read-all` | M-21 | `notifications` | `meta.unread_count` untuk lencana |
 | GET/PUT `/notifications/preferences` **(+)** | M-25 | `member_notification_preferences` (0010) | Tiga jenis (RN-1) |
 
-### 3.2 Admin (55 operasi)
+### 3.2 Admin (55 operasi di kontrak awal; I-3b1 menambah 9, I-3b2 menambah 16)
 
 | Grup | Endpoint | Layar | Izin |
 |---|---|---|---|
@@ -115,16 +115,25 @@ Tanda **(+)** berarti endpoint tidak ada di outline Phase 1 dan ditambahkan kare
 | | POST `/databases/{id}/activate`, `/deactivate` | A-02 | `accurate.databases:configure` → pengajuan |
 | | POST `/databases/{id}/resync-range` **(+)** | A-02 | `accurate.databases:sync` → pengajuan |
 | | POST `/databases/{id}/sync`, `/databases/sync-all`, `/databases/{id}/session/reload` **(+)** | A-02 | `accurate.databases:sync` (RDB-4) |
+| | POST `/databases/{id}/points/start` **(I-3b2)**: tahap 2 aktivasi, tanpa persetujuan kedua (I3b-3). Detail database membawa `points_readiness` | A-02.7 | `accurate.databases:configure` |
 | Mapping | GET `/admin/customer-mappings`, `/{id}`; GET `/admin/mapping-evidence/{id}/url` **(+)** | A-03 | `mappings:view` |
 | | POST `/{id}/approve` (pengajuan jika di atas ambang), `/reject`, `/request-documents` **(+)** | A-03 | `mappings:approve` |
 | | POST `/{id}/unlink` | A-03 | `mappings.unlink:create` → pengajuan |
 | DO | GET `/admin/delivery-orders`, `/{id}`; POST `/{id}/simulate` **(+)** | A-13, A-04 | `delivery_orders:view` |
-| | POST `/{id}/reprocess` | A-04 | `delivery_orders:sync` |
+| | GET `/{id}/revisions/{revision_no}/payload` **(I-3b1)** | A-04 | `delivery_orders:view` (tercatat di audit) |
+| | POST `/{id}/reprocess`, `/{id}/sync` **(I-3b1)**, `/{id}/ignore` **(I-3b1)**, `/{id}/restore` **(I-3b1)** | A-04, A-15 | `delivery_orders:sync`; abaikan DO yang sudah punya ledger → pengajuan `DO_REVIEW_IGNORE` |
 | | POST `/{id}/adjustments` **(+)** | A-04 | `points.adjustment:create` → pengajuan (RD-2) |
+| Perlu ditinjau **(I-3b1)** | GET `/admin/review-items`; GET `/admin/sales-returns/{id}`, `/{id}/link-candidates` | A-15 | `delivery_orders:view` |
+| | POST `/admin/sales-returns/{id}/link` (pengajuan `RETURN_LINK`), `/{id}/ignore` | A-15 | `delivery_orders:sync` |
 | Redemption | GET `/admin/redemptions`, `/{id}` | A-05 | `redemptions:view` |
 | | POST `/{id}/approve`, `/reject`, `/approve-batch` **(+)** | A-05 | `redemptions:approve` |
 | | POST `/{id}/process`, `/ship`, `/complete` | A-05 | `redemptions:fulfil` |
 | Pengajuan | GET `/admin/approvals`, `/{id}`; POST `/{id}/approve`, `/reject`, `/cancel` **(+)** | A-29 | `approvals:view`, lalu izin checker per jenis (§5.2) |
+| | Daftar: filter `tab`, `database_id`, `decided_from`/`decided_to` dan `meta.counts` **(I-3b2, dokumen 31)**. Respons: `checker_permission`, `cancelled_by`, `cancel_reason`; `diff` hanya di detail | A-29, sidebar | sama |
+| Program poin **(I-3b2)** | GET/POST `/admin/programs`; GET/PATCH `/admin/programs/{id}`; POST `/{id}/activate` (pengajuan `PROGRAM_CHANGE`) | A-21 | `point_rules:view`, `:edit`; program berlaku → pengajuan `PROGRAM_CHANGE` |
+| | GET/POST `/admin/programs/{id}/rule-versions` | A-19 | `point_rules:view`, `:edit`; program berlaku → pengajuan `POINT_RULE_CHANGE` |
+| | GET `/admin/programs/{id}/eligible-products`; POST `/{id}/eligible-products/changes` (pengajuan `ELIGIBLE_PRODUCTS_CHANGE`); GET `/admin/accurate-items` | A-20 | `eligible_products:view`, `:edit` |
+| | GET/POST `/admin/excluded-customers`; POST `/{id}/end`, `/{id}/cancel` (hanya Terjadwal, I3b2-9); GET `/admin/accurate-customers` (versi minimal, I3b2-1) | A-20 | `excluded_customers:view`, `:edit` |
 | Sistem | GET `/admin/settings`; PUT `/admin/settings/{key}` | A-32 | `settings:view`, `settings:edit` |
 | | GET `/admin/reason-codes` **(+)** | A-03, A-05 | semua admin |
 | | GET `/admin/audit-logs` | A-31 | `audit_logs:view` |
@@ -177,8 +186,20 @@ Tanda **(+)** berarti endpoint tidak ada di outline Phase 1 dan ditambahkan kare
 | `PENDING_CORRECTION` | 409 | Ada poin minus, sehingga penukaran ditahan (OBD-13) | M-17 |
 | `ACCOUNT_NOT_VERIFIED` | 409 | Akun belum terverifikasi untuk menukar | M-17 |
 | `DO_NEEDS_REVIEW` | 409 | Adjustment ditolak karena DO berstatus Perlu ditinjau (RD-4) | A-04 |
+| `DO_NOT_IN_REVIEW` | 409 | DO tidak sedang Perlu ditinjau, jadi tidak bisa diabaikan (dokumen 27, I-3b1) | A-15 |
+| `INSUFFICIENT_BALANCE` | 422 | Adjustment negatif melebihi saldo tersedia member; `details.available_points` (I3-7, dokumen 29) | A-04 |
 | `MAKER_CANNOT_APPROVE` | 403 | Maker mencoba menyetujui pengajuannya sendiri | A-29 |
 | `APPROVAL_ALREADY_PENDING` | 409 | Sudah ada pengajuan aktif untuk aksi dan data yang sama | Semua aksi maker-checker |
+| `DRAFT_EXISTS` | 409 | Sudah ada program draf; hanya satu draf pada satu waktu (I-3b2) | A-21 |
+| `PROGRAM_ENDED` | 409 | Program sudah berakhir, jadi tidak bisa diubah | A-19, A-20, A-21 |
+| `PROGRAM_OVERLAP` | 409 | Periode program bertumpang dengan program berlaku lain | A-21 |
+| `FIELD_LOCKED` | 422 | Kolom program terkunci sejak program berlaku; `details.fields` (PP-8) | A-21 |
+| `PROGRAM_NOT_READY` | 422 | Draf belum lengkap untuk diajukan berlaku; `details.steps` | A-21 |
+| `NO_CHANGES` | 422 | Pengajuan tidak mengubah apa pun | A-20, A-21 |
+| `RULE_DATE_PASSED` | 422 | Tanggal berlaku versi aturan atau akhir program sudah tiba saat diputuskan (PP-2, I3b-5) | A-29 |
+| `RULE_AFTER_END` | 422 | Tanggal berlaku versi aturan sesudah akhir program | A-19 |
+| `EXCLUSION_OVERLAP` | 409 | Periode pengecualian bertumpang dengan pengecualian lain customer itu | A-20 |
+| `NOT_READY` | 422 | Database belum siap menghitung poin; `details.steps` (I3b-3) | A-02.7 |
 | `SETTING_REQUIRED` | 409 | Kunci konfigurasi yang dibutuhkan belum diisi; `details.key` | Mis. ambang klaim mapping |
 | `ACCURATE_UNAVAILABLE` | 502 | Accurate tidak bisa dihubungi | Refresh database, muat ulang sesi |
 | `ACCURATE_AUTH_ERROR` | 502 | Accurate menolak token atau izin | Sama |
@@ -203,9 +224,13 @@ Pemetaan aksi matriks: V → `:view`, C/E → `:create`/`:edit`, A/R → `:appro
 | `POINT_ADJUSTMENT`, `BULK_PENDING_REVERSAL` | endpoint Poin (§6) | `points.adjustment:create` | `points.adjustment:approve` |
 | `UNMAPPING` | `POST /admin/customer-mappings/{id}/unlink` | `mappings.unlink:create` | `mappings.unlink:approve` |
 | `MAPPING_CLAIM_ABOVE_THRESHOLD` | `POST /admin/customer-mappings/{id}/approve` | `mappings:approve` | `mappings.claim:approve` |
-| `POINT_RULE_CHANGE` | endpoint Aturan poin (§6) | `point_rules:edit` | `point_rules:approve` |
+| `POINT_RULE_CHANGE` | `POST /admin/programs/{id}/rule-versions` pada program berlaku | `point_rules:edit` | `point_rules:approve` |
+| `PROGRAM_CHANGE` | `PATCH /admin/programs/{id}` pada program berlaku, `POST /admin/programs/{id}/activate` (PP-9) | `point_rules:edit` | `point_rules:approve` |
+| `ELIGIBLE_PRODUCTS_CHANGE` | `POST /admin/programs/{id}/eligible-products/changes` (PP-5) | `eligible_products:edit` | `eligible_products:approve` |
 | `DATABASE_ACTIVATION`, `DATABASE_DEACTIVATION` | `/activate`, `/deactivate` | `accurate.databases:configure` | `accurate.databases:approve` |
 | `DATABASE_RESYNC_RANGE` | `/resync-range` | `accurate.databases:sync` | `accurate.databases:approve` |
+| `DO_REVIEW_IGNORE` | `POST /admin/delivery-orders/{id}/ignore` bila DO sudah punya entri ledger (RV-2) | `delivery_orders:sync` | `points.adjustment:approve` |
+| `RETURN_LINK` | `POST /admin/sales-returns/{id}/link` (RV-3) | `delivery_orders:sync` | `points.adjustment:approve` |
 
 Di semua jenis, checker tidak boleh sama dengan maker. Aturan ini dijaga skema (CHECK) dan API (`MAKER_CANNOT_APPROVE`). Checker juga harus punya data scope atas database pengajuan itu.
 
@@ -225,10 +250,10 @@ Endpoint berikut sudah ada di outline Phase 1, tetapi request dan respons-nya be
 | Kelompok | Endpoint outline | Menunggu |
 |---|---|---|
 | Member admin | `/admin/members` dan aksi verifikasi, suspend, ganti kategori | Hi-fi A-07–A-09 |
-| Mapping lanjutan | `/admin/accurate-customers`, `/mapping-duplicates`, `/customer-mappings/{id}/history` | Hi-fi A-10–A-12 |
+| Mapping lanjutan | `/admin/accurate-customers` untuk mapping (versi minimal pencarian sudah ada sejak I-3b2), `/mapping-duplicates`, `/customer-mappings/{id}/history` | Hi-fi A-10–A-12 |
 | Accurate lanjutan | `/sync-logs`, `/sync-errors`, `/sync-errors/{id}/retry`, `/databases/manual` (API Token), `/disconnect` | Hi-fi A-26–A-28 |
-| Produk & pengecualian | `/admin/programs/{id}/eligible-products`, `/admin/accurate-items`, `/admin/excluded-customers` | Hi-fi A-20 |
-| Poin | `/admin/unclaimed`, `/admin/points/activate-batch`, `/admin/point-ledger`, `/admin/points/adjustments`, `/admin/points/bonus`, `/admin/point-rules`, `/admin/settings/point-expiry` | Hi-fi A-14, A-16–A-19, A-21; OBD-04, OBD-09 |
+| ~~Produk & pengecualian~~ | Dirinci di I-3b2 (§3.2, dokumen 32) | — |
+| Poin | `/admin/unclaimed`, `/admin/points/activate-batch`, `/admin/point-ledger`, `/admin/points/adjustments`, `/admin/points/bonus`. Aturan dan masa berlaku poin (`/admin/point-rules`, `/admin/settings/point-expiry` di outline) menjadi bagian `/admin/programs` sejak I-3b2 | Hi-fi A-14, A-16–A-18; OBD-04 |
 | Perlu ditinjau | Belum ada di outline Phase 1 | Hi-fi A-15; endpoint dirancang bersama hi-fi-nya |
 | Reward | CRUD `/admin/rewards`, `/admin/reward-categories`, `/stock-adjustments`, `/admin/uploads` | Hi-fi A-22, A-23 |
 | Laporan | `/admin/reports/{type}`, `/export`, `/admin/exports/{id}` | Hi-fi A-25 |

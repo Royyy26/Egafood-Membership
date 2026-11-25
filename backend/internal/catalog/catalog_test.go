@@ -10,8 +10,11 @@ func TestEmbeddedCatalogIsConsistent(t *testing.T) {
 	if len(c.Permissions) != 62 {
 		t.Errorf("jumlah izin %d, dokumen 19 §5.1 menyebut 62", len(c.Permissions))
 	}
-	if len(c.CheckerPermission) != 10 {
-		t.Errorf("jumlah action_type %d, harap 10 (RAL-2 dokumen 23 menambah ACCURATE_ACCOUNT_DISCONNECT)", len(c.CheckerPermission))
+	// RAL-2 dokumen 23 menambah ACCURATE_ACCOUNT_DISCONNECT; RV-2 dan RV-3 dokumen 27 menambah DO_REVIEW_IGNORE dan
+	// RETURN_LINK; PP-5 dan PP-9 dokumen 28 menambah ELIGIBLE_PRODUCTS_CHANGE dan PROGRAM_CHANGE. Daftar ini harus
+	// sama dengan CHECK approval_requests.action_type (migrasi 0015).
+	if len(c.CheckerPermission) != 14 {
+		t.Errorf("jumlah action_type %d, harap 14", len(c.CheckerPermission))
 	}
 	sa, ok := c.RoleTemplates["SUPER_ADMIN"]
 	if !ok {

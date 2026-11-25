@@ -619,10 +619,10 @@ func (s *Service) RetryDocument(ctx context.Context, errID, adminID int64) error
 		if again {
 			next = "RETRIED"
 		}
-		// Bila dokumen gagal lagi, error ini sudah ditandai RETRIED oleh supersedeOpen di run ini (tanpa admin);
-		// admin yang meminta Coba ulang tetap dicatat.
+		// Di run ini error sudah ditutup sistem tanpa admin: RETRIED oleh supersedeOpen bila gagal lagi, RESOLVED oleh
+		// resolveOpen bila berhasil (I3-8). Admin yang meminta Coba ulang tetap dicatat.
 		tag, err := tx.Exec(ctx, `UPDATE sync_record_errors SET status = $2, resolved_by_admin_id = $3, resolved_at = $4
-			WHERE id = $1 AND (status = 'OPEN' OR (status = 'RETRIED' AND resolved_by_admin_id IS NULL))`,
+			WHERE id = $1 AND (status = 'OPEN' OR (status IN ('RETRIED', 'RESOLVED') AND resolved_by_admin_id IS NULL))`,
 			errID, next, adminID, s.now())
 		if err != nil || tag.RowsAffected() == 0 {
 			return err

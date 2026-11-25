@@ -282,7 +282,7 @@ export function RunDrawer({ id, fixedDb, onClose, onAuth, onShowErrors }: Common
 
 export type ErrorPreset = { db?: string; entity?: string; key: number };
 
-export function ErrorsView({ fixedDb, preset, canSync, onAuth, setToast }: Common & { preset?: ErrorPreset; canSync: boolean }) {
+export function ErrorsView({ fixedDb, preset, canSync, canViewDO = false, onAuth, setToast }: Common & { preset?: ErrorPreset; canSync: boolean; canViewDO?: boolean }) {
   const dbOpts = useDbOptions();
   const [status, setStatus] = useState<SyncError["status"]>("OPEN");
   const [db, setDb] = useState(preset?.db ?? "");
@@ -384,7 +384,14 @@ export function ErrorsView({ fixedDb, preset, canSync, onAuth, setToast }: Commo
                 return (
                   <tr key={e.id} className={menu?.e.id === e.id || payload?.id === e.id || ignore?.id === e.id ? "sel" : undefined}>
                     <td className="nw">{when(e.created_at)}</td>
-                    <td><b>{docLabel(e)}</b>{sub && <span className="sub">{sub}</span>}</td>
+                    <td>
+                      {/* DO yang sudah tersimpan: buka di Monitoring DO (I-3b1). Error sinkron hanya membawa nomor dan
+                          database, jadi tautannya pencarian nomor dalam perusahaan itu, bukan id DO. */}
+                      <b>{canViewDO && e.entity === "DELIVERY_ORDER" && e.document_number
+                        ? <Link href={`/transaksi/do?q=${encodeURIComponent(e.document_number)}&database_id=${e.company.database_id}`} style={{ color: "inherit" }}>{docLabel(e)}</Link>
+                        : docLabel(e)}</b>
+                      {sub && <span className="sub">{sub}</span>}
+                    </td>
                     <td>
                       <span className="a-mono">{e.error_code}</span>
                       {!open && <span className="sub">{ERROR_STATUS[e.status]}{e.resolved_by && ` · ${e.resolved_by.name}`}</span>}

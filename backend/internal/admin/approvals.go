@@ -52,6 +52,10 @@ type ApprovalRow struct {
 	CheckerNote *string
 	CreatedAt   time.Time
 	DecidedAt   *time.Time
+	// AP-5, AP-6 (dokumen 31).
+	DecisionDiff json.RawMessage
+	CancelledBy  *string
+	CancelReason *string
 }
 
 func (s *Service) RegisterExecutor(actionType string, e Executor) error {
@@ -158,12 +162,14 @@ func jsonEqual(a, b []byte) bool {
 }
 
 const approvalCols = `a.id, a.public_id, a.action_type, a.status, a.payload, a.summary, a.entity_type, a.entity_id,
-	a.accurate_database_id, a.maker_admin_id, a.maker_note, a.checker_admin_id, a.checker_note, a.created_at, a.decided_at`
+	a.accurate_database_id, a.maker_admin_id, a.maker_note, a.checker_admin_id, a.checker_note, a.created_at, a.decided_at,
+	a.decision_diff, a.cancelled_by, a.cancel_reason`
 
 func scanApproval(row pgx.Row) (*ApprovalRow, error) {
 	a := &ApprovalRow{}
 	err := row.Scan(&a.ID, &a.PublicID, &a.ActionType, &a.Status, &a.Payload, &a.Summary, &a.EntityType, &a.EntityID,
-		&a.DBID, &a.MakerID, &a.MakerNote, &a.CheckerID, &a.CheckerNote, &a.CreatedAt, &a.DecidedAt)
+		&a.DBID, &a.MakerID, &a.MakerNote, &a.CheckerID, &a.CheckerNote, &a.CreatedAt, &a.DecidedAt,
+		&a.DecisionDiff, &a.CancelledBy, &a.CancelReason)
 	return a, err
 }
 
@@ -209,6 +215,11 @@ type approvalView struct {
 	CreatedAt   time.Time       `json:"created_at"`
 	DecidedAt   *time.Time      `json:"decided_at"`
 	CanDecide   bool            `json:"can_decide"`
+	// AP-9: izin checker jenis ini (permissions.yaml).
+	CheckerPermission string `json:"checker_permission"`
+	// AP-6: MAKER atau SYSTEM.
+	CancelledBy  *string `json:"cancelled_by"`
+	CancelReason *string `json:"cancel_reason"`
 }
 
 // EntityResolver memetakan entity_id internal ke UUID publik untuk satu entity_type (kontrak memakai UUID).
@@ -231,6 +242,16 @@ func (s *Service) ApprovalView(ctx context.Context, q db.Q, p *Principal, a *App
 		return nil, err
 	}
 	return v[0], nil
+}
+
+// PendingApproval mengembalikan pengajuan PENDING satu jenis untuk satu entitas yang terlihat oleh p, atau nil.
+func (s *Service) PendingApproval(ctx context.Context, q db.Q, p *Principal, actionType, entityType string, id int64) (any, error) {
+	a, err := approvalBy(ctx, q, `a.status = 'PENDING' AND a.action_type = $1 AND a.entity_type = $2 AND a.entity_id = $3`,
+		actionType, entityType, id)
+	if err != nil || a == nil || !s.visible(p, a) {
+		return nil, err
+	}
+	return s.ApprovalView(ctx, q, p, a)
 }
 
 // PendingApprovals mengembalikan pengajuan PENDING yang terlihat oleh p untuk entitas tertentu, per entity_id.
@@ -335,7 +356,8 @@ func (s *Service) views(ctx context.Context, q db.Q, p *Principal, rows []*Appro
 	for _, a := range rows {
 		v := approvalView{ID: a.PublicID, ActionType: a.ActionType, Status: a.Status, Summary: a.Summary,
 			Payload: a.Payload, Maker: admins[a.MakerID], MakerNote: a.MakerNote, CheckerNote: a.CheckerNote,
-			CreatedAt: a.CreatedAt, DecidedAt: a.DecidedAt, CanDecide: s.canDecide(p, a)}
+			CreatedAt: a.CreatedAt, DecidedAt: a.DecidedAt, CanDecide: s.canDecide(p, a),
+			CheckerPermission: s.cat.CheckerPermission[a.ActionType], CancelledBy: a.CancelledBy, CancelReason: a.CancelReason}
 		if a.DBID != nil {
 			c := companies[*a.DBID]
 			v.Company = &c
@@ -349,7 +371,14 @@ func (s *Service) views(ctx context.Context, q db.Q, p *Principal, rows []*Appro
 			c := admins[*a.CheckerID]
 			v.Checker = &c
 		}
-		if withDiff {
+		if withDiff && a.Status != "PENDING" {
+			// AP-5: pengajuan selesai memakai salinan saat ditutup, bukan data sekarang.
+			if len(a.DecisionDiff) > 0 {
+				if err := json.Unmarshal(a.DecisionDiff, &v.Diff); err != nil {
+					return nil, err
+				}
+			}
+		} else if withDiff {
 			if e := s.executors[a.ActionType]; e != nil {
 				d, err := e.Diff(ctx, q, a)
 				if err != nil {
@@ -363,8 +392,11 @@ func (s *Service) views(ctx context.Context, q db.Q, p *Principal, rows []*Appro
 	return out, nil
 }
 
+// handleListApprovals: tab TO_DECIDE / MINE / HISTORY (AP-1, AP-2), filter perusahaan dan rentang tanggal
+// keputusan (AP-3), meta.counts untuk angka tab dan badge sidebar (AP-4). Tanpa tab: perilaku lama.
 func (s *Service) handleListApprovals(w http.ResponseWriter, r *http.Request) error {
 	p := PrincipalFrom(r.Context())
+	ctx := r.Context()
 	page, size, err := httpx.Page(r)
 	if err != nil {
 		return err
@@ -393,6 +425,42 @@ func (s *Service) handleListApprovals(w http.ResponseWriter, r *http.Request) er
 	default:
 		f.Add("mine", "INVALID")
 	}
+	tab := q.Get("tab")
+	switch tab {
+	case "", "TO_DECIDE", "MINE", "HISTORY":
+	default:
+		f.Add("tab", "INVALID")
+	}
+	var dbID *int64
+	if v := q.Get("database_id"); v != "" {
+		var id int64
+		pub, perr := uuid.Parse(v)
+		if perr == nil {
+			perr = s.pool.QueryRow(ctx, `SELECT id FROM accurate_databases WHERE public_id = $1`, pub).Scan(&id)
+		}
+		if perr != nil || !p.InScope(id) {
+			f.Add("database_id", "INVALID")
+		} else {
+			dbID = &id
+		}
+	}
+	day := func(k string, add int) *time.Time {
+		v := q.Get(k)
+		if v == "" {
+			return nil
+		}
+		t, err := time.ParseInLocation(time.DateOnly, v, time.Local)
+		if err != nil {
+			f.Add(k, "INVALID_FORMAT")
+			return nil
+		}
+		t = t.AddDate(0, 0, add)
+		return &t
+	}
+	from, to := day("decided_from", 0), day("decided_to", 1)
+	if from != nil && to != nil && !from.Before(*to) {
+		f.Add("decided_to", "BEFORE_START")
+	}
 	if err := f.Err(); err != nil {
 		return err
 	}
@@ -400,21 +468,44 @@ func (s *Service) handleListApprovals(w http.ResponseWriter, r *http.Request) er
 	if types == nil {
 		types = []string{}
 	}
-	where := `
+	// Aturan terlihat sama dengan visible(); TO_DECIDE sama dengan canDecide().
+	base := `
 		WHERE (a.maker_admin_id = $1 OR a.action_type = ANY($2))
-		  AND ($3::bigint[] IS NULL OR a.accurate_database_id IS NULL OR a.accurate_database_id = ANY($3))
+		  AND ($3::bigint[] IS NULL OR a.accurate_database_id IS NULL OR a.accurate_database_id = ANY($3))`
+	const toDecide = ` AND a.status = 'PENDING' AND a.maker_admin_id <> $1 AND a.action_type = ANY($2)`
+	where := base + `
 		  AND ($4::text IS NULL OR a.status = $4)
 		  AND ($5::text IS NULL OR a.action_type = $5)
-		  AND (NOT $6 OR a.maker_admin_id = $1)`
-	args := []any{p.AdminID, types, p.scopeFilter(), status, actionType, mine}
-	ctx := r.Context()
+		  AND (NOT $6 OR a.maker_admin_id = $1)
+		  AND ($7::bigint IS NULL OR a.accurate_database_id = $7)
+		  AND ($8::timestamptz IS NULL OR a.decided_at >= $8)
+		  AND ($9::timestamptz IS NULL OR a.decided_at < $9)`
+	order := `(a.status = 'PENDING') DESC, a.created_at DESC, a.id DESC`
+	switch tab {
+	case "TO_DECIDE":
+		where += toDecide
+		order = `a.created_at ASC, a.id ASC`
+	case "MINE":
+		where += ` AND a.maker_admin_id = $1`
+	case "HISTORY":
+		where += ` AND a.status <> 'PENDING'`
+		order = `a.decided_at DESC, a.id DESC`
+	}
+	args := []any{p.AdminID, types, p.scopeFilter(), status, actionType, mine, dbID, from, to}
 	var total int
 	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM approval_requests a`+where, args...).Scan(&total); err != nil {
 		return err
 	}
+	counts := map[string]int{}
+	var nDecide, nMine int
+	if err := s.pool.QueryRow(ctx, `SELECT count(*) FILTER (WHERE TRUE`+toDecide+`),
+		  count(*) FILTER (WHERE a.status = 'PENDING' AND a.maker_admin_id = $1)
+		FROM approval_requests a`+base, p.AdminID, types, p.scopeFilter()).Scan(&nDecide, &nMine); err != nil {
+		return err
+	}
+	counts["TO_DECIDE"], counts["MINE_PENDING"] = nDecide, nMine
 	rs, err := s.pool.Query(ctx, `SELECT `+approvalCols+` FROM approval_requests a`+where+`
-		ORDER BY (a.status = 'PENDING') DESC, a.created_at DESC, a.id DESC LIMIT $7 OFFSET $8`,
-		append(args, size, (page-1)*size)...)
+		ORDER BY `+order+` LIMIT $10 OFFSET $11`, append(args, size, (page-1)*size)...)
 	if err != nil {
 		return err
 	}
@@ -426,7 +517,7 @@ func (s *Service) handleListApprovals(w http.ResponseWriter, r *http.Request) er
 	if err != nil {
 		return err
 	}
-	httpx.Data(w, 200, views, httpx.PageMeta{Page: page, PageSize: size, Total: total})
+	httpx.Data(w, 200, views, map[string]any{"page": page, "page_size": size, "total": total, "counts": counts})
 	return nil
 }
 
@@ -483,6 +574,10 @@ func (s *Service) decide(w http.ResponseWriter, r *http.Request, approve bool, n
 		if a.Status != "PENDING" {
 			return httpx.ErrConflict("pengajuan sudah "+a.Status).With("status", a.Status)
 		}
+		snap, err := s.snapshotDiff(ctx, tx, a)
+		if err != nil {
+			return err
+		}
 		status, action := "REJECTED", "approval.reject"
 		if approve {
 			e := s.executors[a.ActionType]
@@ -495,7 +590,7 @@ func (s *Service) decide(w http.ResponseWriter, r *http.Request, approve bool, n
 			status, action = "EXECUTED", "approval.execute"
 		}
 		if _, err := tx.Exec(ctx, `UPDATE approval_requests SET status = $2, checker_admin_id = $3, checker_note = $4,
-			decided_at = $5 WHERE id = $1`, a.ID, status, p.AdminID, note, s.now()); err != nil {
+			decided_at = $5, decision_diff = $6 WHERE id = $1`, a.ID, status, p.AdminID, note, s.now(), snap); err != nil {
 			return err
 		}
 		t, actor := adminActor(p)
@@ -585,8 +680,12 @@ func (s *Service) handleCancel(w http.ResponseWriter, r *http.Request) error {
 		if a.Status != "PENDING" {
 			return httpx.ErrConflict("pengajuan sudah "+a.Status).With("status", a.Status)
 		}
-		if _, err := tx.Exec(ctx, `UPDATE approval_requests SET status = 'CANCELLED', decided_at = $2 WHERE id = $1`,
-			a.ID, s.now()); err != nil {
+		snap, err := s.snapshotDiff(ctx, tx, a)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `UPDATE approval_requests SET status = 'CANCELLED', decided_at = $2, decision_diff = $3,
+			cancelled_by = 'MAKER' WHERE id = $1`, a.ID, s.now(), snap); err != nil {
 			return err
 		}
 		t, actor := adminActor(p)
@@ -611,4 +710,57 @@ func (s *Service) handleCancel(w http.ResponseWriter, r *http.Request) error {
 	}
 	httpx.Data(w, 200, out, nil)
 	return nil
+}
+
+// snapshotDiff: salinan perbandingan saat pengajuan ditutup (AP-5). Dihitung dalam transaksi keputusan, sebelum
+// executor berjalan. Diff yang gagal karena data rujukan sudah tidak ada disimpan kosong agar keputusan tetap bisa
+// diambil; galat database lain membatalkan transaksi seperti biasa.
+func (s *Service) snapshotDiff(ctx context.Context, tx pgx.Tx, a *ApprovalRow) ([]byte, error) {
+	d := []DiffItem{}
+	if e := s.executors[a.ActionType]; e != nil {
+		sp, err := tx.Begin(ctx)
+		if err != nil {
+			return nil, err
+		}
+		got, err := e.Diff(ctx, sp, a)
+		if err != nil {
+			_ = sp.Rollback(ctx)
+			var he *httpx.Error
+			if !errors.As(err, &he) && !errors.Is(err, pgx.ErrNoRows) {
+				return nil, err
+			}
+		} else {
+			if err := sp.Commit(ctx); err != nil {
+				return nil, err
+			}
+			if got != nil {
+				d = got
+			}
+		}
+	}
+	return json.Marshal(d)
+}
+
+// CancelBySystem membatalkan pengajuan PENDING atas nama sistem (AP-6), mis. job pengajuan yang lewat tanggal
+// berlaku (I3b-5). Dipanggil dalam transaksi pemanggil; pengajuan yang sudah tidak PENDING dilewati (false).
+func (s *Service) CancelBySystem(ctx context.Context, tx pgx.Tx, id int64, reason string) (bool, error) {
+	a, err := approvalBy(ctx, tx, `a.id = $1 FOR UPDATE`, id)
+	if err != nil || a == nil || a.Status != "PENDING" {
+		return false, err
+	}
+	snap, err := s.snapshotDiff(ctx, tx, a)
+	if err != nil {
+		return false, err
+	}
+	if _, err := tx.Exec(ctx, `UPDATE approval_requests SET status = 'CANCELLED', decided_at = $2, decision_diff = $3,
+		cancelled_by = 'SYSTEM', cancel_reason = $4 WHERE id = $1`, a.ID, s.now(), snap, reason); err != nil {
+		return false, err
+	}
+	if err := Audit(ctx, tx, AuditEntry{ActorType: "SYSTEM", Action: "approval.cancel",
+		EntityType: "approval_request", EntityID: a.PublicID.String(), DBID: a.DBID,
+		Before: map[string]any{"status": a.Status},
+		After:  map[string]any{"status": "CANCELLED", "cancelled_by": "SYSTEM", "reason": reason}}); err != nil {
+		return false, err
+	}
+	return true, nil
 }

@@ -27,7 +27,10 @@ import (
 	"egafood-membership/backend/internal/platform/db"
 	"egafood-membership/backend/internal/platform/jobs"
 	"egafood-membership/backend/internal/platform/logx"
+	"egafood-membership/backend/internal/points"
+	"egafood-membership/backend/internal/programs"
 	"egafood-membership/backend/internal/server"
+	"egafood-membership/backend/internal/transactions"
 	"egafood-membership/backend/migrations"
 )
 
@@ -109,21 +112,52 @@ func setup(ctx context.Context) (*config.Config, *admin.Service, func(), error) 
 	return cfg, svc, pool.Close, nil
 }
 
-// newIntegration menyiapkan modul integrasi Accurate beserta daftar worker-nya.
-func newIntegration(cfg *config.Config, svc *admin.Service) (*integration.Service, *river.Workers, error) {
+// modules: modul yang memakai antrean job.
+type modules struct {
+	integ *integration.Service
+	pts   *points.Service
+	trx   *transactions.Service
+	prog  *programs.Service
+}
+
+func (m modules) setJobs(c *jobs.Client) {
+	m.integ.SetJobs(c)
+	m.pts.SetJobs(c)
+}
+
+// newModules menyiapkan modul integrasi Accurate dan mesin poin beserta daftar worker-nya.
+func newModules(cfg *config.Config, svc *admin.Service) (modules, *river.Workers, error) {
 	ad, err := integration.NewAdapter(cfg)
 	if err != nil {
-		return nil, nil, err
+		return modules{}, nil, err
 	}
 	integ, err := integration.New(svc.Pool(), svc, ad, cfg)
 	if err != nil {
-		return nil, nil, err
+		return modules{}, nil, err
 	}
+	pts := points.New(svc.Pool())
+	integ.SetEvaluator(pts) // sinkron mengantrekan evaluasi DO (dokumen 20 §3.1)
 	workers := river.NewWorkers()
 	if err := integ.Workers(workers); err != nil {
-		return nil, nil, err
+		return modules{}, nil, err
 	}
-	return integ, workers, nil
+	if err := pts.Workers(workers); err != nil {
+		return modules{}, nil, err
+	}
+	// Layar Transaksi (I-3b1): executor approval DO dan retur ikut terdaftar di proses mana pun yang memakai modul.
+	trx, err := transactions.New(svc.Pool(), svc, pts, integ, cfg, integration.ReturnIDLabel)
+	if err != nil {
+		return modules{}, nil, err
+	}
+	// Program, aturan, produk program, customer dikecualikan (I-3b2).
+	prog, err := programs.New(svc.Pool(), svc, pts, pts, cfg)
+	if err != nil {
+		return modules{}, nil, err
+	}
+	if err := prog.Workers(workers); err != nil {
+		return modules{}, nil, err
+	}
+	return modules{integ: integ, pts: pts, trx: trx, prog: prog}, workers, nil
 }
 
 func runAPI(ctx context.Context) error {
@@ -135,19 +169,20 @@ func runAPI(ctx context.Context) error {
 	if err := svc.SyncPermissions(ctx); err != nil {
 		return fmt.Errorf("sinkron katalog izin: %w", err)
 	}
-	integ, workers, err := newIntegration(cfg, svc)
+	mods, workers, err := newModules(cfg, svc)
 	if err != nil {
 		return err
 	}
+	integ := mods.integ
 	// API hanya memasukkan job; job dikerjakan proses worker.
 	jc, err := jobs.NewInsertOnly(svc.Pool(), workers)
 	if err != nil {
 		return err
 	}
-	integ.SetJobs(jc)
+	mods.setJobs(jc)
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
-		Handler:           server.Router(cfg, svc.Pool(), svc, integ.Mount),
+		Handler:           server.Router(cfg, svc.Pool(), svc, integ.Mount, mods.trx.Mount, mods.prog.Mount),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,
@@ -181,16 +216,16 @@ func runWorker(ctx context.Context, mode string) error {
 	if mode == "scheduler" {
 		slog.Warn("mode scheduler digabung ke worker; jalankan `membership worker`")
 	}
-	integ, workers, err := newIntegration(cfg, svc)
+	mods, workers, err := newModules(cfg, svc)
 	if err != nil {
 		return err
 	}
 	jc, err := jobs.NewWorker(svc.Pool(), workers, jobs.WorkerConfig{MaxWorkers: cfg.WorkerMaxWorkers,
-		Periodic: integration.Periodic(), Logger: slog.Default()})
+		Periodic: append(append(integration.Periodic(), points.Periodic()...), programs.Periodic()...), Logger: slog.Default()})
 	if err != nil {
 		return err
 	}
-	integ.SetJobs(jc)
+	mods.setJobs(jc)
 	if err := jc.Start(ctx); err != nil {
 		return err
 	}

@@ -1,6 +1,10 @@
 "use client";
 
-export type ApiError = { status: number; code: string; fields?: Record<string, string>; retryAfter?: number };
+/** reason: details.reason untuk STATE_CONFLICT (dokumen 19 §4); details: isi lain, mis. available_points. */
+export type ApiError = {
+  status: number; code: string; fields?: Record<string, string>; retryAfter?: number;
+  reason?: string; details?: Record<string, unknown>;
+};
 
 function csrf(): string {
   const m = document.cookie.match(/(?:^|;\s*)eg_csrf=([^;]+)/);
@@ -28,6 +32,8 @@ export async function request<T = unknown>(method: string, url: string, body?: u
       status: res.status,
       code: e.code ?? "INTERNAL_ERROR",
       fields: e.details?.fields,
+      reason: typeof e.details?.reason === "string" ? e.details.reason : undefined,
+      details: e.details,
       retryAfter: Number(res.headers.get("retry-after")) || undefined,
     } satisfies ApiError;
   }

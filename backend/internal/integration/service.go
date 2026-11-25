@@ -26,6 +26,10 @@ import (
 
 const entityDatabase = "accurate_database"
 
+// ReturnIDLabel: label codec ID publik sales_returns (tabel tanpa public_id). Paket transactions memakai label yang
+// sama agar ID di audit log dan di URL A-15 identik.
+const ReturnIDLabel = "sales_returns"
+
 type Service struct {
 	pool      *pgxpool.Pool
 	adm       *admin.Service
@@ -34,12 +38,24 @@ type Service struct {
 	jobs      *jobs.Client
 	runIDs    *opaque.Codec // sync_runs tidak punya public_id
 	errIDs    *opaque.Codec // sync_record_errors juga tidak
+	retIDs    *opaque.Codec // sales_returns juga tidak (label ReturnIDLabel, dipakai juga paket transactions)
 	stateKey  []byte
 	adminBase string
 	now       func() time.Time
 	// MaxAttempts: percobaan job sinkron sebelum sync_runs FAILED (dokumen 20 §5.7).
 	MaxAttempts int
+	eval        Evaluator
 }
+
+// Evaluator: mesin poin (paket points). Sinkron hanya mengantrekan evaluasi; tidak pernah menulis ledger.
+type Evaluator interface {
+	Enqueue(ctx context.Context, tx pgx.Tx, reason string, doIDs ...int64) error
+	// QueueBatch: points.evaluate_batch untuk DO database yang belum dievaluasi (tahap 2 aktivasi, I3a-16).
+	QueueBatch(ctx context.Context, tx pgx.Tx, dbID int64) error
+}
+
+// SetEvaluator memasang mesin poin (I-3).
+func (s *Service) SetEvaluator(e Evaluator) { s.eval = e }
 
 func New(pool *pgxpool.Pool, adm *admin.Service, ad accurate.Adapter, cfg *config.Config) (*Service, error) {
 	sealer, err := crypto.NewSealer(cfg.DataEncryptionKey)
@@ -54,8 +70,12 @@ func New(pool *pgxpool.Pool, adm *admin.Service, ad accurate.Adapter, cfg *confi
 	if err != nil {
 		return nil, err
 	}
+	retIDs, err := opaque.New(cfg.DataEncryptionKey, ReturnIDLabel)
+	if err != nil {
+		return nil, err
+	}
 	s := &Service{pool: pool, adm: adm, ad: ad, sealer: sealer, adminBase: cfg.AdminWebBaseURL, runIDs: runIDs, errIDs: errIDs,
-		stateKey: deriveKey(cfg.JWTSigningKey, "accurate-oauth-state"), now: time.Now, MaxAttempts: 5}
+		retIDs: retIDs, stateKey: deriveKey(cfg.JWTSigningKey, "accurate-oauth-state"), now: time.Now, MaxAttempts: 5}
 	if err := s.register(); err != nil {
 		return nil, err
 	}

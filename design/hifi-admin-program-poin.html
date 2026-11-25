@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi Admin A-19 Aturan poin, A-20 Produk program, A-21 Pengaturan poin (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+<link rel="stylesheet" href="egafood-admin.css">
+<style>
+/* Gaya halaman presentasi (sama dengan hi-fi sebelumnya) */
+.sec-pad{padding:20px 48px 8px;max-width:1376px}
+.frame{position:relative;overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px var(--line-strong),0 24px 48px -24px rgba(42,15,5,.35);width:1280px;height:800px}
+.frame-lbl{font:700 13px/18px Inter,sans-serif;color:var(--br-800);margin:0 0 10px}
+.frame-lbl span{font-weight:500;color:var(--text-2)}
+.fr{margin-bottom:36px}
+.fr .capn{max-width:1100px;margin-top:12px}
+.nw{white-space:nowrap}
+
+/* Disalin dari hi-fi sebelumnya: c- (A-26–A-28), b- dan v-mk (A-02), v-rad (A-03), m-st (A-13) */
+.c-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.c-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.c-card{padding:14px 18px}
+.c-card>.hd{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.c-card>.hd .a-h3{margin:0;flex:1}
+.c-card .a-kv{margin:0}
+.c-tip{font:400 13px/18px Inter,sans-serif;color:var(--text);margin:0}
+.c-tip+.c-tip{margin-top:8px}
+.c-tbl td,.c-tbl th{padding-left:10px;padding-right:10px}
+.c-tbl td.n,.c-tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.c-tbl td .sub{white-space:nowrap}
+.c-tbl td b{white-space:nowrap}
+.c-tbl tr.sel td{background:var(--a-row-sel)}
+.c-tbl td .a-st{height:20px;display:flex;width:max-content}
+.c-zero{color:var(--text-2)}
+.b-imp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font:400 13px/18px Inter,sans-serif}
+.b-imp li{display:flex;gap:8px}
+.b-imp li .i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--icon-muted)}
+.b-imp b{font-weight:600}
+.b-steps{list-style:none;margin:0;padding:0}
+.b-steps li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;box-shadow:inset 0 -1px 0 var(--line);font:400 13px/18px Inter,sans-serif}
+.b-steps li:last-child{box-shadow:none}
+.b-steps li b{font-weight:600}
+.b-steps li small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.b-steps li .a-btn{margin-top:6px}
+.v-mk{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none}
+.v-mk .i{width:13px;height:13px;stroke-width:2.6}
+.v-mk.ok{background:var(--ok-bg);color:var(--ok)}
+.v-mk.err{background:var(--err-bg);color:var(--err)}
+.v-rad{display:flex;flex-direction:column;gap:4px}
+.v-rad label{display:flex;align-items:flex-start;gap:10px;min-height:34px;padding:8px 10px;border-radius:8px;font:500 13px/18px Inter,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.v-rad label.on{background:var(--surface-soft);box-shadow:inset 0 0 0 1.5px var(--primary);font-weight:600}
+.v-rad label.dis{color:#8F7E71;cursor:not-allowed;background:var(--surface-soft)}
+.v-rad .r{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--text-2);flex:none;margin-top:1px}
+.v-rad label.on .r{box-shadow:inset 0 0 0 5px var(--primary)}
+.v-rad small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.m-st{display:flex;flex-direction:column;gap:2px}
+.m-st .sub{font-size:12px;line-height:14px}
+.c-tbl td .m-st .a-st{height:18px}
+
+/* Komponen halaman ini (awalan p-, kandidat egafood-admin.css) */
+.p-how{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+.p-how .c-tip+.c-tip{margin-top:0}
+.p-pct{font:600 14px/20px Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.p-pct.chg{color:var(--primary-ink)}
+.p-pct small{display:block;font:400 12px/14px Inter,sans-serif;color:var(--text-2)}
+.p-pin{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.p-pin .a-field label small{font-size:12px;font-weight:400;color:var(--text-2)}
+.p-num{display:flex;align-items:center;gap:6px}
+.p-num .a-in{width:96px;justify-content:flex-end;font-variant-numeric:tabular-nums}
+.p-num span{font:500 13px/18px Inter,sans-serif;color:var(--text-2)}
+.p-cmp{width:100%;border-collapse:collapse;font:400 13px/18px Inter,sans-serif}
+.p-cmp th{font:600 12px/16px Inter,sans-serif;color:var(--text-2);text-align:left;padding:0 0 6px}
+.p-cmp th.n,.p-cmp td.n{text-align:right;font-variant-numeric:tabular-nums}
+.p-cmp td{padding:7px 0;box-shadow:inset 0 -1px 0 var(--line)}
+.p-cmp tr.chg td{font-weight:600}
+.p-cmp tr.chg td.n:last-child{color:var(--primary-ink)}
+.p-lock{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding-top:10px;box-shadow:inset 0 1px 0 var(--line);font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.p-lock .i{width:14px;height:14px;flex:none;margin-top:1px}
+.p-val{font:600 15px/20px Inter,sans-serif;color:var(--title);margin:0}
+.p-val small{display:block;font:400 13px/18px Inter,sans-serif;color:var(--text-2);margin-top:2px}
+.p-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+.p-cards .c-card{display:flex;flex-direction:column}
+.p-cards .c-card .p-lock{margin-top:auto}
+.p-bar{display:flex;align-items:center;gap:12px;padding:10px 14px;box-shadow:inset 0 1px 0 var(--line);background:var(--surface);border-radius:0 0 12px 12px}
+.p-bar .t{flex:1;font:500 13px/18px Inter,sans-serif;color:var(--text-2)}
+.p-bar .t b{color:var(--title);font-weight:700}
+.p-hint{display:inline-flex;align-items:center;gap:4px;font:500 12px/16px Inter,sans-serif;color:var(--ok)}
+.p-hint .i{width:12px;height:12px}
+.p-pick{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--primary);background:var(--surface-soft)}
+.p-pick .t{flex:1;min-width:0;font:600 13px/18px Inter,sans-serif}
+.p-pick .t small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.p-list{margin:0;padding:0;list-style:none;font:400 13px/18px Inter,sans-serif}
+.p-list li{display:flex;gap:8px;padding:6px 0;box-shadow:inset 0 -1px 0 var(--line)}
+.p-list li:last-child{box-shadow:none}
+.a-drawer.wide{width:480px}
+.a-panel .bd>.a-field+*,.a-panel .bd>*+.a-field{margin-top:16px!important}
+.c-tbl td .sub .a-mono{font-size:12px;line-height:14px}
+</style>
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi Admin A-19 Aturan poin · A-20 Produk program · A-21 Pengaturan poin</h1>
+  <p><b>Disetujui 24 Nov 2026</b> (termasuk PP-1–PP-12). Bagian kedua I-3c (rencana I-3, dokumen 25): layar yang dibutuhkan agar sebuah database bisa mulai menghitung poin (tahap 2 aktivasi, A-02.7) dan agar program bisa diberlakukan. Mengikuti wireframe A-19–A-21 (Phase 2.1), fondasi desktop, dan perilaku mesin poin I-3a yang sudah berjalan. Detail, koreksi wireframe, usulan endpoint, dan hal yang perlu keputusan ada di <a href="../docs/28-phase-2-2-hifi-admin-program-poin.md">dokumen 28</a>.</p>
+  <p>Data contoh menyambung dengan A-02, A-04, dan A-13: PT CONTOH BARU dengan 156 item dan 312 DO belum dihitung, aturan Agen versi 1 10%, Toko Makmur siap ditukar 885.000. Nama program, kode item, persentase, jumlah hari, dan angka lain hanya contoh pengisian. Di aplikasi semuanya diisi admin atau berasal dari Accurate; tidak ada nilai bawaan di kode.</p>
+  <div class="chg"><span>11 frame</span><span>Aturan berversi, tidak berlaku surut</span><span>Aturan umum wajib</span><span>Produk program per database</span><span>Petunjuk item dari data, bukan kata kunci</span><span>Pengaturan yang berlaku surut dikunci</span></div>
+</header>
+
+<h2 class="grp-h">A · Aturan poin (A-19)</h2>
+<div class="sec-pad" id="gA"></div>
+<h2 class="grp-h">B · Produk program dan customer dikecualikan (A-20)</h2>
+<div class="sec-pad" id="gB"></div>
+<h2 class="grp-h">C · Pengaturan poin (A-21)</h2>
+<div class="sec-pad" id="gC"></div>
+
+<script>
+(function(){
+var ic=function(id,cls){return '<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"/></svg>'};
+var mono=function(t){return '<span class="a-mono">'+t+'</span>'};
+var link=function(t){return '<a href="#" style="color:var(--link);font-weight:600">'+t+'</a>'};
+var mk=function(t){return '<span class="v-mk '+t+'" role="img" aria-label="'+(t==='ok'?'Selesai':'Belum')+'">'+ic(t==='ok'?'i-check':'i-x')+'</span>'};
+
+/* ---------- SHELL (sama dengan A-02, A-13; grup Poin terbuka) ---------- */
+var NAV=[
+  {g:'Overview',i:'i-grid'},
+  {g:'Member',i:'i-user',it:[['Daftar member'],['Verifikasi member',4]]},
+  {g:'Customer mapping',i:'i-link',it:[['Verifikasi mapping',7],['Konflik & duplikat',2],['Customer Accurate'],['Riwayat mapping']]},
+  {g:'Transaksi',i:'i-receipt',it:[['Monitoring DO'],['Belum diklaim'],['Perlu ditinjau',5],['Validasi poin']]},
+  {g:'Poin',i:'i-wallet',it:[['Ledger poin'],['Adjustment & bonus'],['Aturan poin'],['Produk program'],['Pengaturan poin']]},
+  {g:'Reward',i:'i-gift',it:[['Katalog reward'],['Redemption',12]]},
+  {g:'Campaign & banner',i:'i-megaphone'},
+  {g:'Laporan',i:'i-chart'},
+  {g:'Integrasi Accurate',i:'i-server',it:[['Koneksi akun'],['Database'],['Log & error sinkron',3]]},
+  {g:'Sistem',i:'i-shield',it:[['Approval',3],['Pengguna & role'],['Audit log'],['Konfigurasi sistem']]}
+];
+function side(cur){
+  var h='<aside class="a-side"><div class="a-brand"><img src="assets/egafood-logo.webp" alt="Egafood"><span><b>Membership</b><small>Web admin</small></span></div><nav class="a-nav" aria-label="Menu utama">';
+  NAV.forEach(function(n){
+    var open=n.g==='Poin';
+    var sum=(n.it||[]).reduce(function(a,x){return a+(x[1]||0)},0);
+    if(!n.it){h+='<a href="#" class="g">'+ic(n.i)+'<span class="lbl">'+n.g+'</span></a>';return;}
+    h+='<button class="g" aria-expanded="'+open+'">'+ic(n.i)+'<span class="lbl">'+n.g+'</span>'+(sum?'<span class="a-cnt'+(open?'':' mute')+'">'+sum+'</span>':'')+ic(open?'i-chev-u':'i-chev-d','chev')+'</button>';
+    if(open)n.it.forEach(function(x){h+='<a href="#" class="it"'+(x[0]===cur?' aria-current="page"':'')+'><span class="lbl">'+x[0]+'</span>'+(x[1]?'<span class="a-cnt">'+x[1]+'</span>':'')+'</a>';});
+  });
+  return h+'</nav><div class="a-side-ft"><button class="g" style="display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:8px;font:600 13px/1 Inter;color:var(--a-side-muted)">'+ic('i-chev-l','md')+'<span class="lbl">Ciutkan menu</span></button></div></aside>';
+}
+function top(crumbs,o){
+  var c='<span>Poin</span>';
+  crumbs.forEach(function(x,i){c+=ic('i-chev-r')+(i===crumbs.length-1?'<b>'+x+'</b>':'<a href="#">'+x+'</a>')});
+  var u=o.user||['AP','Andi Pratama','Super Admin'];
+  return '<header class="a-top"><button class="a-btn gho ico" aria-label="Buka atau ciutkan menu">'+ic('i-menu','md')+'</button><div class="a-crumb">'+c+'</div><span class="a-sp"></span>'+
+    '<button class="a-scope" aria-haspopup="menu">'+ic('i-building','sm')+'Semua perusahaan'+ic('i-chev-d','sm')+'</button>'+
+    '<div class="a-user"><span class="av">'+u[0]+'</span><span><b>'+u[1]+'</b><small>'+u[2]+'</small></span>'+ic('i-chev-d','sm')+'</div></header>';
+}
+function frame(o){
+  var main='<div class="a-main">'+top(o.crumbs,o)+o.main+'</div>';
+  return '<div class="a-app">'+side(o.cur)+main+'</div>'+(o.drawer?'<div class="a-dim"></div>'+o.drawer:'')+(o.dialog?'<div class="a-overlay">'+o.dialog+'</div>':'');
+}
+function put(g,code,title,sub,o,cap){
+  var d=document.createElement('div');d.className='fr';
+  d.innerHTML='<p class="frame-lbl">'+code+' · '+title+' <span>· '+sub+'</span></p><div class="frame">'+frame(o)+'</div><p class="capn">'+cap+'</p>';
+  document.getElementById(g).appendChild(d);
+}
+function chip(label,val,on){return '<button class="a-fchip'+(on?' on':'')+'" aria-haspopup="listbox">'+label+(val?': <b style="font-weight:600;margin-left:2px">'+val+'</b>':'')+ic('i-chev-d')+'</button>'}
+function tabs(list,active){return '<div class="a-tabs" role="tablist">'+list.map(function(t){return '<button role="tab" aria-selected="'+(t[0]===active)+'">'+t[0]+(t[1]!=null?' <span class="n">'+t[1]+'</span>':'')+'</button>'}).join('')+'</div>'}
+function kv(list){return '<dl class="a-kv">'+list.map(function(p){return '<dt>'+p[0]+'</dt><dd>'+p[1]+'</dd>'}).join('')+'</dl>'}
+function sec(t,h){return '<div class="a-sec">'+(t?'<span class="a-xs">'+t+'</span>':'')+h+'</div>'}
+function card(title,body,extra){return '<section class="a-card c-card"><div class="hd"><h2 class="a-h3">'+title+'</h2>'+(extra||'')+'</div>'+body+'</section>'}
+function page(h1,sub,acts,body){return '<main class="a-content" style="display:flex;flex-direction:column">'+
+  '<div class="a-pagehd"><div class="t"><h1 class="a-h1">'+h1+'</h1><p class="a-sm">'+sub+'</p></div>'+(acts?'<div class="a-acts">'+acts+'</div>':'')+'</div>'+body+'</main>'}
+function drawer(o){return '<aside class="a-panel a-drawer'+(o.wide?' wide':'')+'" aria-label="'+o.title+'"><div class="hd"><h2 class="a-h3">'+o.title+'</h2>'+(o.chip||'')+'<button class="a-btn gho ico sm" aria-label="Tutup">'+ic('i-x')+'</button></div><div class="bd">'+o.body+'</div><div class="ft">'+o.ft+'</div></aside>'}
+function field(label,inner,hint,req){return '<div class="a-field" style="margin:0"><label>'+label+(req?' <span class="req">*</span>':'')+'</label>'+inner+(hint?'<span class="hint">'+hint+'</span>':'')+'</div>'}
+function inp(v,cls,ico){return '<div class="a-in'+(cls?' '+cls:'')+'">'+(ico?ic(ico):'')+'<span style="flex:1">'+v+'</span></div>'}
+function pct(v,ph){return '<div class="p-num"><div class="a-in'+(v?'':' ')+'">'+(v?'<span>'+v+'</span>':'<span class="ph" style="text-align:right">ikut umum</span>')+'</div><span>%</span></div>'}
+var SHIELD=function(t){return '<div class="a-note info">'+ic('i-shield')+'<span>'+t+'</span></div>'};
+var PROG='Program Poin Maizenaku 2026';
+
+/* =========================================================
+   A · ATURAN POIN (A-19)
+   ========================================================= */
+var ST_ON='<span class="m-st"><span class="a-st ok">'+ic('i-check')+'Berlaku</span><span class="sub c-zero">disetujui Rudi Hartono · 30 Okt</span></span>';
+var ST_WAIT='<span class="m-st"><span class="a-st wait">'+ic('i-hourglass')+'Menunggu persetujuan</span><span class="sub c-zero">diajukan Sari Puspita · 24 Nov</span></span>';
+function p(v,s,chg){return '<span class="p-pct'+(chg?' chg':'')+'">'+v+(s?'<small>'+s+'</small>':'')+'</span>'}
+function ruleTable(rows,sel){
+  return '<section class="a-card" style="overflow:hidden"><div class="a-tbl-wrap"><table class="a-tbl c-tbl"><thead><tr><th>Versi</th><th>Berlaku untuk DO bertanggal</th><th class="n">Umum</th><th class="n">Distributor</th><th class="n">Agen</th><th class="n">Pelanggan</th><th>Status</th></tr></thead><tbody>'+
+   rows.map(function(r){return '<tr'+(r.v===sel?' class="sel" aria-selected="true"':'')+'><td><b>Versi '+r.v+'</b></td><td class="nw">'+r.d+(r.ds?'<span class="sub c-zero">'+r.ds+'</span>':'')+'</td>'+r.c.map(function(x){return '<td class="n">'+x+'</td>'}).join('')+'<td>'+r.st+'</td></tr>'}).join('')+
+   '</tbody></table></div></section>';
+}
+var V1={v:1,d:'Sejak 1 Nov 2026',ds:'tanggal mulai program',c:[p('10%'),p('10%'),p('10%'),p('10%','ikut umum')],st:ST_ON};
+var V1E={v:1,d:'1 Nov – 31 Des 2026',ds:'berakhir bila versi 2 disetujui',c:V1.c,st:ST_ON};
+var V2={v:2,d:'Sejak 1 Jan 2027',c:[p('10%'),p('12%','dari 10%',1),p('10%'),p('10%','ikut umum')],st:ST_WAIT};
+var HOW=card('Cara poin dihitung','<div class="p-how"><p class="c-tip"><b>Nilai:</b> nilai baris produk program setelah diskon baris dan porsi diskon faktur, tanpa pajak.</p>'+
+  '<p class="c-tip"><b>Pembulatan:</b> ke bawah, sekali per DO. Tidak bisa diubah.</p>'+
+  '<p class="c-tip"><b>Versi:</b> dipilih dari tanggal DO dan dicatat saat DO pertama dihitung. Versi baru tidak mengubah DO yang sudah dihitung.</p>'+
+  '<p class="c-tip"><b>Kategori:</b> kategori member saat DO pertama dihitung. DO yang belum diklaim memakai persentase umum, lalu dihitung ulang dengan kategori member saat diklaim.</p></div>',link('Produk program')+'<span class="c-zero">·</span>'+link('Customer dikecualikan'));
+function rulePage(o){
+  o=o||{};
+  var acts=o.pending?'<button class="a-btn pri" disabled title="Masih ada versi yang menunggu persetujuan">'+ic('i-plus')+'Versi baru</button>':'<button class="a-btn pri">'+ic('i-plus')+'Versi baru</button>';
+  var body='<div class="c-col">'+(o.note||'')+ruleTable(o.rows,o.sel)+(o.below||'')+HOW+'</div>';
+  return page('Aturan poin',PROG+' · persentase poin per kategori member, berversi menurut tanggal DO.',acts,body);
+}
+
+put('gA','A-19.1','Daftar versi','versi 2 menunggu persetujuan',{cur:'Aturan poin',crumbs:['Aturan poin'],
+  main:rulePage({pending:1,rows:[V2,V1E],
+    note:'<div class="a-note info">'+ic('i-hourglass')+'<span style="flex:1"><b>Versi 2 menunggu persetujuan Super Admin.</b> Bila belum disetujui sebelum 1 Jan 2027, pengajuan batal dan harus diajukan ulang dengan tanggal baru.</span><a href="#" style="color:inherit;font-weight:700;text-decoration:underline;white-space:nowrap;margin-left:12px">Lihat pengajuan</a></div>',
+    below:'<p class="a-sm" style="margin:0">"Umum" dipakai untuk DO yang belum diklaim dan untuk kategori tanpa persentase sendiri. Tombol Versi baru aktif lagi setelah versi 2 disetujui, ditolak, atau dibatalkan.</p>'})},
+  'Satu versi berisi persentase umum dan persentase per kategori member, berlaku untuk DO mulai tanggal tertentu. Versi lama berakhir sehari sebelum versi baru berlaku, tetapi baru setelah versi baru disetujui; sampai itu versi 1 ditulis "berakhir bila versi 2 disetujui". Persentase umum wajib, karena DO yang belum diklaim tidak punya kategori (MP-5). Kategori tanpa persentase sendiri menampilkan "ikut umum". Hanya satu pengajuan per program, sehingga Versi baru nonaktif dengan alasan. Kartu di bawah menjelaskan aturan tetap yang tidak bisa diubah di layar ini, dalam bahasa admin. Tidak ada aturan per database (PP-3).');
+
+put('gA','A-19.2','Versi baru','laci pengajuan, maker',{cur:'Aturan poin',crumbs:['Aturan poin'],user:['SP','Sari Puspita','Finance'],
+  main:rulePage({rows:[V1]}),
+  drawer:drawer({title:'Versi baru aturan poin',body:
+    field('Berlaku untuk DO bertanggal mulai',inp('1 Jan 2027','focus','i-calendar'),'Paling cepat besok (25 Nov 2026). DO sebelum tanggal ini tetap memakai versi 1.',1)+
+    sec('Persentase poin','<div class="p-pin">'+field('Umum <small>· belum diklaim</small>',pct('10'),'',1)+field('Distributor',pct('12'))+field('Agen',pct('10'))+field('Pelanggan',pct(''))+'</div>'+
+      '<p class="a-sm" style="margin:8px 0 0;font-size:12px">Kosongkan untuk memakai persentase umum. Maksimal 4 angka di belakang koma.</p>')+
+    sec('','<div class="a-note info">'+ic('i-info')+'<span>Contoh DO bernilai Rp1.000.000 dari Distributor: <b>100.000 → 120.000 poin</b>. Kategori lain tidak berubah.</span></div>')+
+    field('Alasan','<div class="a-in focus area" style="min-height:52px"><span>Insentif distributor 2027 sesuai keputusan direksi 20 Nov.</span></div>','5–500 karakter · tercatat di audit log',1)+
+    SHIELD('Diteruskan ke Super Admin untuk disetujui. Versi berlaku setelah disetujui.'),
+    ft:'<button class="a-btn gho">Batal</button><button class="a-btn pri">Ajukan versi</button>'})},
+  'Finance memegang point_rules:edit, Super Admin memegang point_rules:approve (POINT_RULE_CHANGE, sudah ada di katalog). Tanggal berlaku paling cepat besok agar DO hari ini yang sudah dihitung tidak tertinggal di versi lama (PP-2). Persentase dalam persen sesuai kolom NUMERIC(7,4). Contoh dampak dihitung dari persentase yang diisi, bukan angka tetap. Satu pengajuan berisi semua kategori sekaligus, sehingga tidak ada keadaan setengah berubah.');
+
+var CMP='<table class="p-cmp"><thead><tr><th>Kategori</th><th class="n">Versi 1</th><th class="n">Versi 2</th></tr></thead><tbody>'+
+  '<tr><td>Umum · belum diklaim</td><td class="n">10%</td><td class="n">10%</td></tr>'+
+  '<tr class="chg"><td>Distributor</td><td class="n">10%</td><td class="n">12%</td></tr>'+
+  '<tr><td>Agen</td><td class="n">10%</td><td class="n">10%</td></tr>'+
+  '<tr><td>Pelanggan</td><td class="n">ikut umum</td><td class="n">ikut umum</td></tr></tbody></table>';
+put('gA','A-19.3','Detail versi','perbandingan dengan versi berlaku',{cur:'Aturan poin',crumbs:['Aturan poin'],
+  main:rulePage({pending:1,rows:[V2,V1E],sel:2}),
+  drawer:drawer({title:'Versi 2',chip:'<span class="a-st wait">'+ic('i-hourglass')+'Menunggu persetujuan</span>',body:
+    sec('Perubahan',CMP)+
+    sec('Berlaku',kv([['Untuk DO','bertanggal mulai 1 Jan 2027'],['Versi 1','berakhir 31 Des 2026 bila disetujui'],['DO yang sudah dihitung','tidak berubah']]))+
+    sec('Pengajuan',kv([['Diajukan','Sari Puspita · Finance'],['Waktu','24 Nov 2026 10.12'],['Alasan','Insentif distributor 2027 sesuai keputusan direksi 20 Nov.']]))+
+    '<div class="a-note warn">'+ic('i-clock')+'<span>Batal otomatis bila belum disetujui pada 31 Des 2026 pukul 23.59.</span></div>',
+    ft:'<button class="a-btn sec">Batalkan pengajuan</button><button class="a-btn pri">Tinjau di Approval</button>'})},
+  'Detail versi memperlihatkan hanya yang berubah dengan cara yang mudah dicek checker: tabel dua kolom, baris yang berubah ditebalkan. Keputusan Setujui atau Tolak tetap di layar Approval (A-29), satu tempat untuk semua maker-checker; tombol di sini hanya membuka pengajuannya. "Batalkan pengajuan" hanya untuk pembuat pengajuan atau Super Admin. Batas waktu persetujuan (PP-2) ditulis eksplisit.');
+
+put('gA','A-19.4','Belum ada aturan','program draf',{cur:'Aturan poin',crumbs:['Aturan poin'],
+  main:page('Aturan poin',PROG+' · persentase poin per kategori member, berversi menurut tanggal DO.','',
+    '<div class="c-col"><section class="a-card" style="display:grid;place-items:center;min-height:360px"><div class="a-empty"><svg width="120" height="104" aria-hidden="true"><use href="#ill-empty-receipt"/></svg><h3>Belum ada aturan poin</h3><p>Program ini masih draf. Versi pertama berlaku sejak tanggal mulai program (1 Nov 2026) dan wajib ada sebelum program diberlakukan.</p><div class="a-acts"><button class="a-btn pri">'+ic('i-plus')+'Buat versi pertama</button></div></div></section>'+HOW+'</div>')},
+  'Saat program masih draf, tanggal versi pertama tidak dipilih: selalu sama dengan tanggal mulai program, agar tidak ada DO dalam periode program tanpa aturan (RULE_MISSING di A-15). Versi pertama pada program draf disimpan langsung tanpa persetujuan kedua, karena belum ada poin yang dihitung; persetujuan terjadi saat program diberlakukan (A-21.3).');
+
+/* =========================================================
+   B · PRODUK PROGRAM (A-20)
+   ========================================================= */
+function cb(on){return '<span class="a-cb'+(on?' on':'')+'" role="checkbox" aria-checked="'+(on?'true':'false')+'">'+(on?ic('i-check'):'')+'</span>'}
+var HINT=function(n){return '<span class="p-hint">'+ic('i-check')+'Nama sama dengan produk program di '+n+' database lain</span>'};
+var ITEMS=[
+ [1,'CB-MZN-100','MAIZENAKU 100 GR','Tepung',HINT(4)],
+ [1,'CB-MZN-1KG','MAIZENAKU 1 KG','Tepung',HINT(4)],
+ [0,'CB-MZN-250','MAIZENAKU 250 GR','Tepung',HINT(2)],
+ [0,'CB-MZN-SMP','MAIZENAKU SAMPLE (FREE)','Promosi','<span class="c-zero">—</span>'],
+ [0,'CB-TPG-25','TEPUNG JAGUNG CURAH 25 KG','Tepung','<span class="c-zero">—</span>'],
+ [0,'CB-GLA-1','GULA PASIR 1 KG','Sembako','<span class="c-zero">—</span>'],
+ [0,'CB-MNY-2L','MINYAK GORENG 2 L','Sembako','<span class="c-zero">—</span>'],
+ [0,'CB-KCP-140','KECAP MANIS 140 ML','Bumbu','<span class="c-zero">—</span>']
+];
+function dbHead(db,o){
+  o=o||{};
+  return '<div class="a-filters" style="margin-bottom:12px"><button class="a-fchip on" aria-haspopup="listbox">'+ic('i-building')+'Database: <b style="font-weight:600;margin-left:2px">'+db+'</b>'+ic('i-chev-d')+'</button><span class="a-sm" style="margin:0">'+o.sub+'</span></div>';
+}
+function prodPage(o){
+  return page('Produk program',PROG+' · item Accurate yang menghasilkan poin, diatur per database karena kode item berbeda di setiap database.',o.acts||'',
+    dbHead(o.db,o)+tabs(o.tabs,o.tab)+(o.note||'')+o.body);
+}
+var PICK='<section class="a-card" style="flex:1;min-height:0;display:flex;flex-direction:column">'+
+  '<div style="padding:12px 14px 0"><div class="a-filters" style="margin-bottom:12px"><div class="a-in" style="width:240px">'+ic('i-search')+'<span class="ph">Cari kode atau nama item</span></div>'+chip('Tampilkan','Semua item')+chip('Kategori item','Semua')+chip('Item ditangguhkan','Disembunyikan')+'</div></div>'+
+  '<div class="a-tbl-wrap" style="flex:1;min-height:0"><table class="a-tbl c-tbl"><thead><tr><th style="width:44px"><span class="a-cb mix" role="checkbox" aria-checked="mixed" aria-label="Pilih semua"><span style="width:8px;height:2px;background:#fff;border-radius:1px"></span></span></th><th>Kode item</th><th>Nama item di Accurate</th><th>Kategori item</th><th>Petunjuk</th></tr></thead><tbody>'+
+  ITEMS.map(function(r){return '<tr'+(r[0]?' class="sel"':'')+'><td>'+cb(r[0])+'</td><td><span class="a-mono">'+r[1]+'</span></td><td><b>'+r[2]+'</b></td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>'}).join('')+
+  '</tbody></table></div>'+
+  '<div class="p-bar"><span class="t"><b>2 item dipilih</b> dari 156 item aktif di database ini</span><button class="a-btn gho">Batal</button><button class="a-btn pri">Ajukan produk program</button></div></section>';
+
+put('gB','A-20.1','Pilih produk program','database baru, pertama kali',{cur:'Produk program',crumbs:['Produk program'],user:['SP','Sari Puspita','Finance'],
+  main:prodPage({db:'PT CONTOH BARU',sub:'156 item · diambil penuh dari Accurate setiap sinkron',tabs:[['Produk program'],['Customer dikecualikan','0'],['Riwayat']],tab:'Produk program',
+    note:'<div class="a-note warn" style="margin-bottom:12px">'+ic('i-hourglass')+'<span><b>Belum ada produk program di PT CONTOH BARU.</b> Poin database ini dijeda; 312 DO yang sudah masuk menunggu dihitung.</span></div>',body:PICK})},
+  'Langkah "Pilih produk program" di A-02.7 membuka layar ini. Item diambil dari Accurate dan tidak bisa diubah di sini. Petunjuk berasal dari data: nama item sama dengan produk program yang sudah disetujui di database lain (PP-6), tanpa kata kunci merek di kode; keputusan tetap di admin. Item yang ditangguhkan atau dihapus di Accurate disembunyikan bawaan. Kolom Satuan wireframe dihapus karena satuan item tidak disinkron. Bilah bawah menyebut jumlah terpilih dan tombol pengajuan.');
+
+put('gB','A-20.2','Ajukan produk program','tanggal mulai dan dampak',{cur:'Produk program',crumbs:['Produk program'],user:['SP','Sari Puspita','Finance'],
+  main:prodPage({db:'PT CONTOH BARU',sub:'156 item · diambil penuh dari Accurate setiap sinkron',tabs:[['Produk program'],['Customer dikecualikan','0'],['Riwayat']],tab:'Produk program',body:PICK}),
+  dialog:'<div class="a-dlg" role="dialog" aria-labelledby="t202" style="width:580px"><div class="hd"><h2 class="a-h2" id="t202">Ajukan produk program PT CONTOH BARU?</h2></div><div class="bd">'+
+   '<ul class="p-list"><li>'+mono('CB-MZN-100')+'<span>MAIZENAKU 100 GR</span></li><li>'+mono('CB-MZN-1KG')+'<span>MAIZENAKU 1 KG</span></li></ul>'+
+   '<div class="a-field"><label>Berlaku untuk DO bertanggal mulai <span class="req">*</span></label><div class="a-in focus" style="width:220px">'+ic('i-calendar')+'<span style="flex:1">1 Nov 2026</span></div><span class="hint">Pertama kali untuk database ini, jadi boleh mundur sampai tanggal mulai program (1 Nov 2026).</span></div>'+
+   '<ul class="b-imp"><li>'+ic('i-receipt')+'<span>Setelah disetujui, langkah terakhir adalah <b>Aktifkan perhitungan poin</b> di Database. Saat itu 312 DO yang sudah masuk dihitung sekali.</span></li>'+
+   '<li>'+ic('i-info')+'<span>Item lain tidak menghasilkan poin. Item baru di Accurate tidak ikut otomatis.</span></li></ul>'+
+   '<div class="a-field"><label>Catatan <span class="req">*</span></label><div class="a-in area" style="min-height:52px"><span>Sama dengan produk program di 4 database lain.</span></div></div>'+
+   SHIELD('Diteruskan ke Finance atau Super Admin lain untuk disetujui.')+
+   '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn pri">Ajukan</button></div></div>'},
+  'Tanggal mulai memenuhi langkah "Tanggal mulai program" di A-02.7 untuk database ini. Konfigurasi pertama boleh mundur sampai tanggal mulai program karena DO database ini belum pernah dihitung; perubahan berikutnya paling cepat besok (PP-5). Persetujuan memakai jenis baru ELIGIBLE_PRODUCTS_CHANGE dengan checker eligible_products:approve yang sudah ada di katalog. Perhitungan poin tetap dinyalakan terpisah di A-02.7, agar admin bisa memeriksa sekali lagi sebelum 312 DO dihitung.');
+
+var PR_ROWS=[
+ ['MZN-100','MAIZENAKU 100 GR','Sejak 1 Nov 2026','<span class="a-st ok">'+ic('i-check')+'Berlaku</span>'],
+ ['MZN-1KG','MAIZENAKU 1 KG','Sejak 1 Nov 2026','<span class="a-st ok">'+ic('i-check')+'Berlaku</span>'],
+ ['MZN-250','MAIZENAKU 250 GR','Sejak 1 Des 2026','<span class="m-st"><span class="a-st wait">'+ic('i-hourglass')+'Menunggu persetujuan</span><span class="sub c-zero">ditambah · Sari Puspita</span></span>'],
+ ['MZN-PRM','MAIZENAKU PAKET PROMO','1 – 23 Nov 2026','<span class="m-st"><span class="a-st neu">'+ic('i-clock')+'Berakhir</span><span class="sub c-zero">dihentikan · Andi Pratama</span></span>']
+];
+put('gB','A-20.3','Produk program berlaku','database aktif, satu perubahan menunggu',{cur:'Produk program',crumbs:['Produk program'],
+  main:prodPage({db:'PT EGA MULTI CIPTA',sub:'2 produk berlaku · 1 menunggu persetujuan',tabs:[['Produk program','3'],['Customer dikecualikan','2'],['Riwayat']],tab:'Produk program',
+    acts:'<button class="a-btn sec" disabled title="Masih ada perubahan yang menunggu persetujuan">Ubah produk program</button>',
+    note:'<div class="a-note info" style="margin-bottom:12px">'+ic('i-info')+'<span>Perubahan berlaku untuk DO mulai tanggal yang dipilih. DO sebelumnya tetap dihitung dengan produk program pada tanggal DO-nya.</span></div>',
+    body:'<section class="a-card" style="overflow:hidden"><div class="a-tbl-wrap"><table class="a-tbl c-tbl"><thead><tr><th>Kode item</th><th>Nama item di Accurate</th><th>Berlaku untuk DO bertanggal</th><th>Status</th></tr></thead><tbody>'+
+     PR_ROWS.map(function(r){return '<tr><td><span class="a-mono">'+r[0]+'</span></td><td><b>'+r[1]+'</b></td><td class="nw">'+r[2]+'</td><td>'+r[3]+'</td></tr>'}).join('')+
+     '</tbody></table></div><div class="a-tbl-ft"><span>Item yang dihentikan tetap tampil sebagai riwayat. Konfigurasi tidak pernah dihapus.</span></div></section>'})},
+  'Satu baris per periode produk program. Menambah item membuat periode baru; menghentikan item mengakhiri periodenya (effective_to), tidak menghapus barisnya (MP-7). Karena evaluasi memakai konfigurasi pada tanggal DO, tidak perlu "hitung ulang rentang" seperti di wireframe. Satu pengajuan terbuka per database, sehingga tombol Ubah nonaktif dengan alasan. Tombol Ubah membuka daftar pilih yang sama dengan A-20.1.');
+
+var EX_ROWS=[
+ ['CUST-00001','PT EGA NUSANTARA BERSATU','Sejak 1 Nov 2026','Perusahaan satu grup (penjualan antarperusahaan).','Andi Pratama'],
+ ['CUST-00087','KOPERASI KARYAWAN EGA','Sejak 1 Nov 2026','Penjualan ke koperasi karyawan, bukan toko.','Andi Pratama']
+];
+put('gB','A-20.4','Customer dikecualikan','tambah pengecualian',{cur:'Produk program',crumbs:['Produk program'],user:['SP','Sari Puspita','Finance'],
+  main:prodPage({db:'PT EGA MULTI CIPTA',sub:'Customer yang DO-nya tidak menghasilkan poin',tabs:[['Produk program','3'],['Customer dikecualikan','2'],['Riwayat']],tab:'Customer dikecualikan',
+    acts:'<button class="a-btn pri">'+ic('i-plus')+'Kecualikan customer</button>',
+    body:'<section class="a-card" style="overflow:hidden"><div class="a-tbl-wrap"><table class="a-tbl c-tbl"><thead><tr><th>Customer</th><th>Berlaku untuk DO</th><th>Alasan</th><th>Oleh</th></tr></thead><tbody>'+
+     EX_ROWS.map(function(r){return '<tr><td><b>'+r[1]+'</b><span class="sub"><span class="a-mono">'+r[0]+'</span></span></td><td class="nw">'+r[2]+'</td><td><span class="clip" style="--clip:300px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+r[3]+'">'+r[3]+'</span></td><td class="nw">'+r[4]+'</td></tr>'}).join('')+
+     '</tbody></table></div></section>'}),
+  drawer:drawer({title:'Kecualikan customer',body:
+    field('Customer','<div class="p-pick">'+ic('i-user')+'<span class="t">Toko Sinar Jaya<small>'+mono('CUST-00412')+' · belum terhubung ke member</small></span><button class="a-btn gho sm">Ganti</button></div>','',1)+
+    field('Berlaku untuk DO bertanggal mulai',inp('25 Nov 2026','','i-calendar'),'Paling cepat besok. DO sebelum tanggal ini tetap menghasilkan poin.',1)+
+    sec('','<ul class="b-imp"><li>'+ic('i-receipt')+'<span>DO Toko Sinar Jaya di PT EGA MULTI CIPTA mulai 25 Nov 2026 <b>tidak menghasilkan poin</b>.</span></li><li>'+ic('i-user')+'<span>Belum ada member yang terhubung, jadi tidak ada poin member yang berubah.</span></li></ul>')+
+    field('Alasan',inp('Cabang distributor sendiri, sudah mendapat potongan harga khusus.','focus area'),'5–500 karakter · tercatat di audit log',1),
+    ft:'<button class="a-btn gho">Batal</button><button class="a-btn pri">Kecualikan</button>'})},
+  'Pengecualian per database dan berperiode (MP-7), seperti produk program. Tidak ada izin approve untuk customer dikecualikan di katalog, jadi pengecualian langsung berlaku dengan alasan dan audit (PP-7). Tanggal paling cepat besok agar tidak ada poin yang berubah surut. Panel menyebut dampaknya pada member yang terhubung; bila ada member, jumlah poin tertunda dari DO setelah tanggal itu ikut disebut. Mengakhiri pengecualian memakai laci yang sama.');
+
+/* =========================================================
+   C · PENGATURAN POIN (A-21)
+   ========================================================= */
+var LOCK=function(t){return '<div class="p-lock">'+ic('i-lock')+'<span>'+t+'</span></div>'};
+var LOCK_T='Terkunci sejak program berlaku, karena mengubahnya ikut mengubah DO yang sudah dihitung (PP-8).';
+function cards(o){
+  o=o||{};
+  return '<div class="p-cards">'+
+   card('Program',kv([['Kode',mono('POIN_2026')],['Periode','1 Nov 2026 – belum ditentukan'],['Diberlakukan','30 Okt 2026 · disetujui Rudi Hartono']]))+
+   card('Aktivasi poin','<p class="p-val">Saat faktur terbit<small>Poin tertunda menjadi siap ditukar setelah faktur DO terbit. Masa tunggu 0 hari.</small></p>'+LOCK(LOCK_T),'<span class="a-xs">Tertunda → siap ditukar</span>')+
+   card('Masa berlaku poin','<p class="p-val">'+(o.exp||'Tidak kedaluwarsa')+'<small>'+(o.expSub||'Pengingat ke member hanya dipakai bila poin bisa kedaluwarsa.')+'</small></p>')+
+   card('Klaim transaksi lama','<p class="p-val">90 hari<small>DO customer sampai 90 hari sebelum customer terhubung ke member ikut diklaim.</small></p>'+LOCK(LOCK_T))+
+   card('Sumber nilai','<p class="p-val">Delivery order<small>Nilai dihitung dari baris DO. Nilai dari faktur belum didukung (menunggu verifikasi P-11).</small></p>'+LOCK(LOCK_T))+
+   card('Ambang persetujuan','<p class="c-tip">Adjustment poin di atas <b>0 poin</b> perlu persetujuan kedua.</p><p class="c-tip">Penukaran di atas <b>1.000.000 poin</b> ditandai bernilai tinggi.</p><p class="c-tip" style="margin-top:10px">'+link('Ubah di Konfigurasi sistem')+'</p>')+
+  '</div>';
+}
+put('gC','A-21.1','Pengaturan program','program berlaku',{cur:'Pengaturan poin',crumbs:['Pengaturan poin'],
+  main:page('Pengaturan poin',PROG+' <span class="a-st ok" style="display:inline-flex;vertical-align:middle;margin-left:6px">'+ic('i-check')+'Berlaku</span>','<button class="a-btn sec">Ubah pengaturan</button>',cards())},
+  'Isi kolom program dalam bahasa admin, dikelompokkan seperti wireframe. Basis aktivasi, masa tunggu, masa klaim, dan sumber nilai dikunci setelah program berlaku dan alasannya tertulis di kartu: mesin membaca nilai ini setiap kali DO dihitung, jadi perubahan ikut mengubah DO yang masih tertunda atau yang sudah diklaim (PP-8). Ambang persetujuan adalah kunci Konfigurasi sistem (A-32) dan hanya ditampilkan di sini dengan tautan, agar tidak ada dua tempat untuk mengubah nilai yang sama.');
+
+put('gC','A-21.2','Ubah pengaturan','laci pengajuan, maker-checker',{cur:'Pengaturan poin',crumbs:['Pengaturan poin'],user:['SP','Sari Puspita','Finance'],
+  main:page('Pengaturan poin',PROG+' <span class="a-st ok" style="display:inline-flex;vertical-align:middle;margin-left:6px">'+ic('i-check')+'Berlaku</span>','<button class="a-btn sec">Ubah pengaturan</button>',cards()),
+  drawer:drawer({title:'Ubah pengaturan program',wide:1,body:
+    field('Nama program',inp(PROG),'',1)+
+    field('Program berakhir untuk DO setelah',inp('Belum ditentukan','','i-calendar'),'Opsional, paling cepat besok.')+
+    sec('Masa berlaku poin','<div class="v-rad" role="radiogroup" aria-label="Masa berlaku poin"><label><span class="r"></span><span>Tidak kedaluwarsa</span></label>'+
+      '<label class="on"><span class="r"></span><span style="flex:1">Kedaluwarsa setelah sejumlah bulan sejak siap ditukar</span></label></div>'+
+      '<div class="p-num" style="margin-top:8px"><div class="a-in focus"><span>12</span></div><span>bulan</span></div>')+
+    sec('','<p class="a-sm" style="margin:0;font-size:12px">Berlaku untuk poin yang menjadi siap ditukar <b>setelah disetujui</b>. Poin yang sudah siap ditukar tetap tidak kedaluwarsa.</p>'+
+      '<div class="a-note warn" style="margin-top:8px">'+ic('i-alert')+'<span>Pengingat kedaluwarsa ke member belum diisi di Konfigurasi sistem. Tanpa itu member tidak diingatkan.</span></div>')+
+    field('Alasan','<div class="a-in focus area" style="min-height:52px"><span>Keputusan masa berlaku poin 12 bulan (OBD-09).</span></div>','5–500 karakter · tercatat di audit log',1)+
+    SHIELD('Diteruskan ke Super Admin untuk disetujui.'),
+    ft:'<button class="a-btn gho">Batal</button><button class="a-btn pri">Ajukan perubahan</button>'})},
+  'Yang bisa diubah setelah program berlaku hanya nama, tanggal berakhir (paling cepat besok), dan masa berlaku poin. Kedaluwarsa dihitung saat lot poin dibuat, jadi perubahan hanya berlaku untuk poin yang menjadi siap ditukar sesudahnya, dan laci menyebutnya. Pilihan "kedaluwarsa tiap akhir tahun" dari wireframe tidak ada karena mesin hanya mengenal tidak kedaluwarsa dan N bulan (OBD-09). Pengingat adalah satu kunci Konfigurasi sistem; bila kosong, laci memberi peringatan. Pengajuan memakai jenis baru PROGRAM_CHANGE (PP-9).');
+
+var DRAFT_FORM='<div class="c-grid" style="grid-template-columns:minmax(0,1fr) 320px"><div class="c-col">'+
+  card('Program','<div class="p-pin">'+field('Kode',inp('POIN_2026'),'',1)+field('Nama',inp(PROG),'',1)+field('Mulai berlaku untuk DO bertanggal',inp('1 Nov 2026','','i-calendar'),'',1)+field('Berakhir',inp('Belum ditentukan','','i-calendar'),'Opsional')+'</div>')+
+  '<div class="p-cards">'+
+   card('Aktivasi poin','<div class="v-rad" role="radiogroup" aria-label="Aktivasi poin"><label><span class="r"></span><span>Saat faktur terbit</span></label><label><span class="r"></span><span>Saat faktur lunas</span></label><label><span class="r"></span><span>Validasi manual oleh Finance</span></label></div><span class="hint" style="display:block;margin-top:6px;font:400 12px/16px Inter;color:var(--text-2)">Belum dipilih · tidak ada pilihan bawaan</span>'+'<div style="margin-top:10px">'+field('Masa tunggu','<div class="p-num"><div class="a-in"><span>0</span></div><span>hari setelah syarat aktivasi terpenuhi</span></div>')+'</div>')+
+   card('Klaim dan masa berlaku','<div style="display:flex;flex-direction:column;gap:10px">'+field('Klaim transaksi lama','<div class="p-num"><div class="a-in"><span class="ph" style="text-align:right">—</span></div><span>hari</span></div>','',1)+field('Masa berlaku poin','<div class="a-in" style="width:180px"><span style="flex:1">Tidak kedaluwarsa</span>'+ic('i-chev-d')+'</div>','',1)+'</div>')+
+  '</div>'+card('Sumber nilai','<div class="v-rad" role="radiogroup" aria-label="Sumber nilai" style="flex-direction:row;gap:8px"><label style="flex:1"><span class="r"></span><span>Delivery order</span></label><label class="dis" style="flex:1"><span class="r"></span><span>Faktur<small>Belum didukung, menunggu P-11</small></span></label></div>')+'</div><div class="c-col">'+
+  card('Kesiapan program','<ul class="b-steps">'+
+   '<li>'+mk('err')+'<span><b>Lengkapi pengaturan</b><small>Aktivasi poin, sumber nilai, dan klaim transaksi lama belum diisi</small></span></li>'+
+   '<li>'+mk('err')+'<span><b>Aturan poin versi pertama</b><small>Belum ada</small><button class="a-btn sec sm">Buat aturan</button></span></li>'+
+   '<li>'+mk('ok')+'<span><b>Produk program</b><small>Disetujui di 4 database</small></span></li>'+
+   '</ul>'+
+   '<button class="a-btn pri" disabled style="width:100%;margin-top:12px">Ajukan program berlaku</button><p class="a-sm" style="margin:6px 0 0;font-size:12px;text-align:center">Lengkapi 2 langkah lagi</p>')+
+  '</div></div>';
+put('gC','A-21.3','Program draf','persiapan sebelum program berlaku',{cur:'Pengaturan poin',crumbs:['Pengaturan poin'],
+  main:page('Pengaturan poin',PROG+' <span class="a-st neu" style="display:inline-flex;vertical-align:middle;margin-left:6px">'+ic('i-doc')+'Draf</span>','<button class="a-btn pri">Simpan draf</button>',DRAFT_FORM)},
+  'Program dibuat sebagai draf dan diisi langsung tanpa persetujuan, karena belum menghitung poin. Kolom keputusan bisnis tidak punya nilai bawaan (SK-3): aktivasi poin tampil tanpa pilihan terpilih, masa klaim kosong. Daftar kesiapan di kanan memakai pola A-02.7 dan menyebut langkah yang kurang; produk program bisa diajukan selama program draf. "Ajukan program berlaku" membuat pengajuan PROGRAM_CHANGE; setelah disetujui program berstatus Berlaku dan kolom yang terkunci di A-21.1 tidak bisa diubah lagi.');
+})();
+</script>
+</body>
+</html>
