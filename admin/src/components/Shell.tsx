@@ -33,6 +33,7 @@ export function useCrumb(label: string | null) {
 const SYNC_ERRORS_EVENT = "eg:sync-errors";
 const REVIEW_EVENT = "eg:review-items";
 const APPROVALS_EVENT = "eg:approvals";
+const MAPPINGS_EVENT = "eg:mappings";
 function useCount(enabled: boolean, url: string, pick: (r: never) => number, event: string): number | null {
   const [n, setN] = useState<number | null>(null);
   useEffect(() => {
@@ -60,6 +61,7 @@ const pickOpen = (r: { meta: { counts: { ALL: number } } }) => r.meta.counts.ALL
 const pickToDecide = (r: { meta: { counts: { TO_DECIDE: number } } }) => r.meta.counts.TO_DECIDE;
 const BADGE_LABEL: Record<string, string> = {
   sync_errors: "error terbuka", review_open: "kasus perlu ditinjau", approvals_to_decide: "pengajuan menunggu keputusan Anda",
+  mappings_pending: "pengajuan mapping menunggu verifikasi",
 };
 
 function useBadges(perms: ReadonlySet<string>): Record<string, number | null> {
@@ -69,7 +71,10 @@ function useBadges(perms: ReadonlySet<string>): Record<string, number | null> {
     pickOpen as (r: never) => number, REVIEW_EVENT);
   const approvals = useCount(perms.has("approvals:view"), "/api/bff/approvals?tab=TO_DECIDE&page_size=1",
     pickToDecide as (r: never) => number, APPROVALS_EVENT);
-  return { sync_errors: syncErrors, review_open: review, approvals_to_decide: approvals };
+  // A-03: badge = antrean Menunggu verifikasi; hilang saat nol (A-03.10).
+  const mappings = useCount(perms.has("mappings:view"), "/api/bff/customer-mappings?page_size=1",
+    pickTotal as (r: never) => number, MAPPINGS_EVENT);
+  return { sync_errors: syncErrors, review_open: review, approvals_to_decide: approvals, mappings_pending: mappings };
 }
 
 const RAIL_KEY = "eg_rail";

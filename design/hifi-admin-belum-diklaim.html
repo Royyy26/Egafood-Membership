@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi Admin A-14 Belum Diklaim (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+<link rel="stylesheet" href="egafood-admin.css">
+<style>
+/* Gaya halaman presentasi (sama dengan hi-fi A-13/A-15/A-29) */
+.sec-pad{padding:20px 48px 8px;max-width:1376px}
+.frame{position:relative;overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px var(--line-strong),0 24px 48px -24px rgba(42,15,5,.35);width:1280px;height:800px}
+.frame-lbl{font:700 13px/18px Inter,sans-serif;color:var(--br-800);margin:0 0 10px}
+.frame-lbl span{font-weight:500;color:var(--text-2)}
+.fr{margin-bottom:36px}
+.fr .capn{max-width:1100px;margin-top:12px}
+.nw{white-space:nowrap}
+
+/* Disalin dari hi-fi sebelumnya: c- (A-26–A-28), o-kpi (A-01), q-ent (A-29) */
+.c-tbl td,.c-tbl th{padding-left:10px;padding-right:10px}
+.c-tbl td .sub{white-space:nowrap}
+.c-tbl td b{white-space:nowrap}
+.c-tbl tr.sel td{background:var(--a-row-sel)}
+.c-tbl td .a-st{height:20px;display:flex;width:max-content}
+.c-zero{color:var(--text-2)}
+.o-kpi{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:12px}
+.o-kpi>section{padding:12px 16px 10px;min-width:0}
+.o-kpi>section+section{box-shadow:inset 1px 0 0 var(--line)}
+.o-kpi h2{margin:0 0 4px;font:600 12px/16px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
+.o-big{display:block;font:600 22px/28px Inter,sans-serif;color:var(--title);letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.o-sub{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2);white-space:nowrap;margin-top:1px}
+.q-ent{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);font:400 13px/18px Inter,sans-serif}
+.q-ent .i{width:16px;height:16px;color:var(--icon-muted);flex:none}
+.q-ent b{font-weight:600}
+.q-ent small{display:block;color:var(--text-2);font-size:12px;line-height:16px}
+.q-ent .go{margin-left:auto;color:var(--link);font-weight:600;white-space:nowrap}
+
+/* Komponen halaman ini (awalan u-, kandidat egafood-admin.css) */
+.a-app.u-app{--a-panel:440px}
+.u-ph{display:inline-flex;align-items:center;gap:5px;font:500 13px/18px Inter,sans-serif}
+.u-ph .i{width:14px;height:14px}
+.u-ph.no{color:var(--err)}
+.u-ph.yes{color:var(--text-2)}
+.u-dl{display:block;font:600 13px/18px Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.u-dl+small{display:block;font:500 12px/16px Inter,sans-serif;white-space:nowrap}
+.u-dl+small.err{color:var(--err)}.u-dl+small.wait{color:var(--wait)}.u-dl+small.mu{color:var(--text-2);font-weight:400}
+.u-map{display:inline-flex;align-items:center;gap:4px;font:600 13px/18px Inter,sans-serif;color:var(--link);white-space:nowrap}
+.u-map .i{width:14px;height:14px}
+.u-dos{width:100%;border-collapse:collapse;font:400 13px/18px Inter,sans-serif}
+.u-dos th{font:600 12px/16px Inter,sans-serif;color:var(--text-2);text-align:left;padding:0 8px 6px 0}
+.u-dos td{padding:7px 8px 7px 0;box-shadow:inset 0 -1px 0 var(--line);white-space:nowrap}
+.u-dos .n{text-align:right;font-variant-numeric:tabular-nums;padding-right:0}
+.u-dos td.err{color:var(--err);font-weight:600}
+.u-dos a{color:var(--link);font-weight:600}
+.u-more{display:block;margin-top:8px;font:600 13px/18px Inter,sans-serif;color:var(--link)}
+.u-tot{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;border-radius:8px;background:var(--surface-soft);font:500 13px/18px Inter,sans-serif}
+.u-tot b{font:600 18px/24px Inter,sans-serif;color:var(--title);font-variant-numeric:tabular-nums}
+.u-tot small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--text-2)}
+.u-cols{margin:0;padding:0 0 0 18px;font:400 13px/20px Inter,sans-serif;color:var(--text)}
+.u-cols li::marker{color:var(--text-2)}
+.u-rad{display:flex;flex-direction:column;gap:8px}
+.u-rad label{display:flex;gap:10px;align-items:flex-start;font:500 13px/18px Inter,sans-serif;color:var(--text)}
+.u-rad label small{display:block;font-weight:400;color:var(--text-2);font-size:12px;line-height:16px}
+.u-rad .r{width:18px;height:18px;border-radius:50%;flex:none;margin-top:1px;box-shadow:inset 0 0 0 1.5px var(--line-strong);background:#fff}
+.u-rad label.on .r{box-shadow:inset 0 0 0 5px var(--primary)}
+</style>
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi Admin A-14 Transaksi Belum Diklaim</h1>
+  <p><b>Disetujui 26 Nov 2026</b> (termasuk HD-1–HD-13). DO berproduk program dari customer yang belum terhubung ke member, <b>dikelompokkan per customer</b>, supaya tim membership dan sales tahu siapa yang perlu diajak mendaftar sebelum masa klaimnya habis. Mengikuti wireframe A-14 (Phase 2.1, <code>wireframes/admin-lowfi-2.html</code>), fondasi desktop, pola daftar + panel A-15/A-29, dan aturan klaim yang sudah berjalan sejak I-4a (<code>mapping.reassign</code>, MP-5, MP-6, OBD-06). Daftar per DO tetap ada di tab Belum diklaim A-13. Detail, usulan endpoint, dan hal yang perlu keputusan: <a href="../docs/35-phase-2-2-hifi-dokumen-tambahan-belum-diklaim.md">dokumen 35</a>.</p>
+  <p>Data contoh menyambung dengan demo I-4a (Toko Sinar Pagi C-01004 dan UD Berkah Jaya C-06002 sedang mengajukan mapping). Hari ini di frame: 26 Nov 2026; masa klaim contoh 90 hari (OBD-06). Nama, perusahaan, nomor, dan angka hanya contoh.</p>
+  <div class="chg"><span>5 frame</span><span>Per customer</span><span>Urut batas klaim terdekat</span><span>Hanya lihat · klaim lewat mapping</span><span>Nomor HP tidak ditampilkan</span><span>Ekspor tercatat di audit log</span></div>
+</header>
+
+<h2 class="grp-h">A · Daftar dan detail customer</h2>
+<div class="sec-pad" id="gA"></div>
+<h2 class="grp-h">B · Ekspor dan kosong</h2>
+<div class="sec-pad" id="gB"></div>
+
+<script>
+(function(){
+var ic=function(id,cls){return '<svg class="i'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"/></svg>'};
+var mono=function(t){return '<span class="a-mono">'+t+'</span>'};
+
+/* ---------- SHELL (grup Transaksi terbuka) ---------- */
+var NAV=[
+  {g:'Overview',i:'i-grid'},
+  {g:'Member',i:'i-user',it:[['Daftar member'],['Verifikasi member',4]]},
+  {g:'Customer mapping',i:'i-link',it:[['Verifikasi mapping',3],['Konflik & duplikat',2],['Customer Accurate'],['Riwayat mapping']]},
+  {g:'Transaksi',i:'i-receipt',it:[['Monitoring DO'],['Belum diklaim'],['Perlu ditinjau',5],['Validasi poin']]},
+  {g:'Poin',i:'i-wallet',it:[['Ledger poin'],['Adjustment & bonus'],['Aturan poin'],['Produk program'],['Pengaturan poin']]},
+  {g:'Reward',i:'i-gift',it:[['Katalog reward'],['Redemption',12]]},
+  {g:'Campaign & banner',i:'i-megaphone'},
+  {g:'Laporan',i:'i-chart'},
+  {g:'Integrasi Accurate',i:'i-server',it:[['Koneksi akun'],['Database'],['Log & error sinkron',3]]},
+  {g:'Sistem',i:'i-shield',it:[['Approval',1],['Pengguna & role'],['Audit log'],['Konfigurasi sistem']]}
+];
+function side(cur){
+  var h='<aside class="a-side"><div class="a-brand"><img src="assets/egafood-logo.webp" alt="Egafood"><span><b>Membership</b><small>Web admin</small></span></div><nav class="a-nav" aria-label="Menu utama">';
+  NAV.forEach(function(n){
+    var open=n.g==='Transaksi';
+    var items=n.it||[];
+    var sum=items.reduce(function(a,x){return a+(x[1]||0)},0);
+    if(!n.it){h+='<a href="#" class="g">'+ic(n.i)+'<span class="lbl">'+n.g+'</span></a>';return;}
+    h+='<button class="g" aria-expanded="'+open+'">'+ic(n.i)+'<span class="lbl">'+n.g+'</span>'+(sum?'<span class="a-cnt'+(open?'':' mute')+'">'+sum+'</span>':'')+ic(open?'i-chev-u':'i-chev-d','chev')+'</button>';
+    if(open)items.forEach(function(x){h+='<a href="#" class="it"'+(x[0]===cur?' aria-current="page"':'')+'><span class="lbl">'+x[0]+'</span>'+(x[1]?'<span class="a-cnt">'+x[1]+'</span>':'')+'</a>';});
+  });
+  return h+'</nav><div class="a-side-ft"><button class="g" style="display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border-radius:8px;font:600 13px/1 Inter;color:var(--a-side-muted)">'+ic('i-chev-l','md')+'<span class="lbl">Ciutkan menu</span></button></div></aside>';
+}
+var ANDI=['AP','Andi Pratama','Membership Admin'], DEWI=['DL','Dewi Lestari','Management'];
+function top(o){
+  o=o||{};
+  var u=o.user||ANDI;
+  return '<header class="a-top"><button class="a-btn gho ico" aria-label="Buka atau ciutkan menu">'+ic('i-menu','md')+'</button><div class="a-crumb"><span>Transaksi</span>'+ic('i-chev-r')+'<b>Belum diklaim</b></div><span class="a-sp"></span>'+
+    '<button class="a-scope" aria-haspopup="menu">'+ic('i-building','sm')+(o.scope||'Semua perusahaan')+ic('i-chev-d','sm')+'</button>'+
+    '<div class="a-user"><span class="av">'+u[0]+'</span><span><b>'+u[1]+'</b><small>'+u[2]+'</small></span>'+ic('i-chev-d','sm')+'</div></header>';
+}
+function frame(o){
+  var withPanel=!!o.panel;
+  var body=withPanel?'<div class="a-split">'+o.main+o.panel+'</div>':o.main;
+  var main='<div class="a-main">'+top(o)+body+(o.toast?'<div class="a-toast-at">'+o.toast+'</div>':'')+'</div>';
+  return '<div class="a-app u-app'+(withPanel?' rail':'')+'">'+side('Belum diklaim')+main+'</div>'+(o.dialog?'<div class="a-overlay">'+o.dialog+'</div>':'');
+}
+function put(g,code,title,sub,o,cap){
+  var d=document.createElement('div');d.className='fr';
+  d.innerHTML='<p class="frame-lbl">'+code+' · '+title+' <span>· '+sub+'</span></p><div class="frame">'+frame(o)+'</div><p class="capn">'+cap+'</p>';
+  document.getElementById(g).appendChild(d);
+}
+function chip(label,val,on){return '<button class="a-fchip'+(on?' on':'')+'" aria-haspopup="listbox">'+label+(val?': <b style="font-weight:600;margin-left:2px">'+val+'</b>':'')+ic('i-chev-d')+'</button>'}
+function kv(list){return '<dl class="a-kv">'+list.map(function(p){return '<dt>'+p[0]+'</dt><dd>'+p[1]+'</dd>'}).join('')+'</dl>'}
+function sec(t,h){return '<div class="a-sec">'+(t?'<span class="a-xs">'+t+'</span>':'')+h+'</div>'}
+function ent(icon,t,s,go){return '<div class="q-ent">'+ic(icon)+'<span><b>'+t+'</b><small>'+s+'</small></span><a href="#" class="go">'+go+'</a></div>'}
+function toast(t){return '<div class="a-toast" role="status">'+ic('i-check-circle')+'<span class="tx">'+t+'</span></div>'}
+var PH={y:'<span class="u-ph yes">'+ic('i-check')+'Ada</span>',n:'<span class="u-ph no">'+ic('i-alert')+'Kosong</span>'};
+var MAP={
+  PENDING_VERIFICATION:'<a href="#" class="u-map">'+ic('i-link')+'Menunggu verifikasi</a>',
+  WAITING_MEMBER_DOCUMENT:'<a href="#" class="u-map">'+ic('i-link')+'Menunggu dokumen</a>'
+};
+
+/* ---------- Data contoh ----------
+   k, nama, no, perusahaan, hp(y/n), do, potensi, DO tertua, batas terdekat, sisa (teks, kelas), pengajuan */
+var ROWS=[
+  {k:'segar',n:'UD SEGAR MAKMUR',no:'CUST-00177',co:'PT EGA MULTI CIPTA',hp:'n',d:9,p:'2.140.300',old:'28 Agu 2026',dl:'26 Nov 2026',rest:['Berakhir hari ini','err']},
+  {k:'sinar',n:'TOKO SINAR PAGI',no:'C-01004',co:'PT EGA MULTI CIPTA',hp:'y',d:3,p:'412.500',old:'5 Sep 2026',dl:'4 Des 2026',rest:['8 hari lagi','wait'],map:'PENDING_VERIFICATION'},
+  {k:'maju',n:'TOKO MAJU',no:'MJK-0398',co:'CV EGAFOOD',hp:'y',d:4,p:'1.077.000',old:'10 Okt 2026',dl:'8 Jan 2027',rest:['43 hari lagi','mu']},
+  {k:'berkah',n:'UD BERKAH JAYA',no:'C-06002',co:'PT CONTOH BARU',hp:'y',d:2,p:'268.000',old:'18 Okt 2026',dl:'16 Jan 2027',rest:['51 hari lagi','mu'],map:'WAITING_MEMBER_DOCUMENT'},
+  {k:'dua',n:'TOKO DUA PUTRA',no:'CUST-00410',co:'PT EGA MULTI CIPTA',hp:'y',d:1,p:'120.000',old:'12 Nov 2026',dl:'10 Feb 2027',rest:['76 hari lagi','mu']},
+  {k:'ning',n:'WARUNG BU NING',no:'CUST-00433',co:'PT EGA MULTI CIPTA',hp:'n',d:2,p:'88.400',old:'14 Nov 2026',dl:'12 Feb 2027',rest:['78 hari lagi','mu']},
+  {k:'rizki',n:'TOKO RIZKI',no:'C-0172',co:'CV EGAFOOD',hp:'y',d:1,p:'45.000',old:'20 Nov 2026',dl:'18 Feb 2027',rest:['84 hari lagi','mu']}
+];
+function kpis(){
+  return '<div class="a-card o-kpi">'+
+    '<section><h2>Customer belum terhubung</h2><span class="o-big">58</span><span class="o-sub">punya DO yang masih bisa diklaim</span></section>'+
+    '<section><h2>DO belum diklaim</h2><span class="o-big">142</span><span class="o-sub">dalam masa klaim</span></section>'+
+    '<section><h2>Potensi poin</h2><span class="o-big">18.904.200</span><span class="o-sub">dengan aturan umum (MP-5)</span></section>'+
+    '<section><h2>Batas klaim ≤ 14 hari</h2><span class="o-big">6</span><span class="o-sub">customer · 21 DO</span></section></div>';
+}
+function table(o){
+  o=o||{};
+  var rows=o.rows||ROWS;
+  var head='<tr><th>Customer</th><th style="width:130px">HP di Accurate</th><th class="n" style="width:56px">DO</th><th class="n" style="width:120px">Potensi poin</th><th style="width:110px">DO tertua</th><th style="width:150px">Batas klaim terdekat</th><th style="width:170px">Pengajuan mapping</th></tr>';
+  var narrow=!!o.narrow;
+  if(narrow)head='<tr><th>Customer</th><th style="width:96px">HP</th><th class="n" style="width:46px">DO</th><th class="n" style="width:104px">Potensi</th><th style="width:132px">Batas terdekat</th></tr>';
+  return '<div class="a-card" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="a-tbl-wrap" style="flex:1;min-height:0;border-radius:12px 12px 0 0"><table class="a-tbl c-tbl"><thead>'+head+'</thead><tbody>'+
+    rows.map(function(r){
+      var cust='<td><b>'+r.n+'</b><span class="sub" style="display:flex;gap:8px">'+mono(r.no)+'<span class="a-co">'+ic('i-building')+'<span>'+r.co+'</span></span></span></td>';
+      var dl='<td><span class="u-dl">'+r.dl+'</span><small class="'+r.rest[1]+'">'+r.rest[0]+'</small></td>';
+      if(narrow)return '<tr'+(o.sel===r.k?' class="sel" aria-selected="true"':'')+'>'+cust+'<td>'+PH[r.hp]+'</td><td class="n">'+r.d+'</td><td class="n">'+r.p+'</td>'+dl+'</tr>';
+      return '<tr'+(o.sel===r.k?' class="sel" aria-selected="true"':'')+'>'+cust+'<td>'+PH[r.hp]+'</td><td class="n">'+r.d+'</td><td class="n">'+r.p+'</td><td class="nw">'+r.old+'</td>'+dl+'<td>'+(r.map?MAP[r.map]:'<span class="c-zero">—</span>')+'</td></tr>'}).join('')+
+    '</tbody></table></div><div class="a-tbl-ft"><span>'+(o.foot||'Menampilkan 1–50 dari 58 customer')+'</span><span class="a-sp"></span><span>Urut: batas klaim terdekat</span>'+
+    '<div class="a-pg" style="margin-left:12px"><button disabled aria-label="Halaman sebelumnya">'+ic('i-chev-l')+'</button><button aria-label="Halaman berikutnya">'+ic('i-chev-r')+'</button></div></div></div>';
+}
+function page(o){
+  o=o||{};
+  var exp=o.noExport?'':'<div class="a-acts"><button class="a-btn sec">'+ic('i-download')+'Ekspor untuk tim sales</button></div>';
+  var search='<label class="a-in" style="width:'+(o.narrow?260:320)+'px">'+ic('i-search')+(o.q?'<span>'+o.q+'</span><button class="a-btn gho ico sm" aria-label="Hapus pencarian" style="margin-left:auto">'+ic('i-x')+'</button>':'<span class="c-zero">Cari nama customer atau No. Pelanggan</span>')+'</label>';
+  var filters='<div class="a-filters" style="margin-bottom:12px">'+search+chip('Perusahaan','Semua')+chip('HP di Accurate','Semua')+(o.narrow?'':chip('Batas klaim','Semua'))+'</div>';
+  return '<main class="a-content" style="display:flex;flex-direction:column">'+
+    '<div class="a-pagehd"><div class="t"><h1 class="a-h1">Belum diklaim</h1><p class="a-sm">DO berproduk program dari customer yang belum terhubung ke member, per customer. Poinnya masuk ke member saat mapping disetujui, selama DO masih dalam masa klaim.</p></div>'+exp+'</div>'+
+    (o.noKpi?'':kpis())+filters+(o.empty||table(o))+'</main>';
+}
+function panel(p){
+  return '<aside class="a-panel" aria-label="Customer '+p.title+'"><div class="hd"><h2 class="a-h3">'+p.title+'</h2>'+
+    '<button class="a-btn gho ico sm" aria-label="Salin tautan">'+ic('i-copy')+'</button><button class="a-btn gho ico sm" aria-label="Tutup panel">'+ic('i-x')+'</button></div>'+
+    '<div class="bd">'+p.body+'</div>'+(p.ft?'<div class="ft">'+p.ft+'</div>':'')+'</aside>';
+}
+function dos(list){
+  return '<table class="u-dos"><thead><tr><th>No. DO</th><th>Tanggal DO</th><th class="n">Potensi</th><th class="n">Batas klaim</th></tr></thead><tbody>'+
+    list.map(function(r){return '<tr><td><a href="#">'+r[0]+'</a></td><td>'+r[1]+'</td><td class="n">'+r[2]+'</td><td class="n'+(r[4]?' err':'')+'">'+r[3]+'</td></tr>'}).join('')+'</tbody></table>';
+}
+function head(n,co){return '<div><p style="margin:0;font:600 15px/22px Inter,sans-serif;color:var(--text)">'+n+'</p><div style="display:flex;align-items:center;gap:6px;font:400 13px/18px Inter,sans-serif;color:var(--text-2);margin-top:4px">'+ic('i-building')+co+'</div></div>'}
+
+/* =========================================================
+   A · DAFTAR DAN DETAIL
+   ========================================================= */
+put('gA','A-14.1','Daftar per customer','urut batas klaim terdekat',{main:page()},
+  'Satu baris per customer Accurate (perusahaan + ID customer), bukan per DO. Ringkasan di atas mengikuti filter perusahaan dan cakupan data admin. "Potensi poin" dihitung dengan aturan umum karena kategori member belum diketahui. Poin akhir bisa berbeda saat diklaim (MP-5), sehingga label kecilnya menyebut itu. "Batas klaim terdekat" adalah batas DO tertua yang masih dalam masa klaim (tanggal DO + masa klaim program, OBD-06). Merah bila berakhir hari ini atau besok, kuning bila ≤ 14 hari (HD-7). "HP di Accurate" hanya menyatakan Ada atau Kosong. Nomornya sendiri tidak ditampilkan (HD-9). Kolom Pengajuan mapping terisi bila customer ini sedang diajukan seseorang, dan membuka A-03.');
+
+var P_SEGAR=panel({title:'Detail customer',body:
+  head('UD SEGAR MAKMUR','PT EGA MULTI CIPTA')+
+  '<div class="a-note err">'+ic('i-clock')+'<span><b>1 DO berakhir hari ini</b> (312.000 poin). Setelah lewat batas, DO ini tidak bisa diklaim lagi dan statusnya menjadi Lewat batas klaim di Monitoring DO.</span></div>'+
+  sec('Ringkasan','<div class="u-tot"><span>Potensi poin<small>9 DO dalam masa klaim</small></span><b>2.140.300</b></div>')+
+  sec('Data Accurate',kv([['No. Pelanggan',mono('CUST-00177')],['Kategori Accurate','Grosir'],['HP di Accurate',PH.n],['Disinkron','26 Nov 2026 06.00']]))+
+  '<div class="a-note warn">'+ic('i-alert')+'<span>Customer ini <b>tidak bisa terhubung otomatis</b> karena tidak ada nomor HP atau WhatsApp di Accurate. Bila mendaftar, pengajuannya masuk antrean Verifikasi mapping. Tim bisa melengkapi nomornya di Accurate; sistem membaca perubahan di sinkron berikutnya.</span></div>'+
+  sec('DO dalam masa klaim',dos([['DO-2026-00102','28 Agu 2026','312.000','26 Nov 2026',1],['DO-2026-00117','2 Sep 2026','198.400','1 Des 2026'],['DO-2026-00131','9 Sep 2026','264.000','8 Des 2026'],['DO-2026-00146','18 Sep 2026','221.500','17 Des 2026'],['DO-2026-00163','30 Sep 2026','305.000','29 Des 2026']])+'<a href="#" class="u-more">Lihat 9 DO di Monitoring DO</a>'),
+  ft:'<button class="a-btn sec" style="flex:1">'+ic('i-receipt')+'Buka di Monitoring DO</button>'});
+put('gA','A-14.2','Customer dipilih','HP kosong, batas berakhir hari ini',{main:page({sel:'segar',narrow:1}),panel:P_SEGAR},
+  'Panel hanya untuk melihat. Tidak ada tombol "assign ke member" atau "tolak": DO belum diklaim hanya bisa diklaim lewat mapping yang disetujui di A-03, dengan ambang dan approval kedua yang sudah berjalan (RM-2, HD-6). Peringatan merah muncul bila ada DO yang berakhir hari ini atau besok. Catatan HP kosong menjelaskan akibatnya bagi auto-link (I4a: HP atau WhatsApp Accurate yang cocok). Teksnya tidak menyuruh siapa pun menghubungi customer. Daftar DO memuat 5 batas terdekat; sisanya dibuka di Monitoring DO dengan filter customer ini dan status Belum diklaim. Saat panel terbuka, tabel menyembunyikan kolom DO tertua dan Pengajuan mapping.');
+
+var P_SINAR=panel({title:'Detail customer',body:
+  head('TOKO SINAR PAGI','PT EGA MULTI CIPTA')+
+  sec('Ringkasan','<div class="u-tot"><span>Potensi poin<small>3 DO dalam masa klaim</small></span><b>412.500</b></div>')+
+  sec('Pengajuan mapping',ent('i-link','Rudi Hartono · Menunggu verifikasi','Diajukan 25 Nov 2026 lewat verifikasi manual · menunggu 1 hari','Buka di A-03'))+
+  '<div class="a-note info">'+ic('i-info')+'<span>Bila pengajuan ini disetujui sebelum 4 Des 2026, ketiga DO ikut diklaim. Klaim di atas ambang di Konfigurasi sistem perlu approver kedua.</span></div>'+
+  sec('Data Accurate',kv([['No. Pelanggan',mono('C-01004')],['Kategori Accurate','Toko'],['HP di Accurate',PH.y],['Disinkron','26 Nov 2026 06.00']]))+
+  sec('DO dalam masa klaim',dos([['DO-2026-01229','5 Sep 2026','132.500','4 Des 2026'],['DO-2026-01231','19 Okt 2026','160.000','17 Jan 2027'],['DO-2026-01234','21 Nov 2026','120.000','19 Feb 2027']])),
+  ft:'<button class="a-btn pri" style="flex:1">'+ic('i-link')+'Buka pengajuan</button><button class="a-btn sec">Monitoring DO</button>'});
+put('gA','A-14.3','Customer dipilih','sedang diajukan member',{main:page({sel:'sinar',narrow:1}),panel:P_SINAR},
+  'Bila customer sedang diajukan (status Menunggu verifikasi atau Menunggu dokumen), panel menautkan ke pengajuannya di A-03 dan menyebut batas klaim terdekat, supaya verifikator tahu ada poin yang akan hangus bila keputusan tertunda. Tombol utama membuka A-03 hanya untuk admin dengan izin verifikasi mapping; tanpa izin itu, yang tampil hanya teks status. Satu customer bisa diajukan lebih dari satu member (konflik). Bila begitu, baris ini menyebut "2 pengajuan" dan menautkan ke tab Konflik & duplikat.');
+
+/* =========================================================
+   B · EKSPOR DAN KOSONG
+   ========================================================= */
+put('gB','A-14.4','Ekspor untuk tim sales','CSV sesuai filter, tanpa nomor HP',{main:page(),
+  dialog:'<div class="a-dlg" role="dialog" aria-labelledby="t144" style="width:540px"><div class="hd"><h2 class="a-h2" id="t144">Ekspor daftar belum diklaim</h2></div><div class="bd">'+
+    '<p>58 customer sesuai filter saat ini (semua perusahaan dalam cakupan Anda). File CSV, satu baris per customer.</p>'+
+    '<div class="a-field"><label>Kolom</label><ul class="u-cols"><li>Perusahaan, No. Pelanggan, nama customer</li><li>HP di Accurate (Ada atau Kosong)</li><li>Jumlah DO, potensi poin, DO tertua, batas klaim terdekat</li><li>Status pengajuan mapping, bila ada</li></ul></div>'+
+    '<div class="a-note info">'+ic('i-shield')+'<span>Nomor HP, WhatsApp, email, dan alamat customer <b>tidak ikut diekspor</b>. Tim sales memakai data kontak dari Accurate. Setiap ekspor tercatat di audit log: siapa, kapan, filter, dan jumlah baris.</span></div>'+
+    '</div><div class="ft"><button class="a-btn gho">Batal</button><button class="a-btn pri">'+ic('i-download')+'Unduh CSV</button></div></div>'},
+  'Ekspor memakai izin <code>unclaimed:export</code> yang sudah ada di <code>permissions.yaml</code> (Super Admin, Membership Admin, Finance, sesuai RBAC Phase 1). Management hanya punya <code>unclaimed:view</code>, jadi tombolnya tidak tampil (A-14.5). Isinya mengikuti filter dan cakupan data yang sedang aktif. Nomor kontak sengaja tidak diekspor. Customer belum menjadi member dan belum memberi persetujuan komunikasi apa pun di sistem ini (catatan wireframe A-14), sehingga sistem tidak perlu menyalin data pribadi ke file. Usulan HD-10.');
+
+put('gB','A-14.5','Kosong','pencarian tanpa hasil, sudut pandang Management',{user:DEWI,
+  main:page({q:'TOKO MAKMUR',noExport:1,empty:'<div class="a-card" style="flex:1;display:grid;place-items:center"><div class="a-empty"><svg width="120" height="104" aria-hidden="true"><use href="#ill-empty-bell"/></svg><h3>Tidak ada DO belum diklaim untuk "TOKO MAKMUR"</h3><p>Customer ini mungkin sudah terhubung ke member, semua DO-nya sudah lewat batas klaim, atau belum punya DO berproduk program. Cari nomor DO di Monitoring DO untuk melihat statusnya.</p><div class="a-acts"><button class="a-btn sec">Hapus pencarian</button><button class="a-btn gho">Buka Monitoring DO</button></div></div></div>'})},
+  'Sudut pandang Management: hanya lihat (<code>unclaimed:view</code>), tanpa tombol Ekspor. Pencarian tanpa hasil menyebut tiga kemungkinan penyebab tanpa menebak salah satunya, lalu mengarahkan ke Monitoring DO, tempat status setiap DO terlihat (termasuk Lewat batas klaim). Kosong tanpa pencarian memakai ilustrasi yang sama dengan judul "Semua DO sudah punya pemilik" dan teks bahwa DO dari customer yang belum terhubung akan muncul di sini setelah sinkron.');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "API_BASE_URL": "",
+  "DEV_REWRITE_ORIGIN": "http://localhost:18080",
+  "TNC_VERSION": "draf-2026-11",
+  "PRIVACY_VERSION": "draf-2026-11",
+  "APP_VERSION": "1.0.0-dev"
+}

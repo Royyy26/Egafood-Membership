@@ -201,6 +201,7 @@ Tanda **(+)** berarti endpoint tidak ada di outline Phase 1 dan ditambahkan kare
 | `EXCLUSION_OVERLAP` | 409 | Periode pengecualian bertumpang dengan pengecualian lain customer itu | A-20 |
 | `NOT_READY` | 422 | Database belum siap menghitung poin; `details.steps` (I3b-3) | A-02.7 |
 | `SETTING_REQUIRED` | 409 | Kunci konfigurasi yang dibutuhkan belum diisi; `details.key` | Mis. ambang klaim mapping |
+| `EXPORT_TOO_LARGE` | 422 | Ekspor melebihi batas baris satu file; `details.max_rows` (dokumen 36) | A-14.4 |
 | `ACCURATE_UNAVAILABLE` | 502 | Accurate tidak bisa dihubungi | Refresh database, muat ulang sesi |
 | `ACCURATE_AUTH_ERROR` | 502 | Accurate menolak token atau izin | Sama |
 | `ACCURATE_DISCONNECTED` | 409 | Akun Accurate terputus, sehingga sinkron ditolak (RDB-3) | A-02 |

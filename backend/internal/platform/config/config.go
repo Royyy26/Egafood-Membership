@@ -49,6 +49,18 @@ type Config struct {
 	AdminLockDuration    time.Duration
 	AuthRateLimitPerMin  int // per IP untuk endpoint masuk, 2FA, refresh, terima undangan
 
+	// Member (I-4a, dokumen 34). OTPSender: hanya "log" sampai OBD-20; ditolak di produksi (I4-2).
+	OTPSender          string
+	MemberAccessTTL    time.Duration
+	MemberRefreshTTL   time.Duration
+	MemberOTPTokenTTL  time.Duration
+	MemberCandidateTTL time.Duration
+
+	// Bukti foto (I4-4): folder privat di disk + URL bertanda tangan. Penyimpanan objek setelah OBD-40.
+	BlobDir     string
+	BlobBaseURL string // alamat dasar URL bertanda tangan (host API yang dilihat aplikasi/admin)
+	BlobURLTTL  time.Duration
+
 	// TrustProxy: percayai X-Forwarded-For dari BFF untuk IP klien di audit log. Aktifkan hanya bila API
 	// tidak bisa dihubungi langsung dari internet (hanya lewat BFF / jaringan privat).
 	TrustProxy bool
@@ -67,6 +79,9 @@ func Load() (*Config, error) {
 		AccurateFixtureFile: os.Getenv("ACCURATE_FIXTURE_FILE"),
 		AdminWebBaseURL:     strings.TrimRight(os.Getenv("ADMIN_WEB_BASE_URL"), "/"),
 		TOTPIssuer:          os.Getenv("TOTP_ISSUER"),
+		OTPSender:           get("OTP_SENDER", "log"),
+		BlobDir:             os.Getenv("BLOB_DIR"),
+		BlobBaseURL:         strings.TrimRight(os.Getenv("BLOB_BASE_URL"), "/"),
 	}
 	switch c.Env {
 	case EnvDevelopment, EnvTest, EnvStaging, EnvProduction:
@@ -87,6 +102,24 @@ func Load() (*Config, error) {
 	// Data contoh tidak boleh tercampur dengan data nyata (Phase 1 B §B10, dokumen 17 §5.2).
 	if c.Env == EnvProduction && c.AccurateMode == "fixture" {
 		errs = append(errs, errors.New("ACCURATE_MODE=fixture ditolak di produksi"))
+	}
+	// I4-2: kode OTP di log hanya untuk dev/staging. Pengirim nyata dipasang setelah OBD-20.
+	switch c.OTPSender {
+	case "log":
+		if c.Env == EnvProduction {
+			errs = append(errs, errors.New("OTP_SENDER=log ditolak di produksi (pengirim OTP nyata menunggu OBD-20)"))
+		}
+	default:
+		errs = append(errs, fmt.Errorf("OTP_SENDER harus log, bukan %q", c.OTPSender))
+	}
+	// I4-4: penyimpanan disk hanya untuk dev/staging.
+	if c.Env == EnvProduction && c.BlobDir != "" {
+		errs = append(errs, errors.New("BLOB_DIR (penyimpanan bukti di disk) ditolak di produksi; penyimpanan objek menunggu OBD-40"))
+	}
+	if c.BlobDir != "" {
+		if u, perr := url.Parse(c.BlobBaseURL); c.BlobBaseURL == "" || perr != nil || u.Scheme == "" || u.Host == "" {
+			errs = append(errs, fmt.Errorf("BLOB_BASE_URL wajib berupa URL lengkap bila BLOB_DIR diisi, dapat %q", c.BlobBaseURL))
+		}
 	}
 	if c.DatabaseURL == "" {
 		errs = append(errs, errors.New("DATABASE_URL wajib diisi"))
@@ -114,6 +147,11 @@ func Load() (*Config, error) {
 	c.AdminInvitationTTL = dur("ADMIN_INVITATION_TTL", 72*time.Hour, &errs)
 	c.AdminLockDuration = dur("ADMIN_LOCK_DURATION", 15*time.Minute, &errs)
 	c.AdminLoginMaxFailure = num("ADMIN_LOGIN_MAX_FAILURES", 5, &errs)
+	c.MemberAccessTTL = dur("MEMBER_ACCESS_TOKEN_TTL", 15*time.Minute, &errs)
+	c.MemberRefreshTTL = dur("MEMBER_REFRESH_TOKEN_TTL", 30*24*time.Hour, &errs)
+	c.MemberOTPTokenTTL = dur("MEMBER_OTP_TOKEN_TTL", 10*time.Minute, &errs)
+	c.MemberCandidateTTL = dur("MEMBER_CANDIDATE_TTL", 15*time.Minute, &errs)
+	c.BlobURLTTL = dur("BLOB_URL_TTL", 10*time.Minute, &errs)
 	c.AuthRateLimitPerMin = num("AUTH_RATE_LIMIT_PER_MINUTE", 20, &errs)
 	c.WorkerMaxWorkers = num("WORKER_MAX_WORKERS", 10, &errs)
 	switch v := get("TRUST_PROXY", "false"); v {

@@ -13,7 +13,7 @@ import (
 	"egafood-membership/backend/internal/platform/jobs"
 )
 
-// Katalog job mesin poin (dokumen 20 §6). mapping.reassign dibangun di I-4, points.expiry_reminder di I-6.
+// Katalog job mesin poin (dokumen 20 §6). mapping.reassign ada di claim.go (I-4a), points.expiry_reminder di I-6.
 
 // EvaluateArgs: points.evaluate_do. Sengaja tanpa kunci unik River: kunci unik juga menolak job baru saat job
 // lama masih berjalan, sehingga revisi yang datang di tengah evaluasi bisa terlewat. Evaluasi ganda aman karena
@@ -72,6 +72,7 @@ func (s *Service) Workers(w *river.Workers) error {
 		func() error { return river.AddWorkerSafely(w, &expireWorker{s: s}) },
 		func() error { return river.AddWorkerSafely(w, &unclaimedWorker{s: s}) },
 		func() error { return river.AddWorkerSafely(w, &reconcileWorker{s: s}) },
+		func() error { return river.AddWorkerSafely(w, &reassignWorker{s: s}) },
 	} {
 		if err := add(); err != nil {
 			return err

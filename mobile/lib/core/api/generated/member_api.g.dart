@@ -1,0 +1,318 @@
+// DIBUAT OTOMATIS oleh tool/gen_api.dart dari backend/api/openapi.yaml (Klien). Jangan diubah langsung.
+// ignore_for_file: unnecessary_cast, use_null_aware_elements
+import 'package:dio/dio.dart';
+
+import 'models.g.dart';
+
+/// Operasi member dari openapi.yaml. Permintaan bertanda `extra['auth'] = true` butuh access token member;
+/// pemasangan token dan pembaruan sesi dilakukan interceptor di lib/core/api/api_client.dart.
+class MemberApi {
+  MemberApi(this._dio);
+  final Dio _dio;
+
+  /// Kirim kode OTP (M-03, M-04)
+  ///
+  /// POST /auth/send-otp
+  Future<SendOtpResponse> sendOtp(SendOtpRequest body, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/auth/send-otp',
+      data: body.toJson(),
+      options: Options(method: 'POST', extra: {'auth': false}),
+      cancelToken: cancelToken,
+    );
+    return SendOtpResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Verifikasi kode OTP (M-04)
+  ///
+  /// POST /auth/verify-otp
+  Future<VerifyOtpResponse> verifyOtp(VerifyOtpRequest body, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/auth/verify-otp',
+      data: body.toJson(),
+      options: Options(method: 'POST', extra: {'auth': false}),
+      cancelToken: cancelToken,
+    );
+    return VerifyOtpResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Daftar member baru (M-05, M-06)
+  ///
+  /// POST /auth/register
+  Future<RegisterResponse> register(RegisterRequest body, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/auth/register',
+      data: body.toJson(),
+      options: Options(method: 'POST', extra: {'auth': false}),
+      cancelToken: cancelToken,
+    );
+    return RegisterResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Masuk dengan otp_token
+  ///
+  /// POST /auth/login
+  Future<LoginResponse> login(LoginRequest body, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/auth/login',
+      data: body.toJson(),
+      options: Options(method: 'POST', extra: {'auth': false}),
+      cancelToken: cancelToken,
+    );
+    return LoginResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Perbarui token (refresh token diputar setiap dipakai)
+  ///
+  /// POST /auth/refresh
+  Future<RefreshResponse> refresh(RefreshRequest body, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/auth/refresh',
+      data: body.toJson(),
+      options: Options(method: 'POST', extra: {'auth': false}),
+      cancelToken: cancelToken,
+    );
+    return RefreshResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Keluar dari perangkat ini
+  ///
+  /// POST /auth/logout (token member)
+  Future<void> logout({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/auth/logout',
+      options: Options(method: 'POST', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    r.data;
+  }
+
+  /// Perangkat yang masuk (M-25 keamanan)
+  ///
+  /// GET /auth/devices (token member)
+  Future<ListDevicesResponse> listDevices({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/auth/devices',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return ListDevicesResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Keluarkan perangkat lain
+  ///
+  /// DELETE /auth/devices/{device_id} (token member)
+  Future<void> revokeDevice(String deviceId, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/auth/devices/${Uri.encodeComponent(deviceId.toString())}',
+      options: Options(method: 'DELETE', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    r.data;
+  }
+
+  /// Simpan token FCM perangkat ini
+  ///
+  /// POST /devices/push-token (token member)
+  Future<void> setPushToken(SetPushTokenRequest body, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/devices/push-token',
+      data: body.toJson(),
+      options: Options(method: 'POST', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    r.data;
+  }
+
+  /// Akibat hapus akun dengan angka nyata (M-27)
+  ///
+  /// GET /account/deactivation-preview (token member)
+  Future<DeactivationPreviewResponse> deactivationPreview({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/account/deactivation-preview',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return DeactivationPreviewResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Hapus akun (anonimisasi, TD-15)
+  ///
+  /// POST /account/deactivate (token member)
+  Future<void> deactivate(DeactivateRequest body, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/account/deactivate',
+      data: body.toJson(),
+      options: Options(method: 'POST', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    r.data;
+  }
+
+  /// Profil member (M-10, M-23). Tanpa QR (03 §12).
+  ///
+  /// GET /membership/profile (token member)
+  Future<GetProfileResponse> getProfile({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/profile',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return GetProfileResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Saldo poin (M-10, M-11)
+  ///
+  /// GET /membership/points (token member)
+  Future<GetPointsResponse> getPoints({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/points',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return GetPointsResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Riwayat poin, satu entri ledger per baris (M-14)
+  ///
+  /// GET /membership/history (token member)
+  Future<PointHistoryResponse> pointHistory({String? cursor, int? limit, PointHistoryBucket? bucket, CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/history',
+      queryParameters: {
+        if (cursor != null) 'cursor': cursor,
+        if (limit != null) 'limit': limit,
+        if (bucket != null) 'bucket': bucket.json,
+      },
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return PointHistoryResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Distributor saya / agen saya (hanya lihat)
+  ///
+  /// GET /membership/network (token member)
+  Future<NetworkResponse> network({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/network',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return NetworkResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Akun pelanggan dan statusnya (M-09, M-23)
+  ///
+  /// GET /membership/customer-mapping (token member)
+  Future<ListCustomerLinksResponse> listCustomerLinks({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/customer-mapping',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return ListCustomerLinksResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Perusahaan aktif untuk pilihan verifikasi manual (M-07c, I4b-2)
+  ///
+  /// GET /membership/companies (token member)
+  Future<ListCompaniesResponse> listCompanies({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/companies',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return ListCompaniesResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Status satu pengajuan (M-09, M-09b)
+  ///
+  /// GET /membership/customer-mapping/{link_id} (token member)
+  Future<GetCustomerLinkResponse> getCustomerLink(String linkId, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/customer-mapping/${Uri.encodeComponent(linkId.toString())}',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return GetCustomerLinkResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Cari akun pelanggan dengan nomor HP terverifikasi (M-08, TD-24)
+  ///
+  /// POST /membership/link-customer/phone-candidates (token member)
+  Future<PhoneCandidatesResponse> phoneCandidates({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/link-customer/phone-candidates',
+      options: Options(method: 'POST', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return PhoneCandidatesResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Hubungkan kandidat yang dipilih (M-08)
+  ///
+  /// POST /membership/link-customer/phone (token member)
+  Future<LinkByPhoneResponse> linkByPhone(LinkByPhoneRequest body, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/link-customer/phone',
+      data: body.toJson(),
+      options: Options(method: 'POST', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return LinkByPhoneResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Hubungkan dengan No. Pelanggan (M-07b)
+  ///
+  /// POST /membership/link-customer (token member)
+  Future<LinkByCustomerNoResponse> linkByCustomerNo(LinkByCustomerNoRequest body, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/link-customer',
+      data: body.toJson(),
+      options: Options(method: 'POST', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return LinkByCustomerNoResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Ajukan verifikasi manual dengan bukti foto (M-07c)
+  ///
+  /// POST /membership/customer-mapping/manual-request (token member)
+  Future<ManualLinkRequestResponse> manualLinkRequest(ManualLinkRequestRequest body, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/customer-mapping/manual-request',
+      data: body.toJson(),
+      options: Options(method: 'POST', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return ManualLinkRequestResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Kirim dokumen tambahan yang diminta admin (M-09b, RM-4)
+  ///
+  /// POST /membership/customer-mapping/{link_id}/documents (token member)
+  Future<SubmitLinkDocumentsResponse> submitLinkDocuments(String linkId, SubmitLinkDocumentsRequest body, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/customer-mapping/${Uri.encodeComponent(linkId.toString())}/documents',
+      data: body.toJson(),
+      options: Options(method: 'POST', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return SubmitLinkDocumentsResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Minta URL unggah foto bukti (object storage privat)
+  ///
+  /// POST /uploads/mapping-evidence (token member)
+  Future<CreateEvidenceUploadResponse> createEvidenceUpload(CreateEvidenceUploadRequest body, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/uploads/mapping-evidence',
+      data: body.toJson(),
+      options: Options(method: 'POST', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return CreateEvidenceUploadResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+}

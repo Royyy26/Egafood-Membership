@@ -50,14 +50,24 @@ export function DoListScreen() {
   const [data, setData] = useState<Page | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [rangeAt, setRangeAt] = useState<DOMRect | null>(null);
+  // Satu customer Accurate dari A-14 (database + ID customer); nama hanya label chip.
+  const [customer, setCustomer] = useState<{ id: string; name: string | null } | null>(null);
   const search = useRef<HTMLInputElement>(null);
 
-  // Tautan dari A-28 dan A-15: ?q=…&database_id=…. Cakupan top bar menjadi filter perusahaan awal.
+  // Tautan dari A-28 dan A-15: ?q=…&database_id=…; dari A-14: ?database_id=…&accurate_customer_id=…&point_status=….
+  // Cakupan top bar menjadi filter perusahaan awal.
   useEffect(() => {
     const u = new URLSearchParams(window.location.search);
     const uq = u.get("q");
     if (uq) { setTyped(uq); setQ(uq); }
     setDb(u.get("database_id") ?? scope ?? "");
+    const cid = u.get("accurate_customer_id");
+    if (cid && /^\d+$/.test(cid) && u.get("database_id")) {
+      setCustomer({ id: cid, name: u.get("nama") });
+      setRange("all");
+    }
+    const ps = u.get("point_status");
+    if (ps && [...TABS, ...OTHER].some(([v]) => v && v === ps)) setStatus(ps);
     if (u.toString()) router.replace("/transaksi/do");
   }, [router, scope]);
 
@@ -66,7 +76,7 @@ export function DoListScreen() {
     const t = setTimeout(() => setQ(typed.trim()), 300);
     return () => clearTimeout(t);
   }, [typed]);
-  useEffect(() => setPage(1), [status, db, category, range, q]);
+  useEffect(() => setPage(1), [status, db, category, range, q, customer]);
 
   // "/" memfokuskan pencarian (hi-fi A-13.1).
   useEffect(() => {
@@ -86,6 +96,7 @@ export function DoListScreen() {
     const u = new URLSearchParams({ page: String(page), page_size: String(PAGE_SIZE) });
     if (status) u.set("point_status", status);
     if (db) u.set("database_id", db);
+    if (customer && db) u.set("accurate_customer_id", customer.id);
     if (category) u.set("member_category", category);
     if (q) u.set("q", q);
     else {
@@ -97,7 +108,7 @@ export function DoListScreen() {
       .then((r) => { if (live) setData(r); })
       .catch((e) => { if (live && !fail(e)) setError(errText(e)); });
     return () => { live = false; };
-  }, [status, db, category, range, q, page, reload, fail]);
+  }, [status, db, category, range, q, customer, page, reload, fail]);
 
   const dbOpts = useMemo<Option<string>[]>(() => [["", "Semua"], ...dbs.map((d) => [d.database_id, d.name] as Option<string>)], [dbs]);
   const rows = data?.data ?? [];
@@ -157,7 +168,13 @@ export function DoListScreen() {
             <button type="button" className="a-btn gho ico sm" aria-label="Hapus pencarian" onClick={clear}><Icon id="i-x" /></button>
           ) : <kbd>/</kbd>}
         </label>
-        <FilterSelect label="Perusahaan" value={db} options={dbOpts} onChange={setDb} />
+        <FilterSelect label="Perusahaan" value={db} options={dbOpts} onChange={(v) => { setDb(v); setCustomer(null); }} />
+        {customer && (
+          <span className="a-fchip on">
+            Customer: <b style={{ fontWeight: 600, marginLeft: 2 }}>{customer.name ?? customer.id}</b>
+            <button type="button" className="a-btn gho ico sm" aria-label="Hapus filter customer" onClick={() => setCustomer(null)}><Icon id="i-x" /></button>
+          </span>
+        )}
         <button type="button" className={"a-fchip" + (q ? "" : " on")} aria-haspopup="menu" aria-expanded={!!rangeAt} disabled={!!q}
           title={q ? "Kata kunci mencari di semua tanggal" : undefined}
           onClick={(e) => setRangeAt(rangeAt ? null : (e.currentTarget as HTMLElement).getBoundingClientRect())}>

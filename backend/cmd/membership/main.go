@@ -23,6 +23,8 @@ import (
 	"egafood-membership/backend/internal/admin"
 	"egafood-membership/backend/internal/catalog"
 	"egafood-membership/backend/internal/integration"
+	"egafood-membership/backend/internal/mapping"
+	"egafood-membership/backend/internal/members"
 	"egafood-membership/backend/internal/platform/config"
 	"egafood-membership/backend/internal/platform/db"
 	"egafood-membership/backend/internal/platform/jobs"
@@ -118,6 +120,8 @@ type modules struct {
 	pts   *points.Service
 	trx   *transactions.Service
 	prog  *programs.Service
+	mem   *members.Service
+	links *mapping.Service
 }
 
 func (m modules) setJobs(c *jobs.Client) {
@@ -157,7 +161,19 @@ func newModules(cfg *config.Config, svc *admin.Service) (modules, *river.Workers
 	if err := prog.Workers(workers); err != nil {
 		return modules{}, nil, err
 	}
-	return modules{integ: integ, pts: pts, trx: trx, prog: prog}, workers, nil
+	// Auth member dan mapping Customer ID (I-4a). Executor klaim di atas ambang dan unmapping ikut terdaftar.
+	mem, err := members.New(svc.Pool(), cfg)
+	if err != nil {
+		return modules{}, nil, err
+	}
+	links, err := mapping.New(svc.Pool(), svc, mem, pts, cfg)
+	if err != nil {
+		return modules{}, nil, err
+	}
+	if err := links.Workers(workers); err != nil {
+		return modules{}, nil, err
+	}
+	return modules{integ: integ, pts: pts, trx: trx, prog: prog, mem: mem, links: links}, workers, nil
 }
 
 func runAPI(ctx context.Context) error {
@@ -181,8 +197,9 @@ func runAPI(ctx context.Context) error {
 	}
 	mods.setJobs(jc)
 	srv := &http.Server{
-		Addr:              cfg.HTTPAddr,
-		Handler:           server.Router(cfg, svc.Pool(), svc, integ.Mount, mods.trx.Mount, mods.prog.Mount),
+		Addr: cfg.HTTPAddr,
+		Handler: server.Router(cfg, svc.Pool(), svc, integ.Mount, mods.trx.Mount, mods.prog.Mount,
+			mods.mem.Mount, mods.links.Mount),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,
@@ -221,7 +238,8 @@ func runWorker(ctx context.Context, mode string) error {
 		return err
 	}
 	jc, err := jobs.NewWorker(svc.Pool(), workers, jobs.WorkerConfig{MaxWorkers: cfg.WorkerMaxWorkers,
-		Periodic: append(append(integration.Periodic(), points.Periodic()...), programs.Periodic()...), Logger: slog.Default()})
+		Periodic: append(append(append(integration.Periodic(), points.Periodic()...), programs.Periodic()...),
+			mapping.Periodic()...), Logger: slog.Default()})
 	if err != nil {
 		return err
 	}

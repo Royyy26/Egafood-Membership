@@ -503,6 +503,25 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/MemberCustomerLink' } }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
+  /membership/companies:
+    get:
+      tags: [member-links]
+      operationId: memberListCompanies
+      summary: Perusahaan aktif untuk pilihan verifikasi manual (M-07c, I4b-2)
+      description: Database Accurate berstatus ACTIVE, urut nama. Hanya ID publik dan alias (tidak hardcode).
+      security: [{ memberBearer: [] }]
+      responses:
+        '200':
+          description: Daftar perusahaan
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/CompanyRef' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /membership/customer-mapping/{link_id}:
     get:
       tags: [member-links]
@@ -653,7 +672,9 @@ paths:
       tags: [member-links]
       operationId: memberSubmitLinkDocuments
       summary: Kirim dokumen tambahan yang diminta admin (M-09b, RM-4)
-      description: Hanya saat status WAITING_MEMBER_DOCUMENT. Pengajuan kembali ke antrean admin.
+      description: >-
+        Hanya saat status WAITING_MEMBER_DOCUMENT. Pengajuan kembali ke antrean admin. Kiriman ulang dengan upload_ids yang
+        sama persis dengan kiriman dokumen terakhir dijawab 200 dengan status saat ini tanpa menulis apa pun (HD-13).
       security: [{ memberBearer: [] }]
       parameters: [ { $ref: '#/components/parameters/LinkId' } ]
       requestBody:
@@ -2049,7 +2070,11 @@ paths:
       tags: [admin-mappings]
       operationId: adminGetEvidenceUrl
       summary: URL bertanda tangan berumur pendek untuk melihat foto bukti
-      description: Setiap akses tercatat di audit log.
+      description: >-
+        Setiap akses tercatat di audit log. Sampai OBD-40, URL menunjuk penyimpanan disk milik backend
+        (`/api/v1/blob/...`, tanda tangan HMAC, umur BLOB_URL_TTL), setara presigned URL penyimpanan objek (I4-4).
+        Web admin tidak memuat URL ini di browser: BFF mengambil berkasnya di server lewat `/api/evidence/{id}`
+        karena CSP admin hanya mengizinkan gambar dari origin sendiri (dokumen 34 I4a-13).
       security: [{ adminBearer: [] }]
       x-permission: mappings:view
       x-data-scope: true
@@ -2099,6 +2124,11 @@ paths:
         - { name: member_category, in: query, schema: { $ref: '#/components/schemas/MembershipCategory' } }
         - { name: processing_status, in: query, schema: { type: string, enum: [OK, NEEDS_REVIEW, IGNORED] } }
         - { name: accrual_state, in: query, schema: { $ref: '#/components/schemas/AccrualState' } }
+        - name: accurate_customer_id
+          in: query
+          description: Satu customer Accurate (A-14, dokumen 35 §4.2). Wajib bersama database_id
+          schema: { $ref: '#/components/schemas/AccurateCustomerId' }
+        - { name: sort, in: query, schema: { type: string, enum: [NEWEST, OLDEST], default: NEWEST }, description: Urutan tanggal DO }
       responses:
         '200':
           description: Halaman DO
@@ -2338,6 +2368,76 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/unclaimed:
+    get:
+      tags: [admin-delivery-orders]
+      operationId: adminListUnclaimed
+      summary: Transaksi belum diklaim per customer (A-14, dokumen 35 §4.1)
+      description: >-
+        Satu baris per customer Accurate yang punya accrual UNCLAIMED (DO yang ditinjau atau diabaikan tidak dihitung).
+        delivery_orders dan potential_points hanya accrual yang belum pernah dimiliki (ikut diklaim otomatis saat mapping
+        disetujui); released_* = dilepas dari mapping yang dicabut, tidak diklaim otomatis (MP-6, I4b-1). Urut
+        nearest_claim_deadline naik lalu potensi turun. meta.summary mengikuti cakupan dan database_id saja.
+      security: [{ adminBearer: [] }]
+      x-permission: unclaimed:view
+      x-data-scope: true
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/ScopeDatabaseId'
+        - { name: q, in: query, schema: { type: string, minLength: 2, maxLength: 100 }, description: Nama customer atau No. Pelanggan }
+        - { name: phone, in: query, schema: { type: string, enum: [PRESENT, MISSING] }, description: HP atau WhatsApp di Accurate }
+        - { name: deadline_within_days, in: query, schema: { type: integer, minimum: 1, maximum: 365 } }
+      responses:
+        '200':
+          description: Halaman customer
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/UnclaimedCustomer' } }
+                  meta:
+                    allOf:
+                      - $ref: '#/components/schemas/PageMeta'
+                      - type: object
+                        required: [summary, today]
+                        properties:
+                          summary: { $ref: '#/components/schemas/UnclaimedSummary' }
+                          today: { type: string, format: date, description: Tanggal bisnis acuan sisa hari }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/unclaimed/export:
+    get:
+      tags: [admin-delivery-orders]
+      operationId: adminExportUnclaimed
+      summary: Ekspor CSV transaksi belum diklaim (A-14.4, HD-10)
+      description: >-
+        Filter sama dengan daftar. CSV UTF-8 (BOM, pemisah titik koma), tanpa nomor HP, WhatsApp, email, dan alamat.
+        Dicatat di audit log (unclaimed.export) sebelum file dikirim. Lebih dari 50.000 baris menghasilkan 422 EXPORT_TOO_LARGE.
+      security: [{ adminBearer: [] }]
+      x-permission: unclaimed:export
+      x-data-scope: true
+      parameters:
+        - $ref: '#/components/parameters/ScopeDatabaseId'
+        - { name: q, in: query, schema: { type: string, minLength: 2, maxLength: 100 } }
+        - { name: phone, in: query, schema: { type: string, enum: [PRESENT, MISSING] } }
+        - { name: deadline_within_days, in: query, schema: { type: integer, minimum: 1, maximum: 365 } }
+      responses:
+        '200':
+          description: File CSV
+          content:
+            text/csv:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /admin/review-items:
     get:
@@ -3777,6 +3877,45 @@ components:
       required: [next_cursor]
       properties:
         next_cursor: { type: [string, 'null'] }
+    UnclaimedCustomer:
+      type: object
+      required: [company, accurate_customer_id, has_phone, delivery_orders, potential_points, released_delivery_orders,
+        released_points, oldest_trans_date, nearest_claim_deadline, open_mappings]
+      properties:
+        company: { $ref: '#/components/schemas/CompanyRef' }
+        accurate_customer_id: { $ref: '#/components/schemas/AccurateCustomerId' }
+        customer_no: { type: [string, 'null'] }
+        customer_name: { type: [string, 'null'] }
+        customer_category: { type: [string, 'null'], description: Kategori customer di Accurate }
+        customer_synced_at: { type: [string, 'null'], format: date-time }
+        has_phone: { type: boolean, description: HP atau WhatsApp E.164 ada di Accurate. Nomornya tidak dikirim (HD-9) }
+        delivery_orders: { type: integer }
+        potential_points: { $ref: '#/components/schemas/Points', description: Dengan aturan umum (MP-5) }
+        released_delivery_orders: { type: integer }
+        released_points: { $ref: '#/components/schemas/Points' }
+        oldest_trans_date: { type: string, format: date }
+        nearest_claim_deadline: { type: string, format: date }
+        open_mappings:
+          type: array
+          description: Pengajuan PENDING_VERIFICATION atau WAITING_MEMBER_DOCUMENT; lebih dari satu berarti konflik
+          items:
+            type: object
+            required: [id, status]
+            properties:
+              id: { $ref: '#/components/schemas/Uuid' }
+              status: { type: string, enum: [PENDING_VERIFICATION, WAITING_MEMBER_DOCUMENT] }
+    UnclaimedSummary:
+      type: object
+      required: [customers, delivery_orders, potential_points, released_delivery_orders, near_deadline_days,
+        near_deadline_customers, near_deadline_delivery_orders]
+      properties:
+        customers: { type: integer }
+        delivery_orders: { type: integer }
+        potential_points: { $ref: '#/components/schemas/Points' }
+        released_delivery_orders: { type: integer }
+        near_deadline_days: { type: [integer, 'null'], description: unclaimed.deadline_warning_days; null bila belum diisi (HD-7) }
+        near_deadline_customers: { type: [integer, 'null'] }
+        near_deadline_delivery_orders: { type: [integer, 'null'] }
     PageMeta:
       type: object
       required: [page, page_size, total]
@@ -3828,6 +3967,7 @@ components:
         - MAKER_CANNOT_APPROVE
         - APPROVAL_ALREADY_PENDING
         - SETTING_REQUIRED
+        - EXPORT_TOO_LARGE
         - DRAFT_EXISTS
         - PROGRAM_ENDED
         - PROGRAM_OVERLAP
@@ -4410,7 +4550,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/AdminMappingSummary'
         - type: object
-          required: [member_data, accurate_data, evidence, checks, impact]
+          required: [member_data, accurate_data, evidence, checks, impact, pending_approvals]
           properties:
             member_data:
               type: object
@@ -4478,6 +4618,13 @@ components:
                   actor_name: { type: [string, 'null'] }
                   note: { type: [string, 'null'] }
                   at: { type: string, format: date-time }
+            pending_approvals:
+              type: array
+              description: 'Pengajuan maker-checker yang menunggu untuk mapping ini (klaim di atas ambang, unmapping). Selama ada, keputusan lain dijawab 409 APPROVAL_ALREADY_PENDING (dokumen 34 I4a-12)'
+              items: { $ref: '#/components/schemas/ApprovalRequest' }
+            document_request_message:
+              type: [string, 'null']
+              description: 'Pesan permintaan dokumen yang dikirim ke member; hanya terisi saat WAITING_MEMBER_DOCUMENT (dokumen 34 I4a-12)'
     AccrualState: { type: string, enum: [UNCLAIMED, PENDING, AVAILABLE, ADJUSTED, REVERSED, ON_HOLD, EXPIRED_UNCLAIMED] }
     PointStatus:
       type: string

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -205,6 +206,7 @@ type listFilter struct {
 	category *string
 	process  *string
 	accrual  *string
+	customer *int64
 }
 
 func (f listFilter) where() (string, []any) {
@@ -234,6 +236,9 @@ func (f listFilter) where() (string, []any) {
 	}
 	if f.accrual != nil {
 		add(`a.state = $?`, *f.accrual)
+	}
+	if f.customer != nil {
+		add(`d.accurate_customer_id = $?`, *f.customer)
 	}
 	return strings.Join(conds, " AND "), args
 }
@@ -294,6 +299,23 @@ func (s *Service) handleList(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
+	// Dokumen 35 §4.2: satu customer Accurate, wajib bersama database_id (ID customer unik per database).
+	if v := r.URL.Query().Get("accurate_customer_id"); v != "" {
+		n, err := strconv.ParseInt(v, 10, 64)
+		if err != nil || n <= 0 {
+			return httpx.Fields{"accurate_customer_id": "INVALID"}.Err()
+		}
+		if f.db == nil {
+			return httpx.Fields{"database_id": "REQUIRED"}.Err()
+		}
+		f.customer = &n
+	}
+	order := "d.trans_date DESC, d.id DESC"
+	if sort, err := enumQuery(r, "sort", map[string]bool{"NEWEST": true, "OLDEST": true}); err != nil {
+		return err
+	} else if sort != nil && *sort == "OLDEST" {
+		order = "d.trans_date, d.id"
+	}
 	where, args := f.where()
 	// Angka tab: semua filter kecuali point_status.
 	counts := map[string]int{}
@@ -323,7 +345,7 @@ func (s *Service) handleList(w http.ResponseWriter, r *http.Request) error {
 	}
 	args = append(args, size, (page-1)*size)
 	rows, err = s.pool.Query(ctx, `SELECT `+doCols+doFrom+` WHERE `+where+
-		fmt.Sprintf(` ORDER BY d.trans_date DESC, d.id DESC LIMIT $%d OFFSET $%d`, len(args)-1, len(args)), args...)
+		fmt.Sprintf(` ORDER BY %s LIMIT $%d OFFSET $%d`, order, len(args)-1, len(args)), args...)
 	if err != nil {
 		return err
 	}

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egafood Membership — Hi-Fi M-09b Dokumen Tambahan (Phase 2.2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="egafood-ui.css">
+<style>
+/* Komponen halaman ini (awalan d-, kandidat egafood-ui.css) */
+.d-msg{margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--r-md);background:var(--wait-bg);color:#5A3A00;font:500 13px/18px Inter;text-align:left}
+.d-msg b{display:block;font:600 11px/16px Inter;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.d-msg q{quotes:none;display:block}
+.d-due{display:flex;align-items:center;gap:8px;margin-top:var(--s3);font:600 13px/18px Inter;color:var(--text)}
+.d-due .i{width:16px;height:16px;color:var(--wait)}
+.d-due.late .i{color:var(--err)}
+.d-due small{font-weight:400;color:var(--text-2)}
+.d-req{padding:var(--s3) var(--s4);border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font:400 13px/18px Inter;color:var(--text)}
+.d-req b{display:block;font:600 12px/16px Inter;color:var(--primary-ink);margin-bottom:2px}
+.d-req .more{display:inline-block;margin-top:4px;font-weight:600;color:var(--link)}
+.upl .ph-shop{background:linear-gradient(#9FB6C9 0 40%,#B89A78 40%);box-shadow:var(--e1);overflow:hidden}
+.upl .ph-shop::before{content:"";position:absolute;left:12px;right:12px;top:16px;height:18px;border-radius:2px;background:#2C5E3B}
+.upl .ph-shop::after{content:"";position:absolute;left:38px;width:20px;bottom:0;height:48px;background:#5C4028}
+.upl .ph-shop small,.upl .up small{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:4px 8px;border-radius:0 0 var(--r-md) var(--r-md);background:rgba(42,15,5,.72);color:#fff;font:500 11px/16px Inter;white-space:nowrap}
+.upl .up{background:#fff;box-shadow:inset 0 0 0 1px var(--line-strong);display:grid;place-items:center;align-content:center;gap:8px;font:500 11px/16px Inter;color:var(--text-2)}
+.upl .up .bar{width:64px;height:4px;border-radius:2px;background:var(--cr-200,#EAD6BA);overflow:hidden}
+.upl .up .bar i{display:block;height:100%;width:62%;background:var(--primary)}
+.upl .bad{background:var(--err-bg);box-shadow:inset 0 0 0 2px var(--err);display:grid;place-items:center;align-content:center;gap:6px;text-align:center;padding:0 6px;font:600 11px/14px Inter;color:#6E1712}
+.upl .bad .i{width:22px;height:22px;color:var(--err)}
+.d-cnt{margin-left:auto;font:400 12px/16px Inter;color:var(--text-2)}
+.d-row{display:flex;align-items:center}
+.d-list{margin:var(--s2) 0 0;padding:0 0 0 18px;font:400 13px/20px Inter;color:var(--text-2)}
+.cap code{font-size:12px}
+</style>
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-Fi M-09b Dokumen Tambahan · aplikasi member</h1>
+  <p><b>Disetujui 26 Nov 2026</b> (termasuk HD-1–HD-13). Layar untuk status pengajuan "Menunggu dokumen member" (RM-3, RM-4): admin meminta dokumen tambahan dari A-03, lalu member membaca pesannya dan mengirim foto dari aplikasi. Memakai gaya <a href="hifi-pendaftaran.html">hi-fi Pendaftaran</a> (M-07c dan M-09) dan <a href="components.html">component library</a> yang sudah disetujui. Semua isi layar berasal dari kontrak member yang sudah ada sejak I-4a: <code>GET /membership/customer-mapping/{link_id}</code> (<code>document_request.message</code>, <code>document_request.due_at</code>), <code>POST /uploads/mapping-evidence</code>, dan <code>POST …/{link_id}/documents</code>. Detail dan hal yang perlu keputusan: <a href="../docs/35-phase-2-2-hifi-dokumen-tambahan-belum-diklaim.md">dokumen 35</a>.</p>
+  <p>Data contoh menyambung dengan demo I-4a: Hendra Wijaya (UD Berkah Jaya) mengajukan No. Pelanggan di PT CONTOH BARU, lalu admin meminta faktur. Nama, nomor, tanggal, dan pesan hanya contoh.</p>
+  <div class="flow" aria-label="Alur dokumen tambahan">
+    <span>A-03 admin minta dokumen</span><i>→</i><span>M-10a kartu "Dokumen diminta"</span><i>→</i><span>M-09b status + pesan</span><i>→</i><span>M-09b.3 unggah</span><i>→</i><span>M-09b.5 terkirim</span><i>→</i><span class="alt">Kembali ke M-09 menunggu verifikasi</span><span class="alt">Tanpa balasan sampai batas: M-09 menunggu verifikasi</span>
+  </div>
+</header>
+
+<h2 class="grp-h">A · Pesan dari tim Egafood</h2>
+<div class="board">
+
+<!-- ======================= M-10a VARIAN DOKUMEN DIMINTA ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="hhead">
+    <div class="ava" aria-hidden="true">UB</div>
+    <div class="t"><span class="t-cap">Selamat pagi,</span><b>UD Berkah Jaya</b></div>
+    <button class="ibtn tonal tap" aria-label="Bantuan"><svg class="i"><use href="#i-headset"/></svg></button>
+  </header>
+  <main class="scroll">
+    <div class="acard wait mt8" role="status">
+      <div class="hd"><span class="ic"><svg class="i md"><use href="#i-doc"/></svg></span><div><h4>Tim Egafood meminta dokumen tambahan</h4><p>Pengajuan No. Pelanggan <span class="num">C-0•••02</span> di PT CONTOH BARU. Kirim sebelum <b class="num">2 Des 2026, 14.30</b>.</p></div></div>
+      <button class="btn sec md tap">Lihat permintaan</button>
+    </div>
+    <section class="surface bal0 mt16" aria-label="Saldo poin">
+      <span class="lab t-over">Poin siap ditukar</span>
+      <div class="amt"><b class="t-display num">0</b><span>poin</span></div>
+      <div class="sts"><span><svg class="i sm"><use href="#i-hourglass"/></svg>Tertunda <b class="num">0</b></span><span><svg class="i sm"><use href="#i-calendar"/></svg>Akan kedaluwarsa <b class="num">0</b></span></div>
+    </section>
+    <div class="sh mt8"><h2 class="t-title" style="margin:0">Reward yang bisa Anda kumpulkan</h2></div>
+    <div class="grid">
+      <a href="#" class="rw tap"><span class="pic"><img class="box" src="assets/maizenaku-box.png" alt=""><span class="flag"><svg class="i"><use href="#i-corn"/></svg>Produk program</span></span><span class="b"><span class="cat t-over">Produk Maizenaku</span><span class="nm">Maizenaku 1 karton</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>120.000</span></span></a>
+      <a href="#" class="rw tap"><span class="pic"><svg width="96" height="90" aria-hidden="true"><use href="#ill-rice"/></svg></span><span class="b"><span class="cat t-over">Rumah tangga</span><span class="nm">Rice cooker 1,8 L</span><span class="pr num"><span class="coin s"><svg class="i"><use href="#i-corn"/></svg></span>250.000</span></span></a>
+    </div>
+  </main>
+  <nav class="nav" data-nav="0"></nav>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-09b.1 Beranda (M-10a) · dokumen diminta</p>
+<p class="capn">Varian kartu aksi ketiga di Beranda, di antara "menunggu verifikasi" dan "ditolak". Kartu kuning yang sama dengan status menunggu, tetapi punya tombol karena member harus berbuat sesuatu (prinsip P2). Selama notifikasi belum ada (I-6), kartu ini satu-satunya jalan masuk ke M-09b, selain daftar Akun pelanggan di Profil (M-23). No. Pelanggan disamarkan seperti di semua layar sebelum terhubung (I4a).</p>
+</div>
+
+<!-- ======================= M-09b STATUS DOKUMEN DIMINTA ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Status pengajuan</h1></header>
+  <main class="scroll">
+    <div class="wait-art sm" aria-hidden="true"><span class="core"><svg class="i"><use href="#i-doc"/></svg></span></div>
+    <div class="ctr">
+      <h2 class="t-head" style="margin:24px 0 0;font-size:20px">Tim Egafood butuh dokumen tambahan</h2>
+      <p class="lede">No. Pelanggan <b class="num">C-0•••02</b> · <b style="white-space:nowrap">PT CONTOH BARU</b></p>
+      <div class="d-msg"><b>Pesan dari tim Egafood</b><q>Mohon kirim foto faktur terbaru yang mencantumkan No. Pelanggan dan nama toko. Foto surat jalan sebelumnya kurang jelas di bagian nomor.</q></div>
+      <div class="d-due"><svg class="i"><use href="#i-calendar"/></svg><span>Kirim sebelum <span class="num">2 Des 2026, 14.30</span></span></div>
+    </div>
+    <ol class="surface steps mt16" style="margin-bottom:0;list-style:none;padding-top:16px">
+      <li class="step done"><span class="node"><svg class="i md"><use href="#i-check"/></svg></span><div class="tx"><b><span class="sr">Selesai: </span>Pengajuan diterima</b><small class="num">23 Nov 2026, 10.12</small></div></li>
+      <li class="step now" aria-current="step"><span class="node"><svg class="i md"><use href="#i-doc"/></svg></span><div class="tx"><b><span class="sr">Sedang berjalan: </span>Kirim dokumen tambahan</b><small>Menunggu dokumen dari Anda</small></div></li>
+      <li class="step next"><span class="node"><svg class="i md"><use href="#i-hourglass"/></svg></span><div class="tx"><b><span class="sr">Belum: </span>Verifikasi tim Egafood</b></div></li>
+      <li class="step next"><span class="node"><svg class="i md"><use href="#i-idcard"/></svg></span><div class="tx"><b><span class="sr">Belum: </span>Akun terhubung</b><small>Poin dari transaksi sebelumnya akan ikut masuk</small></div></li>
+    </ol>
+  </main>
+  <div class="foot">
+    <button class="btn pri tap">Kirim dokumen</button>
+    <button class="btn txt tap" style="width:100%">Kembali ke Beranda</button>
+  </div>
+  <div class="gest bg" aria-hidden="true"></div>
+</div>
+<p class="cap">M-09b.2 Status pengajuan · dokumen diminta</p>
+<p class="capn">Pesan admin tampil apa adanya dari <code>document_request.message</code> (5–500 karakter, ditulis di dialog A-03.6). Batas dari <code>document_request.due_at</code>. Langkah "Kirim dokumen tambahan" disisipkan di timeline M-09. Langkah ini tidak bertanggal karena API member tidak mengirim waktu permintaan, dan tidak perlu field baru untuk itu. Warna kuning, bukan merah: ini permintaan, bukan penolakan.</p>
+</div>
+</div>
+
+
+<h2 class="grp-h">B · Kirim dokumen</h2>
+<div class="board">
+
+<!-- ======================= M-09b UNGGAH ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Kirim dokumen</h1></header>
+  <main class="scroll">
+    <div class="d-req"><b>Yang diminta tim Egafood</b>Mohon kirim foto faktur terbaru yang mencantumkan No. Pelanggan dan nama toko. Foto surat jalan…<br><a href="#" class="more tap">Baca selengkapnya</a></div>
+    <div class="form mt16">
+      <div class="field">
+        <div class="d-row"><label>Foto dokumen</label><span class="d-cnt num">2 dari 3</span></div>
+        <div class="upl">
+          <span class="tile doc-ph"><svg width="58" height="72" viewBox="0 0 58 72" aria-hidden="true"><rect x="1" y="1" width="56" height="70" rx="4" fill="#FBF4E9" stroke="#D9BF9D"/><rect x="7" y="8" width="26" height="5" rx="2" fill="#6E3118"/><rect x="7" y="18" width="44" height="3" rx="1.5" fill="#D9BF9D"/><rect x="7" y="25" width="36" height="3" rx="1.5" fill="#D9BF9D"/><rect x="7" y="35" width="44" height="18" rx="2" fill="#fff" stroke="#EAD6BA"/><rect x="11" y="40" width="22" height="3" rx="1.5" fill="#D9BF9D"/><rect x="11" y="46" width="30" height="3" rx="1.5" fill="#D9BF9D"/><rect x="33" y="59" width="18" height="6" rx="2" fill="#E77C16" opacity=".55"/></svg><small>Foto 1</small><button class="rm tap" aria-label="Hapus foto 1"><span><svg class="i"><use href="#i-x"/></svg></span></button></span>
+          <span class="tile up" role="status"><span class="bar" aria-hidden="true"><i></i></span>Mengunggah 62%<button class="rm tap" aria-label="Batalkan unggahan foto 2"><span><svg class="i"><use href="#i-x"/></svg></span></button></span>
+          <button class="tile add tap"><svg class="i"><use href="#i-plus"/></svg>Tambah foto</button>
+        </div>
+        <span class="hint"><svg class="i sm"><use href="#i-info"/></svg>JPG, PNG, atau WebP · maksimal 5 MB per foto</span>
+      </div>
+      <div class="field">
+        <div class="d-row"><label for="dn">Catatan untuk tim Egafood <span class="opt-t">(opsional)</span></label><span class="d-cnt num">38/500</span></div>
+        <div class="box area focus" id="dn">Faktur terbaru bulan November terlampir.<span style="display:inline-block;width:1.5px;height:20px;background:var(--primary);vertical-align:-4px;margin-left:1px"></span></div>
+      </div>
+    </div>
+  </main>
+  <div class="bbar"><button class="btn pri tap" disabled>Menunggu unggahan selesai…</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-09b.3 Kirim dokumen · sedang mengunggah</p>
+<p class="capn">Pola unggah sama dengan M-07c. Batas dari kontrak: 1–3 foto per pengiriman, JPG/PNG/WebP, maksimal 5 MB, catatan opsional maksimal 500 karakter. Setiap foto diunggah begitu dipilih (tiket <code>POST /uploads/mapping-evidence</code>, lalu PUT ke URL bertanda tangan), sehingga tombol Kirim hanya mengirim <code>upload_ids</code>. Tombol nonaktif selama masih ada unggahan berjalan atau gagal, dan berubah menjadi "Kirim 2 foto" setelah selesai. Ringkasan permintaan di atas bisa dibuka penuh agar member tidak perlu kembali ke layar sebelumnya.</p>
+</div>
+
+<!-- ======================= M-09b ERROR ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Kirim dokumen</h1></header>
+  <main class="scroll">
+    <div class="d-req"><b>Yang diminta tim Egafood</b>Mohon kirim foto faktur terbaru yang mencantumkan No. Pelanggan dan nama toko. Foto surat jalan…<br><a href="#" class="more tap">Baca selengkapnya</a></div>
+    <div class="form mt16">
+      <div class="field">
+        <div class="d-row"><label>Foto dokumen</label><span class="d-cnt num">3 dari 3</span></div>
+        <div class="upl">
+          <span class="tile doc-ph"><svg width="58" height="72" viewBox="0 0 58 72" aria-hidden="true"><rect x="1" y="1" width="56" height="70" rx="4" fill="#FBF4E9" stroke="#D9BF9D"/><rect x="7" y="8" width="26" height="5" rx="2" fill="#6E3118"/><rect x="7" y="18" width="44" height="3" rx="1.5" fill="#D9BF9D"/><rect x="7" y="25" width="36" height="3" rx="1.5" fill="#D9BF9D"/><rect x="7" y="35" width="44" height="18" rx="2" fill="#fff" stroke="#EAD6BA"/><rect x="11" y="40" width="22" height="3" rx="1.5" fill="#D9BF9D"/><rect x="11" y="46" width="30" height="3" rx="1.5" fill="#D9BF9D"/><rect x="33" y="59" width="18" height="6" rx="2" fill="#E77C16" opacity=".55"/></svg><small>Foto 1</small><button class="rm tap" aria-label="Hapus foto 1"><span><svg class="i"><use href="#i-x"/></svg></span></button></span>
+          <span class="tile ph-shop"><small>Foto 2</small><button class="rm tap" aria-label="Hapus foto 2"><span><svg class="i"><use href="#i-x"/></svg></span></button></span>
+          <span class="tile bad" role="alert"><svg class="i"><use href="#i-alert"/></svg>Lebih dari 5 MB<button class="rm tap" aria-label="Hapus foto 3 yang gagal"><span><svg class="i"><use href="#i-x"/></svg></span></button></span>
+        </div>
+        <span class="hint err"><svg class="i sm"><use href="#i-alert"/></svg>Foto 3 terlalu besar. Hapus, lalu pilih foto lain atau ambil ulang dengan kamera.</span>
+      </div>
+      <div class="field">
+        <div class="d-row"><label>Catatan untuk tim Egafood <span class="opt-t">(opsional)</span></label><span class="d-cnt num">38/500</span></div>
+        <div class="box area">Faktur terbaru bulan November terlampir.</div>
+      </div>
+    </div>
+  </main>
+  <div class="snackwrap"><div class="snack err" role="alert"><svg class="i md"><use href="#i-wifi-off"/></svg><span class="tx">Dokumen belum terkirim. Periksa koneksi internet.</span><button class="act tap">Coba lagi</button></div></div>
+  <div class="bbar"><button class="btn pri tap" disabled>Kirim 2 foto</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-09b.4 Kirim dokumen · error</p>
+<p class="capn">Dua jenis error. (1) Foto ditolak sebelum diunggah karena jenis atau ukurannya; aplikasi memeriksa dulu, dan backend tetap memeriksa (422). Ubin merah tetap di tempatnya sampai dihapus. Tombol tetap nonaktif selama ada ubin merah supaya member tidak mengira ketiga foto terkirim. (2) Kirim gagal karena jaringan: snackbar dengan "Coba lagi" yang mengirim <code>upload_ids</code> yang sama. Bila kiriman pertama ternyata sudah sampai, backend saat ini menjawab 409. Usulan HD-13 membuat pengiriman ulang ini dijawab 200. Foto yang sudah terunggah tidak perlu diunggah ulang selama tiketnya masih berlaku (<code>uploads.ticket_ttl_minutes</code>). Teks contoh ini menampilkan keduanya sekaligus; di aplikasi biasanya hanya salah satu.</p>
+</div>
+
+<!-- ======================= M-09b TERKIRIM ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button><h1 class="ttl">Status pengajuan</h1></header>
+  <main class="scroll">
+    <div class="wait-art ok sm" aria-hidden="true"><span class="core"><svg class="i"><use href="#i-check-circle"/></svg></span></div>
+    <div class="ctr">
+      <h2 class="t-head" style="margin:24px 0 0;font-size:20px">Dokumen terkirim</h2>
+      <p class="lede">2 foto untuk No. Pelanggan <b class="num">C-0•••02</b> di <b style="white-space:nowrap">PT CONTOH BARU</b> sudah diterima. Pengajuan Anda kembali diperiksa tim Egafood.</p>
+    </div>
+    <ol class="surface steps mt24" style="margin-bottom:0;list-style:none;padding-top:16px">
+      <li class="step done"><span class="node"><svg class="i md"><use href="#i-check"/></svg></span><div class="tx"><b><span class="sr">Selesai: </span>Pengajuan diterima</b><small class="num">23 Nov 2026, 10.12</small></div></li>
+      <li class="step done"><span class="node"><svg class="i md"><use href="#i-check"/></svg></span><div class="tx"><b><span class="sr">Selesai: </span>Dokumen tambahan dikirim</b><small>Baru saja</small></div></li>
+      <li class="step now" aria-current="step"><span class="node"><svg class="i md"><use href="#i-hourglass"/></svg></span><div class="tx"><b><span class="sr">Sedang berjalan: </span>Verifikasi tim Egafood</b><small>Sedang berjalan</small></div></li>
+      <li class="step next"><span class="node"><svg class="i md"><use href="#i-idcard"/></svg></span><div class="tx"><b><span class="sr">Belum: </span>Akun terhubung</b><small>Poin dari transaksi sebelumnya akan ikut masuk</small></div></li>
+    </ol>
+  </main>
+  <div class="foot"><button class="btn pri tap">Kembali ke Beranda</button></div>
+  <div class="gest bg" aria-hidden="true"></div>
+</div>
+<p class="cap">M-09b.5 Dokumen terkirim</p>
+<p class="capn">Muncul sekali setelah <code>POST …/documents</code> berhasil (status kembali <code>PENDING_VERIFICATION</code>). "Baru saja" diambil dari waktu kirim di aplikasi. Saat layar status dibuka lagi nanti, yang tampil adalah M-09 menunggu verifikasi biasa (tanpa langkah dokumen), karena API member tidak menyimpan riwayat langkah. Kartu Beranda kembali ke varian "sedang diverifikasi". Admin melihat pengajuan ini di tab Menunggu verifikasi lagi, dengan foto kiriman ke-2 di A-03.</p>
+</div>
+
+<!-- ======================= M-09b LEWAT BATAS / SUDAH DIPROSES ======================= -->
+<div>
+<div class="phone">
+  <div class="sbar" data-sb></div>
+  <header class="top"><button class="ibtn tap" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></button><h1 class="ttl">Kirim dokumen</h1></header>
+  <main class="scroll">
+    <div class="d-req"><b>Yang diminta tim Egafood</b>Mohon kirim foto faktur terbaru yang mencantumkan No. Pelanggan dan nama toko. Foto surat jalan…<br><a href="#" class="more tap">Baca selengkapnya</a></div>
+    <div class="form mt16">
+      <div class="field">
+        <div class="d-row"><label>Foto dokumen</label><span class="d-cnt num">1 dari 3</span></div>
+        <div class="upl">
+          <span class="tile doc-ph"><svg width="58" height="72" viewBox="0 0 58 72" aria-hidden="true"><rect x="1" y="1" width="56" height="70" rx="4" fill="#FBF4E9" stroke="#D9BF9D"/><rect x="7" y="8" width="26" height="5" rx="2" fill="#6E3118"/><rect x="7" y="18" width="44" height="3" rx="1.5" fill="#D9BF9D"/><rect x="7" y="25" width="36" height="3" rx="1.5" fill="#D9BF9D"/><rect x="7" y="35" width="44" height="18" rx="2" fill="#fff" stroke="#EAD6BA"/><rect x="11" y="40" width="22" height="3" rx="1.5" fill="#D9BF9D"/><rect x="11" y="46" width="30" height="3" rx="1.5" fill="#D9BF9D"/><rect x="33" y="59" width="18" height="6" rx="2" fill="#E77C16" opacity=".55"/></svg><small>Foto 1</small></span>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div class="overlay">
+    <div class="dlg" role="alertdialog" aria-labelledby="dl-h" aria-describedby="dl-p">
+      <div class="dic"><svg class="i lg" style="width:32px;height:32px"><use href="#i-hourglass"/></svg></div>
+      <h3 id="dl-h">Pengajuan sudah diperiksa ulang</h3>
+      <p id="dl-p">Batas pengiriman dokumen sudah lewat, jadi pengajuan Anda kembali diperiksa tim Egafood dengan dokumen yang ada. Dokumen ini tidak perlu dikirim lagi.</p>
+      <div class="acts"><button class="btn txt tap">Lihat status</button></div>
+    </div>
+  </div>
+  <div class="bbar"><button class="btn pri tap">Kirim 1 foto</button></div>
+  <div class="gest" aria-hidden="true"></div>
+</div>
+<p class="cap">M-09b.6 Tidak bisa dikirim · status sudah berubah</p>
+<p class="capn">Backend menolak pengiriman dengan 409 bila pengajuan tidak lagi menunggu dokumen. Ini terjadi bila job <code>mapping.document_due</code> (tiap jam) sudah mengembalikannya ke antrean, atau admin sudah memutuskan. Teks dialog memilih penyebab dari <code>reason</code> di respons 409: <code>PENDING_VERIFICATION</code> memakai teks ini; <code>LINKED</code> dan <code>REJECTED</code> memakai "Pengajuan sudah diputuskan" lalu membuka M-09 terhubung atau ditolak. Foto yang belum terkirim dibuang. Antara <code>due_at</code> dan job berikutnya, kiriman masih diterima backend. Layar tidak menghitung mundur dan tidak menutup tombol sendiri (HD-4).</p>
+</div>
+</div>
+
+<script>
+  var sb='<span class="num">09.41</span><span class="r"><svg width="15" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-wifi"/></svg><svg width="11" height="11" fill="currentColor" aria-hidden="true"><use href="#sb-cell"/></svg><svg width="8" height="14" fill="currentColor" aria-hidden="true"><use href="#sb-batt"/></svg></span>';
+  document.querySelectorAll('[data-sb]').forEach(function(e){e.innerHTML=sb;});
+  var tabs=[['i-home','Beranda'],['i-receipt','Transaksi'],['i-gift','Reward'],['i-bell','Notifikasi'],['i-user','Profil']];
+  document.querySelectorAll('[data-nav]').forEach(function(n){
+    n.setAttribute('aria-label','Navigasi utama');
+    var on=+n.getAttribute('data-nav');
+    n.innerHTML=tabs.map(function(t,i){
+      return '<a href="#" class="tap"'+(i===on?' aria-current="page"':'')+'><span class="ind"><svg class="i"><use href="#'+t[0]+'"/></svg></span>'+t[1]+'</a>';
+    }).join('');
+  });
+  document.querySelectorAll('svg.i').forEach(function(s){s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');});
+  document.querySelectorAll('a[href="#"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();});});
+</script>
+</body>
+</html>

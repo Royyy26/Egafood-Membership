@@ -157,6 +157,12 @@ func lockDO(ctx context.Context, tx pgx.Tx, doID int64) error {
 
 // evaluateTx: dryRun = hitung tanpa menulis apa pun (simulasi A-04.3, I-3b).
 func (s *Service) evaluateTx(ctx context.Context, tx pgx.Tx, doID int64, dryRun bool) (*Result, error) {
+	return s.evaluateWith(ctx, tx, doID, dryRun, 0)
+}
+
+// evaluateWith: release ≠ 0 = unmapping mapping itu (MP-6, B4.3 butir 8). Accrual mapping itu yang belum siap
+// ditukar kehilangan pemilik dan menjadi UNCLAIMED; yang sudah siap ditukar tetap milik member lama.
+func (s *Service) evaluateWith(ctx context.Context, tx pgx.Tx, doID int64, dryRun bool, release int64) (*Result, error) {
 	now := s.now()
 	if err := lockDO(ctx, tx, doID); err != nil {
 		return nil, err
@@ -331,6 +337,9 @@ func (s *Service) evaluateTx(ctx context.Context, tx pgx.Tx, doID int64, dryRun 
 	own, err := s.resolveOwner(ctx, tx, d, prog, acc, zero)
 	if err != nil {
 		return nil, err
+	}
+	if release != 0 && !zero && acc != nil && acc.mappingID != nil && *acc.mappingID == release && !isAvailable(acc.state) {
+		own = &owner{}
 	}
 	switch {
 	case own.member != nil:

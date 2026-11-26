@@ -92,6 +92,10 @@ func settingCatalog() map[string]SettingDef {
 		"otp.ttl_seconds":                             {"Masa berlaku OTP dalam detik (A §3.5)", true, intRange(30, 3600)},
 		"otp.max_attempts":                            {"Batas salah kode OTP (A §3.5)", true, intRange(1, 20)},
 		"otp.resend_cooldown_seconds":                 {"Jeda kirim ulang OTP dalam detik (A §3.5)", true, intRange(10, 3600)},
+		// dokumen 34 (I-4a)
+		"otp.lock_seconds":            {"Lama kunci setelah salah kode OTP melewati batas, dalam detik (RG-8)", true, intRange(60, 86400)},
+		"otp.max_sends_per_hour":      {"Batas kirim OTP per nomor HP per jam (B3.2)", true, intRange(1, 100)},
+		"mapping.lookup_max_per_hour": {"Batas pencarian akun pelanggan per member per jam (anti-enumerasi, B4.3)", true, intRange(1, 1000)},
 		// dokumen 20 §7
 		"sync.full_reconcile_window_days":   {"Jendela hari rekonsiliasi penuh (TD-32)", true, intRange(1, 3650)},
 		"sync.full_reconcile_interval_days": {"Selang hari rekonsiliasi penuh", true, intRange(1, 365)},
@@ -99,6 +103,8 @@ func settingCatalog() map[string]SettingDef {
 		"sync.min_interval_minutes":   {"Interval sinkron terpendek yang boleh dipilih admin, dalam menit (RAL-3)", true, intRange(1, 1440)},
 		"points.expiry_reminder_days": {"Hari pengingat sebelum poin kedaluwarsa; hanya bila OBD-09 ≠ NONE", false, intRange(1, 365)},
 		"uploads.ticket_ttl_minutes":  {"Masa berlaku tiket unggah dalam menit", true, intRange(1, 1440)},
+		// dokumen 35 HD-7
+		"unclaimed.deadline_warning_days": {"Batas hari peringatan batas klaim di Transaksi belum diklaim (HD-7)", false, intRange(1, 365)},
 	}
 }
 

@@ -29,6 +29,12 @@ type Executor interface {
 	Diff(ctx context.Context, q db.Q, req *ApprovalRow) ([]DiffItem, error)
 }
 
+// Rejecter: executor yang perlu tahu bila pengajuannya ditolak checker (mis. mapping kembali ke antrean dengan
+// catatan, I4-6). Dipanggil dalam transaksi keputusan.
+type Rejecter interface {
+	OnReject(ctx context.Context, tx pgx.Tx, req *ApprovalRow, note *string) error
+}
+
 type DiffItem struct {
 	Field  string `json:"field"`
 	Before any    `json:"before"`
@@ -588,6 +594,10 @@ func (s *Service) decide(w http.ResponseWriter, r *http.Request, approve bool, n
 				return err
 			}
 			status, action = "EXECUTED", "approval.execute"
+		} else if rj, ok := s.executors[a.ActionType].(Rejecter); ok {
+			if err := rj.OnReject(ctx, tx, a, note); err != nil {
+				return err
+			}
 		}
 		if _, err := tx.Exec(ctx, `UPDATE approval_requests SET status = $2, checker_admin_id = $3, checker_note = $4,
 			decided_at = $5, decision_diff = $6 WHERE id = $1`, a.ID, status, p.AdminID, note, s.now(), snap); err != nil {

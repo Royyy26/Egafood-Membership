@@ -1,0 +1,1031 @@
+// Komponen dari component library yang disetujui (design/components.html), diterjemahkan ke Flutter.
+// Nama kelas CSS asal ditulis di komentar setiap widget.
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'generated/icons.g.dart';
+import 'theme.dart';
+
+String _svgColor(Color c) =>
+    'rgba(${(c.r * 255).round()},${(c.g * 255).round()},${(c.b * 255).round()},${c.a.toStringAsFixed(3)})';
+
+/// .i / .i.md / .i.sm — ikon garis dari egafood-icons.js.
+class EgIcon extends StatelessWidget {
+  const EgIcon(this.name, {super.key, this.size = 24, this.color, this.stroke, this.tint, this.fill});
+  final String name;
+  final double size;
+  final Color? color;
+  final double? stroke;
+  final Color? tint;
+  final Color? fill;
+
+  @override
+  Widget build(BuildContext context) {
+    final raw = egSvg[name];
+    if (raw == null) return SizedBox.square(dimension: size);
+    final sw = stroke ?? (size <= 16 ? 2.2 : size <= 20 ? 1.95 : 1.75);
+    final svg = raw
+        .replaceAll('{{sw}}', '$sw')
+        .replaceAll('{{tint}}', tint == null ? 'none' : _svgColor(tint!))
+        .replaceAll('{{fill}}', fill == null ? '#fff' : _svgColor(fill!));
+    final c = color ?? IconTheme.of(context).color ?? EgColors.text;
+    return ExcludeSemantics(
+      child: SvgPicture.string(svg, width: size, height: size, theme: SvgTheme(currentColor: c)),
+    );
+  }
+}
+
+enum EgButtonKind { primary, secondary, tonal, text, accent, danger }
+
+/// .btn.pri / .sec / .ton / .txt — tinggi 52 (atau 40 untuk .md), radius 16.
+class EgButton extends StatelessWidget {
+  const EgButton(
+    this.label, {
+    super.key,
+    required this.onPressed,
+    this.kind = EgButtonKind.primary,
+    this.icon,
+    this.medium = false,
+    this.busy = false,
+    this.expand,
+  });
+
+  const EgButton.secondary(this.label, {super.key, required this.onPressed, this.icon, this.medium = false, this.busy = false, this.expand})
+      : kind = EgButtonKind.secondary;
+  const EgButton.text(this.label, {super.key, required this.onPressed, this.icon, this.medium = false, this.busy = false, this.expand})
+      : kind = EgButtonKind.text;
+
+  final String label;
+  final VoidCallback? onPressed;
+  final EgButtonKind kind;
+  final String? icon;
+  final bool medium;
+  final bool busy;
+  final bool? expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null && !busy;
+    Color bg, fg;
+    BoxBorder? border;
+    List<BoxShadow>? shadow;
+    switch (kind) {
+      case EgButtonKind.primary:
+        bg = EgColors.primary;
+        fg = EgColors.onPrimary;
+        shadow = const [BoxShadow(color: Color(0xB32A0F05), offset: Offset(0, 8), blurRadius: 16, spreadRadius: -10)];
+      case EgButtonKind.secondary:
+        bg = EgColors.surface;
+        fg = EgColors.primaryInk;
+        border = Border.all(color: EgColors.lineStrong, width: 1.5);
+      case EgButtonKind.tonal:
+        bg = EgColors.surfaceTint;
+        fg = EgColors.primaryInk;
+      case EgButtonKind.text:
+        bg = Colors.transparent;
+        fg = EgColors.link;
+      case EgButtonKind.accent:
+        bg = EgColors.accent;
+        fg = EgColors.onAccent;
+      case EgButtonKind.danger:
+        bg = EgColors.errBg;
+        fg = EgColors.err;
+    }
+    if (!enabled && !busy) {
+      if (kind == EgButtonKind.text) {
+        fg = const Color(0xFFA8998D);
+      } else {
+        bg = EgColors.surfaceTint;
+        fg = EgExtra.disabledFg;
+        border = null;
+        shadow = null;
+      }
+    }
+    final isText = kind == EgButtonKind.text;
+    final h = medium ? 40.0 : (isText ? 48.0 : 52.0);
+    final r = medium ? EgRadius.md : EgRadius.lg;
+    final full = expand ?? !(medium || isText);
+    final content = Row(
+      mainAxisSize: full ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (busy)
+          SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.2, color: fg))
+        else if (icon != null)
+          EgIcon(icon!, size: 20, color: fg),
+        if (busy || icon != null) const SizedBox(width: EgSpace.s2),
+        Flexible(
+          child: Text(label,
+              overflow: TextOverflow.ellipsis,
+              style: EgText.button.copyWith(color: fg, fontSize: medium || isText ? 14 : 15)),
+        ),
+      ],
+    );
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          height: h,
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(r), border: border, boxShadow: shadow),
+          child: InkWell(
+            onTap: enabled ? onPressed : null,
+            borderRadius: BorderRadius.circular(r),
+            splashColor: fg.withValues(alpha: .1),
+            highlightColor: fg.withValues(alpha: .06),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: isText ? EgSpace.s3 : EgSpace.s4),
+              child: content,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// .ibtn — tombol ikon bulat 48 dp.
+class EgIconButton extends StatelessWidget {
+  const EgIconButton(this.icon, {super.key, required this.label, required this.onPressed, this.tonal = false});
+  final String icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final bool tonal;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: tonal ? EgColors.surface : Colors.transparent,
+          shape: CircleBorder(side: tonal ? const BorderSide(color: EgColors.line) : BorderSide.none),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onPressed,
+            child: SizedBox.square(
+                dimension: 48,
+                child: Center(child: EgIcon(icon, color: onPressed == null ? const Color(0xFFB5A79B) : EgColors.primaryInk))),
+          ),
+        ),
+      );
+}
+
+/// header.top — app bar 64 dp: tombol kembali/tutup, judul, dan "Langkah n dari m".
+class EgTopBar extends StatelessWidget {
+  const EgTopBar({super.key, this.title, this.step, this.onBack, this.close = false});
+  final String? title;
+  final String? step;
+  final VoidCallback? onBack;
+  final bool close;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 64,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: EgSpace.s1),
+        child: Row(children: [
+          EgIconButton(close ? 'i-x' : 'i-arrow-l',
+              label: close ? 'Tutup' : 'Kembali', onPressed: onBack ?? () => Navigator.of(context).maybePop()),
+          const SizedBox(width: EgSpace.s1),
+          Expanded(
+            child: title == null
+                ? const SizedBox()
+                : Semantics(
+                    header: true,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: EgSpace.s1),
+                      child: Text(title!, maxLines: 1, overflow: TextOverflow.ellipsis, style: EgText.appTitle),
+                    ),
+                  ),
+          ),
+          if (step != null)
+            Padding(padding: const EdgeInsets.only(right: EgSpace.s3), child: Text(step!, style: EgText.cap)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// .lp.stepbar — progres langkah pendaftaran.
+class EgStepBar extends StatelessWidget {
+  const EgStepBar({super.key, required this.value, required this.label});
+  final double value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: label,
+        value: '${(value * 100).round()}%',
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: EgSpace.s4),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+                value: value, minHeight: 4, color: EgColors.primary, backgroundColor: EgColors.surfaceTint),
+          ),
+        ),
+      );
+}
+
+enum FooterStyle { foot, bar }
+
+/// Kerangka layar: app bar, isi bergulir (.scroll, padding 0 16 24), dan kaki (.foot atau .bbar).
+class EgPage extends StatelessWidget {
+  const EgPage({
+    super.key,
+    this.top,
+    required this.children,
+    this.footer = const [],
+    this.footerStyle = FooterStyle.foot,
+    this.scrollController,
+    this.overlay,
+    this.topPadding = 0,
+  });
+  final Widget? top;
+  final List<Widget> children;
+  final List<Widget> footer;
+  final FooterStyle footerStyle;
+  final ScrollController? scrollController;
+  final Widget? overlay;
+  final double topPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    final foot = footer.isEmpty
+        ? null
+        : Container(
+            decoration: footerStyle == FooterStyle.bar
+                ? const BoxDecoration(color: EgColors.surface, border: Border(top: BorderSide(color: EgColors.line)))
+                : null,
+            padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s3, EgSpace.s4, EgSpace.s2),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < footer.length; i++) ...[
+                    if (i > 0) SizedBox(height: footerStyle == FooterStyle.bar ? EgSpace.s1 : EgSpace.s2),
+                    footer[i],
+                  ],
+                ],
+              ),
+            ),
+          );
+    return Scaffold(
+      backgroundColor: EgColors.bg,
+      body: Stack(children: [
+        SafeArea(
+          bottom: false,
+          child: Column(children: [
+            ?top,
+            Expanded(
+              child: SingleChildScrollView(
+                controller: scrollController,
+                padding: EdgeInsets.fromLTRB(EgSpace.s4, topPadding, EgSpace.s4, EgSpace.s6),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+              ),
+            ),
+            ?foot,
+          ]),
+        ),
+        ?overlay,
+      ]),
+    );
+  }
+}
+
+/// .lede
+class Lede extends StatelessWidget {
+  const Lede(this.spans, {super.key, this.center = false, this.top = EgSpace.s2});
+  Lede.text(String s, {super.key, this.center = false, this.top = EgSpace.s2}) : spans = [TextSpan(text: s)];
+  final List<InlineSpan> spans;
+  final bool center;
+  final double top;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(top: top),
+        child: Text.rich(TextSpan(style: EgText.lede, children: spans), textAlign: center ? TextAlign.center : null),
+      );
+}
+
+TextSpan bold(String s, {bool number = false}) =>
+    TextSpan(text: s, style: EgText.ledeBold.copyWith(fontFeatures: number ? tabular : null));
+
+/// .field — label, isi, petunjuk/galat. [error] tampil dengan ikon (tidak hanya warna).
+class EgField extends StatelessWidget {
+  const EgField({super.key, this.label, this.optional = false, required this.child, this.hint, this.error, this.counter});
+  final String? label;
+  final bool optional;
+  final Widget child;
+  final String? hint;
+  final String? error;
+  final String? counter;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (label != null || counter != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(children: [
+            if (label != null)
+              Expanded(
+                child: Text.rich(TextSpan(text: label, style: EgText.label, children: [
+                  if (optional) TextSpan(text: ' (opsional)', style: EgText.label.copyWith(fontWeight: FontWeight.w400, fontVariations: const [], color: EgColors.text2)),
+                ])),
+              ),
+            if (counter != null) Text(counter!, style: inter(400, 12, 16, color: EgColors.text2).copyWith(fontFeatures: tabular)),
+          ]),
+        ),
+      child,
+      if (error != null)
+        Padding(padding: const EdgeInsets.only(top: 6), child: HintLine(error!, error: true))
+      else if (hint != null)
+        Padding(padding: const EdgeInsets.only(top: 6), child: HintLine(hint!)),
+    ]);
+  }
+}
+
+/// .hint / .hint.err
+class HintLine extends StatelessWidget {
+  const HintLine(this.text, {super.key, this.error = false});
+  final String text;
+  final bool error;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = error ? EgColors.err : EgColors.text2;
+    final row = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(padding: const EdgeInsets.only(top: 0), child: EgIcon(error ? 'i-alert' : 'i-info', size: 16, color: c)),
+      const SizedBox(width: 6),
+      Expanded(child: Text(text, style: inter(error ? 500 : 400, 12, 16, color: c))),
+    ]);
+    return error ? Semantics(liveRegion: true, child: row) : row;
+  }
+}
+
+/// .field .box — kolom isian 52 dp, radius 16, garis 1.5 (fokus 2 cokelat, galat 2 merah).
+class EgInput extends StatelessWidget {
+  const EgInput({
+    super.key,
+    required this.controller,
+    this.focusNode,
+    this.hint,
+    this.error = false,
+    this.prefixText,
+    this.prefixIcon,
+    this.keyboardType,
+    this.inputFormatters,
+    this.maxLines = 1,
+    this.maxLength,
+    this.textInputAction,
+    this.onSubmitted,
+    this.onChanged,
+    this.autofillHints,
+    this.textCapitalization = TextCapitalization.none,
+    this.number = false,
+    this.semanticLabel,
+  });
+  final TextEditingController controller;
+  final FocusNode? focusNode;
+  final String? hint;
+  final bool error;
+  final String? prefixText;
+  final String? prefixIcon;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+  final int maxLines;
+  final int? maxLength;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
+  final Iterable<String>? autofillHints;
+  final TextCapitalization textCapitalization;
+  final bool number;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    OutlineInputBorder b(Color c, double w) =>
+        OutlineInputBorder(borderRadius: BorderRadius.circular(EgRadius.lg), borderSide: BorderSide(color: c, width: w));
+    final multi = maxLines > 1;
+    return TextField(
+      controller: controller,
+      focusNode: focusNode,
+      keyboardType: keyboardType ?? (multi ? TextInputType.multiline : null),
+      inputFormatters: [
+        if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+        ...?inputFormatters,
+      ],
+      minLines: multi ? 3 : 1,
+      maxLines: maxLines,
+      textInputAction: textInputAction,
+      onSubmitted: onSubmitted,
+      onChanged: onChanged,
+      autofillHints: autofillHints,
+      textCapitalization: textCapitalization,
+      style: EgText.input.copyWith(fontFeatures: number ? tabular : null),
+      decoration: InputDecoration(
+        isDense: true,
+        filled: true,
+        fillColor: EgColors.surface,
+        hoverColor: Colors.transparent,
+        focusColor: Colors.transparent,
+        hintText: hint,
+        hintStyle: EgText.input.copyWith(color: EgExtra.placeholder),
+        contentPadding: EdgeInsets.symmetric(horizontal: EgSpace.s4, vertical: multi ? 14 : 15),
+        prefixIcon: prefixText != null
+            ? Container(
+                margin: const EdgeInsets.only(left: EgSpace.s4, right: 10),
+                padding: const EdgeInsets.only(right: 10),
+                decoration: const BoxDecoration(border: Border(right: BorderSide(color: EgColors.lineStrong))),
+                child: Text(prefixText!, style: EgText.input.copyWith(color: EgColors.text2, fontFeatures: tabular)),
+              )
+            : prefixIcon != null
+                ? Padding(padding: const EdgeInsets.only(left: EgSpace.s4, right: 10), child: EgIcon(prefixIcon!, size: 20, color: EgColors.iconMuted))
+                : null,
+        prefixIconConstraints: const BoxConstraints(minHeight: 22),
+        enabledBorder: b(error ? EgColors.err : EgColors.lineStrong, error ? 2 : 1.5),
+        focusedBorder: b(error ? EgColors.err : EgColors.primary, 2),
+        border: b(EgColors.lineStrong, 1.5),
+        counterText: '',
+      ),
+    );
+  }
+}
+
+/// .rdo
+class RadioDot extends StatelessWidget {
+  const RadioDot({super.key, required this.on});
+  final bool on;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 20,
+        height: 20,
+        decoration: BoxDecoration(
+            shape: BoxShape.circle, border: Border.all(color: on ? EgColors.primary : EgColors.text2, width: 2)),
+        alignment: Alignment.center,
+        child: on ? Container(width: 10, height: 10, decoration: const BoxDecoration(shape: BoxShape.circle, color: EgColors.primary)) : null,
+      );
+}
+
+/// .cbx / .cbx.on / .cbx.err
+class CheckMark extends StatelessWidget {
+  const CheckMark({super.key, required this.on, this.error = false});
+  final bool on;
+  final bool error;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 20,
+        height: 20,
+        decoration: BoxDecoration(
+          color: on ? EgColors.primary : null,
+          borderRadius: BorderRadius.circular(6),
+          border: on ? null : Border.all(color: error ? EgColors.err : EgColors.text2, width: 2),
+        ),
+        alignment: Alignment.center,
+        child: on ? const EgIcon('i-check', size: 14, stroke: 3, color: Colors.white) : null,
+      );
+}
+
+/// .pick — kartu pilihan. Seluruh kartu bisa ditekan; pilihan aktif: garis 2 dp, ikon terisi, radio/centang.
+class PickCard extends StatelessWidget {
+  const PickCard({
+    super.key,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+    this.title,
+    this.subtitle,
+    this.badge,
+    this.body,
+    this.checkbox = false,
+    this.semanticLabel,
+  });
+  final bool selected;
+  final VoidCallback onTap;
+  final String? icon;
+  final String? title;
+  final String? subtitle;
+  final String? badge;
+  final Widget? body;
+  final bool checkbox;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      checked: checkbox ? selected : null,
+      inMutuallyExclusiveGroup: checkbox ? null : true,
+      selected: selected,
+      label: semanticLabel,
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: selected ? EgColors.surfaceSoft : EgColors.surface,
+            borderRadius: BorderRadius.circular(EgRadius.lg),
+            border: Border.all(color: selected ? EgColors.primary : EgColors.lineStrong, width: selected ? 2 : 1),
+            boxShadow: EgShadow.e1,
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(EgRadius.lg),
+            child: Padding(
+              padding: EdgeInsets.all(selected ? EgSpace.s4 - 1 : EgSpace.s4),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (icon != null) ...[
+                  LeadIcon(icon!, active: selected),
+                  const SizedBox(width: EgSpace.s3),
+                ],
+                Expanded(
+                  child: body ??
+                      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Wrap(spacing: EgSpace.s2, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                          Text(title ?? '', style: inter(600, 15, 20, color: EgColors.text)),
+                          if (badge != null) RecBadge(badge!),
+                        ]),
+                        if (subtitle != null)
+                          Padding(padding: const EdgeInsets.only(top: 2), child: Text(subtitle!, style: inter(400, 13, 18, color: EgColors.text2))),
+                      ]),
+                ),
+                const SizedBox(width: EgSpace.s3),
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: checkbox ? CheckMark(on: selected) : RadioDot(on: selected),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// .lead — kotak ikon 40 dp.
+class LeadIcon extends StatelessWidget {
+  const LeadIcon(this.icon, {super.key, this.active = false});
+  final String icon;
+  final bool active;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(color: active ? EgColors.primary : EgColors.bg, borderRadius: BorderRadius.circular(EgRadius.md)),
+        alignment: Alignment.center,
+        child: EgIcon(icon,
+            size: 20,
+            color: active ? EgColors.corn300 : EgColors.primary,
+            tint: active ? const Color(0x38FFD27A) : EgColors.or100),
+      );
+}
+
+/// .rec — label "Disarankan".
+class RecBadge extends StatelessWidget {
+  const RecBadge(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: EgSpace.s2, vertical: 3),
+        decoration: BoxDecoration(color: EgColors.or100, borderRadius: BorderRadius.circular(6)),
+        child: Text(text, style: inter(700, 11, 14, color: EgColors.br800, ls: 0.22)),
+      );
+}
+
+/// .cochip — nama perusahaan (sumber database) pada kartu akun pelanggan.
+class CoChip extends StatelessWidget {
+  const CoChip(this.name, {super.key});
+  final String name;
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 28,
+        padding: const EdgeInsets.fromLTRB(8, 0, 10, 0),
+        decoration: BoxDecoration(
+            color: EgColors.bg, borderRadius: BorderRadius.circular(EgRadius.full), border: Border.all(color: EgColors.line)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const EgIcon('i-building', size: 16, color: EgColors.link),
+          const SizedBox(width: 6),
+          Flexible(child: Text(name, overflow: TextOverflow.ellipsis, style: inter(600, 12, 16, color: EgColors.primaryInk))),
+        ]),
+      );
+}
+
+/// .info — catatan kecil berlatar krem dengan ikon.
+class InfoNote extends StatelessWidget {
+  const InfoNote(this.text, {super.key, this.icon = 'i-shield'});
+  final String text;
+  final String icon;
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(top: EgSpace.s3),
+        padding: const EdgeInsets.all(EgSpace.s3),
+        decoration: BoxDecoration(color: EgColors.bg, borderRadius: BorderRadius.circular(EgRadius.md)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.only(top: 1), child: EgIcon(icon, size: 20, color: EgColors.primary)),
+          const SizedBox(width: EgSpace.s2),
+          Expanded(child: Text(text, style: inter(400, 12, 18, color: EgColors.text2))),
+        ]),
+      );
+}
+
+enum Tone { info, warn, err, ok }
+
+/// .alert.info / .warn / .err / .ok
+class AlertBox extends StatelessWidget {
+  const AlertBox(this.text, {super.key, this.tone = Tone.info, this.title, this.icon});
+  final String text;
+  final String? title;
+  final Tone tone;
+  final String? icon;
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg, ic, defIcon) = switch (tone) {
+      Tone.info => (EgColors.surfaceTint, EgColors.primaryInk, EgColors.primaryInk, 'i-info'),
+      Tone.warn => (EgColors.waitBg, EgExtra.onWaitBg, EgColors.wait, 'i-alert'),
+      Tone.err => (EgColors.errBg, EgExtra.onErrBg, EgColors.err, 'i-alert'),
+      Tone.ok => (EgColors.okBg, const Color(0xFF0F4A25), EgColors.ok, 'i-check-circle'),
+    };
+    return Container(
+      padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s3, EgSpace.s3, EgSpace.s3),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(EgRadius.md)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsets.only(top: 1), child: EgIcon(icon ?? defIcon, size: 20, color: ic)),
+        const SizedBox(width: EgSpace.s3),
+        Expanded(
+          child: Text.rich(TextSpan(style: inter(400, 13, 18, color: fg), children: [
+            if (title != null) TextSpan(text: '$title\n', style: inter(600, 13, 18, color: fg)),
+            TextSpan(text: text),
+          ])),
+        ),
+      ]),
+    );
+  }
+}
+
+enum ArtTone { wait, err, ok, neu }
+
+/// .wait-art — ilustrasi status bulat (menunggu, galat, berhasil, netral).
+class StatusArt extends StatelessWidget {
+  const StatusArt({super.key, required this.icon, this.tone = ArtTone.wait, this.small = false, this.badge});
+  final String icon;
+  final ArtTone tone;
+  final bool small;
+  final String? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg, tint) = switch (tone) {
+      ArtTone.wait => (EgColors.waitBg, EgColors.wait, EgColors.corn100),
+      ArtTone.err => (EgColors.errBg, EgColors.err, EgColors.errBg),
+      ArtTone.ok => (EgColors.okBg, EgColors.ok, EgColors.okBg),
+      ArtTone.neu => (EgColors.surfaceTint, EgColors.primary, EgColors.or100),
+    };
+    final size = small ? 112.0 : 128.0;
+    final core = small ? 68.0 : 76.0;
+    return Padding(
+      padding: EdgeInsets.only(top: small ? EgSpace.s4 : EgSpace.s6),
+      child: Center(
+        child: SizedBox.square(
+          dimension: size + 24,
+          child: Stack(alignment: Alignment.center, children: [
+            CustomPaint(size: Size.square(size + 24), painter: _DashedCircle()),
+            Container(width: size, height: size, decoration: BoxDecoration(color: bg, shape: BoxShape.circle)),
+            Container(
+              width: core,
+              height: core,
+              decoration: const BoxDecoration(color: EgColors.surface, shape: BoxShape.circle, boxShadow: EgShadow.e2),
+              alignment: Alignment.center,
+              child: EgIcon(icon, size: small ? 32 : 38, stroke: 1.5, color: fg, tint: tint),
+            ),
+            if (badge != null)
+              Positioned(
+                right: 12,
+                bottom: 18,
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                      color: EgColors.primary, shape: BoxShape.circle, border: Border.all(color: EgColors.bg, width: 4)),
+                  alignment: Alignment.center,
+                  child: EgIcon(badge!, size: 20, color: EgColors.corn300),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedCircle extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Paint()
+      ..color = EgColors.cr400
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final r = s.width / 2 - 1;
+    const n = 56;
+    for (var i = 0; i < n; i++) {
+      final a = i * 2 * 3.141592653589793 / n;
+      canvas.drawArc(Rect.fromCircle(center: s.center(Offset.zero), radius: r), a, 3.14159 / n, false, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_) => false;
+}
+
+enum EgStepState { done, now, next, fail }
+
+class StepItem {
+  const StepItem(this.state, this.icon, this.title, [this.sub]);
+  final EgStepState state;
+  final String icon;
+  final String title;
+  final String? sub;
+}
+
+/// ol.surface.steps — timeline status.
+class EgSteps extends StatelessWidget {
+  const EgSteps(this.items, {super.key});
+  final List<StepItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Surface(
+      padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s4, EgSpace.s4, EgSpace.s4),
+      child: Column(children: [
+        for (var i = 0; i < items.length; i++) _row(items[i], i == items.length - 1, i + 1 < items.length ? items[i + 1] : null),
+      ]),
+    );
+  }
+
+  Widget _row(StepItem s, bool last, StepItem? next) {
+    final (nodeBg, nodeFg, ring, border) = switch (s.state) {
+      EgStepState.done => (EgColors.primary, EgColors.corn300, false, null),
+      EgStepState.now => (EgColors.waitBg, EgColors.wait, true, null),
+      EgStepState.next => (EgColors.surface, EgColors.iconMuted, false, Border.all(color: EgColors.cr400, width: 1.5)),
+      EgStepState.fail => (EgColors.errBg, EgColors.err, false, Border.all(color: EgColors.err, width: 1.5)),
+    };
+    final prefix = switch (s.state) {
+      EgStepState.done => 'Selesai: ',
+      EgStepState.now => 'Sedang berjalan: ',
+      EgStepState.next => 'Belum: ',
+      EgStepState.fail => 'Gagal: ',
+    };
+    final solidLine = s.state == EgStepState.done;
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SizedBox(
+          width: 32,
+          child: Column(children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: nodeBg,
+                shape: BoxShape.circle,
+                border: border,
+                boxShadow: ring
+                    ? const [BoxShadow(color: EgColors.wait, spreadRadius: 5.5), BoxShadow(color: EgColors.surface, spreadRadius: 4)]
+                    : null,
+              ),
+              alignment: Alignment.center,
+              child: EgIcon(s.icon, size: 20, color: nodeFg, fill: s.state == EgStepState.done ? EgColors.primary : null),
+            ),
+            if (!last)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2, bottom: 2),
+                  child: solidLine
+                      ? Container(width: 2, color: EgColors.primary)
+                      : CustomPaint(size: const Size(2, double.infinity), painter: _DashLine()),
+                ),
+              ),
+          ]),
+        ),
+        const SizedBox(width: EgSpace.s3),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(top: 5, bottom: last ? 0 : EgSpace.s4),
+            child: Semantics(
+              label: prefix + s.title + (s.sub == null ? '' : '. ${s.sub}'),
+              excludeSemantics: true,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(s.title, style: inter(600, 14, 20, color: s.state == EgStepState.next ? EgColors.text2 : EgColors.text)),
+                if (s.sub != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(s.sub!,
+                        style: switch (s.state) {
+                          EgStepState.now => inter(600, 12, 16, color: EgColors.wait),
+                          EgStepState.fail => inter(500, 12, 16, color: EgColors.err),
+                          _ => inter(400, 12, 16, color: EgColors.text2),
+                        }.copyWith(fontFeatures: tabular)),
+                  ),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _DashLine extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Paint()
+      ..color = EgColors.cr400
+      ..strokeWidth = 2;
+    for (double y = 0; y < s.height; y += 8) {
+      canvas.drawLine(Offset(s.width / 2, y), Offset(s.width / 2, (y + 4).clamp(0, s.height)), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_) => false;
+}
+
+/// .surface — kartu putih radius 16 dengan garis tipis.
+class Surface extends StatelessWidget {
+  const Surface({super.key, required this.child, this.padding = EdgeInsets.zero});
+  final Widget child;
+  final EdgeInsets padding;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: EgColors.surface,
+          borderRadius: BorderRadius.circular(EgRadius.lg),
+          border: Border.all(color: EgColors.line),
+          boxShadow: EgShadow.e1,
+        ),
+        child: child,
+      );
+}
+
+/// .st — chip status dengan ikon.
+class StatusChip extends StatelessWidget {
+  const StatusChip(this.text, {super.key, required this.tone, required this.icon});
+  final String text;
+  final Tone tone;
+  final String icon;
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg) = switch (tone) {
+      Tone.warn => (EgColors.waitBg, EgColors.wait),
+      Tone.ok => (EgColors.okBg, EgColors.ok),
+      Tone.err => (EgColors.errBg, EgColors.err),
+      Tone.info => (EgColors.surfaceTint, EgColors.primaryInk),
+    };
+    return Container(
+      height: 24,
+      padding: const EdgeInsets.fromLTRB(6, 0, 8, 0),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(EgRadius.full)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        EgIcon(icon, size: 14, stroke: 2.4, color: fg),
+        const SizedBox(width: 4),
+        Text(text, style: inter(600, 12, 16, color: fg)),
+      ]),
+    );
+  }
+}
+
+/// .lockup — logo dan nama aplikasi.
+class Lockup extends StatelessWidget {
+  const Lockup({super.key});
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: 'Egafood Membership',
+        excludeSemantics: true,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 36,
+            height: 36,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: EgColors.line),
+              boxShadow: EgShadow.e1,
+            ),
+            child: Image.asset('assets/images/egafood-logo.webp', fit: BoxFit.contain),
+          ),
+          const SizedBox(width: 10),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text('Egafood', style: mont(800, 15, 18, color: EgColors.title, ls: -0.15)),
+            Text('MEMBERSHIP', style: inter(600, 11, 14, color: EgColors.link, ls: 0.88)),
+          ]),
+        ]),
+      );
+}
+
+/// .dlg — dialog 312 dp radius 28. Mengembalikan nilai tombol yang ditekan.
+Future<T?> showEgDialog<T>(
+  BuildContext context, {
+  String? icon,
+  required String title,
+  required String body,
+  required List<(String, T)> actions,
+  bool center = false,
+  bool dismissible = true,
+}) {
+  return showDialog<T>(
+    context: context,
+    barrierDismissible: dismissible,
+    barrierColor: EgColors.scrim,
+    builder: (c) => Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 312),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(EgSpace.s6, EgSpace.s6, EgSpace.s3, EgSpace.s3),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (icon != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: EgSpace.s4, right: EgSpace.s3),
+                child: Center(child: EgIcon(icon, size: 28, color: EgColors.primary)),
+              ),
+            Padding(
+              padding: const EdgeInsets.only(right: EgSpace.s3),
+              child: Text(title, textAlign: center ? TextAlign.center : null, style: mont(700, 20, 28, color: EgColors.title)),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: EgSpace.s3, right: EgSpace.s3),
+              child: Text(body, textAlign: center ? TextAlign.center : null, style: inter(400, 14, 20, color: EgColors.text2)),
+            ),
+            const SizedBox(height: EgSpace.s5),
+            Wrap(alignment: WrapAlignment.end, spacing: EgSpace.s1, children: [
+              for (final a in actions) EgButton.text(a.$1, onPressed: () => Navigator.of(c).pop(a.$2)),
+            ]),
+          ]),
+        ),
+      ),
+    ),
+  );
+}
+
+/// .snack — snackbar gelap dengan ikon dan aksi opsional.
+void showEgSnack(BuildContext context, String text, {String icon = 'i-info', bool error = false, String? action, VoidCallback? onAction}) {
+  final m = ScaffoldMessenger.of(context);
+  m.hideCurrentSnackBar();
+  m.showSnackBar(SnackBar(
+    padding: const EdgeInsets.fromLTRB(EgSpace.s4, 4, 4, 4),
+    margin: const EdgeInsets.fromLTRB(EgSpace.s4, 0, EgSpace.s4, 96),
+    duration: Duration(seconds: action == null ? 4 : 8),
+    content: Row(children: [
+      EgIcon(icon, size: 20, color: error ? EgExtra.errOnInverse : EgExtra.inverseAction),
+      const SizedBox(width: EgSpace.s3),
+      Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text(text))),
+    ]),
+    action: action == null ? null : SnackBarAction(label: action, onPressed: onAction ?? () {}),
+  ));
+}
+
+/// Tampilan isi saat data sedang dimuat atau gagal dimuat.
+class LoadingBody extends StatelessWidget {
+  const LoadingBody({super.key});
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.only(top: 96),
+        child: Center(child: CircularProgressIndicator(color: EgColors.primary)),
+      );
+}
+
+class ErrorBody extends StatelessWidget {
+  const ErrorBody({super.key, required this.message, required this.onRetry});
+  final String message;
+  final VoidCallback onRetry;
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        const StatusArt(icon: 'i-wifi-off', tone: ArtTone.neu),
+        const SizedBox(height: EgSpace.s6),
+        Text('Belum bisa memuat data', textAlign: TextAlign.center, style: EgText.head20),
+        Lede.text(message, center: true),
+        const SizedBox(height: EgSpace.s5),
+        Center(child: EgButton('Coba lagi', kind: EgButtonKind.tonal, medium: true, icon: 'i-refresh', onPressed: onRetry)),
+      ]);
+}
+
+/// Ilustrasi ill-* dari egafood-icons.js (warna tetap, bukan currentColor).
+class EgArt extends StatelessWidget {
+  const EgArt(this.name, {super.key, required this.width, required this.height});
+  final String name;
+  final double width;
+  final double height;
+  @override
+  Widget build(BuildContext context) {
+    final raw = egSvg[name];
+    if (raw == null) return SizedBox(width: width, height: height);
+    final svg = raw.replaceAll('{{sw}}', '1.75').replaceAll('{{tint}}', 'none').replaceAll('{{fill}}', '#fff');
+    return ExcludeSemantics(child: SvgPicture.string(svg, width: width, height: height));
+  }
+}

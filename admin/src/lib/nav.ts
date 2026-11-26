@@ -10,7 +10,7 @@ export type NavItem = {
   stage: string;
   // Jumlah dari backend dalam data scope admin: error sinkron terbuka (dokumen 23 §3 butir 17) dan kasus
   // Perlu ditinjau yang terbuka (A-15, dokumen 27).
-  badge?: "sync_errors" | "review_open" | "approvals_to_decide"; // A-29: jumlah Menunggu saya (AP-4)
+  badge?: "sync_errors" | "review_open" | "approvals_to_decide" | "mappings_pending"; // A-29: Menunggu saya (AP-4); A-03: antrean verifikasi
 };
 
 export type NavGroup = {
@@ -34,7 +34,7 @@ export const NAV: NavGroup[] = [
   },
   {
     label: "Customer mapping", icon: "i-link", items: [
-      { label: "Verifikasi mapping", href: "/mapping/verifikasi", anyOf: ["mappings:view"], stage: "I-4" },
+      { label: "Verifikasi mapping", href: "/mapping/verifikasi", anyOf: ["mappings:view"], stage: "I-4", badge: "mappings_pending" },
       { label: "Konflik & duplikat", href: "/mapping/konflik", anyOf: ["mappings:view"], stage: "I-4" },
       { label: "Customer Accurate", href: "/mapping/customer-accurate", anyOf: ["mappings:view"], stage: "I-4" },
       { label: "Riwayat mapping", href: "/mapping/riwayat", anyOf: ["mappings:view"], stage: "I-4" },

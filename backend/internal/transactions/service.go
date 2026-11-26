@@ -93,7 +93,7 @@ func New(pool *pgxpool.Pool, adm *admin.Service, pts *points.Service, sync DOSyn
 // SetClock untuk uji.
 func (s *Service) SetClock(now func() time.Time) { s.now = now }
 
-// Mount memasang endpoint /admin/delivery-orders, /admin/review-items, dan /admin/sales-returns. Data scope diperiksa
+// Mount memasang endpoint /admin/delivery-orders, /admin/review-items, /admin/unclaimed, dan /admin/sales-returns. Data scope diperiksa
 // di tiap handler (DO di luar cakupan = 404, RD-5).
 func (s *Service) Mount(r chi.Router) {
 	w := httpx.Wrap
@@ -111,6 +111,8 @@ func (s *Service) Mount(r chi.Router) {
 		r.With(admin.Require("delivery_orders:sync")).Post(do+"/{delivery_order_id}/restore", w(s.handleRestoreDO))
 
 		r.With(admin.Require("delivery_orders:view")).Get("/admin/review-items", w(s.handleReviewItems))
+		r.With(admin.Require("unclaimed:view")).Get("/admin/unclaimed", w(s.handleUnclaimed))
+		r.With(admin.Require("unclaimed:export")).Get("/admin/unclaimed/export", w(s.handleUnclaimedExport))
 		const sr = "/admin/sales-returns/{sales_return_id}"
 		r.With(admin.Require("delivery_orders:view")).Get(sr, w(s.handleReturn))
 		r.With(admin.Require("delivery_orders:view")).Get(sr+"/link-candidates", w(s.handleLinkCandidates))

@@ -156,7 +156,7 @@ Catatan: fixture PT CONTOH BARU berisi 4 DO, bukan 312 seperti contoh di dokumen
 
 | Hal | Dampak | Penanganan |
 |---|---|---|
-| Putaran uji mutasi penuh belum dilakukan untuk I-3b2 | Celah uji bisa tersisa di executor dan hitung ulang | Usulan: dikerjakan sebelum I-4, seperti I-3b1 |
+| ~~Putaran uji mutasi penuh belum dilakukan untuk I-3b2~~ | — | Selesai 25 Nov 2026 (§11, I4-10) |
 | Navigasi keyboard nyata, mode gelap, dan zoom 200% belum diuji | Sama dengan tahap sebelumnya | Diuji bersama di I-7 |
 | Hitung ulang (I3b2-3) pada database besar | Lonjakan job saat program atau produk pertama disetujui | `points.evaluate_batch` bertahap per halaman |
 | ~~Pengecualian terjadwal tidak bisa dibatalkan (I3b2-9)~~ | — | Selesai: pembatalan dibangun setelah persetujuan (§10) |
@@ -219,3 +219,39 @@ Usulan I3b2-9 disetujui: pengecualian berstatus Terjadwal boleh dibatalkan, terc
 - SQL `test_0016.sql` 6/6: pembatalan tanpa alasan ditolak, periode terbalik tetap ditolak, query V5 tidak cocok, periode bisa dipakai lagi, baris tidak bisa dihapus. Turun versi 0016 ditolak saat ada pembatalan, lalu naik-turun berhasil setelah data uji dibersihkan.
 - Seluruh `go test ./...`, uji SQL 99/99, `tsc` bersih.
 - Browser 1280×800: Toko Contoh 6-2 di PT CONTOH BARU dijadwalkan 1 Des 2026 lalu dibatalkan. Validasi alasan muncul untuk 3 karakter; setelah dikirim baris menjadi Dibatalkan dan toast tampil.
+
+---
+
+## 11. Uji mutasi I-3b2 (I4-10, 25 Nov 2026)
+
+Setiap mutasi dimasukkan satu per satu, uji paket dijalankan, lalu kode dikembalikan (dicek dengan checksum).
+
+| Mutasi | Tertangkap oleh |
+|---|---|
+| C1 Draf kedua boleh dibuat (I3b2-6) | TestProgramDraftToActive |
+| C2 Kolom terkunci bisa diubah (PP-8) | TestProgramDraftToActive |
+| C3 Draf belum siap boleh diajukan | TestProgramDraftToActive |
+| C4 Periode program bertumpang lolos | TestProgramGuards |
+| C5 Aktivasi tidak menghitung ulang DO (I3b2-3) | TestProgramGuards, TestRuleVersionChange |
+| C6 Versi aturan boleh berlaku hari ini (PP-2) | TestRuleVersionChange |
+| C7 Versi aturan tidak harus setelah versi terakhir | TestProgramGuards |
+| C8 Versi aturan setelah akhir program lolos | TestProgramGuards |
+| C9 Executor aturan: tanggal lewat tetap dijalankan | TestRuleVersionChange |
+| C10 Produk: perubahan berikutnya boleh mundur (PP-5) | TestEligibleProducts |
+| C11 Executor produk: tanggal lewat tetap dijalankan | TestProgramGuards |
+| C12 Executor produk: perubahan sejak diajukan diabaikan | TestProgramGuards |
+| C13 Produk mundur tidak menghitung ulang (I3b2-3) | TestEligibleProducts |
+| C14 Data scope database di layar program | TestEligibleProducts, TestExcludedCustomers |
+| C15 Job: versi aturan lewat tanggal tidak dibatalkan (I3b-5) | TestRuleVersionChange |
+| C16 Job: perubahan akhir program lewat tanggal tidak dibatalkan | TestProgramGuards |
+| C17 `points/start`: database yang sudah berjalan boleh | TestPointsStart |
+| C18 `points/start`: langkah belum lengkap boleh | TestPointsStart |
+| C19 Approval: maker bisa memutuskan sendiri | TestApprovalEngine |
+| C20 Approval: database di luar scope terlihat | TestApprovalEngine |
+
+**Hasil:**
+- Putaran pertama menangkap 14 dari 20. C11 tidak valid karena mutasinya membuat kode gagal kompilasi.
+- C4, C5, C7, C8, C11, C12, dan C16 adalah celah uji, bukan bug. Ketujuhnya ditutup dengan `TestProgramGuards`.
+- Putaran kedua menangkap 20 dari 20.
+- **Uji tidak stabil yang ditemukan:** `TestEligibleProducts` menghitung item bernama sama di seluruh DB uji bersama. Item dari putaran uji lain ikut terhitung, sehingga hasilnya bergantung pada data lama (3, bukan 1). Nama item sekarang unik per putaran.
+- Akibatnya, di putaran pertama C16 sempat terlihat "tertangkap" padahal hanya terkena uji yang tidak stabil itu.

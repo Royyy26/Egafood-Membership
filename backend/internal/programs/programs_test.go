@@ -156,6 +156,92 @@ func TestRuleVersionChange(t *testing.T) {
 	}
 }
 
+// Celah dari putaran mutasi I-3b2 (dokumen 33 I4-10): tumpang tindih program, hitung ulang saat aktivasi,
+// urutan dan batas tanggal versi aturan, executor produk program yang basi.
+func TestProgramGuards(t *testing.T) {
+	e := newEnv(t)
+	e.database("A", "RUNNING")
+	_, maker := e.seedAdmin(makerPerms)
+	_, checker := e.seedAdmin(checkerPerms)
+	first := e.activeProgram(maker, checker) // day(0)–day(30)
+
+	// Versi aturan: harus setelah versi terakhir, dan tidak setelah akhir program.
+	rv := "/admin/programs/" + first + "/rule-versions"
+	r := e.do("POST", rv, maker, map[string]any{"effective_from": e.day(6), "general_percentage": "11", "reason": "naik satu"}, idem()...)
+	e.expect(r, 202, "")
+	e.expect(e.do("POST", "/admin/approvals/"+r.data()["id"].(string)+"/approve", checker, map[string]any{}), 200, "")
+	e.expectField(e.do("POST", rv, maker, map[string]any{"effective_from": e.day(5), "general_percentage": "12",
+		"reason": "lebih awal"}, idem()...), "effective_from", "NOT_AFTER_LATEST")
+	e.expectField(e.do("POST", rv, maker, map[string]any{"effective_from": e.day(31), "general_percentage": "12",
+		"reason": "setelah akhir"}, idem()...), "effective_from", "AFTER_PROGRAM_END")
+
+	// Program kedua: periode bertumpang ditolak; setelah digeser, aktivasi menghitung ulang DO dalam periodenya saja.
+	code := fmt.Sprintf("%s%d", codePrefix, rand.Int64N(1<<40))
+	d := e.do("POST", "/admin/programs", maker, map[string]any{"code": code, "name": "Program Kedua",
+		"effective_from": e.day(20), "effective_to": e.day(50), "activation_basis": "INVOICE_ISSUED",
+		"value_source": "DELIVERY_ORDER", "claim_window_days": 30, "expiry_policy": "NONE"})
+	e.expect(d, 201, "")
+	second := d.data()["id"].(string)
+	e.expect(e.do("POST", "/admin/programs/"+second+"/rule-versions", maker, map[string]any{"general_percentage": "10",
+		"reason": "versi pertama"}), 200, "")
+	e.expect(e.do("POST", "/admin/programs/"+second+"/activate", maker, map[string]any{"reason": "mulai program"}, idem()...),
+		409, "PROGRAM_OVERLAP")
+	e.expect(e.do("PATCH", "/admin/programs/"+second, maker, map[string]any{"effective_from": e.day(31),
+		"effective_to": e.day(60)}), 200, "")
+	in := e.deliveryOrder("A", 40)
+	out := e.deliveryOrder("A", 70)
+	a := e.do("POST", "/admin/programs/"+second+"/activate", maker, map[string]any{"reason": "mulai program"}, idem()...)
+	e.expect(a, 202, "")
+	e.expect(e.do("POST", "/admin/approvals/"+a.data()["id"].(string)+"/approve", checker, map[string]any{}), 200, "")
+	if n := e.one(`SELECT count(*) FROM delivery_orders WHERE id = $1 AND last_evaluated_at IS NULL`, in); n != 1 {
+		t.Fatal("I3b2-3: DO dalam periode program yang baru berlaku harus dihitung ulang")
+	}
+	if n := e.one(`SELECT count(*) FROM delivery_orders WHERE id = $1 AND last_evaluated_at IS NULL`, out); n != 0 {
+		t.Fatal("I3b2-3: DO di luar periode program tidak boleh dihitung ulang")
+	}
+
+	// Executor produk program memeriksa ulang: item yang sudah dipilih sejak diajukan membuat pengajuan basi.
+	e.item("A", 301, "Tepung Jagung 1 kg")
+	pp := "/admin/programs/" + first + "/eligible-products/changes"
+	c := e.do("POST", pp, maker, map[string]any{"database_id": e.dbPub("A"), "add": []int64{301},
+		"effective_from": e.day(4), "note": "produk baru"}, idem()...)
+	e.expect(c, 202, "")
+	_, err := e.pool.Exec(e.ctx, `INSERT INTO eligible_products (program_id, accurate_database_id, accurate_item_id,
+		effective_from, created_by_admin_id) SELECT id, $2, 301, $3, $4 FROM loyalty_programs WHERE public_id = $1`,
+		first, e.dbs["A"], e.day(4), e.adminID)
+	e.must(err)
+	e.expect(e.do("POST", "/admin/approvals/"+c.data()["id"].(string)+"/approve", checker, map[string]any{}), 409, "STATE_CONFLICT")
+
+	// Executor produk program (bukan konfigurasi pertama) menolak tanggal yang sudah tiba.
+	e.database("B", "RUNNING")
+	e.item("B", 401, "Tepung Jagung 250 g")
+	e.item("B", 402, "Tepung Jagung 2 kg")
+	b1 := e.do("POST", pp, maker, map[string]any{"database_id": e.dbPub("B"), "add": []int64{401},
+		"effective_from": e.day(0), "note": "produk utama"}, idem()...)
+	e.expect(b1, 202, "")
+	e.expect(e.do("POST", "/admin/approvals/"+b1.data()["id"].(string)+"/approve", checker, map[string]any{}), 200, "")
+	b2 := e.do("POST", pp, maker, map[string]any{"database_id": e.dbPub("B"), "add": []int64{402},
+		"effective_from": e.day(5), "note": "produk tambahan"}, idem()...)
+	e.expect(b2, 202, "")
+	// Perubahan akhir program menunggu; job membatalkannya hanya setelah tanggal akhir lewat (inklusif).
+	pc := e.do("PATCH", "/admin/programs/"+first, maker, map[string]any{"effective_to": e.day(10), "reason": "akhiri lebih cepat"}, idem()...)
+	e.expect(pc, 202, "")
+	e.setToday(e.base.AddDate(0, 0, 5))
+	e.expect(e.do("POST", "/admin/approvals/"+b2.data()["id"].(string)+"/approve", checker, map[string]any{}), 422, "RULE_DATE_PASSED")
+	e.setToday(e.base.AddDate(0, 0, 10))
+	_, err = e.s.ExpireApprovals(e.ctx)
+	e.must(err)
+	if st := e.do("GET", "/admin/approvals/"+pc.data()["id"].(string), checker, nil).data()["status"]; st != "PENDING" {
+		t.Fatalf("perubahan akhir program dibatalkan terlalu cepat: %v", st)
+	}
+	e.setToday(e.base.AddDate(0, 0, 11))
+	_, err = e.s.ExpireApprovals(e.ctx)
+	e.must(err)
+	if g := e.do("GET", "/admin/approvals/"+pc.data()["id"].(string), checker, nil); g.data()["status"] != "CANCELLED" || g.data()["cancelled_by"] != "SYSTEM" {
+		t.Fatalf("I3b-5: perubahan akhir program lewat tanggal: %s", g.Raw)
+	}
+}
+
 // PP-5, MP-7: produk program lewat checker; konfigurasi pertama boleh mundur dan menghitung ulang DO.
 func TestEligibleProducts(t *testing.T) {
 	e := newEnv(t)
@@ -165,9 +251,11 @@ func TestEligibleProducts(t *testing.T) {
 	_, checker := e.seedAdmin(checkerPerms)
 	_, scoped := e.seedAdmin(makerPerms, "B")
 	id := e.activeProgram(maker, checker)
-	e.item("A", 101, "Tepung Jagung 500 g")
+	// Nama unik per putaran: DB uji dipakai bersama, jadi item bernama sama dari putaran lain tidak boleh ikut terhitung.
+	name := uniq("Tepung Jagung 500 g ")
+	e.item("A", 101, name)
 	e.item("A", 102, "Kemasan Kardus")
-	e.item("B", 201, "tepung  jagung 500 G")
+	e.item("B", 201, strings.ToUpper(strings.Replace(name, " ", "  ", 1)))
 	do := e.deliveryOrder("A", 1)
 	path := "/admin/programs/" + id + "/eligible-products"
 
