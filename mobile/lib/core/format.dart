@@ -1,5 +1,7 @@
 // Format tampilan berbahasa Indonesia (tanggal "23 Nov 2026, 10.12", nomor HP "+62 812-3456-4567").
 const _bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const _bulanPanjang = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober',
+  'November', 'Desember'];
 
 String two(int n) => n.toString().padLeft(2, '0');
 
@@ -51,3 +53,66 @@ String greeting(DateTime now) {
   if (h < 18) return 'Selamat sore,';
   return 'Selamat malam,';
 }
+
+/// Poin dengan titik ribuan: 885000 → "885.000". Negatif memakai tanda minus tipografi: "−250.000".
+String fmtPts(int n) {
+  final s = n.abs().toString();
+  final b = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
+    b.write(s[i]);
+  }
+  return n < 0 ? '−$b' : b.toString();
+}
+
+/// "23 Nov 2026"
+String fmtDate(DateTime t) {
+  final l = t.toLocal();
+  return '${l.day} ${_bulan[l.month - 1]} ${l.year}';
+}
+
+/// "23 Nov"
+String fmtDayMonth(DateTime t) {
+  final l = t.toLocal();
+  return '${l.day} ${_bulan[l.month - 1]}';
+}
+
+/// "23 Nov, 09.12"
+String fmtDayTime(DateTime t) {
+  final l = t.toLocal();
+  return '${l.day} ${_bulan[l.month - 1]}, ${two(l.hour)}.${two(l.minute)}';
+}
+
+/// "November 2026" (judul kelompok bulan).
+String fmtMonthYear(DateTime t) {
+  final l = t.toLocal();
+  return '${_bulanPanjang[l.month - 1]} ${l.year}';
+}
+
+/// Tanggal dokumen "2026-11-12" (tanpa jam) sebagai tanggal lokal.
+DateTime parseDay(String ymd) => DateTime.parse(ymd);
+
+/// Tanggal kalender untuk parameter API: "2026-11-01".
+String ymd(DateTime t) => '${t.year}-${two(t.month)}-${two(t.day)}';
+
+/// Rupiah dari string desimal API: "4538888.50" → "Rp4.538.888,50" (sen hanya bila tidak nol).
+String fmtRp(String dec, {bool negative = false}) {
+  final neg = dec.startsWith('-');
+  final v = neg ? dec.substring(1) : dec;
+  final parts = v.split('.');
+  final whole = fmtPts(int.tryParse(parts[0]) ?? 0);
+  final cents = parts.length > 1 ? parts[1].padRight(2, '0').substring(0, 2) : '00';
+  final sign = (neg || negative) ? '−' : '';
+  return '${sign}Rp$whole${cents == '00' ? '' : ',$cents'}';
+}
+
+/// Jumlah barang "500.0000" → "500", "1.5000" → "1,5".
+String fmtQty(String q) {
+  final parts = q.split('.');
+  final whole = fmtPts(int.tryParse(parts[0]) ?? 0);
+  final frac = parts.length > 1 ? parts[1].replaceAll(RegExp(r'0+$'), '') : '';
+  return frac.isEmpty ? whole : '$whole,$frac';
+}
+
+/// Persen "10.0000" → "10", "2.5" → "2,5".
+String fmtPercent(String p) => fmtQty(p);

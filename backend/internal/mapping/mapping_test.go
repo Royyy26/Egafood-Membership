@@ -359,6 +359,13 @@ func TestManualRequestAndAdminReview(t *testing.T) {
 	}
 	e.expect(e.do("POST", "/admin/customer-mappings/"+id+"/reject", tokA, map[string]any{"reason_code": "DATA_TIDAK_COCOK"}),
 		409, "STATE_CONFLICT")
+	// Notifikasi status akun pelanggan (I-6a): dokumen diminta dan ditolak, masing-masing satu event outbox.
+	for _, ev := range []string{"customer_link.document_requested", "customer_link.rejected"} {
+		if n := e.one(`SELECT count(*) FROM outbox_events o JOIN membership_customer_mappings x ON x.id = o.aggregate_id
+			WHERE o.aggregate_type = 'customer_mapping' AND o.event_type = $1 AND x.public_id = $2`, ev, id); n != 1 {
+			t.Fatalf("event %s: %d", ev, n)
+		}
+	}
 	// Setelah ditolak, customer bisa diajukan lagi.
 	r = e.do("POST", "/membership/link-customer", m.token, map[string]any{"customer_no": c.no, "database_id": e.dbPub("A")})
 	e.expect(r, 200, "")
@@ -387,6 +394,10 @@ func TestApproveThresholdMakerChecker(t *testing.T) {
 	e.expect(r, 200, "")
 	if r.data()["status"] != "LINKED" || e.accountStatus(m1) != "VERIFIED" || e.reassignJobs(id1, "CLAIM") != 1 {
 		t.Fatalf("setujui di bawah ambang: %s", r.Raw)
+	}
+	if e.one(`SELECT count(*) FROM outbox_events o JOIN membership_customer_mappings x ON x.id = o.aggregate_id
+		WHERE o.event_type = 'customer_link.linked' AND x.public_id::text = $1 AND o.payload->>'mapping_id' = $1`, id1) != 1 {
+		t.Fatal("event customer_link.linked tidak tercatat")
 	}
 	if e.text(`SELECT match_method FROM membership_customer_mappings WHERE public_id = $1`, id1) != "MANUAL" {
 		t.Fatal("match_method berubah")

@@ -21,16 +21,20 @@ import (
 	"github.com/riverqueue/river"
 
 	"egafood-membership/backend/internal/admin"
+	"egafood-membership/backend/internal/adminview"
 	"egafood-membership/backend/internal/catalog"
+	"egafood-membership/backend/internal/dashboard"
 	"egafood-membership/backend/internal/integration"
 	"egafood-membership/backend/internal/mapping"
 	"egafood-membership/backend/internal/members"
+	"egafood-membership/backend/internal/notify"
 	"egafood-membership/backend/internal/platform/config"
 	"egafood-membership/backend/internal/platform/db"
 	"egafood-membership/backend/internal/platform/jobs"
 	"egafood-membership/backend/internal/platform/logx"
 	"egafood-membership/backend/internal/points"
 	"egafood-membership/backend/internal/programs"
+	"egafood-membership/backend/internal/rewards"
 	"egafood-membership/backend/internal/server"
 	"egafood-membership/backend/internal/transactions"
 	"egafood-membership/backend/migrations"
@@ -122,11 +126,15 @@ type modules struct {
 	prog  *programs.Service
 	mem   *members.Service
 	links *mapping.Service
+	rew   *rewards.Service
+	ntf   *notify.Service
+	dash  *dashboard.Service
 }
 
 func (m modules) setJobs(c *jobs.Client) {
 	m.integ.SetJobs(c)
 	m.pts.SetJobs(c)
+	m.dash.SetJobs(c)
 }
 
 // newModules menyiapkan modul integrasi Accurate dan mesin poin beserta daftar worker-nya.
@@ -173,7 +181,28 @@ func newModules(cfg *config.Config, svc *admin.Service) (modules, *river.Workers
 	if err := links.Workers(workers); err != nil {
 		return modules{}, nil, err
 	}
-	return modules{integ: integ, pts: pts, trx: trx, prog: prog, mem: mem, links: links}, workers, nil
+	// Katalog reward, penukaran, dan antrean redemption A-05 (I-5a).
+	rew, err := rewards.New(svc.Pool(), svc, mem, pts, cfg)
+	if err != nil {
+		return modules{}, nil, err
+	}
+	// Kotak notifikasi member, outbox.dispatch, dan push (I-6a).
+	ntf, err := notify.New(svc.Pool(), mem, cfg)
+	if err != nil {
+		return modules{}, nil, err
+	}
+	if err := ntf.Workers(workers); err != nil {
+		return modules{}, nil, err
+	}
+	// Overview A-01 (I-6b) dan Laporan A-25 dengan ekspor di latar belakang (I-7).
+	dash, err := dashboard.New(svc.Pool(), svc, cfg)
+	if err != nil {
+		return modules{}, nil, err
+	}
+	if err := dash.Workers(workers); err != nil {
+		return modules{}, nil, err
+	}
+	return modules{integ: integ, pts: pts, trx: trx, prog: prog, mem: mem, links: links, rew: rew, ntf: ntf, dash: dash}, workers, nil
 }
 
 func runAPI(ctx context.Context) error {
@@ -199,7 +228,8 @@ func runAPI(ctx context.Context) error {
 	srv := &http.Server{
 		Addr: cfg.HTTPAddr,
 		Handler: server.Router(cfg, svc.Pool(), svc, integ.Mount, mods.trx.Mount, mods.prog.Mount,
-			mods.mem.Mount, mods.links.Mount),
+			mods.mem.Mount, mods.links.Mount, mods.rew.Mount, mods.trx.MemberMount(mods.mem.Authenticate), mods.ntf.Mount,
+			mods.dash.Mount, adminview.New(svc.Pool(), svc).Mount),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,
@@ -239,7 +269,7 @@ func runWorker(ctx context.Context, mode string) error {
 	}
 	jc, err := jobs.NewWorker(svc.Pool(), workers, jobs.WorkerConfig{MaxWorkers: cfg.WorkerMaxWorkers,
 		Periodic: append(append(append(integration.Periodic(), points.Periodic()...), programs.Periodic()...),
-			mapping.Periodic()...), Logger: slog.Default()})
+			append(append(mapping.Periodic(), notify.Periodic()...), dashboard.Periodic()...)...), Logger: slog.Default()})
 	if err != nil {
 		return err
 	}

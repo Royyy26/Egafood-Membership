@@ -178,8 +178,8 @@ func TestSettings(t *testing.T) {
 
 	r := e.do("GET", "/admin/settings", tok, nil)
 	e.expect(r, 200, "")
-	if len(r.list()) != 24 {
-		t.Fatalf("harap 24 kunci (dokumen 18 §6 + dokumen 20 §7 + RAL-3 dokumen 23 + I4a-1 dokumen 34 + HD-7 dokumen 35), dapat %d", len(r.list()))
+	if len(r.list()) != 27 {
+		t.Fatalf("harap 27 kunci (dokumen 18 §6 + dokumen 20 §7 + RAL-3 dokumen 23 + I4a-1 dokumen 34 + HD-7 dokumen 35 + I5-6 dokumen 37 + I7-4/I7-5 dokumen 44), dapat %d", len(r.list()))
 	}
 	e.expect(e.do("PUT", "/admin/settings/tidak.ada", tok, map[string]any{"value": 1}), 404, "NOT_FOUND")
 	e.expect(e.do("PUT", "/admin/settings/otp.max_attempts", tok, map[string]any{"value": "lima"}), 422, "VALIDATION_FAILED")
@@ -189,6 +189,22 @@ func TestSettings(t *testing.T) {
 	e.expect(r, 200, "")
 	if r.data()["is_set"] != true || r.data()["value"] != float64(5) || r.data()["updated_by"] == nil {
 		t.Fatalf("setelan tersimpan salah: %s", r.Raw)
+	}
+	if d := r.data(); d["type"] != "integer" || d["min"] != float64(1) || d["max"] != float64(20) {
+		t.Fatalf("metadata tipe salah: %s", r.Raw)
+	}
+	for _, x := range e.do("GET", "/admin/settings", tok, nil).list() {
+		m := x.(map[string]any)
+		switch m["key"] {
+		case "mapping.auto_link_enabled":
+			if m["type"] != "boolean" || m["min"] != nil {
+				t.Fatalf("boolean: %v", m)
+			}
+		case "membership.number_format":
+			if m["type"] != "string" || m["max_length"] != float64(60) {
+				t.Fatalf("string: %v", m)
+			}
+		}
 	}
 	var v int
 	if err := RequireSetting(context.Background(), e.svc.pool, "otp.max_attempts", &v); err != nil || v != 5 {

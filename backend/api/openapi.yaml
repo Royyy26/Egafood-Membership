@@ -32,13 +32,17 @@ tags:
   - name: member-notifications
   - name: admin-auth
   - name: admin-dashboard
+  - name: admin-reports
   - name: admin-accurate
   - name: admin-mappings
   - name: admin-delivery-orders
   - name: admin-redemptions
+  - name: admin-rewards
   - name: admin-approvals
   - name: admin-programs
   - name: admin-system
+  - name: admin-members
+    description: Daftar dan detail member, ledger poin (dokumen 46)
 
 security: []
 
@@ -1295,6 +1299,173 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+
+  # =====================================================================
+  # ADMIN: LAPORAN (A-25, dokumen 44)
+  # =====================================================================
+  /admin/reports:
+    get:
+      tags: [admin-reports]
+      operationId: adminReportList
+      summary: Daftar jenis laporan, kolom, dan filter tiap jenis (I-7)
+      security: [{ adminBearer: [] }]
+      x-permission: reports:view
+      responses:
+        '200':
+          description: Sepuluh laporan (I7-1); pilihan filter kategori reward dari data
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/ReportDef' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/reports/{type}:
+    get:
+      tags: [admin-reports]
+      operationId: adminReport
+      summary: Satu laporan sebagai tabel (halaman bernomor, bawaan 50 baris, total atas semua baris)
+      description: Angka memakai definisi Overview (I6b-1 sampai I6b-3). Filter tambahan per jenis sesuai ReportDef.filters (parameter query dengan key filter); nilai yang tidak dikenal menghasilkan 422.
+      security: [{ adminBearer: [] }]
+      x-permission: reports:view
+      x-data-scope: true
+      parameters:
+        - $ref: '#/components/parameters/ReportType'
+        - $ref: '#/components/parameters/ScopeDatabaseId'
+        - $ref: '#/components/parameters/DateFrom'
+        - $ref: '#/components/parameters/DateTo'
+        - $ref: '#/components/parameters/Page'
+        - { name: page_size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Tabel laporan
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ReportTable' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/reports/{type}/export:
+    post:
+      tags: [admin-reports]
+      operationId: adminReportExport
+      summary: Ekspor laporan ke Excel atau PDF di latar belakang (I7-3 sampai I7-6)
+      description: |
+        Kunci idempotensi sama mengembalikan ekspor yang sudah ada. Pengaturan reports.export_max_rows dan
+        reports.export_retention_days wajib (409 SETTING_REQUIRED). Lebih dari batas baris: 422 EXPORT_TOO_LARGE
+        (details.max_rows, details.rows). Tanpa nomor HP atau email; dicatat di audit log beserta filternya.
+      security: [{ adminBearer: [] }]
+      x-permission: reports:export
+      x-data-scope: true
+      parameters:
+        - $ref: '#/components/parameters/ReportType'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [format]
+              properties:
+                format: { type: string, enum: [XLSX, PDF] }
+                filters:
+                  type: object
+                  additionalProperties: { type: string }
+                  description: database_id, from, to, dan filter jenis laporan (sama dengan parameter query adminReport)
+      responses:
+        '202':
+          description: Ekspor dibuat atau sudah ada
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ReportExport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '503':
+          description: Penyimpanan file ekspor belum disiapkan (EXPORT_UNAVAILABLE)
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
+
+  /admin/exports:
+    get:
+      tags: [admin-reports]
+      operationId: adminExportList
+      summary: Ekspor saya, 50 terbaru milik admin yang masuk
+      security: [{ adminBearer: [] }]
+      x-permission: reports:export
+      responses:
+        '200':
+          description: Daftar ekspor
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/ReportExport' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/exports/{export_id}:
+    get:
+      tags: [admin-reports]
+      operationId: adminExportGet
+      summary: Status satu ekspor milik admin yang masuk (milik admin lain menghasilkan 404)
+      security: [{ adminBearer: [] }]
+      x-permission: reports:export
+      parameters:
+        - $ref: '#/components/parameters/ExportId'
+      responses:
+        '200':
+          description: Ekspor
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ReportExport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/exports/{export_id}/file:
+    get:
+      tags: [admin-reports]
+      operationId: adminExportFile
+      summary: Unduh file ekspor (hanya pemilik, status DONE, sebelum kedaluwarsa). Unduhan dicatat di audit log.
+      security: [{ adminBearer: [] }]
+      x-permission: reports:export
+      parameters:
+        - $ref: '#/components/parameters/ExportId'
+      responses:
+        '200':
+          description: Berkas
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } }
+            application/pdf: { schema: { type: string, format: binary } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: File belum siap atau sudah kedaluwarsa (EXPORT_NOT_READY)
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
 
   # =====================================================================
   # ADMIN: ACCURATE (A-02, A-26–A-28)
@@ -2790,6 +2961,306 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
 
+  /reward-images/{name}:
+    get:
+      tags: [member-rewards]
+      operationId: getRewardImage
+      summary: Gambar reward untuk aplikasi (I5-3). Publik, alamat tetap, bisa di-cache
+      description: >-
+        Nama berubah setiap gambar diganti, jadi respons di-cache lama (immutable). Hanya gambar reward
+        berstatus ACTIVE atau INACTIVE yang belum dihapus; selain itu 404.
+      security: []
+      parameters:
+        - { name: name, in: path, required: true, schema: { type: string, pattern: '^[a-f0-9]{32}$' } }
+      responses:
+        '200':
+          description: Gambar
+          content:
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # =====================================================================
+  # ADMIN: KATALOG REWARD (A-22, A-23; I-5b, dokumen 39)
+  # =====================================================================
+  /admin/reward-categories:
+    get:
+      tags: [admin-rewards]
+      operationId: adminListRewardCategories
+      summary: Semua kategori reward, termasuk nonaktif, urut sort_order
+      security: [{ adminBearer: [] }]
+      x-permission: rewards:view
+      responses:
+        '200':
+          description: Daftar
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/AdminRewardCategory' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [admin-rewards]
+      operationId: adminCreateRewardCategory
+      summary: Tambah kategori (aktif, di urutan terakhir). Nama harus unik tanpa membedakan huruf besar
+      security: [{ adminBearer: [] }]
+      x-permission: rewards:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              additionalProperties: false
+              properties:
+                name: { type: string, minLength: 2, maxLength: 60 }
+      responses:
+        '201': { $ref: '#/components/responses/AdminRewardCategoryOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/reward-categories/reorder:
+    post:
+      tags: [admin-rewards]
+      operationId: adminReorderRewardCategories
+      summary: Simpan urutan. Harus berisi semua kategori tepat sekali
+      security: [{ adminBearer: [] }]
+      x-permission: rewards:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category_ids]
+              additionalProperties: false
+              properties:
+                category_ids: { type: array, minItems: 1, maxItems: 200, items: { $ref: '#/components/schemas/Uuid' } }
+      responses:
+        '200':
+          description: Daftar dengan urutan baru
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/AdminRewardCategory' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/reward-categories/{category_id}:
+    patch:
+      tags: [admin-rewards]
+      operationId: adminUpdateRewardCategory
+      summary: Ganti nama, aktifkan, atau nonaktifkan. Reward di kategori nonaktif tidak tampil di aplikasi
+      security: [{ adminBearer: [] }]
+      x-permission: rewards:edit
+      parameters:
+        - { name: category_id, in: path, required: true, schema: { $ref: '#/components/schemas/Uuid' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                name: { type: string, minLength: 2, maxLength: 60 }
+                active: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/AdminRewardCategoryOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/rewards:
+    get:
+      tags: [admin-rewards]
+      operationId: adminListRewards
+      summary: Katalog reward (A-22), urut nama
+      security: [{ adminBearer: [] }]
+      x-permission: rewards:view
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/RewardStatus' } }
+        - { name: category_id, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
+        - { name: low_stock, in: query, schema: { type: boolean }, description: Hanya stok sampai reward.low_stock_threshold }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+      responses:
+        '200':
+          description: Halaman
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/AdminReward' } }
+                  meta:
+                    allOf:
+                      - $ref: '#/components/schemas/PageMeta'
+                      - type: object
+                        required: [counts_by_status, low_stock_count, low_stock_threshold]
+                        properties:
+                          counts_by_status: { type: object, additionalProperties: { type: integer }, description: Filter sama kecuali status }
+                          low_stock_count: { type: [integer, 'null'], description: Filter sama kecuali low_stock; null bila ambang belum diisi }
+                          low_stock_threshold: { type: [integer, 'null'] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    post:
+      tags: [admin-rewards]
+      operationId: adminCreateReward
+      summary: Buat reward (A-23). Stok awal dicatat sebagai pergerakan INITIAL
+      security: [{ adminBearer: [] }]
+      x-permission: rewards:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminRewardInput' }
+      responses:
+        '201': { $ref: '#/components/responses/AdminRewardOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/rewards/{reward_id}:
+    parameters:
+      - { name: reward_id, in: path, required: true, schema: { $ref: '#/components/schemas/Uuid' } }
+    get:
+      tags: [admin-rewards]
+      operationId: adminGetReward
+      summary: Detail reward dengan pergerakan stok terakhir
+      security: [{ adminBearer: [] }]
+      x-permission: rewards:view
+      responses:
+        '200': { $ref: '#/components/responses/AdminRewardOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [admin-rewards]
+      operationId: adminUpdateReward
+      summary: Ubah reward. Tanpa rewards:edit hanya nama, deskripsi, dan syarat yang boleh berubah
+      description: >-
+        Semua field dikirim lengkap bersama updated_at yang terakhir dibaca; bila berbeda, 409 STATE_CONFLICT.
+        Admin yang hanya punya rewards:edit_content dan mengubah field lain dijawab 403 dengan details.fields.
+        Stok diubah lewat stock-adjustments. Mengubah poin tidak memengaruhi penukaran yang sudah diajukan.
+      security: [{ adminBearer: [] }]
+      x-permission: 'any-of: rewards:edit, rewards:edit_content'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminRewardInput' }
+      responses:
+        '200': { $ref: '#/components/responses/AdminRewardOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [admin-rewards]
+      operationId: adminDeleteReward
+      summary: Hapus reward yang belum pernah ditukar. Lainnya hanya bisa dinonaktifkan (409 STATE_CONFLICT, reason HAS_REDEMPTIONS)
+      security: [{ adminBearer: [] }]
+      x-permission: rewards:edit
+      responses:
+        '204': { description: Dihapus }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/rewards/{reward_id}/stock-adjustments:
+    post:
+      tags: [admin-rewards]
+      operationId: adminAdjustRewardStock
+      summary: Tambah atau kurangi stok dengan catatan (pergerakan MANUAL_ADJUST). Stok tidak boleh menjadi negatif
+      security: [{ adminBearer: [] }]
+      x-permission: reward_stock:edit
+      parameters:
+        - { name: reward_id, in: path, required: true, schema: { $ref: '#/components/schemas/Uuid' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [change, note]
+              additionalProperties: false
+              properties:
+                change: { type: integer, minimum: -1000000, maximum: 1000000, not: { const: 0 } }
+                note: { type: string, minLength: 5, maxLength: 200 }
+      responses:
+        '200': { $ref: '#/components/responses/AdminRewardOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/rewards/{reward_id}/image:
+    parameters:
+      - { name: reward_id, in: path, required: true, schema: { $ref: '#/components/schemas/Uuid' } }
+    get:
+      tags: [admin-rewards]
+      operationId: adminGetRewardImage
+      summary: Berkas gambar untuk layar admin (termasuk draf)
+      security: [{ adminBearer: [] }]
+      x-permission: rewards:view
+      responses:
+        '200':
+          description: Gambar
+          content:
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [admin-rewards]
+      operationId: adminPutRewardImage
+      summary: Ganti gambar. Body adalah berkas JPG, PNG, atau WebP sampai 5 MB; jenis diperiksa dari isi berkas
+      security: [{ adminBearer: [] }]
+      x-permission: 'any-of: rewards:edit, rewards:edit_content'
+      requestBody:
+        required: true
+        content:
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/png: { schema: { type: string, format: binary } }
+          image/webp: { schema: { type: string, format: binary } }
+      responses:
+        '200': { $ref: '#/components/responses/AdminRewardOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [admin-rewards]
+      operationId: adminDeleteRewardImage
+      summary: Hapus gambar
+      security: [{ adminBearer: [] }]
+      x-permission: 'any-of: rewards:edit, rewards:edit_content'
+      responses:
+        '200': { $ref: '#/components/responses/AdminRewardOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   # =====================================================================
   # ADMIN: APPROVAL (A-29)
   # =====================================================================
@@ -3527,6 +3998,241 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /admin/audit-logs/facets:
+    get:
+      tags: [admin-system]
+      operationId: adminAuditLogFacets
+      summary: Pilihan filter A-31 (aksi, jenis data, pelaku admin) yang pernah tercatat dalam data scope
+      security: [{ adminBearer: [] }]
+      x-permission: audit_logs:view
+      x-data-scope: true
+      responses:
+        '200':
+          description: Pilihan filter
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [actions, entity_types, actors]
+                    properties:
+                      actions: { type: array, items: { type: string } }
+                      entity_types: { type: array, items: { type: string } }
+                      actors: { type: array, items: { $ref: '#/components/schemas/AdminRef' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/members:
+    get:
+      tags: [admin-members]
+      operationId: adminListMembers
+      summary: Daftar member A-07/A-09 (dokumen 46)
+      description: >-
+        Admin dengan data scope hanya melihat member yang punya mapping (status apa pun) di database dalam cakupannya. HP tersamar (phone_masked).
+      security: [{ adminBearer: [] }]
+      x-permission: members:view
+      x-data-scope: true
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: status, in: query, schema: { type: string, enum: [INVITED, REGISTERED, PENDING_VERIFICATION, VERIFIED, REJECTED, SUSPENDED, INACTIVE] } }
+        - { name: category, in: query, schema: { type: string, enum: [DISTRIBUTOR, AGENT, CUSTOMER] } }
+      responses:
+        '200':
+          description: Halaman member. meta.status_counts = jumlah per status tanpa saringan status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { type: object } }
+                  meta: { type: object, description: 'page, page_size, total (dan hitungan tambahan bila disebut)' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/members/{member_id}:
+    get:
+      tags: [admin-members]
+      operationId: adminGetMember
+      summary: Detail member A-07 (profil, saldo, mapping, 10 mutasi terakhir)
+      description: >-
+        Mapping dan ledger dibatasi data scope; partially_hidden_by_scope = ada data di luar cakupan.
+      security: [{ adminBearer: [] }]
+      x-permission: members:view
+      x-data-scope: true
+      parameters:
+        - { name: member_id, in: path, required: true, schema: { $ref: '#/components/schemas/Uuid' } }
+      responses:
+        '200':
+          description: Detail member
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/point-ledger:
+    get:
+      tags: [admin-members]
+      operationId: adminListPointLedger
+      summary: Ledger poin A-17 dan riwayat A-18 (dokumen 46)
+      description: >-
+        Admin dengan data scope hanya melihat baris yang membawa database dalam cakupannya.
+      security: [{ adminBearer: [] }]
+      x-permission: point_ledger:view
+      x-data-scope: true
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: database_id, in: query, schema: { $ref: '#/components/schemas/Uuid' }, description: Di luar data scope → 404 }
+        - { name: member_id, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
+        - { name: entry_type, in: query, schema: { type: string, enum: [EARNING, ACTIVATION, DEACTIVATION, REDEMPTION, REDEMPTION_REVERSAL, BONUS, ADJUSTMENT, REVERSAL, EXPIRATION, DEBT_RECORDED, DEBT_OFFSET] } }
+        - { name: source_type, in: query, schema: { type: string }, description: 'Dipisah koma: ACCRUAL, REDEMPTION, MANUAL_ADJUSTMENT, EXPIRY, BONUS' }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Halaman mutasi poin, terbaru dulu
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { type: object } }
+                  meta: { type: object, description: 'page, page_size, total (dan hitungan tambahan bila disebut)' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/points/awaiting-validation:
+    get:
+      tags: [admin-members]
+      operationId: adminListAwaitingValidation
+      summary: DO program basis MANUAL yang menunggu validasi (A-16)
+      security: [{ adminBearer: [] }]
+      x-permission: points.activation:approve
+      x-data-scope: true
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Halaman DO. meta.manual_programs = jumlah program non-DRAFT dengan basis MANUAL
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { type: object } }
+                  meta: { type: object, description: 'page, page_size, total (dan hitungan tambahan bila disebut)' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/mapping-history:
+    get:
+      tags: [admin-mappings]
+      operationId: adminListMappingHistory
+      summary: Riwayat mapping A-12 (dokumen 46)
+      security: [{ adminBearer: [] }]
+      x-permission: mappings:view
+      x-data-scope: true
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: database_id, in: query, schema: { $ref: '#/components/schemas/Uuid' }, description: Di luar data scope → 404 }
+        - { name: to_status, in: query, schema: { type: string, enum: [PENDING_VERIFICATION, WAITING_MEMBER_DOCUMENT, LINKED, REJECTED, SUSPENDED, UNLINKED] } }
+        - { name: actor_type, in: query, schema: { type: string, enum: [ADMIN, MEMBER, SYSTEM] } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Halaman perubahan status mapping
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { type: object } }
+                  meta: { type: object, description: 'page, page_size, total (dan hitungan tambahan bila disebut)' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/mapping-duplicates:
+    get:
+      tags: [admin-mappings]
+      operationId: adminListMappingDuplicates
+      summary: Konflik dan duplikat A-10 (dokumen 46)
+      description: >-
+        Dihitung dari mapping yang ada. CUSTOMER_MULTI_MEMBER = satu customer pernah diajukan >1 member; MEMBER_MULTI_CUSTOMER = satu member punya >1 customer yang sedang berjalan di database yang sama.
+      security: [{ adminBearer: [] }]
+      x-permission: mappings:view
+      x-data-scope: true
+      parameters:
+        - { name: database_id, in: query, schema: { $ref: '#/components/schemas/Uuid' }, description: Di luar data scope → 404 }
+        - { name: kind, in: query, schema: { type: string, enum: [CUSTOMER_MULTI_MEMBER, MEMBER_MULTI_CUSTOMER] } }
+      responses:
+        '200':
+          description: Daftar kasus beserta klaimnya; meta.total
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { type: object } }
+                  meta: { type: object, description: 'page, page_size, total (dan hitungan tambahan bila disebut)' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/accurate-customers/browse:
+    get:
+      tags: [admin-mappings]
+      operationId: adminBrowseAccurateCustomers
+      summary: Customer Accurate A-11 per database beserta mapping aktifnya
+      security: [{ adminBearer: [] }]
+      x-permission: mappings:view
+      x-data-scope: true
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: database_id, in: query, required: true, schema: { $ref: '#/components/schemas/Uuid' } }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: mapping, in: query, schema: { type: string, enum: [MAPPED, UNMAPPED] } }
+      responses:
+        '200':
+          description: Halaman customer. meta.counts = ALL, MAPPED, UNMAPPED; meta.company
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { type: object } }
+                  meta: { type: object, description: 'page, page_size, total (dan hitungan tambahan bila disebut)' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
   /admin/users:
     get:
       tags: [admin-system]
@@ -3770,6 +4476,14 @@ components:
       in: query
       schema: { $ref: '#/components/schemas/Uuid' }
       description: Kosong = semua perusahaan dalam data scope admin (konsolidasi). Di luar scope → 404.
+    ReportType:
+      name: type
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [MEMBER_REGISTRATION, MEMBER_GROWTH, CUSTOMER_ACTIVITY, DELIVERY_ORDERS, SALES, PRODUCT_PERFORMANCE, POINT_DISTRIBUTION, REDEMPTIONS, REWARD_PERFORMANCE, POINT_LIABILITY]
+    ExportId: { name: export_id, in: path, required: true, schema: { $ref: '#/components/schemas/Uuid' } }
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -3793,6 +4507,24 @@ components:
       schema: { type: array, items: { $ref: '#/components/schemas/Uuid' } }
       description: Boleh berulang atau dipisah koma. Kosong = semua database dalam data scope; database di luar scope tidak menghasilkan baris.
 
+    AdminRewardOk:
+      description: Reward
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: '#/components/schemas/AdminRewardDetail' }
+    AdminRewardCategoryOk:
+      description: Kategori
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: '#/components/schemas/AdminRewardCategory' }
   responses:
     BadRequest:
       description: Permintaan tidak bisa diproses (OTP_INVALID, OTP_EXPIRED, OTP_TOKEN_INVALID)
@@ -4176,6 +4908,83 @@ components:
         percentage: { type: string, pattern: '^[0-9]+(\.[0-9]{1,4})?$', description: 'Persen, mis. "10"' }
         target_points: { $ref: '#/components/schemas/Points' }
         rounding: { type: string, enum: [FLOOR_PER_DO] }
+    RewardStatus:
+      type: string
+      enum: [DRAFT, ACTIVE, INACTIVE]
+    AdminRewardCategory:
+      type: object
+      required: [id, name, sort_order, active, reward_count]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        sort_order: { type: integer }
+        active: { type: boolean }
+        reward_count: { type: integer, description: Reward belum dihapus di kategori ini }
+    AdminRewardInput:
+      type: object
+      required: [name, category_id, description, terms, required_points, start_at, end_at, target_categories, status]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
+        category_id: { oneOf: [ { $ref: '#/components/schemas/Uuid' }, { type: 'null' } ], description: Kategori baru yang dipilih harus aktif }
+        description: { type: [string, 'null'], maxLength: 2000 }
+        terms: { type: [string, 'null'], maxLength: 2000 }
+        required_points: { type: integer, minimum: 1, maximum: 1000000000000 }
+        start_at: { type: [string, 'null'], format: date-time }
+        end_at: { type: [string, 'null'], format: date-time, description: Harus setelah start_at }
+        target_categories: { type: array, uniqueItems: true, items: { type: string, enum: [DISTRIBUTOR, AGENT, CUSTOMER] }, description: Kosong = semua kategori (OBD-08) }
+        status: { $ref: '#/components/schemas/RewardStatus' }
+        initial_stock: { type: integer, minimum: 0, maximum: 1000000, description: Wajib saat membuat, tidak boleh dikirim saat mengubah }
+        updated_at: { type: string, format: date-time, description: Wajib saat mengubah, tidak boleh dikirim saat membuat }
+    AdminReward:
+      type: object
+      required: [id, name, category, required_points, stock, low_stock, status, start_at, end_at, target_categories, has_image, redeemed_count, updated_at]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        category:
+          oneOf:
+            - type: object
+              required: [id, name, active]
+              properties:
+                id: { $ref: '#/components/schemas/Uuid' }
+                name: { type: string }
+                active: { type: boolean }
+            - type: 'null'
+        required_points: { $ref: '#/components/schemas/Points' }
+        stock: { type: integer, minimum: 0 }
+        low_stock: { type: boolean, description: Stok sampai reward.low_stock_threshold; false bila ambang belum diisi }
+        status: { $ref: '#/components/schemas/RewardStatus' }
+        start_at: { type: [string, 'null'], format: date-time }
+        end_at: { type: [string, 'null'], format: date-time }
+        target_categories: { type: array, items: { type: string, enum: [DISTRIBUTOR, AGENT, CUSTOMER] } }
+        has_image: { type: boolean }
+        redeemed_count: { type: integer, description: Penukaran selain Ditolak dan Dibatalkan }
+        updated_at: { type: string, format: date-time }
+    AdminRewardDetail:
+      allOf:
+        - $ref: '#/components/schemas/AdminReward'
+        - type: object
+          required: [description, terms, in_progress_count, can_delete, stock_movements]
+          properties:
+            description: { type: [string, 'null'] }
+            terms: { type: [string, 'null'] }
+            in_progress_count: { type: integer, description: Penukaran Diajukan sampai Dikirim }
+            can_delete: { type: boolean, description: Belum pernah ada penukaran }
+            stock_movements:
+              type: array
+              description: 20 terakhir, terbaru dulu
+              items:
+                type: object
+                required: [change, stock_after, reason, redemption_number, admin_name, note, at]
+                properties:
+                  change: { type: integer }
+                  stock_after: { type: integer }
+                  reason: { type: string, enum: [INITIAL, MANUAL_ADJUST, REDEMPTION, REDEMPTION_CANCELLED, REDEMPTION_REJECTED_RESTOCK] }
+                  redemption_number: { type: [string, 'null'] }
+                  admin_name: { type: [string, 'null'] }
+                  note: { type: [string, 'null'] }
+                  at: { type: string, format: date-time }
     MemberReward:
       type: object
       required: [id, name, required_points, image_url, availability]
@@ -4377,6 +5186,91 @@ components:
               key: { type: string, description: 'mis. DISTRIBUTOR, ISSUED, atau database_id untuk COMPANY_PERFORMANCE' }
               label: { type: [string, 'null'], description: Diisi hanya untuk nama perusahaan (alias) }
               values: { type: array, items: { type: [number, string], description: Angka atau Money untuk nilai Rupiah } }
+    ReportColumn:
+      type: object
+      required: [key, label, kind, total]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        kind: { type: string, enum: [TEXT, INT, NUMBER, MONEY, DATE, MONTH, STATUS], description: 'MONEY dan NUMBER = string desimal; DATE = YYYY-MM-DD; MONTH = YYYY-MM; STATUS = kode dengan label di options' }
+        total: { type: boolean, description: Dijumlah di baris total }
+        options: { type: object, additionalProperties: { type: string } }
+    ReportDef:
+      type: object
+      required: [type, group, label, description, period, cross_company, filters, columns]
+      properties:
+        type: { type: string }
+        group: { type: string, enum: [MEMBER, TRANSACTION, POINT_REWARD] }
+        label: { type: string }
+        description: { type: string }
+        period: { type: boolean, description: false = posisi saat ini (Liabilitas poin) }
+        cross_company: { type: boolean, description: 'I7-8: tidak terikat perusahaan (Penukaran poin, Performa reward)' }
+        filters:
+          type: array
+          items:
+            type: object
+            required: [key, label, options]
+            properties:
+              key: { type: string }
+              label: { type: string }
+              options:
+                type: array
+                items:
+                  type: object
+                  required: [value, label]
+                  properties:
+                    value: { type: string }
+                    label: { type: string }
+        chart:
+          type: [object, 'null']
+          properties:
+            x: { type: string }
+            series: { type: array, items: { type: string } }
+            horizontal: { type: boolean }
+        columns: { type: array, items: { $ref: '#/components/schemas/ReportColumn' } }
+    ReportTable:
+      type: object
+      required: [type, scope, period, generated_at, cross_company, filters, columns, rows, totals, row_count, page, page_size, next_cursor]
+      properties:
+        type: { type: string }
+        scope:
+          type: object
+          properties:
+            consolidated: { type: boolean }
+            company: { oneOf: [ { $ref: '#/components/schemas/CompanyRef' }, { type: 'null' } ] }
+        period:
+          type: [object, 'null']
+          properties:
+            from: { type: string, format: date }
+            to: { type: string, format: date }
+        generated_at: { type: string, format: date-time }
+        cross_company: { type: boolean }
+        filters: { type: object, additionalProperties: { type: string } }
+        columns: { type: array, items: { $ref: '#/components/schemas/ReportColumn' } }
+        rows: { type: array, items: { type: object, additionalProperties: true, description: 'Nilai per key kolom: string, integer, atau null' } }
+        totals: { type: object, additionalProperties: true, description: Hanya kolom dengan total=true }
+        row_count: { type: integer }
+        page: { type: integer }
+        page_size: { type: integer }
+        next_cursor: { type: [string, 'null'], description: 'Versi awal; layar memakai page' }
+    ReportExport:
+      type: object
+      required: [id, report_type, label, format, status, filters, created_at]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        report_type: { type: string }
+        label: { type: string }
+        format: { type: string, enum: [XLSX, PDF] }
+        status: { type: string, enum: [QUEUED, RUNNING, DONE, FAILED, EXPIRED] }
+        filters: { type: object, additionalProperties: { type: string }, description: Termasuk periode yang dipakai (from, to) }
+        company: { oneOf: [ { $ref: '#/components/schemas/CompanyRef' }, { type: 'null' } ] }
+        row_count: { type: [integer, 'null'] }
+        file_name: { type: [string, 'null'] }
+        file_size: { type: [integer, 'null'] }
+        error_code: { type: [string, 'null'], description: 'TOO_LARGE, SETTING_REQUIRED, INVALID, atau INTERNAL' }
+        created_at: { type: string, format: date-time }
+        finished_at: { type: [string, 'null'], format: date-time }
+        expires_at: { type: [string, 'null'], format: date-time }
     DatabaseDisplayStatus:
       type: string
       enum: [POINTS_RUNNING, POINTS_PAUSED, NOT_ACTIVE, DEACTIVATED, PROBLEM]
@@ -5180,6 +6074,10 @@ components:
         is_set: { type: boolean }
         required: { type: boolean, description: Fitur yang memakainya menolak berjalan jika belum diisi (SETTING_REQUIRED) }
         description: { type: [string, 'null'] }
+        type: { type: string, enum: [integer, boolean, string], description: Tipe nilai untuk input A-32 }
+        min: { type: integer, description: Batas bawah teknis (integer) }
+        max: { type: integer, description: Batas atas teknis (integer) }
+        max_length: { type: integer, description: Panjang maksimal (string) }
         updated_at: { type: [string, 'null'], format: date-time }
         updated_by: { oneOf: [ { $ref: '#/components/schemas/AdminRef' }, { type: 'null' } ] }
     AuditLogEntry:

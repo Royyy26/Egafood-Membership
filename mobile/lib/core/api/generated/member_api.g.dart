@@ -315,4 +315,216 @@ class MemberApi {
     return CreateEvidenceUploadResponse.fromJson(r.data as Map<String, dynamic>);
   }
 
+  /// Daftar transaksi (M-12)
+  ///
+  /// GET /transactions (token member)
+  Future<ListTransactionsResponse> listTransactions({String? cursor, int? limit, MemberTransactionStatus? status, String? databaseId, String? from, String? to, CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/transactions',
+      queryParameters: {
+        if (cursor != null) 'cursor': cursor,
+        if (limit != null) 'limit': limit,
+        if (status != null) 'status': status.json,
+        if (databaseId != null) 'database_id': databaseId,
+        if (from != null) 'from': from,
+        if (to != null) 'to': to,
+      },
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return ListTransactionsResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Ringkasan poin per status transaksi (PRD 16; header M-12)
+  ///
+  /// GET /transactions/points (token member)
+  Future<TransactionPointsSummaryResponse> transactionPointsSummary({String? databaseId, String? from, String? to, CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/transactions/points',
+      queryParameters: {
+        if (databaseId != null) 'database_id': databaseId,
+        if (from != null) 'from': from,
+        if (to != null) 'to': to,
+      },
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return TransactionPointsSummaryResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Detail transaksi dengan timeline dan rincian perhitungan (M-13)
+  ///
+  /// GET /transactions/{transaction_id} (token member)
+  Future<GetTransactionResponse> getTransaction(String transactionId, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/transactions/${Uri.encodeComponent(transactionId.toString())}',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return GetTransactionResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Kategori katalog (M-15)
+  ///
+  /// GET /rewards/categories (token member)
+  Future<RewardCategoriesResponse> rewardCategories({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/rewards/categories',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return RewardCategoriesResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Katalog reward (M-15). Reward kategori member lain tidak ditampilkan (RR-1).
+  ///
+  /// GET /rewards (token member)
+  Future<ListRewardsResponse> listRewards({String? cursor, int? limit, String? categoryId, bool? affordable, CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/rewards',
+      queryParameters: {
+        if (cursor != null) 'cursor': cursor,
+        if (limit != null) 'limit': limit,
+        if (categoryId != null) 'category_id': categoryId,
+        if (affordable != null) 'affordable': affordable,
+      },
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return ListRewardsResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Detail reward dengan status bisa ditukar (M-16)
+  ///
+  /// GET /rewards/{reward_id} (token member)
+  Future<GetRewardResponse> getReward(String rewardId, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/rewards/${Uri.encodeComponent(rewardId.toString())}',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return GetRewardResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Penukaran saya (M-19)
+  ///
+  /// GET /rewards/redemptions (token member)
+  Future<ListRedemptionsResponse> listRedemptions({String? cursor, int? limit, ListRedemptionsGroup? group, CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/rewards/redemptions',
+      queryParameters: {
+        if (cursor != null) 'cursor': cursor,
+        if (limit != null) 'limit': limit,
+        if (group != null) 'group': group.json,
+      },
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return ListRedemptionsResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Tukar poin (M-17). Atomik (Phase 1 A §2.6).
+  ///
+  /// POST /rewards/redeem (token member)
+  Future<RedeemResponse> redeem(RedeemRequest body, {required String idempotencyKey, CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/rewards/redeem',
+      data: body.toJson(),
+      options: Options(method: 'POST', extra: {'auth': true}, headers: {
+        'Idempotency-Key': idempotencyKey,
+      }),
+      cancelToken: cancelToken,
+    );
+    return RedeemResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Detail penukaran dengan riwayat status (M-20)
+  ///
+  /// GET /rewards/redemptions/{redemption_id} (token member)
+  Future<GetRedemptionResponse> getRedemption(String redemptionId, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/rewards/redemptions/${Uri.encodeComponent(redemptionId.toString())}',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return GetRedemptionResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Batalkan penukaran (hanya saat REQUESTED, rekomendasi OBD-19)
+  ///
+  /// POST /rewards/redemptions/{redemption_id}/cancel (token member)
+  Future<CancelRedemptionResponse> cancelRedemption(String redemptionId, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/rewards/redemptions/${Uri.encodeComponent(redemptionId.toString())}/cancel',
+      options: Options(method: 'POST', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return CancelRedemptionResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Kotak notifikasi (M-21)
+  ///
+  /// GET /notifications (token member)
+  Future<ListNotificationsResponse> listNotifications({String? cursor, int? limit, CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/notifications',
+      queryParameters: {
+        if (cursor != null) 'cursor': cursor,
+        if (limit != null) 'limit': limit,
+      },
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return ListNotificationsResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Tandai dibaca
+  ///
+  /// POST /notifications/{notification_id}/read (token member)
+  Future<void> readNotification(String notificationId, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/notifications/${Uri.encodeComponent(notificationId.toString())}/read',
+      options: Options(method: 'POST', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    r.data;
+  }
+
+  /// Tandai semua dibaca
+  ///
+  /// POST /notifications/read-all (token member)
+  Future<void> readAllNotifications({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/notifications/read-all',
+      options: Options(method: 'POST', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    r.data;
+  }
+
+  /// Pemberitahuan per jenis (M-25, RN-1)
+  ///
+  /// GET /notifications/preferences (token member)
+  Future<GetNotificationPreferencesResponse> getNotificationPreferences({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/notifications/preferences',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return GetNotificationPreferencesResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Ubah pemberitahuan per jenis
+  ///
+  /// PUT /notifications/preferences (token member)
+  Future<SetNotificationPreferencesResponse> setNotificationPreferences(NotificationPreferences body, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/notifications/preferences',
+      data: body.toJson(),
+      options: Options(method: 'PUT', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return SetNotificationPreferencesResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
 }

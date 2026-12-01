@@ -28,6 +28,10 @@ const _cats = [
   _Cat(MembershipCategory.customer, 'i-user', 'Pelanggan', 'Membeli Maizenaku langsung dari Egafood.'),
 ];
 
+/// Nama kategori member yang sama dengan pilihan di M-05 (dipakai juga di Detail Reward, M-16).
+String memberCategoryLabel(MembershipCategory c) =>
+    _cats.firstWhere((x) => x.value == c, orElse: () => _Cat(c, '', c.json, '')).title;
+
 void _guard(BuildContext context, WidgetRef ref) {
   // Setelah akun dibuat, sesi sudah masuk dan alur direset; jangan dialihkan ke M-03.
   if (ref.read(sessionProvider).status == SessionStatus.signedIn) return;

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 
 	"egafood-membership/backend/internal/platform/db"
 	"egafood-membership/backend/internal/platform/httpx"
@@ -172,4 +173,41 @@ func nilIfEmpty(s string) *string {
 		return nil
 	}
 	return &s
+}
+
+// handleAuditFacets: pilihan filter A-31 (aksi, jenis data, pelaku admin) yang pernah tercatat dalam data scope.
+func (s *Service) handleAuditFacets(w http.ResponseWriter, r *http.Request) error {
+	ctx := r.Context()
+	scope := PrincipalFrom(ctx).scopeFilter()
+	const visible = `($1::bigint[] IS NULL OR l.accurate_database_id IS NULL OR l.accurate_database_id = ANY($1))`
+	distinct := func(col string) ([]string, error) {
+		rows, err := s.pool.Query(ctx, `SELECT DISTINCT l.`+col+` FROM audit_logs l WHERE `+visible+` ORDER BY 1 LIMIT 500`, scope)
+		if err != nil {
+			return nil, err
+		}
+		return pgx.CollectRows(rows, pgx.RowTo[string])
+	}
+	actions, err := distinct("action")
+	if err != nil {
+		return err
+	}
+	types, err := distinct("entity_type")
+	if err != nil {
+		return err
+	}
+	rows, err := s.pool.Query(ctx, `SELECT au.public_id, au.name FROM admin_users au
+		WHERE EXISTS (SELECT 1 FROM audit_logs l WHERE l.actor_type = 'ADMIN' AND l.actor_id = au.id AND `+visible+`)
+		ORDER BY lower(au.name), au.id`, scope)
+	if err != nil {
+		return err
+	}
+	actors, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (AdminRef, error) {
+		var a AdminRef
+		return a, row.Scan(&a.ID, &a.Name)
+	})
+	if err != nil {
+		return err
+	}
+	httpx.Data(w, 200, map[string]any{"actions": actions, "entity_types": types, "actors": actors}, nil)
+	return nil
 }

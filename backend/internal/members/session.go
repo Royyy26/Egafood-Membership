@@ -500,15 +500,21 @@ func ValidNumberFormat(f string) bool {
 }
 
 func membershipNumber(ctx context.Context, tx pgx.Tx, format string) (string, error) {
+	return FormatNumber(ctx, tx, format, "membership_number_seq", "membership.number_format")
+}
+
+// FormatNumber membuat nomor dari templat konfigurasi key ({ACAK:n} atau {URUT:n} dari sequence seq). Templat tidak
+// sah dijawab 409 SETTING_REQUIRED. Dipakai juga untuk nomor penukaran (I5-11, dokumen 37).
+func FormatNumber(ctx context.Context, tx pgx.Tx, format, seq, key string) (string, error) {
 	if !ValidNumberFormat(format) {
-		return "", httpx.E(409, "SETTING_REQUIRED", "format nomor membership tidak sah").With("key", "membership.number_format")
+		return "", httpx.E(409, "SETTING_REQUIRED", "format nomor tidak sah").With("key", key)
 	}
 	m := numPlaceholder.FindStringSubmatch(format)
 	n, _ := strconv.Atoi(m[2])
 	var part string
 	if m[1] == "URUT" {
 		var v int64
-		if err := tx.QueryRow(ctx, `SELECT nextval('membership_number_seq')`).Scan(&v); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT nextval($1::regclass)`, seq).Scan(&v); err != nil {
 			return "", err
 		}
 		part = fmt.Sprintf("%0*d", n, v)

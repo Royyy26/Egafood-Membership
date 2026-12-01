@@ -11,7 +11,8 @@ import 'dart:io';
 
 import 'package:yaml/yaml.dart';
 
-const tags = {'member-auth', 'member-account', 'member-membership', 'member-links'};
+const tags = {'member-auth', 'member-account', 'member-membership', 'member-links', 'member-rewards',
+  'member-transactions', 'member-notifications'};
 const outDir = 'lib/core/api/generated';
 
 late final Map schemas;
@@ -320,6 +321,7 @@ String operation(String path, String method, Map op) {
   final args = <String>[];
   final named = <String>[];
   final query = StringBuffer();
+  final headers = StringBuffer();
   var url = "'$path'";
   for (final p in params) {
     final t = typeOf(p['schema'] as Map, '$base${pascal(p['name'] as String)}');
@@ -328,7 +330,12 @@ String operation(String path, String method, Map op) {
       args.add('${t.dart} $n');
       url = url.replaceAll('{${p['name']}}', '\${Uri.encodeComponent($n.toString())}');
     } else if (p['in'] == 'header') {
-      throw StateError('$id: parameter header ${p['name']} belum didukung generator');
+      // I5-8: header wajib (mis. Idempotency-Key) menjadi parameter bernama; pemanggil menyimpan nilainya
+      // agar percobaan ulang memakai nilai yang sama.
+      if (p['required'] != true) throw StateError('$id: header opsional ${p['name']} belum didukung generator');
+      final h = camel(p['name'] as String);
+      named.add('required ${t.dart} $h');
+      headers.writeln("        '${p['name']}': ${t.write(h)},");
     } else if (p['in'] == 'query') {
       named.add('${t.dart}? $n');
       query.writeln("        if ($n != null) '${p['name']}': ${t.write(n)},");
@@ -342,13 +349,15 @@ String operation(String path, String method, Map op) {
     args.add('${t.dart} body');
     bodyExpr = t.write('body');
   }
-  // Respons sukses pertama (2xx). 204 atau tanpa isi = void.
+  // Respons sukses pertama (2xx). 204 atau tanpa isi = void. Respons berkas (mis. gambar reward) tidak dibuatkan
+  // metode: aplikasi memuatnya langsung dari URL.
   T? res;
   for (final e in (op['responses'] as Map).entries) {
     final code = e.key.toString();
     if (!code.startsWith('2')) continue;
     final content = (e.value as Map)['content'] as Map?;
     final json = content?['application/json'] as Map?;
+    if (content != null && json == null) return '';
     if (json != null) res = typeOf(json['schema'] as Map, '${base}Response');
     break;
   }
@@ -366,7 +375,9 @@ String operation(String path, String method, Map op) {
   if (query.isNotEmpty) b.writeln('      queryParameters: {\n$query      },');
   if (bodyExpr != null) b.writeln('      data: $bodyExpr,');
   b
-    ..writeln("      options: Options(method: '${method.toUpperCase()}', extra: {'auth': $auth}),")
+    ..writeln(headers.isEmpty
+        ? "      options: Options(method: '${method.toUpperCase()}', extra: {'auth': $auth}),"
+        : "      options: Options(method: '${method.toUpperCase()}', extra: {'auth': $auth}, headers: {\n$headers      }),")
     ..writeln('      cancelToken: cancelToken,')
     ..writeln('    );');
   if (res == null) {

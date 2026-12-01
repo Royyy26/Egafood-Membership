@@ -4,7 +4,7 @@ import { Icon } from "@/components/Icon";
  * Halaman sementara untuk menu yang layarnya dibangun di tahap berikutnya (dokumen 17 §12).
  * Tidak menampilkan data contoh: isinya hanya judul, status tahap, dan arah ke tahap yang membangunnya.
  */
-export function Placeholder({ title, group, stage, denied }: { title: string; group?: string; stage?: string; denied?: boolean }) {
+export function Placeholder({ title, group, denied }: { title: string; group?: string; stage?: string; denied?: boolean }) {
   return (
     <>
       <div className="a-pagehd">
@@ -24,7 +24,7 @@ export function Placeholder({ title, group, stage, denied }: { title: string; gr
           <div className="a-empty">
             <Icon id="i-hourglass" />
             <h3>Layar belum tersedia</h3>
-            <p>{stage && /^I-\d+$/.test(stage) ? `Layar ini dibangun pada tahap ${stage}.` : stage ?? "Layar ini dibangun pada tahap berikutnya."}</p>
+            <p>Menu ini sudah disiapkan, tetapi layarnya belum dibangun. Layar menyusul secara bertahap.</p>
           </div>
         )}
       </div>

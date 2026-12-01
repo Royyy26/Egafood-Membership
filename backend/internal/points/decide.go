@@ -167,6 +167,7 @@ func (s *Service) post(ctx context.Context, tx pgx.Tx, d doRow, prog *program, a
 	} else if acc != nil {
 		ruleID = acc.ruleVersionID
 	}
+	prevState := ""
 	if acc == nil {
 		var id int64
 		if err := tx.QueryRow(ctx, `INSERT INTO point_accruals (public_id, delivery_order_id, program_id, accurate_database_id,
@@ -184,6 +185,7 @@ func (s *Service) post(ctx context.Context, tx pgx.Tx, d doRow, prog *program, a
 			return nil, err
 		}
 		acc = locked
+		prevState = locked.state
 	}
 	ref := accRef{id: acc.id, doID: d.id, dbID: d.dbID}
 	st := &step{accrualID: acc.id, evalNo: acc.evalNo + 1, seq: 1, related: related, expiresAt: lotExpiry(prog, now)}
@@ -239,6 +241,16 @@ func (s *Service) post(ctx context.Context, tx pgx.Tx, d doRow, prog *program, a
 		WHERE id = $1`, acc.id, membership, mapping, ruleID, eligible, target, c.p, c.a, c.d, absorbed, dc.state,
 		dc.holdReason, dc.claimDeadline, dc.activatedAt, dc.eligibleSince, evalNo, d.revisionNo, now); err != nil {
 		return nil, err
+	}
+	// Notifikasi "poin siap ditukar" (I-6a, dokumen 41 §2): sekali saat accrual pertama kali menjadi AVAILABLE.
+	if newOwner != nil && target > 0 && dc.state == "AVAILABLE" && prevState != "AVAILABLE" && prevState != "ADJUSTED" {
+		if _, err := tx.Exec(ctx, `INSERT INTO outbox_events (event_type, aggregate_type, aggregate_id, payload, created_at)
+			SELECT 'points.available', 'point_accrual', a.id, jsonb_build_object('transaction_id', a.public_id,
+			  'do_number', d.do_number, 'company', db.alias, 'points', a.target_points), $2
+			FROM point_accruals a JOIN delivery_orders d ON d.id = a.delivery_order_id
+			JOIN accurate_databases db ON db.id = a.accurate_database_id WHERE a.id = $1`, acc.id, now); err != nil {
+			return nil, err
+		}
 	}
 	return b.rows, nil
 }

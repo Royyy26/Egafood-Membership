@@ -79,6 +79,35 @@ enum ErrorCode {
   static ErrorCode fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
 }
 
+enum GetRewardResponseDataAvailabilityState {
+  available('AVAILABLE'),
+  insufficientPoints('INSUFFICIENT_POINTS'),
+  outOfStock('OUT_OF_STOCK'),
+  notForCategory('NOT_FOR_CATEGORY'),
+  pendingCorrection('PENDING_CORRECTION'),
+  accountNotVerified('ACCOUNT_NOT_VERIFIED'),
+  /// Nilai yang belum dikenal aplikasi versi ini.
+  unknown('');
+
+  const GetRewardResponseDataAvailabilityState(this.json);
+  final String json;
+
+  static GetRewardResponseDataAvailabilityState fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
+enum GetRewardResponseDataStockStatus {
+  inStock('IN_STOCK'),
+  low('LOW'),
+  outOfStock('OUT_OF_STOCK'),
+  /// Nilai yang belum dikenal aplikasi versi ini.
+  unknown('');
+
+  const GetRewardResponseDataStockStatus(this.json);
+  final String json;
+
+  static GetRewardResponseDataStockStatus fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
 enum LinkResultResult {
   linked('LINKED'),
   pending('PENDING'),
@@ -102,6 +131,18 @@ enum ListDevicesResponseDataItemPlatform {
   final String json;
 
   static ListDevicesResponseDataItemPlatform fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
+enum ListRedemptionsGroup {
+  ongoing('ONGOING'),
+  done('DONE'),
+  /// Nilai yang belum dikenal aplikasi versi ini.
+  unknown('');
+
+  const ListRedemptionsGroup(this.json);
+  final String json;
+
+  static ListRedemptionsGroup fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
 }
 
 enum MemberCustomerLinkStatus {
@@ -154,6 +195,34 @@ enum MemberLedgerEntryEntryType {
   static MemberLedgerEntryEntryType fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
 }
 
+enum MemberNotificationCategory {
+  pointsTransactions('POINTS_TRANSACTIONS'),
+  redemption('REDEMPTION'),
+  programInfo('PROGRAM_INFO'),
+  /// Nilai yang belum dikenal aplikasi versi ini.
+  unknown('');
+
+  const MemberNotificationCategory(this.json);
+  final String json;
+
+  static MemberNotificationCategory fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
+enum MemberNotificationTargetScreen {
+  transaction('TRANSACTION'),
+  redemption('REDEMPTION'),
+  customerLink('CUSTOMER_LINK'),
+  points('POINTS'),
+  reward('REWARD'),
+  /// Nilai yang belum dikenal aplikasi versi ini.
+  unknown('');
+
+  const MemberNotificationTargetScreen(this.json);
+  final String json;
+
+  static MemberNotificationTargetScreen fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
 enum MemberProfileAccountStatus {
   registered('REGISTERED'),
   pendingVerification('PENDING_VERIFICATION'),
@@ -169,6 +238,91 @@ enum MemberProfileAccountStatus {
   static MemberProfileAccountStatus fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
 }
 
+enum MemberRewardAvailabilityState {
+  available('AVAILABLE'),
+  insufficientPoints('INSUFFICIENT_POINTS'),
+  outOfStock('OUT_OF_STOCK'),
+  notForCategory('NOT_FOR_CATEGORY'),
+  pendingCorrection('PENDING_CORRECTION'),
+  accountNotVerified('ACCOUNT_NOT_VERIFIED'),
+  /// Nilai yang belum dikenal aplikasi versi ini.
+  unknown('');
+
+  const MemberRewardAvailabilityState(this.json);
+  final String json;
+
+  static MemberRewardAvailabilityState fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
+enum MemberRewardStockStatus {
+  inStock('IN_STOCK'),
+  low('LOW'),
+  outOfStock('OUT_OF_STOCK'),
+  /// Nilai yang belum dikenal aplikasi versi ini.
+  unknown('');
+
+  const MemberRewardStockStatus(this.json);
+  final String json;
+
+  static MemberRewardStockStatus fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
+enum MemberTransactionDetailCorrectionReason {
+  returnValue('RETURN'),
+  doRevised('DO_REVISED'),
+  doCancelled('DO_CANCELLED'),
+  manual('MANUAL'),
+  /// Nilai yang belum dikenal aplikasi versi ini.
+  unknown('');
+
+  const MemberTransactionDetailCorrectionReason(this.json);
+  final String json;
+
+  static MemberTransactionDetailCorrectionReason fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
+enum MemberTransactionDetailHoldReason {
+  databaseDeactivated('DATABASE_DEACTIVATED'),
+  mappingConflict('MAPPING_CONFLICT'),
+  /// Nilai yang belum dikenal aplikasi versi ini.
+  unknown('');
+
+  const MemberTransactionDetailHoldReason(this.json);
+  final String json;
+
+  static MemberTransactionDetailHoldReason fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
+enum MemberTransactionDetailTimelineItemStep {
+  doReceived('DO_RECEIVED'),
+  invoiceIssued('INVOICE_ISSUED'),
+  invoicePaid('INVOICE_PAID'),
+  adminValidated('ADMIN_VALIDATED'),
+  pointsAvailable('POINTS_AVAILABLE'),
+  /// Nilai yang belum dikenal aplikasi versi ini.
+  unknown('');
+
+  const MemberTransactionDetailTimelineItemStep(this.json);
+  final String json;
+
+  static MemberTransactionDetailTimelineItemStep fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
+enum MemberTransactionStatus {
+  pending('PENDING'),
+  onHold('ON_HOLD'),
+  available('AVAILABLE'),
+  corrected('CORRECTED'),
+  cancelled('CANCELLED'),
+  /// Nilai yang belum dikenal aplikasi versi ini.
+  unknown('');
+
+  const MemberTransactionStatus(this.json);
+  final String json;
+
+  static MemberTransactionStatus fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
 enum MembershipCategory {
   distributor('DISTRIBUTOR'),
   agent('AGENT'),
@@ -180,6 +334,17 @@ enum MembershipCategory {
   final String json;
 
   static MembershipCategory fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
+enum PointCalculationRounding {
+  floorPerDo('FLOOR_PER_DO'),
+  /// Nilai yang belum dikenal aplikasi versi ini.
+  unknown('');
+
+  const PointCalculationRounding(this.json);
+  final String json;
+
+  static PointCalculationRounding fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
 }
 
 enum PointHistoryBucket {
@@ -204,6 +369,23 @@ enum PointSummaryRedeemBlockedReason {
   final String json;
 
   static PointSummaryRedeemBlockedReason fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
+enum RedemptionStatus {
+  requested('REQUESTED'),
+  approved('APPROVED'),
+  processing('PROCESSING'),
+  shipped('SHIPPED'),
+  completed('COMPLETED'),
+  rejected('REJECTED'),
+  cancelled('CANCELLED'),
+  /// Nilai yang belum dikenal aplikasi versi ini.
+  unknown('');
+
+  const RedemptionStatus(this.json);
+  final String json;
+
+  static RedemptionStatus fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
 }
 
 enum SendOtpRequestChannel {
@@ -253,6 +435,22 @@ enum VerifyOtpResponseDataAccountState {
   final String json;
 
   static VerifyOtpResponseDataAccountState fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
+class CancelRedemptionResponse {
+  const CancelRedemptionResponse({
+    required this.data,
+  });
+
+  final MemberRedemption data;
+
+  factory CancelRedemptionResponse.fromJson(Map<String, dynamic> j) => CancelRedemptionResponse(
+      data: MemberRedemption.fromJson(j['data'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.toJson(),
+      };
 }
 
 /// Perusahaan = database Accurate. Nama dari alias Accurate (tidak hardcode).
@@ -492,6 +690,22 @@ class GetCustomerLinkResponse {
       };
 }
 
+class GetNotificationPreferencesResponse {
+  const GetNotificationPreferencesResponse({
+    required this.data,
+  });
+
+  final NotificationPreferences data;
+
+  factory GetNotificationPreferencesResponse.fromJson(Map<String, dynamic> j) => GetNotificationPreferencesResponse(
+      data: NotificationPreferences.fromJson(j['data'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.toJson(),
+      };
+}
+
 class GetPointsResponse {
   const GetPointsResponse({
     required this.data,
@@ -517,6 +731,147 @@ class GetProfileResponse {
 
   factory GetProfileResponse.fromJson(Map<String, dynamic> j) => GetProfileResponse(
       data: MemberProfile.fromJson(j['data'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.toJson(),
+      };
+}
+
+class GetRedemptionResponse {
+  const GetRedemptionResponse({
+    required this.data,
+  });
+
+  final MemberRedemptionDetail data;
+
+  factory GetRedemptionResponse.fromJson(Map<String, dynamic> j) => GetRedemptionResponse(
+      data: MemberRedemptionDetail.fromJson(j['data'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.toJson(),
+      };
+}
+
+class GetRewardResponse {
+  const GetRewardResponse({
+    required this.data,
+  });
+
+  final GetRewardResponseData data;
+
+  factory GetRewardResponse.fromJson(Map<String, dynamic> j) => GetRewardResponse(
+      data: GetRewardResponseData.fromJson(j['data'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.toJson(),
+      };
+}
+
+class GetRewardResponseData {
+  const GetRewardResponseData({
+    required this.id,
+    required this.name,
+    this.category,
+    required this.requiredPoints,
+    required this.imageUrl,
+    this.stockStatus,
+    required this.availability,
+    this.description,
+    this.terms,
+  });
+
+  final String id;
+  final String name;
+  final GetRewardResponseDataCategory? category;
+  final int requiredPoints;
+  final String? imageUrl;
+  final GetRewardResponseDataStockStatus? stockStatus;
+  final GetRewardResponseDataAvailability availability;
+  final String? description;
+  final String? terms;
+
+  factory GetRewardResponseData.fromJson(Map<String, dynamic> j) => GetRewardResponseData(
+      id: j['id'] as String,
+      name: j['name'] as String,
+      category: j['category'] == null ? null : GetRewardResponseDataCategory.fromJson(j['category'] as Map<String, dynamic>),
+      requiredPoints: (j['required_points'] as num).toInt(),
+      imageUrl: j['image_url'] == null ? null : j['image_url'] as String,
+      stockStatus: j['stock_status'] == null ? null : GetRewardResponseDataStockStatus.fromJson(j['stock_status'] as String),
+      availability: GetRewardResponseDataAvailability.fromJson(j['availability'] as Map<String, dynamic>),
+      description: j['description'] == null ? null : j['description'] as String,
+      terms: j['terms'] == null ? null : j['terms'] as String,
+    );
+
+  Map<String, dynamic> toJson() => {
+      'id': id,
+      'name': name,
+      if (category != null) 'category': category!.toJson(),
+      'required_points': requiredPoints,
+      'image_url': imageUrl == null ? null : imageUrl!,
+      if (stockStatus != null) 'stock_status': stockStatus!.json,
+      'availability': availability.toJson(),
+      if (description != null) 'description': description!,
+      if (terms != null) 'terms': terms!,
+      };
+}
+
+class GetRewardResponseDataAvailability {
+  const GetRewardResponseDataAvailability({
+    required this.state,
+    this.shortfallPoints,
+    this.targetCategories,
+  });
+
+  final GetRewardResponseDataAvailabilityState state;
+  /// "Kurang 115.000 poin lagi"
+  final int? shortfallPoints;
+  final List<MembershipCategory>? targetCategories;
+
+  factory GetRewardResponseDataAvailability.fromJson(Map<String, dynamic> j) => GetRewardResponseDataAvailability(
+      state: GetRewardResponseDataAvailabilityState.fromJson(j['state'] as String),
+      shortfallPoints: j['shortfall_points'] == null ? null : (j['shortfall_points'] as num).toInt(),
+      targetCategories: j['target_categories'] == null ? null : (j['target_categories'] as List).map((e) => MembershipCategory.fromJson(e as String)).toList(),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'state': state.json,
+      if (shortfallPoints != null) 'shortfall_points': shortfallPoints!,
+      if (targetCategories != null) 'target_categories': targetCategories!.map((e) => e.json).toList(),
+      };
+}
+
+class GetRewardResponseDataCategory {
+  const GetRewardResponseDataCategory({
+    this.id,
+    this.name,
+  });
+
+  final String? id;
+  final String? name;
+
+  factory GetRewardResponseDataCategory.fromJson(Map<String, dynamic> j) => GetRewardResponseDataCategory(
+      id: j['id'] == null ? null : j['id'] as String,
+      name: j['name'] == null ? null : j['name'] as String,
+    );
+
+  Map<String, dynamic> toJson() => {
+      if (id != null) 'id': id!,
+      if (name != null) 'name': name!,
+      };
+}
+
+class GetTransactionResponse {
+  const GetTransactionResponse({
+    required this.data,
+  });
+
+  final MemberTransactionDetail data;
+
+  factory GetTransactionResponse.fromJson(Map<String, dynamic> j) => GetTransactionResponse(
+      data: MemberTransactionDetail.fromJson(j['data'] as Map<String, dynamic>),
     );
 
   Map<String, dynamic> toJson() => {
@@ -699,6 +1054,108 @@ class ListDevicesResponseDataItem {
       if (appVersion != null) 'app_version': appVersion!,
       if (lastSeenAt != null) 'last_seen_at': lastSeenAt!.toUtc().toIso8601String(),
       'is_current': isCurrent,
+      };
+}
+
+class ListNotificationsResponse {
+  const ListNotificationsResponse({
+    required this.data,
+    required this.meta,
+  });
+
+  final List<MemberNotification> data;
+  final ListNotificationsResponseMeta meta;
+
+  factory ListNotificationsResponse.fromJson(Map<String, dynamic> j) => ListNotificationsResponse(
+      data: (j['data'] as List).map((e) => MemberNotification.fromJson(e as Map<String, dynamic>)).toList(),
+      meta: ListNotificationsResponseMeta.fromJson(j['meta'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.map((e) => e.toJson()).toList(),
+      'meta': meta.toJson(),
+      };
+}
+
+class ListNotificationsResponseMeta {
+  const ListNotificationsResponseMeta({
+    required this.nextCursor,
+    required this.unreadCount,
+  });
+
+  final String? nextCursor;
+  final int unreadCount;
+
+  static const unreadCountMinimum = 0;
+
+  factory ListNotificationsResponseMeta.fromJson(Map<String, dynamic> j) => ListNotificationsResponseMeta(
+      nextCursor: j['next_cursor'] == null ? null : j['next_cursor'] as String,
+      unreadCount: (j['unread_count'] as num).toInt(),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'next_cursor': nextCursor == null ? null : nextCursor!,
+      'unread_count': unreadCount,
+      };
+}
+
+class ListRedemptionsResponse {
+  const ListRedemptionsResponse({
+    required this.data,
+    required this.meta,
+  });
+
+  final List<MemberRedemption> data;
+  final CursorMeta meta;
+
+  factory ListRedemptionsResponse.fromJson(Map<String, dynamic> j) => ListRedemptionsResponse(
+      data: (j['data'] as List).map((e) => MemberRedemption.fromJson(e as Map<String, dynamic>)).toList(),
+      meta: CursorMeta.fromJson(j['meta'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.map((e) => e.toJson()).toList(),
+      'meta': meta.toJson(),
+      };
+}
+
+class ListRewardsResponse {
+  const ListRewardsResponse({
+    required this.data,
+    required this.meta,
+  });
+
+  final List<MemberReward> data;
+  final CursorMeta meta;
+
+  factory ListRewardsResponse.fromJson(Map<String, dynamic> j) => ListRewardsResponse(
+      data: (j['data'] as List).map((e) => MemberReward.fromJson(e as Map<String, dynamic>)).toList(),
+      meta: CursorMeta.fromJson(j['meta'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.map((e) => e.toJson()).toList(),
+      'meta': meta.toJson(),
+      };
+}
+
+class ListTransactionsResponse {
+  const ListTransactionsResponse({
+    required this.data,
+    required this.meta,
+  });
+
+  final List<MemberTransactionSummary> data;
+  final CursorMeta meta;
+
+  factory ListTransactionsResponse.fromJson(Map<String, dynamic> j) => ListTransactionsResponse(
+      data: (j['data'] as List).map((e) => MemberTransactionSummary.fromJson(e as Map<String, dynamic>)).toList(),
+      meta: CursorMeta.fromJson(j['meta'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.map((e) => e.toJson()).toList(),
+      'meta': meta.toJson(),
       };
 }
 
@@ -950,6 +1407,72 @@ class MemberLedgerEntryTransaction {
       };
 }
 
+class MemberNotification {
+  const MemberNotification({
+    required this.id,
+    required this.category,
+    required this.type,
+    required this.title,
+    required this.body,
+    this.target,
+    required this.createdAt,
+    required this.read,
+  });
+
+  final String id;
+  final MemberNotificationCategory category;
+  final String type;
+  final String title;
+  final String body;
+  /// Layar tujuan saat diketuk (ID publik saja)
+  final MemberNotificationTarget? target;
+  final DateTime createdAt;
+  final bool read;
+
+  factory MemberNotification.fromJson(Map<String, dynamic> j) => MemberNotification(
+      id: j['id'] as String,
+      category: MemberNotificationCategory.fromJson(j['category'] as String),
+      type: j['type'] as String,
+      title: j['title'] as String,
+      body: j['body'] as String,
+      target: j['target'] == null ? null : MemberNotificationTarget.fromJson(j['target'] as Map<String, dynamic>),
+      createdAt: DateTime.parse(j['created_at'] as String),
+      read: j['read'] as bool,
+    );
+
+  Map<String, dynamic> toJson() => {
+      'id': id,
+      'category': category.json,
+      'type': type,
+      'title': title,
+      'body': body,
+      if (target != null) 'target': target!.toJson(),
+      'created_at': createdAt.toUtc().toIso8601String(),
+      'read': read,
+      };
+}
+
+/// Layar tujuan saat diketuk (ID publik saja)
+class MemberNotificationTarget {
+  const MemberNotificationTarget({
+    this.screen,
+    this.id,
+  });
+
+  final MemberNotificationTargetScreen? screen;
+  final String? id;
+
+  factory MemberNotificationTarget.fromJson(Map<String, dynamic> j) => MemberNotificationTarget(
+      screen: j['screen'] == null ? null : MemberNotificationTargetScreen.fromJson(j['screen'] as String),
+      id: j['id'] == null ? null : j['id'] as String,
+    );
+
+  Map<String, dynamic> toJson() => {
+      if (screen != null) 'screen': screen!.json,
+      if (id != null) 'id': id!,
+      };
+}
+
 class MemberProfile {
   const MemberProfile({
     required this.id,
@@ -1048,6 +1571,223 @@ class MemberProfileCustomerLinksSummary {
       };
 }
 
+class MemberRedemption {
+  const MemberRedemption({
+    required this.id,
+    required this.redemptionNumber,
+    required this.rewardName,
+    this.rewardImageUrl,
+    required this.pointsUsed,
+    required this.status,
+    required this.requestedAt,
+    required this.canCancel,
+  });
+
+  final String id;
+  final String redemptionNumber;
+  final String rewardName;
+  final String? rewardImageUrl;
+  final int pointsUsed;
+  final RedemptionStatus status;
+  final DateTime requestedAt;
+  final bool canCancel;
+
+  factory MemberRedemption.fromJson(Map<String, dynamic> j) => MemberRedemption(
+      id: j['id'] as String,
+      redemptionNumber: j['redemption_number'] as String,
+      rewardName: j['reward_name'] as String,
+      rewardImageUrl: j['reward_image_url'] == null ? null : j['reward_image_url'] as String,
+      pointsUsed: (j['points_used'] as num).toInt(),
+      status: RedemptionStatus.fromJson(j['status'] as String),
+      requestedAt: DateTime.parse(j['requested_at'] as String),
+      canCancel: j['can_cancel'] as bool,
+    );
+
+  Map<String, dynamic> toJson() => {
+      'id': id,
+      'redemption_number': redemptionNumber,
+      'reward_name': rewardName,
+      if (rewardImageUrl != null) 'reward_image_url': rewardImageUrl!,
+      'points_used': pointsUsed,
+      'status': status.json,
+      'requested_at': requestedAt.toUtc().toIso8601String(),
+      'can_cancel': canCancel,
+      };
+}
+
+class MemberRedemptionDetail {
+  const MemberRedemptionDetail({
+    required this.id,
+    required this.redemptionNumber,
+    required this.rewardName,
+    this.rewardImageUrl,
+    required this.pointsUsed,
+    required this.status,
+    required this.requestedAt,
+    required this.canCancel,
+    this.shippingAddress,
+    this.courier,
+    this.trackingNumber,
+    this.rejectedReasonLabel,
+    this.pointsRefunded,
+    required this.history,
+  });
+
+  final String id;
+  final String redemptionNumber;
+  final String rewardName;
+  final String? rewardImageUrl;
+  final int pointsUsed;
+  final RedemptionStatus status;
+  final DateTime requestedAt;
+  final bool canCancel;
+  final ShippingAddress? shippingAddress;
+  final String? courier;
+  final String? trackingNumber;
+  final String? rejectedReasonLabel;
+  final int? pointsRefunded;
+  final List<MemberRedemptionDetailHistoryItem> history;
+
+  factory MemberRedemptionDetail.fromJson(Map<String, dynamic> j) => MemberRedemptionDetail(
+      id: j['id'] as String,
+      redemptionNumber: j['redemption_number'] as String,
+      rewardName: j['reward_name'] as String,
+      rewardImageUrl: j['reward_image_url'] == null ? null : j['reward_image_url'] as String,
+      pointsUsed: (j['points_used'] as num).toInt(),
+      status: RedemptionStatus.fromJson(j['status'] as String),
+      requestedAt: DateTime.parse(j['requested_at'] as String),
+      canCancel: j['can_cancel'] as bool,
+      shippingAddress: j['shipping_address'] == null ? null : ShippingAddress.fromJson(j['shipping_address'] as Map<String, dynamic>),
+      courier: j['courier'] == null ? null : j['courier'] as String,
+      trackingNumber: j['tracking_number'] == null ? null : j['tracking_number'] as String,
+      rejectedReasonLabel: j['rejected_reason_label'] == null ? null : j['rejected_reason_label'] as String,
+      pointsRefunded: j['points_refunded'] == null ? null : (j['points_refunded'] as num).toInt(),
+      history: (j['history'] as List).map((e) => MemberRedemptionDetailHistoryItem.fromJson(e as Map<String, dynamic>)).toList(),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'id': id,
+      'redemption_number': redemptionNumber,
+      'reward_name': rewardName,
+      if (rewardImageUrl != null) 'reward_image_url': rewardImageUrl!,
+      'points_used': pointsUsed,
+      'status': status.json,
+      'requested_at': requestedAt.toUtc().toIso8601String(),
+      'can_cancel': canCancel,
+      if (shippingAddress != null) 'shipping_address': shippingAddress!.toJson(),
+      if (courier != null) 'courier': courier!,
+      if (trackingNumber != null) 'tracking_number': trackingNumber!,
+      if (rejectedReasonLabel != null) 'rejected_reason_label': rejectedReasonLabel!,
+      if (pointsRefunded != null) 'points_refunded': pointsRefunded!,
+      'history': history.map((e) => e.toJson()).toList(),
+      };
+}
+
+class MemberRedemptionDetailHistoryItem {
+  const MemberRedemptionDetailHistoryItem({
+    required this.status,
+    required this.at,
+  });
+
+  final RedemptionStatus status;
+  final DateTime at;
+
+  factory MemberRedemptionDetailHistoryItem.fromJson(Map<String, dynamic> j) => MemberRedemptionDetailHistoryItem(
+      status: RedemptionStatus.fromJson(j['status'] as String),
+      at: DateTime.parse(j['at'] as String),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'status': status.json,
+      'at': at.toUtc().toIso8601String(),
+      };
+}
+
+class MemberReward {
+  const MemberReward({
+    required this.id,
+    required this.name,
+    this.category,
+    required this.requiredPoints,
+    required this.imageUrl,
+    this.stockStatus,
+    required this.availability,
+  });
+
+  final String id;
+  final String name;
+  final MemberRewardCategory? category;
+  final int requiredPoints;
+  final String? imageUrl;
+  final MemberRewardStockStatus? stockStatus;
+  final MemberRewardAvailability availability;
+
+  factory MemberReward.fromJson(Map<String, dynamic> j) => MemberReward(
+      id: j['id'] as String,
+      name: j['name'] as String,
+      category: j['category'] == null ? null : MemberRewardCategory.fromJson(j['category'] as Map<String, dynamic>),
+      requiredPoints: (j['required_points'] as num).toInt(),
+      imageUrl: j['image_url'] == null ? null : j['image_url'] as String,
+      stockStatus: j['stock_status'] == null ? null : MemberRewardStockStatus.fromJson(j['stock_status'] as String),
+      availability: MemberRewardAvailability.fromJson(j['availability'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'id': id,
+      'name': name,
+      if (category != null) 'category': category!.toJson(),
+      'required_points': requiredPoints,
+      'image_url': imageUrl == null ? null : imageUrl!,
+      if (stockStatus != null) 'stock_status': stockStatus!.json,
+      'availability': availability.toJson(),
+      };
+}
+
+class MemberRewardAvailability {
+  const MemberRewardAvailability({
+    required this.state,
+    this.shortfallPoints,
+    this.targetCategories,
+  });
+
+  final MemberRewardAvailabilityState state;
+  /// "Kurang 115.000 poin lagi"
+  final int? shortfallPoints;
+  final List<MembershipCategory>? targetCategories;
+
+  factory MemberRewardAvailability.fromJson(Map<String, dynamic> j) => MemberRewardAvailability(
+      state: MemberRewardAvailabilityState.fromJson(j['state'] as String),
+      shortfallPoints: j['shortfall_points'] == null ? null : (j['shortfall_points'] as num).toInt(),
+      targetCategories: j['target_categories'] == null ? null : (j['target_categories'] as List).map((e) => MembershipCategory.fromJson(e as String)).toList(),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'state': state.json,
+      if (shortfallPoints != null) 'shortfall_points': shortfallPoints!,
+      if (targetCategories != null) 'target_categories': targetCategories!.map((e) => e.json).toList(),
+      };
+}
+
+class MemberRewardCategory {
+  const MemberRewardCategory({
+    this.id,
+    this.name,
+  });
+
+  final String? id;
+  final String? name;
+
+  factory MemberRewardCategory.fromJson(Map<String, dynamic> j) => MemberRewardCategory(
+      id: j['id'] == null ? null : j['id'] as String,
+      name: j['name'] == null ? null : j['name'] as String,
+    );
+
+  Map<String, dynamic> toJson() => {
+      if (id != null) 'id': id!,
+      if (name != null) 'name': name!,
+      };
+}
+
 class MemberSession {
   const MemberSession({
     required this.accessToken,
@@ -1073,6 +1813,189 @@ class MemberSession {
       'access_token_expires_at': accessTokenExpiresAt.toUtc().toIso8601String(),
       'refresh_token': refreshToken,
       'member': member.toJson(),
+      };
+}
+
+class MemberTransactionDetail {
+  const MemberTransactionDetail({
+    required this.id,
+    required this.doNumber,
+    required this.transDate,
+    required this.company,
+    required this.status,
+    required this.points,
+    this.originalPoints,
+    required this.lines,
+    required this.calculation,
+    required this.timeline,
+    this.correction,
+    this.holdReason,
+    required this.pointHistory,
+  });
+
+  final String id;
+  final String doNumber;
+  final String transDate;
+  final CompanyRef company;
+  final MemberTransactionStatus status;
+  /// Poin bersih DO ini (target saat ini)
+  final int points;
+  /// Diisi jika dikoreksi/dibatalkan (dicoret di layar)
+  final int? originalPoints;
+  /// Hanya baris produk program
+  final List<MemberTransactionDetailLinesItem> lines;
+  final PointCalculation calculation;
+  /// Langkah menuju "siap ditukar"; isi mengikuti activation_basis program (OBD-04)
+  final List<MemberTransactionDetailTimelineItem> timeline;
+  final MemberTransactionDetailCorrection? correction;
+  /// Tidak menyebut nama database (RDB-5)
+  final MemberTransactionDetailHoldReason? holdReason;
+  final List<MemberLedgerEntry> pointHistory;
+
+  factory MemberTransactionDetail.fromJson(Map<String, dynamic> j) => MemberTransactionDetail(
+      id: j['id'] as String,
+      doNumber: j['do_number'] as String,
+      transDate: j['trans_date'] as String,
+      company: CompanyRef.fromJson(j['company'] as Map<String, dynamic>),
+      status: MemberTransactionStatus.fromJson(j['status'] as String),
+      points: (j['points'] as num).toInt(),
+      originalPoints: j['original_points'] == null ? null : (j['original_points'] as num).toInt(),
+      lines: (j['lines'] as List).map((e) => MemberTransactionDetailLinesItem.fromJson(e as Map<String, dynamic>)).toList(),
+      calculation: PointCalculation.fromJson(j['calculation'] as Map<String, dynamic>),
+      timeline: (j['timeline'] as List).map((e) => MemberTransactionDetailTimelineItem.fromJson(e as Map<String, dynamic>)).toList(),
+      correction: j['correction'] == null ? null : MemberTransactionDetailCorrection.fromJson(j['correction'] as Map<String, dynamic>),
+      holdReason: j['hold_reason'] == null ? null : MemberTransactionDetailHoldReason.fromJson(j['hold_reason'] as String),
+      pointHistory: (j['point_history'] as List).map((e) => MemberLedgerEntry.fromJson(e as Map<String, dynamic>)).toList(),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'id': id,
+      'do_number': doNumber,
+      'trans_date': transDate,
+      'company': company.toJson(),
+      'status': status.json,
+      'points': points,
+      if (originalPoints != null) 'original_points': originalPoints!,
+      'lines': lines.map((e) => e.toJson()).toList(),
+      'calculation': calculation.toJson(),
+      'timeline': timeline.map((e) => e.toJson()).toList(),
+      if (correction != null) 'correction': correction!.toJson(),
+      if (holdReason != null) 'hold_reason': holdReason!.json,
+      'point_history': pointHistory.map((e) => e.toJson()).toList(),
+      };
+}
+
+class MemberTransactionDetailCorrection {
+  const MemberTransactionDetailCorrection({
+    this.reason,
+    this.documentNo,
+  });
+
+  final MemberTransactionDetailCorrectionReason? reason;
+  final String? documentNo;
+
+  factory MemberTransactionDetailCorrection.fromJson(Map<String, dynamic> j) => MemberTransactionDetailCorrection(
+      reason: j['reason'] == null ? null : MemberTransactionDetailCorrectionReason.fromJson(j['reason'] as String),
+      documentNo: j['document_no'] == null ? null : j['document_no'] as String,
+    );
+
+  Map<String, dynamic> toJson() => {
+      if (reason != null) 'reason': reason!.json,
+      if (documentNo != null) 'document_no': documentNo!,
+      };
+}
+
+class MemberTransactionDetailLinesItem {
+  const MemberTransactionDetailLinesItem({
+    required this.itemName,
+    required this.quantity,
+    this.unitName,
+    required this.eligibleAmount,
+  });
+
+  final String itemName;
+  final String quantity;
+  final String? unitName;
+  final String eligibleAmount;
+
+  factory MemberTransactionDetailLinesItem.fromJson(Map<String, dynamic> j) => MemberTransactionDetailLinesItem(
+      itemName: j['item_name'] as String,
+      quantity: j['quantity'] as String,
+      unitName: j['unit_name'] == null ? null : j['unit_name'] as String,
+      eligibleAmount: j['eligible_amount'] as String,
+    );
+
+  Map<String, dynamic> toJson() => {
+      'item_name': itemName,
+      'quantity': quantity,
+      if (unitName != null) 'unit_name': unitName!,
+      'eligible_amount': eligibleAmount,
+      };
+}
+
+class MemberTransactionDetailTimelineItem {
+  const MemberTransactionDetailTimelineItem({
+    required this.step,
+    required this.done,
+    this.at,
+  });
+
+  final MemberTransactionDetailTimelineItemStep step;
+  final bool done;
+  final DateTime? at;
+
+  factory MemberTransactionDetailTimelineItem.fromJson(Map<String, dynamic> j) => MemberTransactionDetailTimelineItem(
+      step: MemberTransactionDetailTimelineItemStep.fromJson(j['step'] as String),
+      done: j['done'] as bool,
+      at: j['at'] == null ? null : DateTime.parse(j['at'] as String),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'step': step.json,
+      'done': done,
+      if (at != null) 'at': at!.toUtc().toIso8601String(),
+      };
+}
+
+class MemberTransactionSummary {
+  const MemberTransactionSummary({
+    required this.id,
+    required this.doNumber,
+    required this.transDate,
+    required this.company,
+    required this.status,
+    required this.points,
+    this.originalPoints,
+  });
+
+  final String id;
+  final String doNumber;
+  final String transDate;
+  final CompanyRef company;
+  final MemberTransactionStatus status;
+  /// Poin bersih DO ini (target saat ini)
+  final int points;
+  /// Diisi jika dikoreksi/dibatalkan (dicoret di layar)
+  final int? originalPoints;
+
+  factory MemberTransactionSummary.fromJson(Map<String, dynamic> j) => MemberTransactionSummary(
+      id: j['id'] as String,
+      doNumber: j['do_number'] as String,
+      transDate: j['trans_date'] as String,
+      company: CompanyRef.fromJson(j['company'] as Map<String, dynamic>),
+      status: MemberTransactionStatus.fromJson(j['status'] as String),
+      points: (j['points'] as num).toInt(),
+      originalPoints: j['original_points'] == null ? null : (j['original_points'] as num).toInt(),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'id': id,
+      'do_number': doNumber,
+      'trans_date': transDate,
+      'company': company.toJson(),
+      'status': status.json,
+      'points': points,
+      if (originalPoints != null) 'original_points': originalPoints!,
       };
 }
 
@@ -1152,6 +2075,31 @@ class NetworkResponseDataDistributor {
       };
 }
 
+/// RN-1. PROGRAM_INFO mati sampai member menyalakan (RN-2).
+class NotificationPreferences {
+  const NotificationPreferences({
+    required this.pointsTransactions,
+    required this.redemption,
+    required this.programInfo,
+  });
+
+  final bool pointsTransactions;
+  final bool redemption;
+  final bool programInfo;
+
+  factory NotificationPreferences.fromJson(Map<String, dynamic> j) => NotificationPreferences(
+      pointsTransactions: j['points_transactions'] as bool,
+      redemption: j['redemption'] as bool,
+      programInfo: j['program_info'] as bool,
+    );
+
+  Map<String, dynamic> toJson() => {
+      'points_transactions': pointsTransactions,
+      'redemption': redemption,
+      'program_info': programInfo,
+      };
+}
+
 class PhoneCandidatesResponse {
   const PhoneCandidatesResponse({
     required this.data,
@@ -1194,6 +2142,64 @@ class PhoneCandidatesResponseDataItem {
       'company': company.toJson(),
       'customer_name': customerName,
       'customer_no_masked': customerNoMasked,
+      };
+}
+
+/// Rincian Phase 1 §B7 / A-04 "Perhitungan poin"
+class PointCalculation {
+  const PointCalculation({
+    required this.grossAmount,
+    required this.lineDiscountAmount,
+    required this.headerDiscountAlloc,
+    this.taxExcludedAmount,
+    this.eligibleBeforeReturns,
+    this.returnedAmount,
+    required this.eligibleAmount,
+    required this.percentage,
+    required this.targetPoints,
+    required this.rounding,
+  });
+
+  final String grossAmount;
+  final String lineDiscountAmount;
+  /// "Porsi diskon faktur"
+  final String headerDiscountAlloc;
+  /// Dari dokumen (TD-28)
+  final String? taxExcludedAmount;
+  /// Nilai dihitung sebelum retur
+  final String? eligibleBeforeReturns;
+  final String? returnedAmount;
+  /// "Nilai dihitung"
+  final String eligibleAmount;
+  /// Persen, mis. "10"
+  final String percentage;
+  final int targetPoints;
+  final PointCalculationRounding rounding;
+
+  factory PointCalculation.fromJson(Map<String, dynamic> j) => PointCalculation(
+      grossAmount: j['gross_amount'] as String,
+      lineDiscountAmount: j['line_discount_amount'] as String,
+      headerDiscountAlloc: j['header_discount_alloc'] as String,
+      taxExcludedAmount: j['tax_excluded_amount'] == null ? null : j['tax_excluded_amount'] as String,
+      eligibleBeforeReturns: j['eligible_before_returns'] == null ? null : j['eligible_before_returns'] as String,
+      returnedAmount: j['returned_amount'] == null ? null : j['returned_amount'] as String,
+      eligibleAmount: j['eligible_amount'] as String,
+      percentage: j['percentage'] as String,
+      targetPoints: (j['target_points'] as num).toInt(),
+      rounding: PointCalculationRounding.fromJson(j['rounding'] as String),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'gross_amount': grossAmount,
+      'line_discount_amount': lineDiscountAmount,
+      'header_discount_alloc': headerDiscountAlloc,
+      if (taxExcludedAmount != null) 'tax_excluded_amount': taxExcludedAmount!,
+      if (eligibleBeforeReturns != null) 'eligible_before_returns': eligibleBeforeReturns!,
+      if (returnedAmount != null) 'returned_amount': returnedAmount!,
+      'eligible_amount': eligibleAmount,
+      'percentage': percentage,
+      'target_points': targetPoints,
+      'rounding': rounding.json,
       };
 }
 
@@ -1289,6 +2295,46 @@ class PointSummaryExpiringSoonItem {
   Map<String, dynamic> toJson() => {
       'points': points,
       'expires_at': expiresAt.toUtc().toIso8601String(),
+      };
+}
+
+class RedeemRequest {
+  const RedeemRequest({
+    required this.rewardId,
+    required this.expectedPoints,
+    this.shippingAddress,
+  });
+
+  final String rewardId;
+  final int expectedPoints;
+  final ShippingAddress? shippingAddress;
+
+  factory RedeemRequest.fromJson(Map<String, dynamic> j) => RedeemRequest(
+      rewardId: j['reward_id'] as String,
+      expectedPoints: (j['expected_points'] as num).toInt(),
+      shippingAddress: j['shipping_address'] == null ? null : ShippingAddress.fromJson(j['shipping_address'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'reward_id': rewardId,
+      'expected_points': expectedPoints,
+      if (shippingAddress != null) 'shipping_address': shippingAddress!.toJson(),
+      };
+}
+
+class RedeemResponse {
+  const RedeemResponse({
+    required this.data,
+  });
+
+  final MemberRedemption data;
+
+  factory RedeemResponse.fromJson(Map<String, dynamic> j) => RedeemResponse(
+      data: MemberRedemption.fromJson(j['data'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.toJson(),
       };
 }
 
@@ -1432,6 +2478,42 @@ class RegisterResponse {
       };
 }
 
+class RewardCategoriesResponse {
+  const RewardCategoriesResponse({
+    required this.data,
+  });
+
+  final List<RewardCategoriesResponseDataItem> data;
+
+  factory RewardCategoriesResponse.fromJson(Map<String, dynamic> j) => RewardCategoriesResponse(
+      data: (j['data'] as List).map((e) => RewardCategoriesResponseDataItem.fromJson(e as Map<String, dynamic>)).toList(),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.map((e) => e.toJson()).toList(),
+      };
+}
+
+class RewardCategoriesResponseDataItem {
+  const RewardCategoriesResponseDataItem({
+    required this.id,
+    required this.name,
+  });
+
+  final String id;
+  final String name;
+
+  factory RewardCategoriesResponseDataItem.fromJson(Map<String, dynamic> j) => RewardCategoriesResponseDataItem(
+      id: j['id'] as String,
+      name: j['name'] as String,
+    );
+
+  Map<String, dynamic> toJson() => {
+      'id': id,
+      'name': name,
+      };
+}
+
 class SendOtpRequest {
   const SendOtpRequest({
     required this.phoneE164,
@@ -1498,6 +2580,22 @@ class SendOtpResponseData {
       };
 }
 
+class SetNotificationPreferencesResponse {
+  const SetNotificationPreferencesResponse({
+    required this.data,
+  });
+
+  final NotificationPreferences data;
+
+  factory SetNotificationPreferencesResponse.fromJson(Map<String, dynamic> j) => SetNotificationPreferencesResponse(
+      data: NotificationPreferences.fromJson(j['data'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.toJson(),
+      };
+}
+
 class SetPushTokenRequest {
   const SetPushTokenRequest({
     required this.fcmToken,
@@ -1512,6 +2610,40 @@ class SetPushTokenRequest {
 
   Map<String, dynamic> toJson() => {
       'fcm_token': fcmToken == null ? null : fcmToken!,
+      };
+}
+
+class ShippingAddress {
+  const ShippingAddress({
+    required this.recipientName,
+    required this.phoneE164,
+    required this.addressLine,
+    this.notes,
+  });
+
+  final String recipientName;
+  final String phoneE164;
+  final String addressLine;
+  final String? notes;
+
+  static const recipientNameMinLength = 2;
+  static const recipientNameMaxLength = 120;
+  static const addressLineMinLength = 5;
+  static const addressLineMaxLength = 500;
+  static const notesMaxLength = 200;
+
+  factory ShippingAddress.fromJson(Map<String, dynamic> j) => ShippingAddress(
+      recipientName: j['recipient_name'] as String,
+      phoneE164: j['phone_e164'] as String,
+      addressLine: j['address_line'] as String,
+      notes: j['notes'] == null ? null : j['notes'] as String,
+    );
+
+  Map<String, dynamic> toJson() => {
+      'recipient_name': recipientName,
+      'phone_e164': phoneE164,
+      'address_line': addressLine,
+      if (notes != null) 'notes': notes!,
       };
 }
 
@@ -1576,6 +2708,48 @@ class TokenPair {
       'access_token': accessToken,
       'access_token_expires_at': accessTokenExpiresAt.toUtc().toIso8601String(),
       'refresh_token': refreshToken,
+      };
+}
+
+class TransactionPointsSummaryResponse {
+  const TransactionPointsSummaryResponse({
+    required this.data,
+  });
+
+  final List<TransactionPointsSummaryResponseDataItem> data;
+
+  factory TransactionPointsSummaryResponse.fromJson(Map<String, dynamic> j) => TransactionPointsSummaryResponse(
+      data: (j['data'] as List).map((e) => TransactionPointsSummaryResponseDataItem.fromJson(e as Map<String, dynamic>)).toList(),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.map((e) => e.toJson()).toList(),
+      };
+}
+
+class TransactionPointsSummaryResponseDataItem {
+  const TransactionPointsSummaryResponseDataItem({
+    required this.status,
+    required this.transactions,
+    required this.points,
+  });
+
+  final MemberTransactionStatus status;
+  final int transactions;
+  final int points;
+
+  static const transactionsMinimum = 0;
+
+  factory TransactionPointsSummaryResponseDataItem.fromJson(Map<String, dynamic> j) => TransactionPointsSummaryResponseDataItem(
+      status: MemberTransactionStatus.fromJson(j['status'] as String),
+      transactions: (j['transactions'] as num).toInt(),
+      points: (j['points'] as num).toInt(),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'status': status.json,
+      'transactions': transactions,
+      'points': points,
       };
 }
 

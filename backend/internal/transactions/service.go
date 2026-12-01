@@ -38,12 +38,13 @@ type DOSyncer interface {
 }
 
 type Service struct {
-	pool   *pgxpool.Pool
-	adm    *admin.Service
-	pts    *points.Service
-	sync   DOSyncer
-	retIDs *opaque.Codec
-	now    func() time.Time
+	pool    *pgxpool.Pool
+	adm     *admin.Service
+	pts     *points.Service
+	sync    DOSyncer
+	retIDs  *opaque.Codec
+	cursors *opaque.Codec
+	now     func() time.Time
 }
 
 // New. retLabel: label codec ID publik retur, sama dengan paket integration (audit log dan URL memakai ID yang sama).
@@ -53,7 +54,11 @@ func New(pool *pgxpool.Pool, adm *admin.Service, pts *points.Service, sync DOSyn
 	if err != nil {
 		return nil, err
 	}
-	s := &Service{pool: pool, adm: adm, pts: pts, sync: sync, retIDs: retIDs, now: time.Now}
+	cursors, err := opaque.New(cfg.DataEncryptionKey, "member-transactions-cursor")
+	if err != nil {
+		return nil, err
+	}
+	s := &Service{pool: pool, adm: adm, pts: pts, sync: sync, retIDs: retIDs, cursors: cursors, now: time.Now}
 	for t, e := range map[string]admin.Executor{
 		"DO_POINT_ADJUSTMENT": adjustmentExecutor{s},
 		"DO_REVIEW_IGNORE":    ignoreExecutor{s},

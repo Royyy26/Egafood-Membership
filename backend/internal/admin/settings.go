@@ -24,13 +24,22 @@ import (
 type SettingDef struct {
 	Description string
 	Required    bool // fitur pemakainya menolak berjalan bila kosong (SETTING_REQUIRED)
-	validate    func(raw json.RawMessage) (any, string)
+	validate    valueRule
+}
+
+// valueRule: tipe nilai satu kunci beserta batas teknisnya. Tipe dan batas ikut dikirim ke A-32 agar layar
+// menampilkan input yang sesuai; validasi tetap di backend.
+type valueRule struct {
+	kind      string // integer | boolean | string
+	min, max  *int64
+	maxLength int
+	check     func(raw json.RawMessage) (any, string)
 }
 
 // intRange menerima bilangan bulat dalam batas teknis yang wajar. Batas ini hanya menolak input yang jelas
 // salah (mis. negatif); nilai bisnisnya tetap dipilih admin.
-func intRange(min, max int64) func(json.RawMessage) (any, string) {
-	return func(raw json.RawMessage) (any, string) {
+func intRange(min, max int64) valueRule {
+	return valueRule{kind: "integer", min: &min, max: &max, check: func(raw json.RawMessage) (any, string) {
 		dec := json.NewDecoder(bytes.NewReader(raw))
 		dec.UseNumber()
 		var n json.Number
@@ -45,21 +54,21 @@ func intRange(min, max int64) func(json.RawMessage) (any, string) {
 			return nil, "OUT_OF_RANGE"
 		}
 		return v, ""
-	}
+	}}
 }
 
-func boolean(raw json.RawMessage) (any, string) {
+var boolean = valueRule{kind: "boolean", check: func(raw json.RawMessage) (any, string) {
 	var b bool
 	if err := json.Unmarshal(raw, &b); err != nil {
 		return nil, "MUST_BE_BOOLEAN"
 	}
 	return b, ""
-}
+}}
 
 // text: format nomor belum ditentukan (dokumen 18 §6), jadi untuk sekarang hanya diperiksa sebagai teks
 // tidak kosong; aturan formatnya ditambahkan bersama modul yang memakainya.
-func text(maxLen int) func(json.RawMessage) (any, string) {
-	return func(raw json.RawMessage) (any, string) {
+func text(maxLen int) valueRule {
+	return valueRule{kind: "string", maxLength: maxLen, check: func(raw json.RawMessage) (any, string) {
 		var s string
 		if err := json.Unmarshal(raw, &s); err != nil {
 			return nil, "MUST_BE_STRING"
@@ -69,7 +78,7 @@ func text(maxLen int) func(json.RawMessage) (any, string) {
 			return nil, "LENGTH"
 		}
 		return s, ""
-	}
+	}}
 }
 
 const maxPoints = 1_000_000_000_000
@@ -105,6 +114,11 @@ func settingCatalog() map[string]SettingDef {
 		"uploads.ticket_ttl_minutes":  {"Masa berlaku tiket unggah dalam menit", true, intRange(1, 1440)},
 		// dokumen 35 HD-7
 		"unclaimed.deadline_warning_days": {"Batas hari peringatan batas klaim di Transaksi belum diklaim (HD-7)", false, intRange(1, 365)},
+		// dokumen 37 I5-6 (rekomendasi OBD-32)
+		"redemption.refund_grace_days": {"Masa tenggang hari untuk poin yang dikembalikan dari lot yang sudah kedaluwarsa (I5-6, OBD-32)", true, intRange(1, 3650)},
+		// dokumen 44 I7-4, I7-5
+		"reports.export_retention_days": {"Lama file ekspor laporan disimpan sebelum dihapus, dalam hari (I7-4)", true, intRange(1, 365)},
+		"reports.export_max_rows":       {"Batas baris per file ekspor laporan (I7-5)", true, intRange(1, 1_000_000)},
 	}
 }
 
@@ -114,6 +128,10 @@ type setting struct {
 	IsSet       bool            `json:"is_set"`
 	Required    bool            `json:"required"`
 	Description *string         `json:"description"`
+	Type        string          `json:"type"`
+	Min         *int64          `json:"min,omitempty"`
+	Max         *int64          `json:"max,omitempty"`
+	MaxLength   *int            `json:"max_length,omitempty"`
 	UpdatedAt   *time.Time      `json:"updated_at"`
 	UpdatedBy   *AdminRef       `json:"updated_by"`
 }
@@ -159,6 +177,11 @@ func (s *Service) loadSettings(ctx context.Context, q db.Q, key *string) ([]sett
 		}
 		d := def.Description
 		x.Description, x.Required = &d, def.Required
+		x.Type, x.Min, x.Max = def.validate.kind, def.validate.min, def.validate.max
+		if def.validate.maxLength > 0 {
+			ml := def.validate.maxLength
+			x.MaxLength = &ml
+		}
 		out = append(out, x)
 	}
 	return out, nil
@@ -188,7 +211,7 @@ func (s *Service) handlePutSetting(w http.ResponseWriter, r *http.Request) error
 	if len(in.Value) == 0 || string(in.Value) == "null" {
 		return httpx.Fields{"value": "REQUIRED"}.Err()
 	}
-	v, code := def.validate(in.Value)
+	v, code := def.validate.check(in.Value)
 	if code != "" {
 		return httpx.Fields{"value": code}.Err()
 	}

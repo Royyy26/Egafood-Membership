@@ -56,6 +56,11 @@ type Config struct {
 	MemberOTPTokenTTL  time.Duration
 	MemberCandidateTTL time.Duration
 
+	// Push notifikasi member (I-6a, I6-2): "log" (dicatat saja, ditolak di produksi) atau "fcm" (FCM HTTP v1).
+	// Kredensial akun layanan Firebase dibaca dari berkas di luar repositori.
+	PushSender         string
+	FCMCredentialsFile string
+
 	// Bukti foto (I4-4): folder privat di disk + URL bertanda tangan. Penyimpanan objek setelah OBD-40.
 	BlobDir     string
 	BlobBaseURL string // alamat dasar URL bertanda tangan (host API yang dilihat aplikasi/admin)
@@ -80,6 +85,8 @@ func Load() (*Config, error) {
 		AdminWebBaseURL:     strings.TrimRight(os.Getenv("ADMIN_WEB_BASE_URL"), "/"),
 		TOTPIssuer:          os.Getenv("TOTP_ISSUER"),
 		OTPSender:           get("OTP_SENDER", "log"),
+		PushSender:          get("PUSH_SENDER", "log"),
+		FCMCredentialsFile:  os.Getenv("FCM_CREDENTIALS_FILE"),
 		BlobDir:             os.Getenv("BLOB_DIR"),
 		BlobBaseURL:         strings.TrimRight(os.Getenv("BLOB_BASE_URL"), "/"),
 	}
@@ -111,6 +118,19 @@ func Load() (*Config, error) {
 		}
 	default:
 		errs = append(errs, fmt.Errorf("OTP_SENDER harus log, bukan %q", c.OTPSender))
+	}
+	// I6-2: push di log hanya untuk dev/staging (isi notifikasi tidak boleh masuk log produksi).
+	switch c.PushSender {
+	case "log":
+		if c.Env == EnvProduction {
+			errs = append(errs, errors.New("PUSH_SENDER=log ditolak di produksi"))
+		}
+	case "fcm":
+		if c.FCMCredentialsFile == "" {
+			errs = append(errs, errors.New("FCM_CREDENTIALS_FILE wajib diisi bila PUSH_SENDER=fcm"))
+		}
+	default:
+		errs = append(errs, fmt.Errorf("PUSH_SENDER harus log atau fcm, bukan %q", c.PushSender))
 	}
 	// I4-4: penyimpanan disk hanya untuk dev/staging.
 	if c.Env == EnvProduction && c.BlobDir != "" {

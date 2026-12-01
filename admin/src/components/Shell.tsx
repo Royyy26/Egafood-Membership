@@ -13,6 +13,9 @@ import type { Me } from "@/lib/server/me";
 // database di luar data scope.
 const ScopeContext = createContext<string | null>(null);
 export const useScope = () => useContext(ScopeContext);
+// Mengganti cakupan dari halaman (mis. klik baris "Per perusahaan" di A-01). null = semua dalam data scope.
+const SetScopeContext = createContext<(id: string | null) => void>(() => undefined);
+export const useSetScope = () => useContext(SetScopeContext);
 
 // Database dalam data scope admin (dari /me), untuk filter perusahaan di layar.
 const DatabasesContext = createContext<Me["data_scope"]["databases"]>([]);
@@ -34,6 +37,7 @@ const SYNC_ERRORS_EVENT = "eg:sync-errors";
 const REVIEW_EVENT = "eg:review-items";
 const APPROVALS_EVENT = "eg:approvals";
 const MAPPINGS_EVENT = "eg:mappings";
+const REDEMPTIONS_EVENT = "eg:redemptions";
 function useCount(enabled: boolean, url: string, pick: (r: never) => number, event: string): number | null {
   const [n, setN] = useState<number | null>(null);
   useEffect(() => {
@@ -61,7 +65,7 @@ const pickOpen = (r: { meta: { counts: { ALL: number } } }) => r.meta.counts.ALL
 const pickToDecide = (r: { meta: { counts: { TO_DECIDE: number } } }) => r.meta.counts.TO_DECIDE;
 const BADGE_LABEL: Record<string, string> = {
   sync_errors: "error terbuka", review_open: "kasus perlu ditinjau", approvals_to_decide: "pengajuan menunggu keputusan Anda",
-  mappings_pending: "pengajuan mapping menunggu verifikasi",
+  mappings_pending: "pengajuan mapping menunggu verifikasi", redemptions_requested: "redemption diajukan",
 };
 
 function useBadges(perms: ReadonlySet<string>): Record<string, number | null> {
@@ -74,7 +78,11 @@ function useBadges(perms: ReadonlySet<string>): Record<string, number | null> {
   // A-03: badge = antrean Menunggu verifikasi; hilang saat nol (A-03.10).
   const mappings = useCount(perms.has("mappings:view"), "/api/bff/customer-mappings?page_size=1",
     pickTotal as (r: never) => number, MAPPINGS_EVENT);
-  return { sync_errors: syncErrors, review_open: review, approvals_to_decide: approvals, mappings_pending: mappings };
+  // A-05: badge = redemption Diajukan; hilang saat nol (A-05.12).
+  const redemptions = useCount(perms.has("redemptions:view"), "/api/bff/redemptions?status=REQUESTED&page_size=1",
+    pickTotal as (r: never) => number, REDEMPTIONS_EVENT);
+  return { sync_errors: syncErrors, review_open: review, approvals_to_decide: approvals, mappings_pending: mappings,
+    redemptions_requested: redemptions };
 }
 
 const RAIL_KEY = "eg_rail";
@@ -150,6 +158,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
 
   return (
     <ScopeContext.Provider value={scope}>
+    <SetScopeContext.Provider value={pickScope}>
     <DatabasesContext.Provider value={dbs}>
     <CrumbContext.Provider value={setCrumb}>
       <div className={"a-app shell" + (rail ? " rail" : "")}>
@@ -306,6 +315,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
       </div>
     </CrumbContext.Provider>
     </DatabasesContext.Provider>
+    </SetScopeContext.Provider>
     </ScopeContext.Provider>
   );
 }

@@ -1029,3 +1029,34 @@ class EgArt extends StatelessWidget {
     return ExcludeSemantics(child: SvgPicture.string(svg, width: width, height: height));
   }
 }
+
+/// .chip — pilihan tunggal (filter kategori, status).
+class EgChip extends StatelessWidget {
+  const EgChip(this.label, {super.key, required this.on, required this.onTap});
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(right: EgSpace.s2),
+        child: Semantics(
+          button: true,
+          selected: on,
+          child: Material(
+            color: on ? EgColors.primary : EgColors.surface,
+            shape: StadiumBorder(side: on ? BorderSide.none : const BorderSide(color: EgColors.lineStrong)),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: onTap,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(on ? EgSpace.s3 : EgSpace.s4, 0, EgSpace.s4, 0),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (on) ...[const EgIcon('i-check', size: 16, color: EgColors.corn300), const SizedBox(width: 6)],
+                  Text(label, style: inter(600, 13, 16, color: on ? Colors.white : EgColors.primaryInk)),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
+}

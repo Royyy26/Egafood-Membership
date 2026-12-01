@@ -113,6 +113,36 @@ func (d *Disk) Delete(key string) error {
 	return nil
 }
 
+// Write menyimpan berkas yang sudah diperiksa pemanggil (gambar reward, I-5b). Berkas yang sudah ada tidak ditimpa.
+func (d *Disk) Write(key string, data []byte) error {
+	p, err := d.path(key)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+		return err
+	}
+	f, err := os.OpenFile(p, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return err
+	}
+	if _, err := f.Write(data); err != nil {
+		f.Close()
+		_ = os.Remove(p)
+		return err
+	}
+	return f.Close()
+}
+
+// Open membuka berkas untuk disajikan langsung oleh API (gambar reward).
+func (d *Disk) Open(key string) (io.ReadSeekCloser, error) {
+	p, err := d.path(key)
+	if err != nil {
+		return nil, err
+	}
+	return os.Open(p)
+}
+
 // Handler melayani GET dan PUT /{prefix}/{name} dengan tanda tangan. Respons gagal sengaja seragam (404).
 func (d *Disk) Handler(r chi.Router) {
 	r.Get("/{prefix}/{name}", httpx.Wrap(d.serveGet))

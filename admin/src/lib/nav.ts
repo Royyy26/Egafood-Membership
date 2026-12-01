@@ -10,7 +10,7 @@ export type NavItem = {
   stage: string;
   // Jumlah dari backend dalam data scope admin: error sinkron terbuka (dokumen 23 §3 butir 17) dan kasus
   // Perlu ditinjau yang terbuka (A-15, dokumen 27).
-  badge?: "sync_errors" | "review_open" | "approvals_to_decide" | "mappings_pending"; // A-29: Menunggu saya (AP-4); A-03: antrean verifikasi
+  badge?: "sync_errors" | "review_open" | "approvals_to_decide" | "mappings_pending" | "redemptions_requested"; // A-29: Menunggu saya (AP-4); A-03: antrean verifikasi; A-05: Diajukan
 };
 
 export type NavGroup = {
@@ -21,8 +21,6 @@ export type NavGroup = {
   stage?: string;
   items?: NavItem[];
 };
-
-const SYSTEM_STAGE = "Fungsinya sudah tersedia di API sejak I-1. Layarnya dibuat setelah rancangan hi-fi A-29–A-32 disetujui.";
 
 export const NAV: NavGroup[] = [
   { label: "Overview", icon: "i-grid", href: "/", anyOf: ["dashboard:view"], stage: "I-6" },
@@ -63,12 +61,12 @@ export const NAV: NavGroup[] = [
   {
     label: "Reward", icon: "i-gift", items: [
       { label: "Katalog reward", href: "/reward/katalog", anyOf: ["rewards:view"], stage: "I-5" },
-      { label: "Redemption", href: "/reward/redemption", anyOf: ["redemptions:view"], stage: "I-5" },
+      { label: "Redemption", href: "/reward/redemption", anyOf: ["redemptions:view"], stage: "I-5", badge: "redemptions_requested" },
     ],
   },
   // "Campaign & banner" ada di fondasi, tetapi di luar MVP (Phase 2) dan belum punya izin di katalog,
   // jadi tidak ditampilkan (dokumen 21 §5).
-  { label: "Laporan", icon: "i-chart", href: "/laporan", anyOf: ["reports:view"], stage: "I-6" },
+  { label: "Laporan", icon: "i-chart", href: "/laporan", anyOf: ["reports:view"], stage: "I-7" },
   {
     label: "Integrasi Accurate", icon: "i-server", items: [
       { label: "Koneksi akun", href: "/accurate/koneksi", anyOf: ["accurate.account:view"], stage: "I-2" },
@@ -79,9 +77,9 @@ export const NAV: NavGroup[] = [
   {
     label: "Sistem", icon: "i-shield", items: [
       { label: "Approval", href: "/sistem/approval", anyOf: ["approvals:view"], stage: "I-3", badge: "approvals_to_decide" },
-      { label: "Pengguna & role", href: "/sistem/pengguna", anyOf: ["admin_users:view"], stage: SYSTEM_STAGE },
-      { label: "Audit log", href: "/sistem/audit-log", anyOf: ["audit_logs:view"], stage: SYSTEM_STAGE },
-      { label: "Konfigurasi sistem", href: "/sistem/konfigurasi", anyOf: ["settings:view"], stage: SYSTEM_STAGE },
+      { label: "Pengguna & role", href: "/sistem/pengguna", anyOf: ["admin_users:view"], stage: "I-8" },
+      { label: "Audit log", href: "/sistem/audit-log", anyOf: ["audit_logs:view"], stage: "I-8" },
+      { label: "Konfigurasi sistem", href: "/sistem/konfigurasi", anyOf: ["settings:view"], stage: "I-8" },
     ],
   },
 ];

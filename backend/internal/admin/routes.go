@@ -36,6 +36,7 @@ func (s *Service) Mount(r chi.Router) {
 		r.With(Require("settings:edit")).Put("/admin/settings/{key}", w(s.handlePutSetting))
 
 		r.With(Require("audit_logs:view")).Get("/admin/audit-logs", w(s.handleListAudit))
+		r.With(Require("audit_logs:view")).Get("/admin/audit-logs/facets", w(s.handleAuditFacets))
 
 		r.With(Require("admin_users:view")).Get("/admin/users", w(s.handleListUsers))
 		r.With(Require("admin_users:edit")).Post("/admin/users", w(s.handleCreateUser))

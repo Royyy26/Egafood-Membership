@@ -12,6 +12,11 @@ abstract final class AppConfig {
 
   static const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
 
+  /// Kontak layanan member di layar Bantuan (M-26): teks bebas, mis. nomor WhatsApp atau email, dan jam layanan.
+  /// Kosong = belum diatur; layar menampilkan bahwa kontak menyusul. Nilainya keputusan bisnis (dokumen 46 L-9).
+  static const supportContact = String.fromEnvironment('SUPPORT_CONTACT');
+  static const supportHours = String.fromEnvironment('SUPPORT_HOURS');
+
   /// Khusus pengembangan web: origin URL unggah yang diganti dengan origin API (backend lokal tidak memakai CORS).
   static const devRewriteOrigin = String.fromEnvironment('DEV_REWRITE_ORIGIN');
 
@@ -28,4 +33,7 @@ abstract final class AppConfig {
     if (devRewriteOrigin.isEmpty || !url.startsWith(devRewriteOrigin)) return url;
     return apiOrigin + url.substring(devRewriteOrigin.length);
   }
+
+  /// URL gambar dari API (mis. image_url reward). Aturan yang sama dengan [uploadUrl]; di produksi tidak berubah.
+  static String mediaUrl(String url) => uploadUrl(url);
 }

@@ -166,9 +166,26 @@ func jsonOf(v any) json.RawMessage {
 }
 
 func history(ctx context.Context, tx pgx.Tx, mappingID int64, from *string, to, actorType string, actor *int64, note *string, at time.Time) error {
-	_, err := tx.Exec(ctx, `INSERT INTO mapping_history (mapping_id, from_status, to_status, actor_type, actor_id, note, created_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)`, mappingID, from, to, actorType, actor, note, at)
+	if _, err := tx.Exec(ctx, `INSERT INTO mapping_history (mapping_id, from_status, to_status, actor_type, actor_id, note, created_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)`, mappingID, from, to, actorType, actor, note, at); err != nil {
+		return err
+	}
+	// Notifikasi status akun pelanggan untuk member (I-6a, dokumen 41 §2).
+	event, ok := linkEvents[to]
+	if !ok {
+		return nil
+	}
+	_, err := tx.Exec(ctx, `INSERT INTO outbox_events (event_type, aggregate_type, aggregate_id, payload, created_at)
+		SELECT $2, 'customer_mapping', m.id, jsonb_build_object('mapping_id', m.public_id, 'company', db.alias), $3
+		FROM membership_customer_mappings m JOIN accurate_databases db ON db.id = m.accurate_database_id
+		WHERE m.id = $1`, mappingID, event, at)
 	return err
+}
+
+var linkEvents = map[string]string{
+	"LINKED":                  "customer_link.linked",
+	"REJECTED":                "customer_link.rejected",
+	"WAITING_MEMBER_DOCUMENT": "customer_link.document_requested",
 }
 
 func strp(s string) *string { return &s }

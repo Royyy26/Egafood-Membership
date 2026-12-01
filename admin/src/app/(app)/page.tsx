@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Placeholder } from "@/components/Placeholder";
+import { OverviewScreen } from "./_overview/OverviewScreen";
 import { allowed, firstAllowed, NAV } from "@/lib/nav";
 import { getMe } from "@/lib/server/me";
 
@@ -16,5 +17,5 @@ export default async function OverviewPage() {
     if (next && next !== "/") redirect(next);
     return <Placeholder title="Web admin" denied />;
   }
-  return <Placeholder title={overview.label} stage={overview.stage} />;
+  return <OverviewScreen perms={me.permissions} allDatabases={me.data_scope.all_databases} />;
 }

@@ -2,6 +2,7 @@ package admin
 
 import (
 	"context"
+	"slices"
 	"testing"
 )
 
@@ -93,6 +94,12 @@ func TestDataScope(t *testing.T) {
 		if c, ok := row.(map[string]any)["company"].(map[string]any); ok && c["database_id"] == pubB.String() {
 			t.Fatal("baris database di luar cakupan bocor")
 		}
+	}
+	// Pilihan filter A-31 mengikuti data scope yang sama.
+	r = e.do("GET", "/admin/audit-logs/facets", st, nil)
+	e.expect(r, 200, "")
+	if f := r.data(); !slices.Contains(f["entity_types"].([]any), any(tag)) || !slices.Contains(f["actions"].([]any), any("uji.scope")) {
+		t.Fatalf("facets: %s", r.Raw)
 	}
 
 	// Tidak bisa memberi data scope di luar cakupan sendiri; diperlakukan seperti tidak ada (RD-5).
