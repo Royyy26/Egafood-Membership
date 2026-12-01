@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"net"
 	"net/http"
 	"regexp"
 	"strings"
@@ -105,6 +106,34 @@ func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) error {
 		return errLogin()
 	}
 
+	if s.cfg.AdminLocalDemoAuth {
+		var pair tokenPair
+		err := db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
+			if _, err := tx.Exec(ctx, `UPDATE admin_users SET failed_login_count = 0, locked_until = NULL,
+				last_login_at = $2, totp_secret_enc = CASE WHEN totp_enabled_at IS NULL THEN NULL ELSE totp_secret_enc END
+				WHERE id = $1`, id, now); err != nil {
+				return err
+			}
+			var err error
+			pair, err = s.openSession(ctx, tx, id, pub, nil, now.Add(s.cfg.AdminRefreshTTL), now)
+			if err != nil {
+				return err
+			}
+			return Audit(ctx, tx, AuditEntry{ActorType: "ADMIN", ActorID: &id, Action: "admin.login",
+				EntityType: "admin_user", EntityID: pub.String(), After: map[string]any{"auth_mode": "local_demo_password_only"}})
+		})
+		if err != nil {
+			return err
+		}
+		httpx.Data(w, 200, map[string]any{
+			"next_step":               "PASSWORD_ONLY",
+			"access_token":            pair.AccessToken,
+			"access_token_expires_at": pair.AccessTokenExpiresAt,
+			"refresh_token":           pair.RefreshToken,
+		}, nil)
+		return nil
+	}
+
 	out := map[string]any{"next_step": stepVerify, "totp_setup_uri": nil}
 	step := stepVerify
 	if !totpOn {
@@ -131,6 +160,78 @@ func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) error {
 	}
 	out["challenge_token"] = tok
 	httpx.Data(w, 200, out, nil)
+	return nil
+}
+
+// handleLocalPasswordReset exists only in explicitly enabled loopback development mode.
+func (s *Service) handleLocalPasswordReset(w http.ResponseWriter, r *http.Request) error {
+	ip := net.ParseIP(httpx.ClientFrom(r.Context()).IP)
+	if !s.cfg.AdminLocalDemoAuth || ip == nil || !ip.IsLoopback() {
+		return httpx.ErrForbidden("reset lokal hanya tersedia di mesin development")
+	}
+	var in struct {
+		Email    string `json:"email"`
+		Password string `json:"password"`
+	}
+	if err := httpx.Decode(r, &in); err != nil {
+		return err
+	}
+	in.Email = strings.TrimSpace(in.Email)
+	f := httpx.Fields{}
+	if !emailPattern.MatchString(in.Email) || len(in.Email) > 254 {
+		f.Add("email", "INVALID")
+	}
+	if err := validateLocalDemoPassword(in.Password); err != nil {
+		f.Add("password", "INVALID")
+	}
+	if err := f.Err(); err != nil {
+		return err
+	}
+	hash, err := crypto.HashPassword(in.Password)
+	if err != nil {
+		return err
+	}
+	ctx := r.Context()
+	err = db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
+		var id int64
+		var pub uuid.UUID
+		err := tx.QueryRow(ctx, `SELECT id, public_id FROM admin_users
+			WHERE lower(email) = lower($1) AND status = 'ACTIVE' FOR UPDATE`, in.Email).Scan(&id, &pub)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		now := s.now()
+		if _, err := tx.Exec(ctx, `UPDATE admin_users SET password_hash = $2, failed_login_count = 0,
+			locked_until = NULL, totp_secret_enc = CASE WHEN totp_enabled_at IS NULL THEN NULL ELSE totp_secret_enc END
+			WHERE id = $1`, id, hash); err != nil {
+			return err
+		}
+		if err := revokeAllSessions(ctx, tx, id, "LOCAL_PASSWORD_RESET", now); err != nil {
+			return err
+		}
+		return Audit(ctx, tx, AuditEntry{ActorType: "SYSTEM", Action: "admin.password_reset",
+			EntityType: "admin_user", EntityID: pub.String(), After: map[string]any{"auth_mode": "local_demo"}})
+	})
+	if err != nil {
+		return err
+	}
+	httpx.NoContent(w)
+	return nil
+}
+
+func validateLocalDemoPassword(pw string) error {
+	n := utf8.RuneCountInString(pw)
+	switch {
+	case n < 8:
+		return httpx.Fields{"password": "TOO_SHORT"}.Err()
+	case n > 200:
+		return httpx.Fields{"password": "TOO_LONG"}.Err()
+	case strings.TrimSpace(pw) == "":
+		return httpx.Fields{"password": "INVALID"}.Err()
+	}
 	return nil
 }
 

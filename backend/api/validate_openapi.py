@@ -94,7 +94,8 @@ check("Skema komponen valid JSON Schema 2020-12", bad)
 
 # 6. Keamanan: hanya endpoint publik yang tanpa security, audiens tidak tertukar
 PUBLIC = {"memberSendOtp", "memberVerifyOtp", "memberRegister", "memberLogin", "memberRefresh",
-          "adminLogin", "adminVerify2fa", "adminRefresh", "adminAcceptInvitation", "adminAccurateOauthCallback"}
+          "adminLogin", "adminVerify2fa", "adminRefresh", "adminAcceptInvitation", "adminAccurateOauthCallback",
+          "adminLocalPasswordReset", "getRewardImage"}
 bad = []
 for p, m, o, _ in ops():
     sec = [list(s.keys())[0] for s in o.get("security", spec.get("security", []))]
@@ -110,7 +111,7 @@ check("Security per audiens (member/admin) dan daftar endpoint publik", bad)
 
 # 7. Izin admin ada di katalog
 NO_PERM = {"adminLogin", "adminVerify2fa", "adminRefresh", "adminLogout", "adminMe",
-           "adminAccurateOauthCallback", "adminListReasonCodes", "adminAcceptInvitation"}
+           "adminAccurateOauthCallback", "adminListReasonCodes", "adminAcceptInvitation", "adminLocalPasswordReset"}
 bad, used = [], set()
 for p, m, o, _ in ops():
     if not p.startswith("/admin/"):
@@ -149,14 +150,25 @@ for a, c in perm["approval_checker_permission"].items():
         bad.append(f"tidak ada role template yang bisa menjadi checker {a}")
 check("Template role dan izin checker konsisten", bad)
 
-# 9. Aksi yang membuat pengajuan atau memindah poin wajib Idempotency-Key
+# 9. Aksi maker-checker dan penukaran member memerlukan Idempotency-Key.
+#    Beberapa perubahan program hanya membuat pengajuan bila program sudah berlaku;
+#    kontraknya mengizinkan header opsional untuk penyuntingan draf.
 bad = []
 for p, m, o, item in ops():
-    needs = "x-approval" in o or o["operationId"] in {"memberRedeem"}
-    has = any(deref(x).get("name") == "Idempotency-Key" and deref(x).get("required")
-              for x in item.get("parameters", []) + o.get("parameters", []))
-    if needs and not has:
+    needs = "x-approval" in o or o["operationId"] == "memberRedeem"
+    idem = next((deref(x) for x in item.get("parameters", []) + o.get("parameters", [])
+                 if deref(x).get("name") == "Idempotency-Key"), None)
+    if needs and idem is None:
         bad.append(f"{o['operationId']} tanpa Idempotency-Key wajib")
+    elif needs and not idem.get("required"):
+        conditional = (
+            "x-approval" in o
+            and "200" in o["responses"]
+            and "202" in o["responses"]
+            and "wajib" in idem.get("description", "").lower()
+        )
+        if not conditional:
+            bad.append(f"{o['operationId']} memiliki Idempotency-Key yang tidak wajib")
     if o.get("x-approval", "").startswith("always") and "202" not in o["responses"]:
         bad.append(f"{o['operationId']} selalu maker-checker tapi tidak ada respons 202")
 check("Idempotency-Key dan respons 202 untuk aksi maker-checker", bad)

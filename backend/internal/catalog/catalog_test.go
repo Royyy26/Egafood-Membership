@@ -7,8 +7,8 @@ func TestEmbeddedCatalogIsConsistent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(c.Permissions) != 62 {
-		t.Errorf("jumlah izin %d, dokumen 19 §5.1 menyebut 62", len(c.Permissions))
+	if len(c.Permissions) != 64 {
+		t.Errorf("jumlah izin %d, harap 64 setelah penambahan leaderboard", len(c.Permissions))
 	}
 	// RAL-2 dokumen 23 menambah ACCURATE_ACCOUNT_DISCONNECT; RV-2 dan RV-3 dokumen 27 menambah DO_REVIEW_IGNORE dan
 	// RETURN_LINK; PP-5 dan PP-9 dokumen 28 menambah ELIGIBLE_PRODUCTS_CHANGE dan PROGRAM_CHANGE. Daftar ini harus
@@ -28,6 +28,11 @@ func TestEmbeddedCatalogIsConsistent(t *testing.T) {
 	for _, p := range c.Codes() {
 		if !held[p] {
 			t.Errorf("template SUPER_ADMIN tidak memuat %s (I1-4)", p)
+		}
+	}
+	for _, p := range []string{"leaderboard:view", "leaderboard:review"} {
+		if !held[p] {
+			t.Errorf("template SUPER_ADMIN tidak memuat %s", p)
 		}
 	}
 }

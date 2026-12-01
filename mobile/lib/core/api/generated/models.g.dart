@@ -879,6 +879,80 @@ class GetTransactionResponse {
       };
 }
 
+class LeaderboardEntry {
+  const LeaderboardEntry({
+    required this.rank,
+    required this.memberId,
+    required this.name,
+    required this.points,
+  });
+
+  final int rank;
+  final String memberId;
+  final String name;
+  final int points;
+
+  static const rankMinimum = 1;
+
+  factory LeaderboardEntry.fromJson(Map<String, dynamic> j) => LeaderboardEntry(
+      rank: (j['rank'] as num).toInt(),
+      memberId: j['member_id'] as String,
+      name: j['name'] as String,
+      points: (j['points'] as num).toInt(),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'rank': rank,
+      'member_id': memberId,
+      'name': name,
+      'points': points,
+      };
+}
+
+class LeaderboardResponse {
+  const LeaderboardResponse({
+    required this.data,
+    required this.meta,
+  });
+
+  final LeaderboardResponseData data;
+  final PageMeta meta;
+
+  factory LeaderboardResponse.fromJson(Map<String, dynamic> j) => LeaderboardResponse(
+      data: LeaderboardResponseData.fromJson(j['data'] as Map<String, dynamic>),
+      meta: PageMeta.fromJson(j['meta'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.toJson(),
+      'meta': meta.toJson(),
+      };
+}
+
+class LeaderboardResponseData {
+  const LeaderboardResponseData({
+    required this.year,
+    required this.rankings,
+    required this.me,
+  });
+
+  final int year;
+  final List<LeaderboardEntry> rankings;
+  final LeaderboardEntry? me;
+
+  factory LeaderboardResponseData.fromJson(Map<String, dynamic> j) => LeaderboardResponseData(
+      year: (j['year'] as num).toInt(),
+      rankings: (j['rankings'] as List).map((e) => LeaderboardEntry.fromJson(e as Map<String, dynamic>)).toList(),
+      me: j['me'] == null ? null : LeaderboardEntry.fromJson(j['me'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'year': year,
+      'rankings': rankings.map((e) => e.toJson()).toList(),
+      'me': me == null ? null : me!.toJson(),
+      };
+}
+
 class LinkByCustomerNoRequest {
   const LinkByCustomerNoRequest({
     required this.customerNo,
@@ -2097,6 +2171,34 @@ class NotificationPreferences {
       'points_transactions': pointsTransactions,
       'redemption': redemption,
       'program_info': programInfo,
+      };
+}
+
+class PageMeta {
+  const PageMeta({
+    required this.page,
+    required this.pageSize,
+    required this.total,
+  });
+
+  final int page;
+  final int pageSize;
+  final int total;
+
+  static const pageMinimum = 1;
+  static const pageSizeMinimum = 1;
+  static const totalMinimum = 0;
+
+  factory PageMeta.fromJson(Map<String, dynamic> j) => PageMeta(
+      page: (j['page'] as num).toInt(),
+      pageSize: (j['page_size'] as num).toInt(),
+      total: (j['total'] as num).toInt(),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'page': page,
+      'page_size': pageSize,
+      'total': total,
       };
 }
 

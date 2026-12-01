@@ -7,7 +7,7 @@ import { isApiError, request, waitText } from "@/lib/client/api";
 
 const MIN = 12;
 
-export function AcceptInvitation() {
+export function AcceptInvitation({ localDemoAuth = false }: { localDemoAuth?: boolean }) {
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
@@ -55,7 +55,9 @@ export function AcceptInvitation() {
       <div className="a-empty" style={{ padding: "8px 0 4px" }}>
         <Icon id="i-check-circle" />
         <h3>Kata sandi tersimpan</h3>
-        <p>Masuk dengan email dan kata sandi baru Anda. Setelah itu Anda diminta mengaktifkan verifikasi dua langkah.</p>
+        <p>{localDemoAuth
+          ? "Masuk dengan email dan kata sandi baru Anda untuk membuka dashboard demo lokal."
+          : "Masuk dengan email dan kata sandi baru Anda. Setelah itu Anda diminta mengaktifkan verifikasi dua langkah."}</p>
         <div className="a-acts">
           <Link className="a-btn pri" href="/masuk">Masuk sekarang</Link>
         </div>

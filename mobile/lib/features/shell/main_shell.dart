@@ -1,14 +1,19 @@
 // Navigasi bawah (.nav di design/egafood-ui.css): lima tab (I6-5). Badge Notifikasi = jumlah belum dibaca dari
 // GET /notifications (meta.unread_count), dimuat ulang setiap pindah tab.
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/theme.dart';
 import '../../design/widgets.dart';
+import '../home/home_screen.dart';
 import '../notifications/notifications_screen.dart';
+import '../points/points_common.dart';
+import '../reward/reward_common.dart';
 
-class MainShell extends ConsumerWidget {
+class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
 
@@ -22,7 +27,57 @@ class MainShell extends ConsumerWidget {
   static const _notif = 3;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserver {
+  static const _refreshInterval = Duration(minutes: 5);
+  Timer? _refreshTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      _startRefreshTimer();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshMemberData();
+      _startRefreshTimer();
+    } else {
+      _refreshTimer?.cancel();
+      _refreshTimer = null;
+    }
+  }
+
+  void _startRefreshTimer() {
+    _refreshTimer ??= Timer.periodic(_refreshInterval, (_) => _refreshMemberData());
+  }
+
+  void _refreshMemberData() {
+    if (!mounted) return;
+    ref.invalidate(pointsProvider);
+    ref.invalidate(recentTransactionsProvider);
+    ref.invalidate(goalRewardProvider);
+    ref.invalidate(ongoingRedemptionsProvider);
+    ref.invalidate(rewardCategoriesProvider);
+    ref.invalidate(unreadCountProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shell = widget.shell;
     final unread = ref.watch(unreadCountProvider).value ?? 0;
     return Scaffold(
       backgroundColor: EgColors.bg,
@@ -40,7 +95,8 @@ class MainShell extends ConsumerWidget {
           child: SizedBox(
             height: 80,
             child: Row(children: [
-              for (var i = 0; i < _tabs.length; i++) Expanded(child: _item(context, ref, i, i == _notif ? unread : 0)),
+              for (var i = 0; i < MainShell._tabs.length; i++)
+                Expanded(child: _item(context, ref, i, i == MainShell._notif ? unread : 0)),
             ]),
           ),
         ),
@@ -49,8 +105,8 @@ class MainShell extends ConsumerWidget {
   }
 
   Widget _item(BuildContext context, WidgetRef ref, int i, int badge) {
-    final (label, icon) = _tabs[i];
-    final on = shell.currentIndex == i;
+    final (label, icon) = MainShell._tabs[i];
+    final on = widget.shell.currentIndex == i;
     return Semantics(
       button: true,
       selected: on,
@@ -60,7 +116,7 @@ class MainShell extends ConsumerWidget {
         borderRadius: BorderRadius.circular(EgRadius.lg),
         onTap: () {
           ref.invalidate(unreadCountProvider);
-          shell.goBranch(i, initialLocation: i == shell.currentIndex);
+          widget.shell.goBranch(i, initialLocation: i == widget.shell.currentIndex);
         },
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           AnimatedContainer(

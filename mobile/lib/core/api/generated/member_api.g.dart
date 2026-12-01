@@ -190,6 +190,23 @@ class MemberApi {
     return PointHistoryResponse.fromJson(r.data as Map<String, dynamic>);
   }
 
+  /// Peringkat poin bersih tahunan seluruh member
+  ///
+  /// GET /membership/leaderboard (token member)
+  Future<LeaderboardResponse> leaderboard({int? year, int? page, int? pageSize, CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/leaderboard',
+      queryParameters: {
+        if (year != null) 'year': year,
+        if (page != null) 'page': page,
+        if (pageSize != null) 'page_size': pageSize,
+      },
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return LeaderboardResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
   /// Distributor saya / agen saya (hanya lihat)
   ///
   /// GET /membership/network (token member)

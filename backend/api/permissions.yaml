@@ -42,6 +42,8 @@ permissions:
   point_rules:approve: Setujui perubahan aturan poin (checker)
   point_ledger:view: Lihat ledger poin
   point_ledger:export: Ekspor ledger poin
+  leaderboard:view: Lihat peringkat poin tahunan
+  leaderboard:review: Konfirmasi pemenang peringkat poin tahunan
   points.adjustment:create: Ajukan adjustment atau reversal (maker)
   points.adjustment:approve: Setujui adjustment, reversal, reverse massal (checker)
   points.bonus:create: Ajukan bonus poin (maker)
@@ -137,6 +139,8 @@ role_templates:
     - point_rules:approve
     - point_ledger:view
     - point_ledger:export
+    - leaderboard:view
+    - leaderboard:review
     - points.adjustment:create
     - points.adjustment:approve
     - points.bonus:create

@@ -17,6 +17,7 @@ func (s *Service) Mount(r chi.Router) {
 		r.Post("/admin/auth/2fa/verify", w(s.handleVerify2FA))
 		r.Post("/admin/auth/refresh", w(s.handleRefresh))
 		r.Post("/admin/auth/invitations/accept", w(s.handleAcceptInvitation))
+		r.Post("/admin/auth/local-password-reset", w(s.handleLocalPasswordReset))
 	})
 
 	r.Group(func(r chi.Router) {

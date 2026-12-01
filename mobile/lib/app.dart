@@ -15,6 +15,7 @@ import 'features/link/link_screens.dart';
 import 'features/notifications/notifications_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/points/balance_screen.dart';
+import 'features/points/leaderboard_screen.dart';
 import 'features/points/transaction_detail_screen.dart';
 import 'features/points/transactions_screen.dart';
 import 'features/profile/account_screens.dart';
@@ -82,6 +83,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/transaksi/:id', builder: (_, st) => TransactionDetailScreen(id: st.pathParameters['id']!)),
       GoRoute(path: '/saldo', builder: (_, _) => const BalanceScreen()),
+      GoRoute(path: '/leaderboard', builder: (_, _) => const LeaderboardScreen()),
       GoRoute(path: '/pengaturan', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/profil/data', builder: (_, _) => const ProfileDataScreen()),
       GoRoute(path: '/profil/keamanan', builder: (_, _) => const SecurityScreen()),

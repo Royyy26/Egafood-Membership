@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"os"
 	"strconv"
@@ -47,7 +48,8 @@ type Config struct {
 	AdminInvitationTTL   time.Duration
 	AdminLoginMaxFailure int
 	AdminLockDuration    time.Duration
-	AuthRateLimitPerMin  int // per IP untuk endpoint masuk, 2FA, refresh, terima undangan
+	AuthRateLimitPerMin  int  // per IP untuk endpoint masuk, 2FA, refresh, terima undangan
+	AdminLocalDemoAuth   bool // password-only login/reset, hanya untuk demo development di loopback
 
 	// Member (I-4a, dokumen 34). OTPSender: hanya "log" sampai OBD-20; ditolak di produksi (I4-2).
 	OTPSender          string
@@ -110,6 +112,19 @@ func Load() (*Config, error) {
 	if c.Env == EnvProduction && c.AccurateMode == "fixture" {
 		errs = append(errs, errors.New("ACCURATE_MODE=fixture ditolak di produksi"))
 	}
+	switch get("ADMIN_LOCAL_DEMO_AUTH", "false") {
+	case "true":
+		c.AdminLocalDemoAuth = true
+		if c.Env != EnvDevelopment {
+			errs = append(errs, errors.New("ADMIN_LOCAL_DEMO_AUTH=true hanya diizinkan di development"))
+		}
+		if !isLoopbackAddr(c.HTTPAddr) {
+			errs = append(errs, errors.New("ADMIN_LOCAL_DEMO_AUTH=true mewajibkan HTTP_ADDR loopback, mis. 127.0.0.1:18080"))
+		}
+	case "false":
+	default:
+		errs = append(errs, errors.New("ADMIN_LOCAL_DEMO_AUTH harus true atau false"))
+	}
 	// I4-2: kode OTP di log hanya untuk dev/staging. Pengirim nyata dipasang setelah OBD-20.
 	switch c.OTPSender {
 	case "log":
@@ -158,6 +173,12 @@ func Load() (*Config, error) {
 	} else if c.Env == EnvProduction && u.Scheme != "https" {
 		errs = append(errs, errors.New("ADMIN_WEB_BASE_URL wajib https di produksi"))
 	}
+	if c.AdminLocalDemoAuth {
+		u, err := url.Parse(c.AdminWebBaseURL)
+		if err != nil || u == nil || !isLoopbackHost(u.Hostname()) {
+			errs = append(errs, errors.New("ADMIN_LOCAL_DEMO_AUTH=true mewajibkan ADMIN_WEB_BASE_URL loopback"))
+		}
+	}
 	if strings.TrimSpace(c.TOTPIssuer) == "" {
 		errs = append(errs, errors.New("TOTP_ISSUER wajib diisi (nama yang tampil di aplikasi authenticator)"))
 	}
@@ -181,10 +202,29 @@ func Load() (*Config, error) {
 	default:
 		errs = append(errs, fmt.Errorf("TRUST_PROXY harus true atau false, dapat %q", v))
 	}
+	if c.AdminLocalDemoAuth && c.TrustProxy {
+		errs = append(errs, errors.New("ADMIN_LOCAL_DEMO_AUTH=true tidak boleh digabung dengan TRUST_PROXY=true"))
+	}
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)
 	}
 	return c, nil
+}
+
+func isLoopbackAddr(addr string) bool {
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		return false
+	}
+	return isLoopbackHost(host)
+}
+
+func isLoopbackHost(host string) bool {
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }
 
 // LoadMigrate hanya butuh URL pemilik skema.

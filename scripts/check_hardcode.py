@@ -12,6 +12,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCAN = [("backend", (".go", ".sql")), ("admin/src", (".ts", ".tsx"))]
 SKIP_PARTS = {"test", "testdata", "fixtures", "node_modules", ".next"}
 PERCENT = re.compile(r"""(?<![\w.])\d+(?:[.,]\d+)?\s?%""")
+GO_FORMAT = re.compile(r"%(?:\[[^]]+\])?[-+# 0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?[a-zA-Z]")
+LAYOUT_DIMENSION = re.compile(r"""\b(?:width|height)\s*:\s*(["'])(\d+(?:[.,]\d+)?%)\1""")
 
 
 def skipped(p: pathlib.Path) -> bool:
@@ -39,8 +41,12 @@ def main() -> int:
                         problems.append(f"{rel}:{no}: data contoh '{d}'")
                 # Komentar SQL boleh menjelaskan satuan (mis. "10.0000 = 10%"); nilai di kode tidak.
                 code = line.split("--", 1)[0] if p.suffix == ".sql" else line
-                m = PERCENT.search(code)
-                if m:
+                if p.suffix == ".go":
+                    code = GO_FORMAT.sub("", code)
+                layouts = list(LAYOUT_DIMENSION.finditer(code)) if p.suffix in {".ts", ".tsx"} else []
+                for m in PERCENT.finditer(code):
+                    if any(layout.start(2) <= m.start() and m.end() <= layout.end(2) for layout in layouts):
+                        continue
                     problems.append(f"{rel}:{no}: literal persentase '{m.group(0)}'")
     for x in problems:
         print(x)

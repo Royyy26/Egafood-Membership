@@ -15,7 +15,9 @@ export default async function MasukPage({ searchParams }: { searchParams: Promis
     <AuthFrame>
       <h1 className="a-h2">Masuk ke web admin</h1>
       <p className="a-sm" style={{ margin: "4px 0 0" }}>Gunakan email dan kata sandi akun admin Anda.</p>
-      <LoginForm notice={notice} />
+      <LoginForm notice={notice} localDemoAuth={
+        process.env.NODE_ENV !== "production" && process.env.ADMIN_LOCAL_DEMO_AUTH === "true"
+      } />
     </AuthFrame>
   );
 }

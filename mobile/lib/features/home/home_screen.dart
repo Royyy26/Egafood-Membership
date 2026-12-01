@@ -100,6 +100,21 @@ class HomeScreen extends ConsumerWidget {
                 children: [
                   links.maybeWhen(data: (l) => _LinkSection(links: l), orElse: () => const SizedBox.shrink()),
                   _MemberCard(member: m),
+                  const SizedBox(height: EgSpace.s4),
+                  Surface(
+                    padding: const EdgeInsets.symmetric(horizontal: EgSpace.s4, vertical: EgSpace.s3),
+                    child: Row(children: [
+                      const LeadIcon('i-chart'),
+                      const SizedBox(width: EgSpace.s3),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Leaderboard tahunan', style: EgText.title),
+                          Text('Lihat peringkat poin anggota', style: EgText.cap),
+                        ]),
+                      ),
+                      EgButton.text('Lihat', onPressed: () => context.push('/leaderboard')),
+                    ]),
+                  ),
                   const SizedBox(height: EgSpace.s6),
                   const _QuickActions(),
                   const _GoalCard(),

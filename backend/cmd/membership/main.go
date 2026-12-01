@@ -25,6 +25,7 @@ import (
 	"egafood-membership/backend/internal/catalog"
 	"egafood-membership/backend/internal/dashboard"
 	"egafood-membership/backend/internal/integration"
+	"egafood-membership/backend/internal/leaderboard"
 	"egafood-membership/backend/internal/mapping"
 	"egafood-membership/backend/internal/members"
 	"egafood-membership/backend/internal/notify"
@@ -225,11 +226,12 @@ func runAPI(ctx context.Context) error {
 		return err
 	}
 	mods.setJobs(jc)
+	lb := leaderboard.New(svc.Pool(), svc, mods.mem)
 	srv := &http.Server{
 		Addr: cfg.HTTPAddr,
 		Handler: server.Router(cfg, svc.Pool(), svc, integ.Mount, mods.trx.Mount, mods.prog.Mount,
 			mods.mem.Mount, mods.links.Mount, mods.rew.Mount, mods.trx.MemberMount(mods.mem.Authenticate), mods.ntf.Mount,
-			mods.dash.Mount, adminview.New(svc.Pool(), svc).Mount),
+			mods.dash.Mount, lb.Mount, adminview.New(svc.Pool(), svc).Mount),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,

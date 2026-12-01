@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { isApiError, request, waitText } from "@/lib/client/api";
 
-export function LoginForm({ notice }: { notice: string | null }) {
+export function LoginForm({ notice, localDemoAuth }: { notice: string | null; localDemoAuth: boolean }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,8 +22,8 @@ export function LoginForm({ notice }: { notice: string | null }) {
     setBusy(true);
     setError(null);
     try {
-      await request("POST", "/api/auth/login", { email: email.trim(), password });
-      router.push("/masuk/2fa");
+      const result = await request<{ data: { next_step: string } }>("POST", "/api/auth/login", { email: email.trim(), password });
+      router.push(result.data.next_step === "PASSWORD_ONLY" ? "/" : "/masuk/2fa");
     } catch (err) {
       setBusy(false);
       if (!isApiError(err)) return setError("Terjadi kesalahan. Coba lagi.");
@@ -63,6 +63,9 @@ export function LoginForm({ notice }: { notice: string | null }) {
       <button type="submit" className="a-btn pri block" disabled={busy} aria-busy={busy}>
         {busy ? "Memeriksa…" : "Lanjut"}
       </button>
+      {localDemoAuth && <p className="a-sm" style={{ textAlign: "center", margin: "14px 0 0" }}>
+        <a href="/masuk/reset-password">Reset kata sandi demo lokal</a>
+      </p>}
     </form>
   );
 }

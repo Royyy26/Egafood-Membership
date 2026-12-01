@@ -48,6 +48,7 @@ export const NAV: NavGroup[] = [
   },
   {
     label: "Poin", icon: "i-wallet", items: [
+      { label: "Leaderboard tahunan", href: "/leaderboard", anyOf: ["leaderboard:view"], stage: "I-9" },
       { label: "Ledger poin", href: "/poin/ledger", anyOf: ["point_ledger:view"], stage: "I-3" },
       {
         label: "Adjustment & bonus", href: "/poin/adjustment", stage: "I-3",

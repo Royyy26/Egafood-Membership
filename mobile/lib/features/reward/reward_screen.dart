@@ -1,6 +1,8 @@
 // M-15 Katalog reward dan M-19 Penukaran saya (hi-fi design/hifi-reward.html, rencana dokumen 37 §4).
 // Satu layar dengan dua tab; saldo di kanan atas dimuat terpisah dari katalog. Urutan "Terdekat" di hi-fi
 // tidak dibangun karena API katalog tidak punya parameter urutan (urutan mengikuti admin).
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,7 +73,8 @@ class _Catalog extends ConsumerStatefulWidget {
   ConsumerState<_Catalog> createState() => _CatalogState();
 }
 
-class _CatalogState extends ConsumerState<_Catalog> {
+class _CatalogState extends ConsumerState<_Catalog> with WidgetsBindingObserver {
+  static const _refreshInterval = Duration(minutes: 5);
   String? _cat;
   bool _affordable = false;
   final _items = <MemberReward>[];
@@ -81,10 +84,15 @@ class _CatalogState extends ConsumerState<_Catalog> {
   ApiException? _err;
   int _gen = 0;
   final _scroll = ScrollController();
+  Timer? _refreshTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      _startRefreshTimer();
+    }
     _scroll.addListener(() {
       if (_scroll.position.extentAfter < 400) _loadMore();
     });
@@ -93,8 +101,25 @@ class _CatalogState extends ConsumerState<_Catalog> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _refreshTimer?.cancel();
     _scroll.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _load();
+      _startRefreshTimer();
+    } else {
+      _refreshTimer?.cancel();
+      _refreshTimer = null;
+    }
+  }
+
+  void _startRefreshTimer() {
+    _refreshTimer ??= Timer.periodic(_refreshInterval, (_) => _load());
   }
 
   Future<void> _load() async {

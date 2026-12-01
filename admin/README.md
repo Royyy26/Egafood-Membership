@@ -17,6 +17,9 @@ jangan diubah langsung; ubah sumbernya di `design/`. `npm run build` gagal bila 
 ## Alur keamanan
 
 - `/api/auth/*`: masuk, verifikasi 2FA, keluar, terima undangan. Memeriksa header `Origin`.
+- `ADMIN_LOCAL_DEMO_AUTH=true` menampilkan reset kata sandi lokal dan membuat login demo langsung masuk setelah email/kata sandi.
+  Aktifkan hanya bersama backend development yang hanya bind ke loopback; backend tetap menolak mode ini di lingkungan lain.
+  Reset lokal tidak mengirim email dan menerima kata sandi minimum 8 karakter; alur admin normal tetap minimum 12 karakter.
 - `/api/bff/*`: diteruskan ke `/api/v1/admin/*` di backend. Permintaan selain GET wajib membawa header
   `x-csrf-token` yang sama dengan cookie `eg_csrf`. Token akses diperbarui otomatis sebelum kedaluwarsa. Header
   `Idempotency-Key` ikut diteruskan (pengajuan maker-checker); header lain tidak.

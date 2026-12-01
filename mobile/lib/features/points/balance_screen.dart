@@ -123,8 +123,9 @@ class BalanceScreen extends ConsumerWidget {
             const SizedBox(height: 4),
             Text(
               'Poin dihitung dari nilai pembelian produk program setelah diskon, dari Delivery Order atas nama akun '
-              'pelanggan Anda. Poin tertunda menjadi siap ditukar setelah syarat program terpenuhi. Persentase tercantum '
-              'di rincian setiap transaksi.',
+              'pelanggan Anda. Poin tertunda menjadi siap ditukar setelah syarat program terpenuhi. Perubahan poin '
+              'mengikuti sinkronisasi Accurate perusahaan; aplikasi memperbarui saldo otomatis saat dibuka kembali '
+              'dan setiap lima menit saat aktif. Persentase tercantum di rincian setiap transaksi.',
               style: EgText.lede,
             ),
           ]),

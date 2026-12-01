@@ -30,6 +30,7 @@ tags:
   - name: member-transactions
   - name: member-rewards
   - name: member-notifications
+  - name: admin-leaderboard
   - name: admin-auth
   - name: admin-dashboard
   - name: admin-reports
@@ -454,6 +455,115 @@ paths:
                   meta: { $ref: '#/components/schemas/CursorMeta' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
+  /membership/leaderboard:
+    get:
+      tags: [member-membership]
+      operationId: memberLeaderboard
+      summary: Peringkat poin bersih tahunan seluruh member
+      description: >-
+        Skor adalah poin EARNING, BONUS, ADJUSTMENT, dan REVERSAL bersumber ACCRUAL/BONUS yang diposting
+        pada tahun kalender lokal. Penukaran dan kedaluwarsa tidak mengurangi skor; koreksi dan retur menguranginya.
+        Semua member yang akunnya belum dinonaktifkan tampil dengan nama dan skor. Peringkat seri berbagi rank.
+      security: [{ memberBearer: [] }]
+      parameters:
+        - { name: year, in: query, schema: { type: integer, minimum: 2000, maximum: 9998 } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Peringkat satu tahun dan posisi member yang sedang masuk
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: object
+                    required: [year, rankings, me]
+                    properties:
+                      year: { type: integer }
+                      rankings: { type: array, items: { $ref: '#/components/schemas/LeaderboardEntry' } }
+                      me: { oneOf: [ { $ref: '#/components/schemas/LeaderboardEntry' }, { type: 'null' } ] }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/leaderboards/{year}:
+    get:
+      tags: [admin-leaderboard]
+      operationId: adminGetLeaderboard
+      summary: Peringkat tahunan dan kandidat pemenang dalam cakupan global
+      security: [{ adminBearer: [] }]
+      x-permission: leaderboard:view
+      parameters:
+        - { name: year, in: path, required: true, schema: { type: integer, minimum: 2000, maximum: 9998 } }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Daftar peringkat dan snapshot hasil review bila sudah dikonfirmasi
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: object
+                    required: [year, rankings, winner_candidates, review]
+                    properties:
+                      year: { type: integer }
+                      rankings: { type: array, items: { $ref: '#/components/schemas/LeaderboardEntry' } }
+                      winner_candidates: { type: array, items: { $ref: '#/components/schemas/LeaderboardEntry' } }
+                      review: { oneOf: [ { $ref: '#/components/schemas/LeaderboardReview' }, { type: 'null' } ] }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    post:
+      tags: [admin-leaderboard]
+      operationId: adminReviewLeaderboard
+      summary: Konfirmasi lima pemenang final dari kandidat peringkat teratas
+      description: Hanya dapat dilakukan setelah tahun berakhir. Semua kandidat yang seri di batas lima besar disertakan untuk dipilih admin.
+      security: [{ adminBearer: [] }]
+      x-permission: leaderboard:review
+      parameters:
+        - { name: year, in: path, required: true, schema: { type: integer, minimum: 2000, maximum: 9998 } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [winner_ids, note]
+              additionalProperties: false
+              properties:
+                winner_ids:
+                  type: array
+                  minItems: 5
+                  maxItems: 5
+                  uniqueItems: true
+                  items: { $ref: '#/components/schemas/Uuid' }
+                note: { type: string, minLength: 5, maxLength: 500 }
+      responses:
+        '201':
+          description: Snapshot lima pemenang disimpan
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/LeaderboardReview' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
   /membership/network:
     get:
       tags: [member-membership]
@@ -794,7 +904,7 @@ paths:
                       properties:
                         status: { $ref: '#/components/schemas/MemberTransactionStatus' }
                         transactions: { type: integer, minimum: 0 }
-                        points: { $ref: '#/components/schemas/Points' }
+                        points: { $ref: '#/components/schemas/SignedPoints' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /transactions/{transaction_id}:
@@ -1109,7 +1219,7 @@ paths:
                 password: { type: string, minLength: 1, maxLength: 200 }
       responses:
         '200':
-          description: Kata sandi benar; lanjut 2FA. Pesan gagal tidak membedakan email salah atau kata sandi salah.
+          description: Kata sandi benar; lanjut 2FA. Pada ADMIN_LOCAL_DEMO_AUTH development, sesi demo lokal diterbitkan langsung.
           content:
             application/json:
               schema:
@@ -1118,13 +1228,41 @@ paths:
                 properties:
                   data:
                     type: object
-                    required: [challenge_token, next_step]
-                    properties:
-                      challenge_token: { type: string }
-                      next_step: { type: string, enum: [TOTP_VERIFY, TOTP_SETUP] }
-                      totp_setup_uri: { type: [string, 'null'], description: Hanya saat TOTP_SETUP }
+                    oneOf:
+                      - required: [challenge_token, next_step]
+                        properties:
+                          challenge_token: { type: string }
+                          next_step: { type: string, enum: [TOTP_VERIFY, TOTP_SETUP] }
+                          totp_setup_uri: { type: [string, 'null'], description: Hanya saat TOTP_SETUP }
+                      - required: [next_step, access_token, access_token_expires_at, refresh_token]
+                        properties:
+                          next_step: { type: string, enum: [PASSWORD_ONLY] }
+                          access_token: { type: string }
+                          access_token_expires_at: { type: string, format: date-time }
+                          refresh_token: { type: string }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { $ref: '#/components/responses/RateLimited' }
+
+  /admin/auth/local-password-reset:
+    post:
+      tags: [admin-auth]
+      operationId: adminLocalPasswordReset
+      summary: Reset kata sandi demo lokal (hanya development loopback)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              additionalProperties: false
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8, maxLength: 200 }
+      responses:
+        '204': { description: Kata sandi diperbarui, atau akun tidak ditemukan }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /admin/auth/2fa/verify:
     post:
@@ -4507,6 +4645,7 @@ components:
       schema: { type: array, items: { $ref: '#/components/schemas/Uuid' } }
       description: Boleh berulang atau dipisah koma. Kosong = semua database dalam data scope; database di luar scope tidak menghasilkan baris.
 
+  responses:
     AdminRewardOk:
       description: Reward
       content:
@@ -4525,7 +4664,6 @@ components:
             required: [data]
             properties:
               data: { $ref: '#/components/schemas/AdminRewardCategory' }
-  responses:
     BadRequest:
       description: Permintaan tidak bisa diproses (OTP_INVALID, OTP_EXPIRED, OTP_TOKEN_INVALID)
       content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
@@ -4655,6 +4793,23 @@ components:
         page: { type: integer, minimum: 1 }
         page_size: { type: integer, minimum: 1 }
         total: { type: integer, minimum: 0 }
+    LeaderboardEntry:
+      type: object
+      required: [rank, member_id, name, points]
+      properties:
+        rank: { type: integer, minimum: 1 }
+        member_id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        points: { $ref: '#/components/schemas/Points' }
+    LeaderboardReview:
+      type: object
+      required: [year, winners, note, reviewer, reviewed_at]
+      properties:
+        year: { type: integer, minimum: 2000, maximum: 9998 }
+        winners: { type: array, minItems: 5, maxItems: 5, items: { $ref: '#/components/schemas/LeaderboardEntry' } }
+        note: { type: string, minLength: 5, maxLength: 500 }
+        reviewer: { type: string }
+        reviewed_at: { type: string, format: date-time }
     ErrorEnvelope:
       type: object
       required: [error, request_id]

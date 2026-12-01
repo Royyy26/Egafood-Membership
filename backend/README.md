@@ -31,9 +31,14 @@ API menolak berjalan bila versi skema database lebih lama dari migrasi terakhir 
 | `TRUST_PROXY` | tidak | `true` hanya bila di belakang reverse proxy tepercaya (IP klien dari `X-Forwarded-For`). |
 | `ADMIN_ACCESS_TOKEN_TTL`, `ADMIN_REFRESH_TOKEN_TTL`, `ADMIN_CHALLENGE_TTL`, `ADMIN_INVITATION_TTL`, `ADMIN_LOCK_DURATION` | tidak | Durasi Go (`10m`, `12h`, …). Bawaan 10m, 12h, 5m, 72h, 15m. |
 | `ADMIN_LOGIN_MAX_FAILURES`, `AUTH_RATE_LIMIT_PER_MINUTE` | tidak | Bawaan 5 dan 20. |
+| `ADMIN_LOCAL_DEMO_AUTH` | tidak | `true` hanya untuk demo lokal. Hanya diterima saat `APP_ENV=development` dan `HTTP_ADDR` bind ke loopback (mis. `127.0.0.1:18080`); login admin menjadi password-only dan endpoint reset kata sandi tanpa email tersedia untuk akun lokal. Jangan aktifkan di jaringan bersama. |
 | `LOG_LEVEL` | tidak | `debug`, `info` (bawaan), `warn`, `error`. |
 
 Buat kunci acak: `openssl rand -base64 32`.
+
+Mode demo password-only tidak mematikan kebijakan 2FA di lingkungan normal. Untuk demo lokal, atur
+`ADMIN_LOCAL_DEMO_AUTH=true` pada backend dan web admin, serta gunakan `HTTP_ADDR=127.0.0.1:18080`.
+Reset kata sandi lokal hanya dapat dipakai dari loopback dan menerima kata sandi minimum 8 karakter; alur undangan admin tetap minimum 12 karakter.
 
 ## Integrasi Accurate (I-2)
 

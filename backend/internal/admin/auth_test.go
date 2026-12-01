@@ -104,6 +104,7 @@ func TestLoginFailuresAndLockout(t *testing.T) {
 	if unknown.Body["error"].(map[string]any)["message"] != wrong.Body["error"].(map[string]any)["message"] {
 		t.Error("pesan email tidak dikenal dan kata sandi salah harus sama")
 	}
+
 	for i := 0; i < 4; i++ { // total 5 gagal
 		e.do("POST", "/admin/auth/login", "", map[string]any{"email": a.Email, "password": "salah"})
 	}
@@ -124,4 +125,38 @@ func TestLoginFailuresAndLockout(t *testing.T) {
 	e.expect(e.do("POST", "/admin/auth/login", "", map[string]any{"email": a.Email, "password": "x", "role": "SUPER"}), 422, "VALIDATION_FAILED")
 	e.expect(e.do("GET", "/admin/me", "", nil), 401, "AUTH_REQUIRED")
 	e.expect(e.do("GET", "/admin/me", "bukan.token.sah", nil), 401, "AUTH_INVALID")
+}
+
+func TestLocalDemoPasswordOnlyLoginAndReset(t *testing.T) {
+	e := newEnv(t)
+	e.svc.cfg.AdminLocalDemoAuth = true
+	a := e.seedAdmin([]string{"dashboard:view"}, true)
+
+	login := e.do("POST", "/admin/auth/login", "", map[string]any{"email": a.Email, "password": a.Password})
+	e.expect(login, 200, "")
+	if login.data()["next_step"] != "PASSWORD_ONLY" {
+		t.Fatalf("mode demo harus melewati challenge TOTP: %s", login.Raw)
+	}
+	if _, ok := login.data()["access_token"].(string); !ok {
+		t.Fatalf("login demo tidak mengeluarkan sesi: %s", login.Raw)
+	}
+
+	e.expect(e.do("POST", "/admin/auth/local-password-reset", "", map[string]any{
+		"email": a.Email, "password": "demo123",
+	}), 422, "VALIDATION_FAILED")
+	e.expect(e.do("POST", "/admin/auth/local-password-reset", "", map[string]any{
+		"email": a.Email, "password": "demo1234",
+	}), 204, "")
+	e.expect(e.do("POST", "/admin/auth/login", "", map[string]any{"email": a.Email, "password": a.Password}), 401, "AUTH_INVALID")
+
+	resetLogin := e.do("POST", "/admin/auth/login", "", map[string]any{
+		"email": a.Email, "password": "demo1234",
+	})
+	e.expect(resetLogin, 200, "")
+	if resetLogin.data()["next_step"] != "PASSWORD_ONLY" {
+		t.Fatalf("login setelah reset tidak memakai mode demo: %s", resetLogin.Raw)
+	}
+	e.expect(e.do("POST", "/admin/auth/local-password-reset", "", map[string]any{
+		"email": uniq("tidakada") + "@uji.local", "password": "demo1234",
+	}), 204, "")
 }

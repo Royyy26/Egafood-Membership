@@ -113,7 +113,9 @@ func TestUnclaimedByCustomer(t *testing.T) {
 	_, err = e.pool.Exec(e.ctx, `INSERT INTO system_settings (key, value) VALUES ('unclaimed.deadline_warning_days', '14')
 		ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`)
 	e.must(err)
-	t.Cleanup(func() { _, _ = e.pool.Exec(e.ctx, `DELETE FROM system_settings WHERE key = 'unclaimed.deadline_warning_days'`) })
+	t.Cleanup(func() {
+		_, _ = e.pool.Exec(e.ctx, `DELETE FROM system_settings WHERE key = 'unclaimed.deadline_warning_days'`)
+	})
 	r = e.do("GET", "/admin/unclaimed?database_id="+e.dbPub("A"), all, nil)
 	sum = r.meta()["summary"].(map[string]any)
 	if sum["near_deadline_days"] != float64(14) || sum["near_deadline_customers"] == nil {
