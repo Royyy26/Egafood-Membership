@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Konsep logo aplikasi — Egafood Membership</title>
+<style>
+/* Konsep ikon aplikasi (usulan, belum disetujui). Warna dari design system v2 (egafood-v2.css). */
+:root{
+  --n-0:#FFFFFF; --n-50:#F6F4F1; --n-100:#EEEBE6; --n-200:#E2DDD5; --n-600:#665D54; --n-900:#1E1915;
+  --br-950:#2A0F05; --br-900:#3A160A; --br-700:#5A2410;
+  --or-700:#B54A0A; --or-500:#E77C16; --corn-300:#FFD27A; --corn-100:#FFF3D6;
+  --f:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--n-50);color:var(--n-900);font:400 15px/22px var(--f)}
+main{max-width:1120px;margin:0 auto;padding:40px 32px 64px}
+h1{font:650 28px/36px var(--f);margin:0 0 6px;letter-spacing:-.02em}
+.lede{color:var(--n-600);margin:0 0 32px;max-width:720px}
+.c{background:var(--n-0);border:1px solid var(--n-200);border-radius:16px;padding:28px;margin-bottom:24px;display:grid;grid-template-columns:200px 1fr;gap:32px}
+.c h2{font:600 19px/26px var(--f);margin:0 0 4px}
+.c .tag{display:inline-block;font:600 12px/16px var(--f);color:var(--or-700);background:#FFF6EC;border-radius:4px;padding:3px 8px;margin-bottom:8px}
+.c p{margin:0 0 12px;color:var(--n-600)}
+.c ul{margin:0;padding-left:18px;color:var(--n-600)}
+.big{width:200px;height:200px;border-radius:44px;overflow:hidden;box-shadow:0 18px 36px -18px rgba(30,25,21,.45)}
+.big svg,.sq svg,.ci svg{display:block;width:100%;height:100%}
+.row{display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap;margin-top:18px}
+.cell{display:grid;justify-items:center;gap:6px;font:500 12px/16px var(--f);color:var(--n-600)}
+.sq{border-radius:22%;overflow:hidden}
+.ci{border-radius:50%;overflow:hidden}
+.dark{background:var(--n-900);padding:14px;border-radius:12px;display:flex;gap:14px;align-items:center}
+.lock{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--n-200);border-radius:12px;background:var(--n-0)}
+.lock b{display:block;font:650 17px/22px var(--f);letter-spacing:-.01em}
+.lock span{display:block;font:500 13px/18px var(--f);color:var(--n-600)}
+.mono{width:48px;height:48px;display:grid;place-items:center;background:var(--n-100);border-radius:10px}
+.rec{background:var(--corn-100);border:1px solid #F1D9B0;border-radius:12px;padding:16px 20px;margin-bottom:28px}
+.rec b{font-weight:600}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Bintang empat sudut (poin/reward), dipakai ulang -->
+    <path id="spark" d="M0 -1C.11 -.3 .3 -.11 1 0C.3 .11 .11 .3 0 1C-.11 .3 -.3 .11 -1 0C-.3 -.11 -.11 -.3 0 -1Z"/>
+
+    <!-- A. Jagung Poin: tongkol jagung miring, kelobot hijau (dari logo korporat), percik poin oranye -->
+    <g id="cob">
+      <rect x="196" y="92" width="120" height="316" rx="60" fill="#FFD27A"/>
+      <g fill="#E9A93A">
+        <rect x="214" y="124" width="24" height="28" rx="10"/><rect x="244" y="118" width="24" height="28" rx="10"/><rect x="274" y="124" width="24" height="28" rx="10"/>
+        <rect x="214" y="160" width="24" height="28" rx="10"/><rect x="244" y="154" width="24" height="28" rx="10"/><rect x="274" y="160" width="24" height="28" rx="10"/>
+        <rect x="214" y="196" width="24" height="28" rx="10"/><rect x="244" y="190" width="24" height="28" rx="10"/><rect x="274" y="196" width="24" height="28" rx="10"/>
+        <rect x="214" y="232" width="24" height="28" rx="10"/><rect x="244" y="226" width="24" height="28" rx="10"/><rect x="274" y="232" width="24" height="28" rx="10"/>
+        <rect x="244" y="262" width="24" height="28" rx="10"/>
+      </g>
+      <path d="M262 440C190 428 150 352 170 236C206 304 238 360 262 440Z" fill="#6FA84A"/>
+      <path d="M250 440C322 428 362 352 342 236C306 304 274 360 250 440Z" fill="#4E8A3A"/>
+    </g>
+    <symbol id="logo-a" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="#3A160A"/>
+      <use href="#cob" transform="rotate(32 256 266)"/>
+      <use href="#spark" transform="translate(140 136) scale(46)" fill="#E77C16"/>
+      <use href="#spark" transform="translate(196 84) scale(18)" fill="#E77C16" opacity=".8"/>
+    </symbol>
+    <symbol id="logo-a-mono" viewBox="0 0 512 512">
+      <g transform="rotate(32 256 266)" fill="currentColor">
+        <rect x="196" y="92" width="120" height="316" rx="60"/>
+        <path d="M262 440C190 428 150 352 170 236C206 304 238 360 262 440Z"/>
+        <path d="M250 440C322 428 362 352 342 236C306 304 274 360 250 440Z"/>
+      </g>
+      <use href="#spark" transform="translate(140 136) scale(46)" fill="currentColor"/>
+    </symbol>
+
+    <!-- B. Huruf e Berbintang: monogram e dengan percik poin oranye -->
+    <symbol id="logo-b" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="#5A2410"/>
+      <g fill="none" stroke="#FFD27A" stroke-width="58" stroke-linecap="round">
+        <path d="M156 272H352"/>
+        <path d="M352 272A100 100 0 1 0 330 334"/>
+      </g>
+      <use href="#spark" transform="translate(378 150) scale(46)" fill="#E77C16"/>
+      <use href="#spark" transform="translate(420 214) scale(18)" fill="#E77C16" opacity=".8"/>
+    </symbol>
+    <symbol id="logo-b-mono" viewBox="0 0 512 512">
+      <g fill="none" stroke="currentColor" stroke-width="58" stroke-linecap="round">
+        <path d="M156 272H352"/>
+        <path d="M352 272A100 100 0 1 0 330 334"/>
+      </g>
+      <use href="#spark" transform="translate(378 150) scale(46)" fill="currentColor"/>
+    </symbol>
+
+    <!-- C. Kartu Member: kartu cokelat miring dengan barisan biji dan koin poin -->
+    <symbol id="logo-c" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="#FFD27A"/>
+      <g transform="rotate(-10 256 256)">
+        <rect x="96" y="156" width="320" height="208" rx="34" fill="#3A160A"/>
+        <g fill="#FFD27A">
+          <ellipse cx="148" cy="214" rx="18" ry="22"/>
+          <ellipse cx="192" cy="214" rx="18" ry="22"/>
+          <ellipse cx="236" cy="214" rx="18" ry="22"/>
+        </g>
+        <rect x="130" y="300" width="132" height="18" rx="9" fill="#6E3118"/>
+      </g>
+      <circle cx="372" cy="342" r="74" fill="#E77C16" stroke="#FFD27A" stroke-width="14"/>
+      <use href="#spark" transform="translate(372 342) scale(40)" fill="#3A160A"/>
+    </symbol>
+    <symbol id="logo-c-mono" viewBox="0 0 512 512">
+      <g transform="rotate(-10 256 256)"><rect x="96" y="156" width="320" height="208" rx="34" fill="currentColor"/></g>
+      <circle cx="372" cy="342" r="74" fill="currentColor" stroke="#EEEBE6" stroke-width="14"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main>
+  <h1>Konsep logo aplikasi member</h1>
+  <p class="lede">Tiga usulan ikon aplikasi dengan warna design system v2. Logo korporat Egafood tetap dipakai di dalam aplikasi; ikon ini untuk layar HP, Play Store, notifikasi, dan favicon admin, yang membutuhkan bentuk sederhana dan tetap terbaca di 24 px.</p>
+
+  <div class="rec"><b>Rekomendasi: A (Jagung Poin).</b> Paling khas: tongkol jagung langsung mengikat ke Maizenaku, kelobot hijau mengambil warna logo korporat Egafood, dan percikan oranye berarti poin. Siluetnya tetap terbaca di 24 px dan sebagai ikon notifikasi satu warna.</div>
+
+  <section class="c">
+    <div class="big"><svg><use href="#logo-a"/></svg></div>
+    <div>
+      <span class="tag">Direkomendasikan</span>
+      <h2>A. Jagung Poin</h2>
+      <p>Tongkol jagung miring dengan kelobot hijau di latar cokelat tua, ditambah percikan bintang oranye sebagai tanda poin dan reward.</p>
+      <ul><li>Mengikat ke produk (jagung/Maizenaku), ke logo korporat (hijau), dan ke fungsi aplikasi (poin).</li><li>Siluet miring mudah dikenali di antara ikon lain.</li><li>Tidak memakai huruf, jadi tidak bergantung pada nama.</li></ul>
+      <div class="row">
+        <div class="cell"><div class="sq" style="width:96px;height:96px"><svg><use href="#logo-a"/></svg></div>iOS / Play 96</div>
+        <div class="cell"><div class="ci" style="width:72px;height:72px"><svg><use href="#logo-a"/></svg></div>Android bulat</div>
+        <div class="cell"><div class="sq" style="width:48px;height:48px"><svg><use href="#logo-a"/></svg></div>48</div>
+        <div class="cell"><div class="sq" style="width:24px;height:24px"><svg><use href="#logo-a"/></svg></div>24</div>
+        <div class="cell"><div class="mono"><svg width="28" height="28" style="color:#3A160A"><use href="#logo-a-mono"/></svg></div>Notifikasi</div>
+        <div class="cell"><div class="dark"><div class="sq" style="width:48px;height:48px"><svg><use href="#logo-a"/></svg></div></div>Mode gelap</div>
+        <div class="cell"><div class="lock"><div class="sq" style="width:40px;height:40px"><svg><use href="#logo-a"/></svg></div><div><b>Egafood</b><span>Membership</span></div></div>Dengan nama</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="c">
+    <div class="big"><svg><use href="#logo-b"/></svg></div>
+    <div>
+      <h2>B. Huruf e Berbintang</h2>
+      <p>Monogram huruf "e" dari Egafood dengan percikan bintang oranye.</p>
+      <ul><li>Langsung terhubung ke nama perusahaan.</li><li>Bentuk huruf "e" umum dipakai merek lain, jadi kurang khas.</li></ul>
+      <div class="row">
+        <div class="cell"><div class="sq" style="width:96px;height:96px"><svg><use href="#logo-b"/></svg></div>96</div>
+        <div class="cell"><div class="ci" style="width:72px;height:72px"><svg><use href="#logo-b"/></svg></div>Android bulat</div>
+        <div class="cell"><div class="sq" style="width:48px;height:48px"><svg><use href="#logo-b"/></svg></div>48</div>
+        <div class="cell"><div class="sq" style="width:24px;height:24px"><svg><use href="#logo-b"/></svg></div>24</div>
+        <div class="cell"><div class="mono"><svg width="28" height="28" style="color:#3A160A"><use href="#logo-b-mono"/></svg></div>Notifikasi</div>
+        <div class="cell"><div class="lock"><div class="sq" style="width:40px;height:40px"><svg><use href="#logo-b"/></svg></div><div><b>Egafood</b><span>Membership</span></div></div>Dengan nama</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="c">
+    <div class="big"><svg><use href="#logo-c"/></svg></div>
+    <div>
+      <h2>C. Kartu Member</h2>
+      <p>Kartu member cokelat dengan barisan biji jagung dan koin poin oranye, di latar kuning jagung.</p>
+      <ul><li>Paling jelas menyampaikan "kartu member".</li><li>Detail kecil (biji, garis) hilang di 24 px; latar kuning paling menonjol di layar HP.</li></ul>
+      <div class="row">
+        <div class="cell"><div class="sq" style="width:96px;height:96px"><svg><use href="#logo-c"/></svg></div>96</div>
+        <div class="cell"><div class="ci" style="width:72px;height:72px"><svg><use href="#logo-c"/></svg></div>Android bulat</div>
+        <div class="cell"><div class="sq" style="width:48px;height:48px"><svg><use href="#logo-c"/></svg></div>48</div>
+        <div class="cell"><div class="sq" style="width:24px;height:24px"><svg><use href="#logo-c"/></svg></div>24</div>
+        <div class="cell"><div class="mono"><svg width="28" height="28" style="color:#3A160A"><use href="#logo-c-mono"/></svg></div>Notifikasi</div>
+        <div class="cell"><div class="lock"><div class="sq" style="width:40px;height:40px"><svg><use href="#logo-c"/></svg></div><div><b>Egafood</b><span>Membership</span></div></div>Dengan nama</div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

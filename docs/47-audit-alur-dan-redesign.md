@@ -98,6 +98,10 @@ Catatan: pratinjau file lokal belum memuat font Inter, jadi teks tampil dengan f
 - **Belum dicek:** ukuran huruf sistem besar di HP Android (perlu perangkat atau emulator), dan layar yang butuh data DO/program (database Accurate demo belum terhubung).
 - Cek: `check:design`, `tsc`, `npm run build`, `gen_design --check`, `flutter analyze`, `flutter test` lulus.
 
+## 6e. Ikon aplikasi (2 Des 2026)
+
+Konsep di [design/logo-konsep.html](../design/logo-konsep.html). **Dipilih: A Jagung Poin** ("A Jagung Poin", 2 Des 2026): tongkol jagung miring dengan kelobot hijau dan percikan poin oranye di latar cokelat tua. Sumber SVG dan generator di `design/app-icon/`; dipakai untuk ikon launcher Android, ikon web aplikasi member, dan favicon admin. Logo korporat tetap dipakai di dalam aplikasi.
+
 ## 7. Persetujuan
 
 **Disetujui** 2 Des 2026 ("Ya, mulai"): kerjakan F-4, F-5, F-6, F-9, lalu R-1. F-1, F-2, F-3, F-7 menunggu keputusan atau akses Egafood.
