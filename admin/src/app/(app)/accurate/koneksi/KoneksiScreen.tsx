@@ -109,7 +109,7 @@ export function KoneksiScreen({ can }: { can: KoneksiCan }) {
   }
 
   const header = (
-    <div className="a-pagehd" style={{ marginBottom: 14 }}>
+    <div className="a-pagehd mb16">
       <div className="t">
         <h1 className="a-h1">Koneksi akun Accurate</h1>
         <p className="a-sm">Satu akun Accurate untuk semua database. Login dilakukan di halaman Accurate; sistem ini tidak menerima atau menyimpan kata sandi Accurate.</p>
@@ -166,19 +166,19 @@ export function KoneksiScreen({ can }: { can: KoneksiCan }) {
       {mismatch && (
         <div className="a-note warn" style={{ marginBottom: 14, alignItems: "center" }} role="alert">
           <Icon id="i-alert" />
-          <span style={{ flex: 1 }}>
+          <span className="f1">
             <b>Anda login dengan akun Accurate lain, bukan akun integrasi{acc.user_email ? ` ${acc.user_email}` : ""}.</b>{" "}
             Koneksi tidak diubah. Login ulang dengan akun integrasi, atau putuskan akun ini dulu bila memang ingin mengganti akun.
           </span>
           {can.configure && (
-            <button type="button" className="a-btn sec sm" style={{ marginLeft: 12 }} onClick={connect} disabled={busy}><Icon id="i-link" />Coba lagi</button>
+            <button type="button" className="a-btn sec sm ml12" onClick={connect} disabled={busy}><Icon id="i-link" />Coba lagi</button>
           )}
           <button type="button" className="a-btn gho ico sm" aria-label="Tutup catatan" onClick={() => setMismatch(false)}><Icon id="i-x" /></button>
         </div>
       )}
 
       {broken && (
-        <div className="a-note err" style={{ marginBottom: 14 }}>
+        <div className="a-note err mb16">
           <Icon id="i-wifi-off" />
           <span>
             <b>
@@ -191,7 +191,7 @@ export function KoneksiScreen({ can }: { can: KoneksiCan }) {
       )}
 
       {acc.pending_approval && (
-        <div className="a-note info" style={{ marginBottom: 14 }}>
+        <div className="a-note info mb16">
           <Icon id="i-shield" />
           <span>Pemutusan akun diajukan {acc.pending_approval.maker.name}, {fdty(acc.pending_approval.created_at)}. Menunggu persetujuan Super Admin lain; koneksi tetap berjalan sampai disetujui.</span>
         </div>
@@ -207,7 +207,7 @@ export function KoneksiScreen({ can }: { can: KoneksiCan }) {
               {broken && <span className="a-st err"><Icon id="i-x" />{acc.connection_status === "SCOPE_ERROR" ? "Izin tidak lengkap" : "Token ditolak"}</span>}
               {off && <span className="a-st neu"><Icon id="i-info" />Tidak dipakai</span>}
             </div>
-            <dl className="a-kv" style={{ marginTop: 14 }}>
+            <dl className="a-kv mt16">
               <dt>Metode</dt><dd>{acc.auth_type === "OAUTH" ? "OAuth Accurate Online" : "API Token Accurate"}</dd>
               {acc.last_connected_at && (
                 <><dt>Terhubung sejak</dt><dd>{fdty(acc.last_connected_at)}{acc.connected_by && ` · oleh ${acc.connected_by.name}`}</dd></>
@@ -223,8 +223,8 @@ export function KoneksiScreen({ can }: { can: KoneksiCan }) {
                 {dc.total} database
                 {ok && ` · ${dc.active} aktif${dc.new ? `, ${dc.new} baru ditemukan` : ""}`}
                 {broken && dc.active > 0 && " · semua berhenti sinkron"}
-                {can.databases && <> · <Link href="/accurate/database" style={{ color: "var(--link)", fontWeight: 600 }}>Lihat database</Link></>}
-                {poll > 0 && <span className="b-run" style={{ marginLeft: 8 }}><span className="sp" aria-hidden="true" />Mengambil daftar</span>}
+                {can.databases && <> · <Link href="/accurate/database" className="lnk">Lihat database</Link></>}
+                {poll > 0 && <span className="b-run ml8"><span className="sp" aria-hidden="true" />Mengambil daftar</span>}
               </dd>
             </dl>
             {can.configure && (
@@ -245,8 +245,8 @@ export function KoneksiScreen({ can }: { can: KoneksiCan }) {
               <ul className="c-scl">
                 {acc.scopes.map((s) => <li key={s}><span className="a-mono">{s}</span>{SCOPE_TEXT[s] && <span>{SCOPE_TEXT[s]}</span>}</li>)}
               </ul>
-            ) : <p className="a-sm" style={{ margin: 0 }}>Accurate tidak mengirim daftar izin untuk akun ini.</p>}
-            <div className="a-note info" style={{ marginTop: 12 }}>
+            ) : <p className="a-sm m0">Accurate tidak mengirim daftar izin untuk akun ini.</p>}
+            <div className="a-note info mt12">
               <Icon id="i-shield" />
               <span>Semua izin hanya membaca. Sistem ini tidak menulis atau mengubah apa pun di Accurate.</span>
             </div>
@@ -260,9 +260,9 @@ export function KoneksiScreen({ can }: { can: KoneksiCan }) {
             <p className="c-tip">Satu akun integrasi untuk seluruh sistem. Untuk mengganti akun, putuskan dulu, lalu hubungkan akun baru.</p>
           </Card>
           {can.audit && (
-            <Card title="Riwayat koneksi" extra={<Link href="/sistem/audit-log" className="a-xs" style={{ color: "var(--link)", fontWeight: 600 }}>Audit log</Link>}>
-              {history === null ? <p className="a-sm" style={{ margin: 0 }}>Memuat riwayat…</p>
-                : history.length === 0 ? <p className="a-sm" style={{ margin: 0 }}>Belum ada riwayat.</p>
+            <Card title="Riwayat koneksi" extra={<Link href="/sistem/audit-log" className="a-xs lnk">Audit log</Link>}>
+              {history === null ? <p className="a-sm m0">Memuat riwayat…</p>
+                : history.length === 0 ? <p className="a-sm m0">Belum ada riwayat.</p>
                 : (
                   <ul className="a-tl">
                     {history.map((h) => {

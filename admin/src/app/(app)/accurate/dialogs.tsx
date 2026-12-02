@@ -184,7 +184,7 @@ export function ScheduleDialog({ d, current, onClose, onAuth, onDone }: DlgProps
           <div className={"a-in" + (feN ? " err" : "")} style={{ width: 200 }}>
             <input id="f-sch" type="number" min={1} step={1} inputMode="numeric" value={interval} autoFocus
               onChange={(e) => setIntervalMin(e.target.value)} aria-invalid={!!feN} />
-            <span className="a-sm" style={{ margin: 0 }}>menit</span>
+            <span className="a-sm m0">menit</span>
           </div>
           <Hint code={feN} text={`${current ? `Saat ini setiap ${current} menit. ` : ""}Berlaku mulai run berikutnya.`} />
         </div>

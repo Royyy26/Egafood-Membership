@@ -77,12 +77,12 @@ class MemberProfileScreen extends ConsumerWidget {
                           height: 56,
                           decoration: const BoxDecoration(color: EgColors.primary, shape: BoxShape.circle),
                           alignment: Alignment.center,
-                          child: ExcludeSemantics(child: Text(initials(name), style: mont(700, 18, 22, color: EgColors.corn300))),
+                          child: ExcludeSemantics(child: Text(initials(name), style: inter(600, 17, 24, color: EgColors.corn300))),
                         ),
                         const SizedBox(width: EgSpace.s3),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(name, style: mont(700, 17, 22, color: EgColors.title)),
+                            Text(name, style: inter(600, 17, 24, color: EgColors.title)),
                             Text([?pic, if (m != null) categoryLabel(m.category)].join(' · '),
                                 style: inter(400, 13, 18, color: EgColors.text2)),
                             const SizedBox(height: 6),
@@ -178,7 +178,7 @@ class MemberProfileScreen extends ConsumerWidget {
                           child: Row(children: [
                             const EgIcon('i-logout', size: 22, color: EgColors.err),
                             const SizedBox(width: EgSpace.s3),
-                            Text('Keluar', style: inter(600, 15, 20, color: EgColors.err)),
+                            Text('Keluar', style: inter(600, 15, 22, color: EgColors.err)),
                           ]),
                         ),
                       ),
@@ -238,7 +238,7 @@ class _InfoRow extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: inter(600, 14, 20, color: EgColors.text)),
-              if (sub.isNotEmpty) Text(sub, style: inter(400, 12, 16, color: EgColors.text2).copyWith(fontFeatures: tabular)),
+              if (sub.isNotEmpty) Text(sub, style: inter(400, 13, 18, color: EgColors.text2).copyWith(fontFeatures: tabular)),
             ]),
           ),
         ]),
@@ -262,7 +262,7 @@ class _MenuRow extends StatelessWidget {
             child: Row(children: [
               EgIcon(icon, size: 22, color: EgColors.primary),
               const SizedBox(width: EgSpace.s3),
-              Expanded(child: Text(title, style: inter(600, 15, 20, color: EgColors.text))),
+              Expanded(child: Text(title, style: inter(600, 15, 22, color: EgColors.text))),
               const EgIcon('i-chev-r', size: 20, color: EgColors.iconMuted),
             ]),
           ),

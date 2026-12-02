@@ -119,7 +119,7 @@ export function SearchBox({ value, onChange, placeholder, width = 320 }: {
     <label className="a-in" style={{ width }}>
       <Icon id="i-search" />
       <span className="sr-only">{placeholder}</span>
-      <input type="search" value={value} maxLength={100} placeholder={placeholder} style={{ flex: 1 }}
+      <input type="search" value={value} maxLength={100} placeholder={placeholder} className="f1"
         onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => e.key === "Escape" && onChange("")} />
       {value && <button type="button" className="a-btn gho ico sm" aria-label="Hapus pencarian" onClick={() => onChange("")}><Icon id="i-x" /></button>}
     </label>

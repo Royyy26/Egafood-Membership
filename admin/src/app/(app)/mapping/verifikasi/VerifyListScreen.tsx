@@ -116,7 +116,7 @@ export function VerifyListScreen() {
         ))}
       </div>
 
-      <div className="a-filters" style={{ marginBottom: 12 }}>
+      <div className="a-filters mb12">
         <label className="a-in m-q" style={{ width: 320 }}>
           <Icon id="i-search" />
           <span className="sr-only">Cari member, customer, atau No. Pelanggan</span>
@@ -205,7 +205,7 @@ export function VerifyListScreen() {
             <span className="a-sp" />
             <span>Urut: terlama dulu</span>
             {meta && meta.total > meta.page_size && (
-              <div className="a-pg" style={{ marginLeft: 12 }}>
+              <div className="a-pg ml12">
                 <button type="button" disabled={page <= 1} aria-label="Halaman sebelumnya" onClick={() => setPage(page - 1)}><Icon id="i-chev-l" /></button>
                 <button type="button" disabled={last >= meta.total} aria-label="Halaman berikutnya" onClick={() => setPage(page + 1)}><Icon id="i-chev-r" /></button>
               </div>

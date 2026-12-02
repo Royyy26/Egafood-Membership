@@ -67,7 +67,7 @@ class TxPoints extends StatelessWidget {
       label: cancelled ? '${fmtPts(shown)} poin, dibatalkan' : '${fmtPts(shown)} poin',
       excludeSemantics: true,
       child: Text('+${fmtPts(shown)}',
-          style: mont(800, size, size + 5, color: color).copyWith(
+          style: inter(700, size, size + 6, color: color).copyWith(
             fontFeatures: tabular,
             decoration: cancelled ? TextDecoration.lineThrough : null,
             decorationColor: EgColors.text2,
@@ -98,7 +98,7 @@ class TxRow extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(noBreak(t.doNumber), style: inter(600, 14, 20, color: EgColors.text).copyWith(fontFeatures: tabular)),
                   const SizedBox(height: 2),
-                  Text(t.company.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: inter(400, 12, 16, color: EgColors.text2)),
+                  Text(t.company.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: inter(400, 13, 18, color: EgColors.text2)),
                   const SizedBox(height: EgSpace.s2),
                   TxChip(t.status),
                 ]),
@@ -141,7 +141,7 @@ class GroupTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(EgSpace.s1, EgSpace.s5, 0, EgSpace.s2),
-        child: Semantics(header: true, child: Text(text.toUpperCase(), style: EgText.over)),
+        child: Semantics(header: true, child: Text(text, style: EgText.over)),
       );
 }
 
@@ -205,17 +205,17 @@ class LedgerRow extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: inter(600, 14, 20, color: EgColors.text)),
             const SizedBox(height: 2),
-            Text(sub, style: inter(400, 12, 16, color: EgColors.text2).copyWith(fontFeatures: tabular)),
+            Text(sub, style: inter(400, 13, 18, color: EgColors.text2).copyWith(fontFeatures: tabular)),
             if (company != null) ...[
               const SizedBox(height: 2),
-              Text(company, maxLines: 1, overflow: TextOverflow.ellipsis, style: inter(400, 12, 16, color: EgColors.text2)),
+              Text(company, maxLines: 1, overflow: TextOverflow.ellipsis, style: inter(400, 13, 18, color: EgColors.text2)),
             ],
           ]),
         ),
         const SizedBox(width: EgSpace.s2),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text(ptsText,
-              style: mont(800, 15, 20, color: neg ? EgColors.err : avail ? EgColors.ok : EgColors.title)
+              style: inter(600, 15, 22, color: neg ? EgColors.err : avail ? EgColors.ok : EgColors.title)
                   .copyWith(fontFeatures: tabular)),
           if (!compact) ...[
             const SizedBox(height: 4),
@@ -407,7 +407,7 @@ Future<T?> showOptionSheet<T>(BuildContext context,
           ),
           const SizedBox(height: EgSpace.s2),
           Row(children: [
-            Expanded(child: Semantics(header: true, child: Text(title, style: mont(700, 18, 24, color: EgColors.title)))),
+            Expanded(child: Semantics(header: true, child: Text(title, style: inter(600, 17, 24, color: EgColors.title)))),
             EgIconButton('i-x', label: 'Tutup', onPressed: () => Navigator.of(c).pop()),
           ]),
           if (lede != null) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(lede, style: inter(400, 13, 18, color: EgColors.text2))),
@@ -424,7 +424,7 @@ Future<T?> showOptionSheet<T>(BuildContext context,
                       height: 56,
                       child: Row(children: [
                         if (icon != null) ...[EgIcon(icon, size: 20, color: EgColors.primary), const SizedBox(width: 10)],
-                        Expanded(child: Text(label, style: inter(500, 15, 20, color: EgColors.text))),
+                        Expanded(child: Text(label, style: inter(500, 15, 22, color: EgColors.text))),
                         RadioDot(on: value == selected),
                       ]),
                     ),

@@ -40,7 +40,7 @@ const toBody = (f: Form) => ({
   expiry_months: f.expiry_policy === "MONTHS_FROM_ACTIVATION" ? n(f.expiry_months) : null,
 });
 
-export function SettingsScreen({ canEdit, initialProgram }: { canEdit: boolean; initialProgram: string | null }) {
+export function SettingsScreen({ canEdit, initialProgram, tabs }: { canEdit: boolean; initialProgram: string | null; tabs?: React.ReactNode }) {
   const fail = useAuthFail();
   const [toastEl, setToast] = useToast();
   const { list, program, pick, setPick, reload, error, loading } = usePrograms(fail, initialProgram);
@@ -49,13 +49,13 @@ export function SettingsScreen({ canEdit, initialProgram }: { canEdit: boolean; 
 
   const hasDraft = !!list?.some((p) => p.status === "DRAFT");
   const head = (acts?: React.ReactNode, chip?: React.ReactNode, name?: string) => (
-    <div className="a-pagehd">
+    <><div className="a-pagehd">
       <div className="t">
         <h1 className="a-h1">Pengaturan poin</h1>
-        <p className="a-sm">{name ? <>{name} {chip && <span style={{ display: "inline-flex", verticalAlign: "middle", marginLeft: 6 }}>{chip}</span>}</> : SUB}</p>
+        <p className="a-sm">{name ? <>{name} {chip && <span className="in-chip">{chip}</span>}</> : SUB}</p>
       </div>
       {acts && <div className="a-acts">{acts}</div>}
-    </div>
+    </div>{tabs}</>
   );
 
   if (error && !program) {
@@ -109,7 +109,7 @@ export function SettingsScreen({ canEdit, initialProgram }: { canEdit: boolean; 
         <button type="button" className="a-btn sec" disabled={!!pending} title={pending ? "Masih ada perubahan yang menunggu persetujuan" : undefined}
           onClick={() => setEditing(true)}>Ubah pengaturan</button>
       )}</>, <ProgramChip status={program.status} />, program.name)}
-      {list.length > 1 && <div className="a-filters" style={{ marginBottom: 12 }}>{picker}</div>}
+      {list.length > 1 && <div className="a-filters mb12">{picker}</div>}
       <div className="c-col">
         {pending && <PendingNote p={pending} text={<><b>Perubahan pengaturan menunggu persetujuan.</b> Diajukan {pending.maker.name}, {fdty(pending.created_at)}.</>} />}
         <Cards p={program} />
@@ -174,7 +174,7 @@ function Cards({ p }: { p: Program }) {
       <Card title="Ambang persetujuan">
         <p className="c-tip">{adjust != null ? <>Adjustment poin di atas <b>{num.format(adjust)} poin</b> perlu persetujuan kedua.</> : "Ambang adjustment poin belum diisi."}</p>
         <p className="c-tip">{high != null ? <>Penukaran di atas <b>{num.format(high)} poin</b> ditandai bernilai tinggi.</> : "Ambang penukaran bernilai tinggi belum diisi."}</p>
-        <p className="c-tip" style={{ marginTop: 10 }}><Link href="/sistem/konfigurasi" className="p-link">Ubah di Konfigurasi sistem</Link></p>
+        <p className="c-tip mt12"><Link href="/sistem/konfigurasi" className="p-link">Ubah di Konfigurasi sistem</Link></p>
       </Card>
     </div>
   );
@@ -234,12 +234,12 @@ function EditDrawer({ p, onAuth, onClose, onDone }: { p: Program; onAuth: (e: un
           {Object.entries(EXPIRY).map(([k, t]) => (
             <label key={k} className={policy === k ? "on" : undefined}>
               <input type="radio" name="pe-exp" checked={policy === k} onChange={() => setPolicy(k)} />
-              <span className="r" /><span style={{ flex: 1 }}>{k === "MONTHS_FROM_ACTIVATION" ? "Kedaluwarsa setelah sejumlah bulan sejak siap ditukar" : t}</span>
+              <span className="r" /><span className="f1">{k === "MONTHS_FROM_ACTIVATION" ? "Kedaluwarsa setelah sejumlah bulan sejak siap ditukar" : t}</span>
             </label>
           ))}
         </div>
         {policy === "MONTHS_FROM_ACTIVATION" && (
-          <div className="p-num" style={{ marginTop: 8 }}>
+          <div className="p-num mt8">
             <div className={"a-in" + (sub.fields.expiry_months ? " err" : "")}>
               <input type="number" min={1} max={120} value={months} aria-label="Jumlah bulan" onChange={(e) => setMonths(e.target.value)} />
             </div>
@@ -247,9 +247,9 @@ function EditDrawer({ p, onAuth, onClose, onDone }: { p: Program; onAuth: (e: un
           </div>
         )}
         <Hint code={sub.fields.expiry_months ?? sub.fields.expiry_policy} />
-        <p className="a-sm" style={{ margin: "8px 0 0", fontSize: 12 }}>Berlaku untuk poin yang menjadi siap ditukar <b>setelah disetujui</b>. Poin yang sudah siap ditukar tetap memakai masa berlaku saat itu.</p>
+        <p className="a-sm mt8 fs13">Berlaku untuk poin yang menjadi siap ditukar <b>setelah disetujui</b>. Poin yang sudah siap ditukar tetap memakai masa berlaku saat itu.</p>
         {policy === "MONTHS_FROM_ACTIVATION" && reminder == null && (
-          <div className="a-note warn" style={{ marginTop: 8 }}><Icon id="i-alert" /><span>Pengingat kedaluwarsa ke member belum diisi di Konfigurasi sistem. Tanpa itu member tidak diingatkan.</span></div>
+          <div className="a-note warn mt8"><Icon id="i-alert" /><span>Pengingat kedaluwarsa ke member belum diisi di Konfigurasi sistem. Tanpa itu member tidak diingatkan.</span></div>
         )}
       </div>
       <div className="a-field">
@@ -332,10 +332,10 @@ function DraftForm({ program, canEdit, setToast, onAuth, onSaved, onCancel, head
   return (
     <>
       {head(acts, <ProgramChip status="DRAFT" />, program?.name ?? "Program baru")}
-      {picker && <div className="a-filters" style={{ marginBottom: 12 }}>{picker}</div>}
-      {sub.error && <div className="a-note err" role="alert" style={{ marginBottom: 12 }}><Icon id="i-alert" /><span>{sub.error}</span></div>}
+      {picker && <div className="a-filters mb12">{picker}</div>}
+      {sub.error && <div className="a-note err mb12" role="alert"><Icon id="i-alert" /><span>{sub.error}</span></div>}
       {pending && (
-        <div style={{ marginBottom: 12 }}>
+        <div className="mb12">
           <PendingNote p={pending} text={<><b>Program diajukan berlaku dan menunggu persetujuan.</b> Diajukan {pending.maker.name}, {fdty(pending.created_at)}. Draf tidak diubah selama pengajuan menunggu.</>} />
         </div>
       )}
@@ -352,7 +352,7 @@ function DraftForm({ program, canEdit, setToast, onAuth, onSaved, onCancel, head
           <div className="p-cards">
             <Card title="Aktivasi poin">
               {radios("activation_basis", "Aktivasi poin", Object.entries(ACTIVATION_BASIS).map(([k, v]) => [k, v[0]]))}
-              <div className="a-field" style={{ marginTop: 10 }}>
+              <div className="a-field mt12">
                 <label htmlFor="pd-hold">Masa tunggu</label>
                 <div className="p-num">
                   <div className={"a-in" + (fe.redemption_hold_days ? " err" : "")}>
@@ -374,11 +374,11 @@ function DraftForm({ program, canEdit, setToast, onAuth, onSaved, onCancel, head
                 </div>
                 <Hint code={fe.claim_window_days} />
               </div>
-              <div className="a-field" style={{ marginTop: 10 }}>
+              <div className="a-field mt12">
                 <label>Masa berlaku poin <span className="req">*</span></label>
                 {radios("expiry_policy", "Masa berlaku poin", Object.entries(EXPIRY))}
                 {f.expiry_policy === "MONTHS_FROM_ACTIVATION" && (
-                  <div className="p-num" style={{ marginTop: 8 }}>
+                  <div className="p-num mt8">
                     <div className={"a-in" + (fe.expiry_months ? " err" : "")}>
                       <input type="number" min={1} max={120} value={f.expiry_months} aria-label="Jumlah bulan" disabled={ro} onChange={(e) => set("expiry_months")(e.target.value)} />
                     </div>
@@ -396,7 +396,7 @@ function DraftForm({ program, canEdit, setToast, onAuth, onSaved, onCancel, head
         <div className="c-col">
           <Card title="Kesiapan program">
             {!rd ? (
-              <p className="a-sm" style={{ margin: 0 }}>Simpan draf dulu. Setelah itu aturan poin versi pertama dan produk program bisa disiapkan.</p>
+              <p className="a-sm m0">Simpan draf dulu. Setelah itu aturan poin versi pertama dan produk program bisa disiapkan.</p>
             ) : (
               <>
                 <ul className="b-steps">
@@ -416,7 +416,7 @@ function DraftForm({ program, canEdit, setToast, onAuth, onSaved, onCancel, head
                   <>
                     <button type="button" className="a-btn pri" disabled={!canActivate} style={{ width: "100%", marginTop: 12 }}
                       title={dirty ? "Simpan draf dulu" : undefined} onClick={() => setActivating(true)}>Ajukan program berlaku</button>
-                    <p className="a-sm" style={{ margin: "6px 0 0", fontSize: 12, textAlign: "center" }}>
+                    <p className="a-sm mt8 fs13 ctr">
                       {pending ? "Menunggu persetujuan" : dirty ? "Simpan draf dulu" : left ? `Lengkapi ${left} langkah lagi` : "Siap diajukan"}
                     </p>
                   </>

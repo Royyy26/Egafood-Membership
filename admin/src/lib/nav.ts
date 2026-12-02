@@ -8,6 +8,7 @@ export type NavItem = {
   href: string;
   anyOf: string[]; // cukup salah satu izin
   stage: string;
+  match?: string[]; // halaman lain yang termasuk menu ini (mis. tab Program poin, F-6 dokumen 47)
   // Jumlah dari backend dalam data scope admin: error sinkron terbuka (dokumen 23 §3 butir 17) dan kasus
   // Perlu ditinjau yang terbuka (A-15, dokumen 27).
   badge?: "sync_errors" | "review_open" | "approvals_to_decide" | "mappings_pending" | "redemptions_requested"; // A-29: Menunggu saya (AP-4); A-03: antrean verifikasi; A-05: Diajukan
@@ -15,6 +16,7 @@ export type NavItem = {
 
 export type NavGroup = {
   label: string;
+  section?: string; // kelompok di sidebar (RD-4, dokumen 47); judul tampil saat kelompok berganti
   icon: string;
   href?: string; // grup tanpa sub-menu
   anyOf?: string[];
@@ -24,14 +26,10 @@ export type NavGroup = {
 
 export const NAV: NavGroup[] = [
   { label: "Overview", icon: "i-grid", href: "/", anyOf: ["dashboard:view"], stage: "I-6" },
+  // Verifikasi member digabung ke tab Daftar member (F-5, dokumen 47), jadi Member menjadi menu langsung.
+  { label: "Member", section: "Operasional", icon: "i-user", href: "/member", anyOf: ["members:view"], stage: "I-4" },
   {
-    label: "Member", icon: "i-user", items: [
-      { label: "Daftar member", href: "/member", anyOf: ["members:view"], stage: "I-4" },
-      { label: "Verifikasi member", href: "/member/verifikasi", anyOf: ["members:approve"], stage: "I-4" },
-    ],
-  },
-  {
-    label: "Customer mapping", icon: "i-link", items: [
+    label: "Customer mapping", section: "Operasional", icon: "i-link", items: [
       { label: "Verifikasi mapping", href: "/mapping/verifikasi", anyOf: ["mappings:view"], stage: "I-4", badge: "mappings_pending" },
       { label: "Konflik & duplikat", href: "/mapping/konflik", anyOf: ["mappings:view"], stage: "I-4" },
       { label: "Customer Accurate", href: "/mapping/customer-accurate", anyOf: ["mappings:view"], stage: "I-4" },
@@ -39,7 +37,7 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    label: "Transaksi", icon: "i-receipt", items: [
+    label: "Transaksi", section: "Operasional", icon: "i-receipt", items: [
       { label: "Monitoring DO", href: "/transaksi/do", anyOf: ["delivery_orders:view"], stage: "I-3" },
       { label: "Belum diklaim", href: "/transaksi/belum-diklaim", anyOf: ["unclaimed:view"], stage: "I-3" },
       { label: "Perlu ditinjau", href: "/transaksi/perlu-ditinjau", anyOf: ["delivery_orders:view"], stage: "I-3", badge: "review_open" },
@@ -47,36 +45,39 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    label: "Poin", icon: "i-wallet", items: [
+    label: "Reward", section: "Operasional", icon: "i-gift", items: [
+      { label: "Katalog reward", href: "/reward/katalog", anyOf: ["rewards:view"], stage: "I-5" },
+      { label: "Redemption", href: "/reward/redemption", anyOf: ["redemptions:view"], stage: "I-5", badge: "redemptions_requested" },
+    ],
+  },
+  {
+    label: "Poin", section: "Program", icon: "i-wallet", items: [
       { label: "Leaderboard tahunan", href: "/leaderboard", anyOf: ["leaderboard:view"], stage: "I-9" },
       { label: "Ledger poin", href: "/poin/ledger", anyOf: ["point_ledger:view"], stage: "I-3" },
       {
         label: "Adjustment & bonus", href: "/poin/adjustment", stage: "I-3",
         anyOf: ["points.adjustment:create", "points.adjustment:approve", "points.bonus:create", "points.bonus:approve"],
       },
-      { label: "Aturan poin", href: "/poin/aturan", anyOf: ["point_rules:view"], stage: "I-3" },
-      { label: "Produk program", href: "/poin/produk-program", anyOf: ["eligible_products:view"], stage: "I-3" },
-      { label: "Pengaturan poin", href: "/poin/pengaturan", anyOf: ["point_rules:view"], stage: "I-3" },
-    ],
-  },
-  {
-    label: "Reward", icon: "i-gift", items: [
-      { label: "Katalog reward", href: "/reward/katalog", anyOf: ["rewards:view"], stage: "I-5" },
-      { label: "Redemption", href: "/reward/redemption", anyOf: ["redemptions:view"], stage: "I-5", badge: "redemptions_requested" },
+      // Aturan, Produk program, dan Pengaturan poin menjadi tab satu menu (F-6, dokumen 47).
+      {
+        label: "Program poin", href: "/poin/program", stage: "I-3",
+        anyOf: ["point_rules:view", "eligible_products:view", "excluded_customers:view"],
+        match: ["/poin/aturan", "/poin/produk-program", "/poin/pengaturan"],
+      },
     ],
   },
   // "Campaign & banner" ada di fondasi, tetapi di luar MVP (Phase 2) dan belum punya izin di katalog,
   // jadi tidak ditampilkan (dokumen 21 §5).
-  { label: "Laporan", icon: "i-chart", href: "/laporan", anyOf: ["reports:view"], stage: "I-7" },
+  { label: "Laporan", section: "Program", icon: "i-chart", href: "/laporan", anyOf: ["reports:view"], stage: "I-7" },
   {
-    label: "Integrasi Accurate", icon: "i-server", items: [
+    label: "Integrasi Accurate", section: "Pengaturan", icon: "i-server", items: [
       { label: "Koneksi akun", href: "/accurate/koneksi", anyOf: ["accurate.account:view"], stage: "I-2" },
       { label: "Database", href: "/accurate/database", anyOf: ["accurate.databases:view"], stage: "I-2" },
       { label: "Log & error sinkron", href: "/accurate/log-sinkron", anyOf: ["sync_logs:view"], stage: "I-2", badge: "sync_errors" },
     ],
   },
   {
-    label: "Sistem", icon: "i-shield", items: [
+    label: "Sistem", section: "Pengaturan", icon: "i-shield", items: [
       { label: "Approval", href: "/sistem/approval", anyOf: ["approvals:view"], stage: "I-3", badge: "approvals_to_decide" },
       { label: "Pengguna & role", href: "/sistem/pengguna", anyOf: ["admin_users:view"], stage: "I-8" },
       { label: "Audit log", href: "/sistem/audit-log", anyOf: ["audit_logs:view"], stage: "I-8" },
@@ -106,7 +107,7 @@ export type Located = { group: NavGroup; item?: NavItem };
 export function locate(pathname: string): Located | undefined {
   for (const g of NAV) {
     if (g.href === pathname) return { group: g };
-    const item = g.items?.find((i) => i.href === pathname);
+    const item = g.items?.find((i) => i.href === pathname || i.match?.includes(pathname));
     if (item) return { group: g, item };
   }
   return undefined;
@@ -119,10 +120,16 @@ export function locateNav(pathname: string): Located | undefined {
   let best: Located | undefined;
   let len = 0;
   for (const g of NAV) {
+    if (g.href && g.href !== "/" && pathname.startsWith(g.href + "/") && g.href.length > len) {
+      best = { group: g };
+      len = g.href.length;
+    }
     for (const i of g.items ?? []) {
-      if (pathname.startsWith(i.href + "/") && i.href.length > len) {
-        best = { group: g, item: i };
-        len = i.href.length;
+      for (const h of [i.href, ...(i.match ?? [])]) {
+        if (pathname.startsWith(h + "/") && h.length > len) {
+          best = { group: g, item: i };
+          len = h.length;
+        }
       }
     }
   }

@@ -94,7 +94,7 @@ export function ReviewScreen({ canAct }: { canAct: boolean }) {
           );
         })}
       </div>
-      <div className="a-filters" style={{ marginBottom: 12 }}>
+      <div className="a-filters mb12">
         <FilterSelect label="Status" value={status} options={STATUS} onChange={setStatus} />
         <FilterSelect label="Perusahaan" value={db} options={dbOpts} onChange={setDb} />
       </div>
@@ -185,7 +185,7 @@ function Panel({ id, chip, menu, onClose, children, foot }: {
   return (
     <aside className="a-panel" aria-label={`Detail ${id}`}>
       <div className="hd">
-        <h2 className="a-h3 a-mono" style={{ fontSize: 15, fontWeight: 600 }}>{id}</h2>
+        <h2 className="a-h3 a-mono t-strong">{id}</h2>
         {chip}
         {menu && (
           <button type="button" className="a-btn gho ico sm" aria-label={`Menu lain ${id}`} aria-haspopup="menu" aria-expanded={!!at}
@@ -219,7 +219,7 @@ function Closed({ item }: { item: ReviewItem }) {
     <div className="a-note info"><Icon id={item.status === "IGNORED" ? "i-x" : "i-check-circle"} /><span>
       <b>{item.status === "IGNORED" ? "Diabaikan" : "Selesai"} {fdty(item.resolved_at)}{who}.</b>
       {item.note && <> {item.note}</>}
-      {item.linked_delivery_order && <> Ditautkan ke <Link href={`/transaksi/do/${item.linked_delivery_order.id}?dari=tinjau`} style={{ color: "inherit", fontWeight: 700 }}><span className="a-mono">{item.linked_delivery_order.do_number}</span></Link>.</>}
+      {item.linked_delivery_order && <> Ditautkan ke <Link href={`/transaksi/do/${item.linked_delivery_order.id}?dari=tinjau`} className="inh fw6"><span className="a-mono">{item.linked_delivery_order.do_number}</span></Link>.</>}
     </span></div>
   );
 }
@@ -351,7 +351,7 @@ function DOPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: PanelPr
             </div>
             <p className="a-sm" style={{ margin: "6px 0 0" }}>Dibekukan: tidak dikurangi dan tidak ditambah selama DO ditinjau.{d.member ? ` ${d.member.name} tetap melihat ${fpts(frozen)}.` : ""}</p>
           </>
-        ) : <p className="a-sm" style={{ margin: 0 }}>Belum ada poin untuk DO ini. Tidak ada yang dibekukan.</p>}
+        ) : <p className="a-sm m0">Belum ada poin untuk DO ini. Tidak ada yang dibekukan.</p>}
       </Sec>
       {isOpen && (
         <Sec t="Cara menyelesaikan">
@@ -445,9 +445,9 @@ function ReturnPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: Pan
         <>
           <Sec t="Pilih DO asal">
             {candErr ? <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{candErr}</span></div>
-              : !cands ? <p className="a-sm" style={{ margin: 0 }}>Mencari DO…</p>
+              : !cands ? <p className="a-sm m0">Mencari DO…</p>
                 : cands.length === 0 ? (
-                  <p className="a-sm" style={{ margin: 0 }}>Tidak ada DO {customer ?? "customer ini"} di perusahaan ini yang memuat barang retur dengan sisa qty, sampai tanggal retur. Bila memang tidak ada DO asalnya, abaikan retur ini.</p>
+                  <p className="a-sm m0">Tidak ada DO {customer ?? "customer ini"} di perusahaan ini yang memuat barang retur dengan sisa qty, sampai tanggal retur. Bila memang tidak ada DO asalnya, abaikan retur ini.</p>
                 ) : (
                   <>
                     <div className="v-rad" role="radiogroup" aria-label="DO asal">
@@ -461,7 +461,7 @@ function ReturnPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: Pan
                             <span className="m-cand">
                               <span className="l1">
                                 <span className="a-mono">{c.delivery_order.do_number}</span>
-                                <span className="a-sm" style={{ margin: 0 }}>{fday(c.delivery_order.trans_date)}</span>
+                                <span className="a-sm m0">{fday(c.delivery_order.trans_date)}</span>
                                 <span className="imp">{fsigned(c.impact.point_delta)}</span>
                               </span>
                               <small>
@@ -475,7 +475,7 @@ function ReturnPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: Pan
                         );
                       })}
                     </div>
-                    <p className="a-sm" style={{ margin: "6px 0 0", fontSize: 12 }}>DO {customer ?? "customer ini"} di perusahaan ini dengan barang yang sama, paling baru dulu.</p>
+                    <p className="a-sm mt8 fs13">DO {customer ?? "customer ini"} di perusahaan ini dengan barang yang sama, paling baru dulu.</p>
                   </>
                 )}
           </Sec>
@@ -484,7 +484,7 @@ function ReturnPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: Pan
           {error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{error}</span></div>}
           {!!cands?.length && (
             <Sec>
-              <div className="a-field" style={{ margin: 0 }}>
+              <div className="a-field m0">
                 <label htmlFor="ln-n">Catatan <span className="req">*</span></label>
                 <div className={"a-in area" + (noteErr ? " err" : "")} style={{ minHeight: 52 }}>
                   <textarea id="ln-n" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} onBlur={() => setTouched(true)} />

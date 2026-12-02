@@ -1,5 +1,5 @@
 // Tema aplikasi dari token design system (design/egafood-ui.css lewat tool/gen_design.dart).
-// Font variabel: berat dipasang lewat fontVariations agar Inter/Montserrat tampil sama dengan hi-fi.
+// Font variabel Inter: berat dipasang lewat fontVariations agar tampil sama dengan hi-fi (v2: tanpa Montserrat).
 
 import 'package:material_ui/material_ui.dart';
 
@@ -19,34 +19,30 @@ TextStyle _f(String family, double w, double size, double height, {Color? color,
 
 TextStyle inter(double w, double size, double height, {Color? color, double ls = 0}) =>
     _f('Inter', w, size, height, color: color, ls: ls);
-TextStyle mont(double w, double size, double height, {Color? color, double ls = 0}) =>
-    _f('Montserrat', w, size, height, color: color, ls: ls);
 
 const tabular = [FontFeature.tabularFigures()];
 
-/// Gaya teks bernama sama dengan kelas t-* di design system.
+/// Skala tipe v2 (RD-2, dokumen 47): satu keluarga Inter, ukuran tetap 12/13/14/15/17/20/22/34.
 abstract final class EgText {
-  static final display = mont(800, 36, 40, color: EgColors.title, ls: -0.72);
-  static final head = mont(700, 22, 28, color: EgColors.title, ls: -0.22);
-  static final head20 = mont(700, 20, 28, color: EgColors.title, ls: -0.2);
-  static final title = mont(700, 16, 22, color: EgColors.title);
-  static final appTitle = mont(700, 20, 28, color: EgColors.title, ls: -0.2);
-  static final body = inter(400, 14, 20, color: EgColors.text);
-  static final lede = inter(400, 14, 20, color: EgColors.text2);
-  static final ledeBold = inter(600, 14, 20, color: EgColors.text);
-  static final cap = inter(500, 12, 16, color: EgColors.text2);
-  static final over = inter(600, 11, 16, color: EgColors.text2, ls: 0.88);
-  static final label = inter(600, 12, 16, color: EgColors.primaryInk);
+  static final display = inter(700, 34, 40, color: EgColors.title, ls: -0.68);
+  static final head = inter(650, 22, 28, color: EgColors.title, ls: -0.22);
+  static final head20 = inter(650, 20, 28, color: EgColors.title, ls: -0.2);
+  static final title = inter(600, 17, 24, color: EgColors.title);
+  static final appTitle = inter(650, 20, 28, color: EgColors.title, ls: -0.2);
+  static final body = inter(400, 15, 22, color: EgColors.text);
+  static final lede = inter(400, 15, 22, color: EgColors.text2);
+  static final ledeBold = inter(600, 15, 22, color: EgColors.text);
+  static final cap = inter(400, 13, 18, color: EgColors.text2);
+  static final over = inter(600, 13, 18, color: EgColors.text2);
+  static final label = inter(600, 13, 18, color: EgColors.primaryInk);
   static final input = inter(400, 15, 22, color: EgColors.text);
   static final button = inter(600, 15, 20);
 }
 
 /// Bayangan elevasi --e1..--e3.
 abstract final class EgShadow {
-  static const e1 = [
-    BoxShadow(color: Color(0x0F3A160A), offset: Offset(0, 1), blurRadius: 2),
-    BoxShadow(color: Color(0x0A3A160A), offset: Offset(0, 1), blurRadius: 1),
-  ];
+  // RD-3: kartu memakai garis 1px, bukan bayangan. e1 sengaja kosong; bayangan hanya e2/e3 untuk lapisan melayang.
+  static const e1 = <BoxShadow>[];
   static const e2 = [
     BoxShadow(color: Color(0x0D3A160A), offset: Offset(0, 2), blurRadius: 4),
     BoxShadow(color: Color(0x2E3A160A), offset: Offset(0, 8), blurRadius: 20, spreadRadius: -8),
@@ -59,10 +55,12 @@ abstract final class EgShadow {
 
 /// Warna teks/latar nonaktif dan teks gelap di atas latar status (dari egafood-ui.css).
 abstract final class EgExtra {
-  static const disabledFg = Color(0xFF8F7E71);
-  static const placeholder = Color(0xFF7A6A5E);
+  static const disabledFg = EgColors.n500;
+  static const placeholder = EgColors.n500;
   static const onWaitBg = Color(0xFF5A3A00);
   static const onErrBg = Color(0xFF6E1712);
+  static const onOkBg = Color(0xFF0F4A25);
+  static const onInfoBg = Color(0xFF1D4A70);
   static const errOnInverse = Color(0xFFFFB4A8);
   static const inverseAction = EgColors.corn300;
 }

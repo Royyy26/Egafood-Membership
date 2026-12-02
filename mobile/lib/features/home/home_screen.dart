@@ -78,13 +78,13 @@ class HomeScreen extends ConsumerWidget {
                     boxShadow: [BoxShadow(color: EgColors.accent, spreadRadius: 3.5), BoxShadow(color: EgColors.bg, spreadRadius: 2)],
                   ),
                   alignment: Alignment.center,
-                  child: ExcludeSemantics(child: Text(initials(name), style: mont(700, 15, 18, color: EgColors.corn300))),
+                  child: ExcludeSemantics(child: Text(initials(name), style: inter(600, 15, 22, color: EgColors.corn300))),
                 ),
                 const SizedBox(width: EgSpace.s3),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     Text(greeting(DateTime.now()), style: EgText.cap),
-                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: mont(700, 17, 22, color: EgColors.title, ls: -.17)),
+                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: inter(600, 17, 24, color: EgColors.title, ls: -.17)),
                   ]),
                 ),
               ]),
@@ -172,7 +172,7 @@ class _MemberCard extends ConsumerWidget {
       label: 'Kartu member',
       child: Container(
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: EgColors.primary, borderRadius: BorderRadius.circular(EgRadius.xl), boxShadow: EgShadow.e3),
+        decoration: BoxDecoration(color: EgColors.primary, borderRadius: BorderRadius.circular(EgRadius.xl)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.all(EgSpace.s4),
@@ -186,7 +186,7 @@ class _MemberCard extends ConsumerWidget {
                   child: Image.asset('assets/images/egafood-logo.webp', fit: BoxFit.contain),
                 ),
                 const SizedBox(width: EgSpace.s2),
-                Expanded(child: Text('Membership', style: mont(700, 14, 18, color: Colors.white))),
+                Expanded(child: Text('Membership', style: inter(600, 14, 20, color: Colors.white))),
                 if (verified)
                   Container(
                     height: 28,
@@ -204,7 +204,7 @@ class _MemberCard extends ConsumerWidget {
                   ),
               ]),
               const SizedBox(height: EgSpace.s5),
-              Text('POIN SIAP DITUKAR', style: EgText.over.copyWith(color: EgColors.onCard2)),
+              Text('Poin siap ditukar', style: EgText.over.copyWith(color: EgColors.onCard2)),
               const SizedBox(height: EgSpace.s1),
               if (p.hasError && v == null)
                 Row(children: [
@@ -218,7 +218,7 @@ class _MemberCard extends ConsumerWidget {
                   child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
                     Text(n(v?.available), style: EgText.display.copyWith(color: Colors.white, fontFeatures: tabular)),
                     const SizedBox(width: EgSpace.s2),
-                    Text('poin', style: mont(600, 14, 18, color: EgColors.corn300)),
+                    Text('poin', style: inter(600, 14, 20, color: EgColors.corn300)),
                   ]),
                 ),
               const SizedBox(height: EgSpace.s4),
@@ -258,11 +258,11 @@ class _MemberCard extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: EgSpace.s4),
             child: Row(children: [
               Expanded(
-                child: Text('MEMBER ${categoryLabel(member?.category ?? MembershipCategory.unknown).toUpperCase()}',
-                    style: inter(700, 11, 16, color: EgColors.onAccent, ls: 1.3)),
+                child: Text('Member ${categoryLabel(member?.category ?? MembershipCategory.unknown)}',
+                    style: inter(600, 12, 16, color: EgColors.onAccent, ls: 1.3)),
               ),
               Text(member?.membershipNumber ?? '',
-                  style: mont(700, 13, 16, color: EgColors.onAccent, ls: .5).copyWith(fontFeatures: tabular)),
+                  style: inter(600, 13, 18, color: EgColors.onAccent, ls: .5).copyWith(fontFeatures: tabular)),
             ]),
           ),
         ]),
@@ -283,7 +283,7 @@ class _Stat extends StatelessWidget {
         Flexible(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: inter(500, 12, 16, color: EgColors.onCard2)),
-            Text(value, style: mont(700, 14, 20, color: Colors.white).copyWith(fontFeatures: tabular)),
+            Text(value, style: inter(600, 14, 20, color: Colors.white).copyWith(fontFeatures: tabular)),
           ]),
         ),
       ]);
@@ -300,7 +300,7 @@ class _QuickActions extends StatelessWidget {
       ('i-redeem', 'Tukar poin', () => context.go('/reward')),
       ('i-idcard', 'Akun pelanggan', () => context.push('/akun-pelanggan')),
     ];
-    return Row(children: [
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       for (final (icon, label, onTap) in items)
         Expanded(
           child: Semantics(
@@ -367,9 +367,9 @@ class _GoalCard extends ConsumerWidget {
                 const SizedBox(width: EgSpace.s3),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('TARGET BERIKUTNYA', style: EgText.over),
+                    Text('Target berikutnya', style: EgText.over),
                     const SizedBox(height: 2),
-                    Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: mont(700, 15, 20, color: EgColors.title)),
+                    Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: inter(600, 15, 22, color: EgColors.title)),
                     const SizedBox(height: EgSpace.s2),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(4),
@@ -384,13 +384,13 @@ class _GoalCard extends ConsumerWidget {
                     Row(children: [
                       Expanded(
                         child: Text.rich(
-                          TextSpan(style: inter(400, 12, 16, color: EgColors.text2), children: [
+                          TextSpan(style: inter(400, 13, 18, color: EgColors.text2), children: [
                             const TextSpan(text: 'Kurang '),
                             TextSpan(text: fmtPts(short), style: inter(600, 12, 16, color: EgColors.text).copyWith(fontFeatures: tabular)),
                           ]),
                         ),
                       ),
-                      Text('dari ${fmtPts(r.requiredPoints)}', style: inter(400, 12, 16, color: EgColors.text2).copyWith(fontFeatures: tabular)),
+                      Text('dari ${fmtPts(r.requiredPoints)}', style: inter(400, 13, 18, color: EgColors.text2).copyWith(fontFeatures: tabular)),
                     ]),
                   ]),
                 ),
@@ -460,7 +460,7 @@ class _ActionCard extends StatelessWidget {
         icon: 'i-idcard',
         title: 'Satu langkah lagi agar pembelian Anda menjadi poin',
         body: const [TextSpan(text: 'Hubungkan akun pelanggan Egafood Anda. Poin dari pembelian sebelumnya juga bisa ikut masuk.')],
-        button: EgButton('Hubungkan sekarang', kind: EgButtonKind.accent, medium: true, onPressed: () => context.push('/akun-pelanggan')),
+        button: EgButton('Hubungkan sekarang', medium: true, onPressed: () => context.push('/akun-pelanggan')),
       );
 
   factory _ActionCard.wait(MemberCustomerLink l) => _ActionCard(
@@ -501,9 +501,9 @@ class _ActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final go = tone == 'go', wait = tone == 'wait', err = tone == 'err';
-    final bg = go ? EgColors.primary : wait ? EgColors.waitBg : EgColors.surface;
-    final titleC = go ? Colors.white : EgColors.title;
-    final bodyC = go ? EgColors.onCard2 : wait ? EgExtra.onWaitBg : EgColors.text2;
+    final bg = wait ? EgColors.waitBg : EgColors.surface;
+    const titleC = EgColors.title;
+    final bodyC = wait ? EgExtra.onWaitBg : EgColors.text2;
     return Semantics(
       container: true,
       liveRegion: !go,
@@ -512,8 +512,7 @@ class _ActionCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(EgRadius.lg),
-          border: err ? Border.all(color: EgColors.err, width: 1.5) : null,
-          boxShadow: go ? EgShadow.e3 : null,
+          border: err ? Border.all(color: EgColors.err, width: 1.5) : go ? Border.all(color: EgColors.lineStrong) : null,
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -521,17 +520,17 @@ class _ActionCard extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                  color: go ? EgColors.accent : err ? EgColors.errBg : Colors.white, borderRadius: BorderRadius.circular(EgRadius.md)),
+                  color: go ? EgColors.primarySoft : err ? EgColors.errBg : Colors.white, borderRadius: BorderRadius.circular(EgRadius.md)),
               alignment: Alignment.center,
               child: EgIcon(icon,
                   size: 20,
-                  color: go ? EgColors.onAccent : err ? EgColors.err : EgColors.wait,
-                  tint: go ? EgColors.corn300 : null),
+                  color: go ? EgColors.primary : err ? EgColors.err : EgColors.wait,
+                  tint: go ? EgColors.or100 : null),
             ),
             const SizedBox(width: EgSpace.s3),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: mont(700, 15, 20, color: titleC)),
+                Text(title, style: inter(600, 15, 22, color: titleC)),
                 const SizedBox(height: 2),
                 Text.rich(TextSpan(style: inter(400, 13, 18, color: bodyC), children: body)),
               ]),
@@ -580,7 +579,7 @@ class LinkRow extends StatelessWidget {
               Text(l.customerNo == null ? 'Lewat nomor HP' : 'No. Pelanggan ${l.customerNo}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: inter(400, 12, 16, color: EgColors.text2).copyWith(fontFeatures: tabular)),
+                  style: inter(400, 13, 18, color: EgColors.text2).copyWith(fontFeatures: tabular)),
               const SizedBox(height: EgSpace.s2),
               StatusChip(label, tone: tone, icon: icon),
             ]),

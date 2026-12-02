@@ -375,10 +375,10 @@ export function ReportsScreen({ canExport, allDatabases }: { canExport: boolean;
         </div>
         {canExport && (
           <div className="a-acts">
-            <button type="button" className="a-btn sec" disabled={!!creating || !cur || cur.row_count === 0} onClick={() => createExport("XLSX")}>
+            <button type="button" className="a-btn sec" disabled={!!creating || !cur || cur.row_count === 0} title={cur?.row_count === 0 ? "Tidak ada data untuk diekspor pada periode ini." : undefined} onClick={() => createExport("XLSX")}>
               <Icon id="i-download" />{creating === "XLSX" ? "Membuat…" : "Ekspor Excel"}
             </button>
-            <button type="button" className="a-btn sec" disabled={!!creating || !cur || cur.row_count === 0} onClick={() => createExport("PDF")}>
+            <button type="button" className="a-btn sec" disabled={!!creating || !cur || cur.row_count === 0} title={cur?.row_count === 0 ? "Tidak ada data untuk diekspor pada periode ini." : undefined} onClick={() => createExport("PDF")}>
               <Icon id="i-download" />{creating === "PDF" ? "Membuat…" : "Ekspor PDF"}
             </button>
           </div>

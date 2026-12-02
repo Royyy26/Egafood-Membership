@@ -82,7 +82,7 @@ export function ResetPasswordForm() {
     return (
       <>
         <div className="a-note info" role="status"><Icon id="i-check" /><span>{completeMessage}</span></div>
-        <p className="a-sm" style={{ textAlign: "center", margin: "14px 0 0" }}>
+        <p className="a-sm ctr mt16">
           <a href="/masuk">Kembali ke halaman masuk</a>
         </p>
       </>
@@ -129,7 +129,7 @@ export function ResetPasswordForm() {
       <button type="submit" className="a-btn pri block" disabled={busy} aria-busy={busy}>
         {busy ? "Memperbarui…" : "Reset kata sandi"}
       </button>
-      <p className="a-sm" style={{ textAlign: "center", margin: "14px 0 0" }}>
+      <p className="a-sm ctr mt16">
         <a href="/masuk">Kembali ke halaman masuk</a>
       </p>
     </form>

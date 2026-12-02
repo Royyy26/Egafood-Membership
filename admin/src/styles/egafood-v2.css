@@ -1,0 +1,184 @@
+/* Egafood Membership — Design System v2 (R-1/R-2, dokumen 47, disetujui 2 Des 2026: RD-1–RD-5).
+   Lapisan di atas egafood-ui.css + egafood-admin.css: mengganti nilai token dan gaya komponen dasar a-*.
+   Kelas dan struktur layar tidak berubah. Acuan visual: design/hifi-v2-design-system.html. */
+
+/* =====================================================================
+   V1. TOKEN (RD-1): netral hangat untuk permukaan; cokelat = navigasi/aksi; oranye = poin
+   ===================================================================== */
+:root{
+  --n-0:#FFFFFF; --n-25:#FCFBF9; --n-50:#F6F4F1; --n-100:#EEEBE6; --n-200:#E2DDD5; --n-300:#CEC6BB;
+  --n-400:#A89E92; --n-500:#73695E; --n-600:#665D54; --n-700:#4A423B; --n-800:#2F2924; --n-900:#1E1915;
+  --br-50:#FAF4F0; --or-50:#FFF6EC;
+  --info:#245C8A; --info-bg:#E8F0F7;
+  --chart-1:#A4511E; --chart-2:#3F7FB8; --chart-3:#B58A12;
+  --code-bg:#2A1A10; --code-fg:#F3E6D8; --code-mu:#A8907C; --code-k:#F5B77A; --code-s:#C9DDA8; --code-n:#9CC7E8;
+
+  --bg:var(--n-50); --surface:var(--n-0); --surface-soft:var(--n-25); --surface-tint:var(--n-100);
+  --line:var(--n-200); --line-strong:var(--n-300);
+  --text:var(--n-900); --text-2:var(--n-600); --icon-muted:var(--n-500); --title:var(--n-900);
+  --primary:var(--br-700); --primary-ink:var(--br-800); --primary-soft:var(--br-50);
+  --link:var(--br-700); --point:var(--or-700); /* R-5: kontras teks >= 4.5:1 */
+  --ok-bg:#E6F2EA; --wait-bg:#FFF1D9; --err-bg:#FBE9E7;
+  --e1:none; --e2:0 12px 32px -12px rgba(30,25,21,.28),0 2px 6px rgba(30,25,21,.08);
+
+  --a-r:6px; --a-r-lg:8px; --a-row:52px; --a-row-c:44px;
+  --a-side-bg:var(--br-950); --a-side-text:#F1E6DA; --a-side-muted:#BFA88F;
+  --a-side-hover:rgba(255,241,210,.07); --a-side-on:rgba(255,241,210,.12);
+  --a-row-hover:#FBF8F4; --a-row-sel:#F6EEE7; --a-risk-line:#EAC9A0;
+}
+
+/* =====================================================================
+   V2. TIPOGRAFI (RD-2): satu keluarga Inter, angka tabular, isi 14 px
+   ===================================================================== */
+.a-app{font:400 14px/21px Inter,sans-serif;font-feature-settings:"cv11"}
+.a-h1{font:600 24px/32px Inter,sans-serif;color:var(--title);letter-spacing:-.015em}
+.a-h2{font:600 18px/26px Inter,sans-serif;color:var(--title);letter-spacing:-.01em}
+.a-h3{font:600 15px/22px Inter,sans-serif;color:var(--title)}
+.a-body{font:400 14px/21px Inter,sans-serif}
+.a-sm{font:400 13px/19px Inter,sans-serif;color:var(--text-2)}
+.a-xs{font:500 12px/16px Inter,sans-serif;color:var(--text-2)}
+.a-mono{font:500 12.5px/18px "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--n-700)}
+.a-pnum{font:600 16px/22px Inter,sans-serif;color:var(--title)}
+.a-empty h3{font:600 16px/24px Inter,sans-serif;color:var(--title)}
+
+/* =====================================================================
+   V3. SHELL (RD-4): sidebar berkelompok, top bar bergaris
+   ===================================================================== */
+.a-brand{border-bottom:1px solid rgba(255,241,210,.08);box-shadow:none}
+.a-brand b{font:600 14px/18px Inter,sans-serif}
+.a-nav{padding:10px 8px}
+.a-nav .sec{display:block;padding:16px 10px 6px;font:600 11px/16px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--a-side-muted);opacity:.85}
+.a-nav .g{height:36px;font:500 13.5px/1 Inter,sans-serif;border-radius:var(--a-r)}
+.a-nav .g[aria-current="page"]{background:var(--a-side-on);color:#fff}
+.a-nav .g[aria-current="page"] .i{color:var(--corn-300)}
+.a-nav .it{height:32px;font:500 13px/1 Inter,sans-serif;border-radius:var(--a-r)}
+.a-nav .it[aria-current="page"]{font-weight:600}
+.a-nav .it[aria-current="page"]::before{width:2px;background:var(--corn-300)}
+.a-app.rail .a-nav .sec{display:none}
+.a-side-ft{box-shadow:none;border-top:1px solid rgba(255,241,210,.08)}
+.a-top{box-shadow:none;border-bottom:1px solid var(--line);padding:0 24px 0 12px}
+.a-crumb{font:400 13px/19px Inter,sans-serif}
+.a-crumb b{font-weight:500}
+.a-scope{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);font:500 13px/1 Inter,sans-serif}
+.a-scope .i{color:var(--text-2)}
+.a-user .av{background:var(--br-700);color:#fff;font:600 12px/1 Inter,sans-serif}
+.a-content{padding:24px 28px 32px}
+.a-pagehd{align-items:flex-end;margin-bottom:20px}
+.a-pagehd p{margin:2px 0 0}
+
+/* =====================================================================
+   V4. KONTROL
+   ===================================================================== */
+.a-btn{height:36px;padding:0 14px;border-radius:var(--a-r);font:600 14px/1 Inter,sans-serif;gap:8px;transition:background-color .12s,box-shadow .12s}
+.a-btn.sec{color:var(--text);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.a-btn.sec:hover:not([disabled]){background:var(--surface-soft);filter:none}
+.a-btn.gho{color:var(--primary)}
+.a-btn.gho:hover:not([disabled]){background:var(--primary-soft);filter:none}
+.a-btn.dan-o{box-shadow:inset 0 0 0 1px #E9B7B2}
+.a-btn.sm{height:32px;padding:0 10px;font-size:13px}
+.a-btn[disabled]{background:var(--surface-tint);color:var(--n-400);box-shadow:none}
+.a-btn.pri[disabled]{background:var(--n-200);color:var(--n-500)}
+.a-in{border-radius:var(--a-r);font:400 14px/21px Inter,sans-serif}
+.a-in .ph{color:var(--n-500)}
+.a-field label{font:500 13px/18px Inter,sans-serif}
+.a-field .hint{font:400 13px/18px Inter,sans-serif}
+.a-fchip{height:36px;border-radius:var(--a-r);font:500 13px/1 Inter,sans-serif;color:var(--text)}
+.a-fchip.on{background:var(--primary-soft);box-shadow:inset 0 0 0 1px #D9BBA8;color:var(--primary-ink)}
+.a-clear{color:var(--primary)}
+
+.a-tabs{gap:2px;margin-bottom:16px}
+.a-tabs button,.a-tabs a{font:500 14px/1 Inter,sans-serif;color:var(--text-2);gap:8px}
+.a-tabs button:hover,.a-tabs a:hover{color:var(--text)}
+.a-tabs button .n{min-width:0;height:auto;padding:0;background:none;color:var(--n-500);font:500 12px/1 Inter,sans-serif}
+.a-tabs button[aria-selected="true"],.a-tabs a[aria-current="page"]{color:var(--text);font-weight:600}
+.a-tabs button[aria-selected="true"]::after,.a-tabs a[aria-current="page"]::after{left:12px;right:12px;height:2px;border-radius:0;background:var(--primary)}
+.a-tabs button[aria-selected="true"] .n{background:none;color:var(--primary)}
+.a-cb{border-radius:4px}
+
+/* =====================================================================
+   V5. STATUS (RD-1): ikon + label, nada Info baru
+   ===================================================================== */
+.a-st{border-radius:4px;height:22px;padding:0 8px 0 6px;gap:5px}
+.a-st.neu{background:var(--surface-tint);color:var(--n-700)}
+.a-st.info{background:var(--info-bg);color:var(--info)}
+.a-risk{border-radius:4px}
+.a-co .i{color:var(--text-2)}
+.a-cnt{background:var(--or-500);color:var(--br-950)}
+
+/* =====================================================================
+   V6. PERMUKAAN DAN TABEL (RD-3): garis 1px, tanpa bayangan
+   ===================================================================== */
+.a-card{border-radius:var(--a-r-lg);box-shadow:inset 0 0 0 1px var(--line)}
+.a-tbl-wrap{border-radius:var(--a-r-lg)}
+.a-tbl{font:400 14px/21px Inter,sans-serif}
+.a-tbl th{height:40px;padding:0 14px;background:var(--surface-soft);font:500 12px/16px Inter,sans-serif;color:var(--text-2)}
+.a-tbl td{padding:8px 14px}
+.a-tbl td .sub{font:400 13px/18px Inter,sans-serif;color:var(--text-2);margin-top:1px}
+.a-tbl td b{font-weight:600}
+.a-tbl-ft{font:400 13px/19px Inter,sans-serif;padding:0 14px}
+.a-pg button{border-radius:var(--a-r);font:500 13px/1 Inter,sans-serif;color:var(--text-2)}
+.a-pg button[aria-current="page"]{background:var(--primary-soft);color:var(--primary);font-weight:600}
+.a-bulk{background:var(--br-900)}
+
+/* =====================================================================
+   V7. PANEL, CATATAN, DIALOG, MENU, TOAST
+   ===================================================================== */
+.a-kv{font:400 13px/19px Inter,sans-serif;gap:10px 12px}
+.a-sec>.a-xs{letter-spacing:.06em}
+.a-note{border-radius:var(--a-r-lg);font:400 13px/19px Inter,sans-serif;padding:10px 14px;align-items:center}
+.a-note.info{background:var(--info-bg);color:#1D4A70}.a-note.info .i{color:var(--info)}
+.a-note:not(.info):not(.warn):not(.err):not(.ok){background:var(--info-bg);color:#1D4A70}
+.a-tl li{font:400 13px/19px Inter,sans-serif}
+.a-tl li::before{background:var(--n-300)}
+.a-tl li:not(:last-child)::after{width:1px;left:6.5px;background:var(--line)}
+.a-dlg{border-radius:12px;box-shadow:var(--e2)}
+.a-dlg .bd p{font:400 14px/21px Inter,sans-serif}
+.a-menu{border-radius:var(--a-r-lg);box-shadow:inset 0 0 0 1px var(--line),var(--e2)}
+.a-menu .mi{border-radius:var(--a-r)}
+.a-toast{border-radius:var(--a-r-lg);background:var(--n-900);color:#F6F4F1}
+.a-reason{border-radius:var(--a-r)}
+.a-overlay{background:rgba(30,25,21,.45)}
+
+/* =====================================================================
+   V8. KOMPONEN BERSAMA (RD-5, admin/src/components/ui.tsx)
+   ===================================================================== */
+.a-ttl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.a-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));background:var(--surface);border-radius:var(--a-r-lg);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:24px}
+.a-facts>section{padding:14px 16px;min-width:0}
+.a-facts>section+section{box-shadow:inset 1px 0 0 var(--line)}
+.a-facts h2{margin:0 0 6px;font:500 12px/16px Inter,sans-serif;color:var(--text-2)}
+.a-facts b{display:block;font:600 22px/28px Inter,sans-serif;letter-spacing:-.01em;color:var(--title);font-variant-numeric:tabular-nums;white-space:nowrap}
+.a-facts b.pt{color:var(--point)}
+.a-facts b.mu{color:var(--n-500)}
+.a-facts span{display:block;margin-top:2px;font:400 13px/18px Inter,sans-serif;color:var(--n-500)}
+.a-callout{margin-bottom:16px}
+.a-callout .tx{flex:1}
+.a-section+.a-section{margin-top:24px}
+.a-section>.hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.a-section>.hd .a-h3{flex:1}
+.a-empty>.i{width:28px;height:28px;color:var(--n-400)}
+.pts-v{color:var(--point);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* =====================================================================
+   V9. UTILITAS JARAK (R-3): grid 4 px, pengganti style inline di layar.
+   mt4–mt24 dan .ctr sudah ada di egafood-ui.css.
+   ===================================================================== */
+.m0{margin:0}.mt0{margin-top:0}
+.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}
+.ml4{margin-left:4px}.ml8{margin-left:8px}.ml12{margin-left:12px}
+.pt0{padding-top:0}.pt8{padding-top:8px}.p0{padding:0}.p24{padding:24px}
+.f1{flex:1;min-width:0}
+.mu{color:var(--text-2)}
+.u-center{display:grid;place-items:center}
+/* Teks (R-3): pengganti style inline tipografi di layar */
+.db{display:block}.tr{text-align:right}.nw{white-space:nowrap}
+.fw4{font-weight:400}.fw6{font-weight:600}
+.inh{color:inherit}.t1{color:var(--text)}.err-t{color:var(--err)}.wait-t{color:var(--wait)}
+.fs13{font-size:13px;line-height:18px}
+.lnk{color:var(--link);font-weight:600}
+.nlink{color:inherit;font-weight:600;text-decoration:underline}
+.t-lbl{font:600 13px/18px Inter,sans-serif}.t-lbl14{font:600 14px/20px Inter,sans-serif}
+.t-strong{font:600 15px/22px Inter,sans-serif}
+.t-mono-xl{font:600 22px/30px "JetBrains Mono",ui-monospace,monospace}
+.mb0{margin-bottom:0}.p12{padding:12px}
+.in-chip{display:inline-flex;vertical-align:middle;margin-left:6px}

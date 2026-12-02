@@ -158,7 +158,7 @@ export function DoListScreen() {
         })}
       </div>
 
-      <div className="a-filters" style={{ marginBottom: 12 }}>
+      <div className="a-filters mb12">
         <label className="a-in m-q">
           <Icon id="i-search" />
           <span className="sr-only">Cari no. DO atau customer</span>
@@ -171,7 +171,7 @@ export function DoListScreen() {
         <FilterSelect label="Perusahaan" value={db} options={dbOpts} onChange={(v) => { setDb(v); setCustomer(null); }} />
         {customer && (
           <span className="a-fchip on">
-            Customer: <b style={{ fontWeight: 600, marginLeft: 2 }}>{customer.name ?? customer.id}</b>
+            Customer: <b className="fw6 ml4">{customer.name ?? customer.id}</b>
             <button type="button" className="a-btn gho ico sm" aria-label="Hapus filter customer" onClick={() => setCustomer(null)}><Icon id="i-x" /></button>
           </span>
         )}
@@ -196,18 +196,18 @@ export function DoListScreen() {
       </div>
 
       {q && shared > 1 && (
-        <div className="a-note info" style={{ marginBottom: 12 }}>
+        <div className="a-note info mb12">
           <Icon id="i-info" />
           <span><b>Nomor ini ada di {shared} perusahaan.</b> {shared === 2 ? "Keduanya" : "Semuanya"} DO berbeda dengan customer dan poin masing-masing. Pastikan perusahaannya sebelum membuka detail.</span>
         </div>
       )}
       {status === "NOT_EVALUATED" && paused.any && (
-        <div className="a-note warn" style={{ marginBottom: 12 }}>
+        <div className="a-note warn mb12">
           <Icon id="i-hourglass" />
           {paused.only ? (
             <>
-              <span style={{ flex: 1 }}><b>{fpts(meta?.total ?? 0)} DO dari {paused.only[1]} belum dihitung.</b> Perhitungan poin database ini dijeda sampai produk program dan tanggal mulai diisi. Saat dijalankan, semua DO ini dihitung bertahap.</span>
-              <Link href={`/accurate/database/${paused.only[0]}`} style={{ color: "inherit", fontWeight: 700, textDecoration: "underline", whiteSpace: "nowrap", marginLeft: 12 }}>Buka database</Link>
+              <span className="f1"><b>{fpts(meta?.total ?? 0)} DO dari {paused.only[1]} belum dihitung.</b> Perhitungan poin database ini dijeda sampai produk program dan tanggal mulai diisi. Saat dijalankan, semua DO ini dihitung bertahap.</span>
+              <Link href={`/accurate/database/${paused.only[0]}`} className="nlink nw ml12">Buka database</Link>
             </>
           ) : (
             <span><b>Sebagian DO belum dihitung karena perhitungan poin databasenya dijeda.</b> DO itu dihitung bertahap setelah produk program dan tanggal mulai diisi.</span>

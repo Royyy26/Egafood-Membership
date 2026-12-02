@@ -1,4 +1,4 @@
-// DIBUAT OTOMATIS oleh tool/gen_design.dart dari design/egafood-ui.css. Jangan diubah langsung.
+// DIBUAT OTOMATIS oleh tool/gen_design.dart dari design/egafood-ui.css + egafood-v2.css. Jangan diubah langsung.
 // ignore_for_file: constant_identifier_names
 import 'dart:ui' show Color;
 
@@ -31,34 +31,54 @@ abstract final class EgColors {
   static const gWaitBg = Color(0xFFFFF0D4);
   static const gErr = Color(0xFFB3261E);
   static const gErrBg = Color(0xFFFCE8E6);
-  static const bg = Color(0xFFFBF4E9); // --cr-100
-  static const surface = Color(0xFFFFFFFF); // --cr-0
-  static const surfaceSoft = Color(0xFFFFFBF5); // --cr-50
-  static const surfaceTint = Color(0xFFF4E6D2); // --cr-200
-  static const line = Color(0xFFF4E6D2); // --cr-200
-  static const lineStrong = Color(0xFFEAD6BA); // --cr-300
-  static const text = Color(0xFF24170F); // --ink
-  static const text2 = Color(0xFF6B5A4E); // --ink-2
-  static const iconMuted = Color(0xFF9C8B7E); // --ink-3
-  static const title = Color(0xFF3A160A); // --br-900
+  static const bg = Color(0xFFF6F4F1); // --n-50
+  static const surface = Color(0xFFFFFFFF); // --n-0
+  static const surfaceSoft = Color(0xFFFCFBF9); // --n-25
+  static const surfaceTint = Color(0xFFEEEBE6); // --n-100
+  static const line = Color(0xFFE2DDD5); // --n-200
+  static const lineStrong = Color(0xFFCEC6BB); // --n-300
+  static const text = Color(0xFF1E1915); // --n-900
+  static const text2 = Color(0xFF665D54); // --n-600
+  static const iconMuted = Color(0xFF73695E); // --n-500
+  static const title = Color(0xFF1E1915); // --n-900
   static const primary = Color(0xFF5A2410); // --br-700
   static const onPrimary = Color(0xFFFFFFFF);
   static const primaryInk = Color(0xFF4A1D0D); // --br-800
   static const accent = Color(0xFFE77C16); // --or-500
   static const onAccent = Color(0xFF2A0F05); // --br-950
-  static const link = Color(0xFFB54A0A); // --or-700
-  static const point = Color(0xFFE77C16); // --or-500
+  static const link = Color(0xFF5A2410); // --br-700
+  static const point = Color(0xFFB54A0A); // --or-700
   static const onCard2 = Color(0xFFE8C4A0);
   static const ok = Color(0xFF1A733B); // --g-ok
-  static const okBg = Color(0xFFE3F1E7); // --g-ok-bg
+  static const okBg = Color(0xFFE6F2EA);
   static const wait = Color(0xFF8A5300); // --g-wait
-  static const waitBg = Color(0xFFFFF0D4); // --g-wait-bg
+  static const waitBg = Color(0xFFFFF1D9);
   static const err = Color(0xFFB3261E); // --g-err
-  static const errBg = Color(0xFFFCE8E6); // --g-err-bg
+  static const errBg = Color(0xFFFBE9E7);
   static const scrim = Color(0x8F24170F);
   static const focus = Color(0xFFE77C16); // --or-500
   static const inverse = Color(0xFF2B2019);
   static const onInverse = Color(0xFFFBF4E9);
+  static const n0 = Color(0xFFFFFFFF);
+  static const n25 = Color(0xFFFCFBF9);
+  static const n50 = Color(0xFFF6F4F1);
+  static const n100 = Color(0xFFEEEBE6);
+  static const n200 = Color(0xFFE2DDD5);
+  static const n300 = Color(0xFFCEC6BB);
+  static const n400 = Color(0xFFA89E92);
+  static const n500 = Color(0xFF73695E);
+  static const n600 = Color(0xFF665D54);
+  static const n700 = Color(0xFF4A423B);
+  static const n800 = Color(0xFF2F2924);
+  static const n900 = Color(0xFF1E1915);
+  static const br50 = Color(0xFFFAF4F0);
+  static const or50 = Color(0xFFFFF6EC);
+  static const info = Color(0xFF245C8A);
+  static const infoBg = Color(0xFFE8F0F7);
+  static const chart1 = Color(0xFFA4511E);
+  static const chart2 = Color(0xFF3F7FB8);
+  static const chart3 = Color(0xFFB58A12);
+  static const primarySoft = Color(0xFFFAF4F0); // --br-50
 }
 
 /// Spasi ritme 4/8 dp (--s1 sampai --s8).

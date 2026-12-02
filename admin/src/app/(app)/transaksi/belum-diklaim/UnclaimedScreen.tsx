@@ -169,17 +169,17 @@ export function UnclaimedScreen({ canExport, canMappings, canDOs }: { canExport:
       )}
 
       {sum && sum.released_delivery_orders > 0 && (
-        <div className="a-note warn" style={{ marginBottom: 12 }}>
+        <div className="a-note warn mb12">
           <Icon id="i-alert" />
           <span><b>{fpts(sum.released_delivery_orders)} DO dilepas dari mapping yang dicabut, perlu ditetapkan admin.</b> DO ini tidak diklaim otomatis saat customernya terhubung lagi, dan tidak dihitung di potensi poin. Penetapannya ke member dibangun di tahap terpisah.</span>
         </div>
       )}
 
-      <div className="a-filters" style={{ marginBottom: 12 }}>
+      <div className="a-filters mb12">
         <label className="a-in" style={{ width: cur ? 260 : 320 }}>
           <Icon id="i-search" />
           <span className="sr-only">Cari nama customer atau No. Pelanggan</span>
-          <input type="search" value={typed} maxLength={100} placeholder="Cari nama customer atau No. Pelanggan" style={{ flex: 1 }}
+          <input type="search" value={typed} maxLength={100} placeholder="Cari nama customer atau No. Pelanggan" className="f1"
             onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => e.key === "Escape" && clear()} />
           {typed && <button type="button" className="a-btn gho ico sm" aria-label="Hapus pencarian" onClick={clear}><Icon id="i-x" /></button>}
         </label>
@@ -269,7 +269,7 @@ export function UnclaimedScreen({ canExport, canMappings, canDOs }: { canExport:
             <span className="a-sp" />
             <span>Urut: batas klaim terdekat</span>
             {meta && meta.total > meta.page_size && (
-              <div className="a-pg" style={{ marginLeft: 12 }}>
+              <div className="a-pg ml12">
                 <button type="button" disabled={page <= 1} aria-label="Halaman sebelumnya" onClick={() => setPage(page - 1)}><Icon id="i-chev-l" /></button>
                 <button type="button" disabled={last >= meta.total} aria-label="Halaman berikutnya" onClick={() => setPage(page + 1)}><Icon id="i-chev-r" /></button>
               </div>
@@ -439,11 +439,11 @@ function CustomerPanel({ c, today, canMappings, canDOs, onAuth, onClose }: {
       <div className="ft">
         {m.length > 0 && canMappings ? (
           <>
-            <Link className="a-btn pri" style={{ flex: 1 }} href={`/mapping/verifikasi/${m[0].id}`}><Icon id="i-link" />Buka pengajuan</Link>
+            <Link className="a-btn pri f1" href={`/mapping/verifikasi/${m[0].id}`}><Icon id="i-link" />Buka pengajuan</Link>
             {canDOs && <Link className="a-btn sec" href={doHref(c)}>Monitoring DO</Link>}
           </>
         ) : canDOs ? (
-          <Link className="a-btn sec" style={{ flex: 1 }} href={doHref(c)}><Icon id="i-receipt" />Buka di Monitoring DO</Link>
+          <Link className="a-btn sec f1" href={doHref(c)}><Icon id="i-receipt" />Buka di Monitoring DO</Link>
         ) : null}
       </div>
     </aside>
@@ -500,7 +500,7 @@ function ExportDialog({ total, filters, companyName, onAuth, setToast, onClose }
             <Icon id="i-shield" />
             <span>Nomor HP, WhatsApp, email, dan alamat customer <b>tidak ikut diekspor</b>. Tim sales memakai data kontak dari Accurate. Setiap ekspor tercatat di audit log: siapa, kapan, filter, dan jumlah baris.</span>
           </div>
-          {err && <div className="a-note err" role="alert" style={{ marginTop: 12 }}><Icon id="i-alert" /><span>{err}</span></div>}
+          {err && <div className="a-note err mt12" role="alert"><Icon id="i-alert" /><span>{err}</span></div>}
         </div>
         <div className="ft">
           <button type="button" className="a-btn gho" disabled={busy} onClick={close}>Batal</button>

@@ -85,7 +85,7 @@ export function LogScreen({ canSync, canSyncAll, canViewDO }: { canSync: boolean
 
   return (
     <>
-      <div className="a-pagehd" style={{ marginBottom: 6 }}>
+      <div className="a-pagehd mb8">
         <div className="t">
           <h1 className="a-h1">Log &amp; error sinkron</h1>
           <p className="a-sm">{tab === "job"

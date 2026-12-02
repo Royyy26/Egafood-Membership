@@ -288,7 +288,7 @@ class _FilterButton extends StatelessWidget {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   EgIcon(icon, size: 18, color: EgColors.primary),
                   const SizedBox(width: 6),
-                  Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: inter(600, 13, 16, color: EgColors.primaryInk))),
+                  Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: inter(600, 13, 18, color: EgColors.primaryInk))),
                   const SizedBox(width: 2),
                   const EgIcon('i-chev-d', size: 18, color: EgColors.text2),
                 ]),

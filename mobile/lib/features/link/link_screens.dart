@@ -198,7 +198,7 @@ class _PhoneResultsState extends ConsumerState<PhoneResultsScreen> {
               body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 CoChip(c.company.name),
                 const SizedBox(height: EgSpace.s2),
-                Text(c.customerName, style: mont(700, 16, 22, color: EgColors.title, ls: .32)),
+                Text(c.customerName, style: inter(600, 17, 24, color: EgColors.title, ls: .32)),
                 const SizedBox(height: 2),
                 Text('No. Pelanggan ${c.customerNoMasked}',
                     style: inter(500, 13, 18, color: EgColors.text2).copyWith(fontFeatures: tabular)),

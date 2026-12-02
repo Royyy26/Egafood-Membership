@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Placeholder } from "@/components/Placeholder";
 import { getMe } from "@/lib/server/me";
+import { ProgramTabs } from "../ProgramTabs";
 import { ProductsScreen } from "./ProductsScreen";
 
 export const metadata: Metadata = { title: "Produk program" };
@@ -17,7 +18,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     return <Placeholder title="Produk program" group="Poin" denied />;
   }
   return (
-    <ProductsScreen
+    <>
+      <ProductsScreen
+      pageTabs={<ProgramTabs current="/poin/produk-program" perms={p} programId={programId} />}
       initialDb={q.database_id ?? null}
       initialProgram={programId}
       initialTab={q.tab === "customer" ? "EXCLUDED" : q.tab === "riwayat" ? "HISTORY" : "PRODUCTS"}
@@ -26,5 +29,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         excluded: p.has("excluded_customers:view"), editExcluded: p.has("excluded_customers:edit"),
         approvals: p.has("approvals:view"), programs: p.has("point_rules:view"),
       }} />
+    </>
   );
 }

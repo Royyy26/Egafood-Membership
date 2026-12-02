@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Placeholder } from "@/components/Placeholder";
 import { getMe } from "@/lib/server/me";
+import { ProgramTabs } from "../ProgramTabs";
 import { SettingsScreen } from "./SettingsScreen";
 
 export const metadata: Metadata = { title: "Pengaturan poin" };
@@ -13,5 +14,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const me = await getMe();
   const p = new Set(me.permissions);
   if (!p.has("point_rules:view")) return <Placeholder title="Pengaturan poin" group="Poin" denied />;
-  return <SettingsScreen canEdit={p.has("point_rules:edit")} initialProgram={programId} />;
+  return (
+    <>
+      <SettingsScreen tabs={<ProgramTabs current="/poin/pengaturan" perms={p} programId={programId} />} canEdit={p.has("point_rules:edit")} initialProgram={programId} />
+    </>
+  );
 }

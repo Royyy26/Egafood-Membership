@@ -154,7 +154,7 @@ function InviteDialog({ who, inv, onClose }: { who: string; inv: Invitation; onC
   return (
     <Frame title="Tautan undangan siap" onClose={onClose} width={560}
       foot={<button type="button" className="a-btn pri" onClick={onClose}>Selesai</button>}>
-      <p className="a-sm" style={{ marginTop: 0 }}>Kirim tautan ini ke <b>{who}</b> lewat saluran resmi perusahaan. Tautan hanya ditampilkan sekali dan berlaku sampai {fdt(inv.expires_at)}.</p>
+      <p className="a-sm mt0">Kirim tautan ini ke <b>{who}</b> lewat saluran resmi perusahaan. Tautan hanya ditampilkan sekali dan berlaku sampai {fdt(inv.expires_at)}.</p>
       <div className="pu-link">
         <span className="a-mono">{inv.url}</span>
         <button type="button" className="a-btn sec sm" onClick={() => navigator.clipboard?.writeText(inv.url).then(() => setCopied(true))}>
@@ -179,8 +179,8 @@ function StatusDialog({ u, to, onClose, onSaved }: { u: User; to: Status; onClos
         <button type="button" className={"a-btn " + (to === "ACTIVE" ? "pri" : "dan")} disabled={sending}
           onClick={async () => { const r = await send<User>({ status: to }); if (r.ok) onSaved(r.data); }}>{sending ? "Menyimpan…" : text[0]}</button>
       </>}>
-      <p className="a-sm" style={{ margin: 0 }}>{text[1]}</p>
-      {error && <div className="a-note err" role="alert" style={{ marginTop: 12 }}><Icon id="i-alert" /><span className="tx">{error}</span></div>}
+      <p className="a-sm m0">{text[1]}</p>
+      {error && <div className="a-note err mt12" role="alert"><Icon id="i-alert" /><span className="tx">{error}</span></div>}
     </Frame>
   );
 }
@@ -434,8 +434,8 @@ function RolesTab({ canEdit, mine, roles, catalog, reload, toast }: {
       {open && (
         <Drawer label="Detail role" title={open.name} chip={<span className="a-mono pu-chip">{open.code}</span>} onClose={() => setOpen(null)} wide
           foot={canEdit ? <button type="button" className="a-btn sec" onClick={() => setDialog({ role: open })}>Ubah role</button> : undefined}>
-          {open.description && <p className="a-sm" style={{ marginTop: 0 }}>{open.description}</p>}
-          <div className="a-sec" style={{ marginTop: 8 }}><span className="a-xs">{num.format(open.permissions.length)} izin</span>
+          {open.description && <p className="a-sm mt0">{open.description}</p>}
+          <div className="a-sec mt8"><span className="a-xs">{num.format(open.permissions.length)} izin</span>
             <PermList perms={open.permissions} catalog={catalog} /></div>
         </Drawer>
       )}

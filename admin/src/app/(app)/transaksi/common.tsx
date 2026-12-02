@@ -327,7 +327,7 @@ export function PointStatusCell({ status, note }: { status: PointStatus; note?: 
   if (status === "NO_POINTS") {
     return (
       <span className="m-st">
-        <span className="c-zero" style={{ font: "500 13px/18px Inter, sans-serif" }}>Tanpa poin</span>
+        <span className="c-zero fs13">Tanpa poin</span>
         {sub && <span className="sub c-zero">{sub}</span>}
       </span>
     );

@@ -20,7 +20,7 @@ const EXAMPLE = 1_000_000; // nilai contoh di teks bantuan, bukan data bisnis
 const pctOf = (v: Version, c: string | null) => (c ? v.categories[c] ?? null : v.general_percentage);
 const effective = (v: Version, c: string) => v.categories[c] ?? v.general_percentage;
 
-export function RulesScreen({ canEdit, meId, initialProgram }: { canEdit: boolean; meId: string; initialProgram: string | null }) {
+export function RulesScreen({ canEdit, meId, initialProgram, tabs }: { canEdit: boolean; meId: string; initialProgram: string | null; tabs?: React.ReactNode }) {
   const fail = useAuthFail();
   const [toastEl, setToast] = useToast();
   const { list, program, pick, setPick, reload: reloadProgram, error, loading } = usePrograms(fail, initialProgram);
@@ -42,13 +42,13 @@ export function RulesScreen({ canEdit, meId, initialProgram }: { canEdit: boolea
   const reload = useCallback(() => { reloadProgram(); setTick((n) => n + 1); }, [reloadProgram]);
 
   const head = (acts?: React.ReactNode) => (
-    <div className="a-pagehd">
+    <><div className="a-pagehd">
       <div className="t">
         <h1 className="a-h1">Aturan poin</h1>
         <p className="a-sm">{program ? `${program.name} · ` : ""}persentase poin per kategori member, berversi menurut tanggal DO.</p>
       </div>
       {acts && <div className="a-acts">{acts}</div>}
-    </div>
+    </div>{tabs}</>
   );
 
   if (error && !program) return <div className="m-page">{head()}<EmptyCard icon="i-alert" title="Aturan poin tidak bisa dimuat" text={error} /></div>;
@@ -70,7 +70,7 @@ export function RulesScreen({ canEdit, meId, initialProgram }: { canEdit: boolea
   return (
     <div className="m-page">
       {head(acts)}
-      {list.length > 1 && <div className="a-filters" style={{ marginBottom: 12 }}><ProgramPicker list={list} value={pick} onChange={(v) => { setPick(v); setVersions(null); setSel(null); }} /></div>}
+      {list.length > 1 && <div className="a-filters mb12"><ProgramPicker list={list} value={pick} onChange={(v) => { setPick(v); setVersions(null); setSel(null); }} /></div>}
       <div className="c-col">
         {pending?.approval && (
           <PendingNote p={pending.approval} text={<><b>Versi {pending.version_no} menunggu persetujuan.</b> Bila belum disetujui sebelum {fdate(pending.effective_from)}, pengajuan batal dan harus diajukan ulang dengan tanggal baru.</>} />
@@ -124,7 +124,7 @@ export function RulesScreen({ canEdit, meId, initialProgram }: { canEdit: boolea
           </section>
         )}
         {rows.length > 0 && (
-          <p className="a-sm" style={{ margin: 0 }}>
+          <p className="a-sm m0">
             &quot;Umum&quot; dipakai untuk DO yang belum diklaim dan untuk kategori tanpa persentase sendiri.
             {pending && ` Tombol Versi baru aktif lagi setelah versi ${pending.version_no} disetujui, ditolak, atau dibatalkan.`}
           </p>
@@ -189,7 +189,7 @@ function VersionStatus({ v, draft }: { v: Version; draft: boolean }) {
 
 function How() {
   return (
-    <Card title="Cara poin dihitung" extra={<span className="a-sm" style={{ margin: 0 }}>
+    <Card title="Cara poin dihitung" extra={<span className="a-sm m0">
       <Link className="p-link" href="/poin/produk-program">Produk program</Link> <span className="c-zero">·</span> <Link className="p-link" href="/poin/produk-program?tab=customer">Customer dikecualikan</Link>
     </span>}>
       <div className="p-how">
@@ -348,7 +348,7 @@ function NewVersion({ program, base, next, onAuth, onClose, onDone }: {
               err={sub.fields[`categories.${c}`] ?? localPct(cats[c], false)} />
           ))}
         </div>
-        <p className="a-sm" style={{ margin: "8px 0 0", fontSize: 12 }}>Kosongkan untuk memakai persentase umum. Maksimal 4 angka di belakang koma.</p>
+        <p className="a-sm mt8 fs13">Kosongkan untuk memakai persentase umum. Maksimal 4 angka di belakang koma.</p>
       </div>
       {example && <div className="a-note info"><Icon id="i-info" /><span>{example}</span></div>}
       <div className="a-field">

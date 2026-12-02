@@ -5,10 +5,12 @@ import { MembersScreen } from "./MembersScreen";
 
 export const metadata: Metadata = { title: "Daftar member" };
 
-// A-07 Daftar member (dokumen 46). Data dibatasi data scope admin oleh backend.
-export default async function MembersPage() {
+// A-07 Daftar member (dokumen 46). Data dibatasi data scope admin oleh backend. `?status=` membuka tab tertentu
+// (dipakai rute lama Verifikasi member, F-5 dokumen 47).
+export default async function MembersPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const me = await getMe();
   const p = new Set(me.permissions);
   if (!p.has("members:view")) return <Placeholder title="Daftar member" group="Member" denied />;
-  return <MembersScreen canMappings={p.has("mappings:view")} />;
+  const { status } = await searchParams;
+  return <MembersScreen initialStatus={status ?? ""} canMappings={p.has("mappings:view")} />;
 }

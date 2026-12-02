@@ -88,7 +88,7 @@ export function KatalogScreen({ canEdit }: { canEdit: boolean }) {
           </button>
         ))}
       </div>
-      <div className="a-filters" style={{ marginBottom: 12 }}>
+      <div className="a-filters mb12">
         <label className="a-in m-q" style={{ width: 260 }}>
           <Icon id="i-search" />
           <span className="sr-only">Cari nama reward</span>
@@ -100,10 +100,10 @@ export function KatalogScreen({ canEdit }: { canEdit: boolean }) {
         {threshold != null ? (
           <button type="button" className={"a-fchip" + (low ? " on" : "")} aria-pressed={low} onClick={() => setLow(!low)}
             title={`Stok ${fpts(threshold)} atau kurang`}>
-            <Icon id="i-box" />Stok rendah{data?.meta.low_stock_count != null && <b style={{ marginLeft: 2 }}>{fpts(data.meta.low_stock_count)}</b>}
+            <Icon id="i-box" />Stok rendah{data?.meta.low_stock_count != null && <b className="ml4">{fpts(data.meta.low_stock_count)}</b>}
           </button>
         ) : data && (
-          <span className="a-sm" style={{ color: "var(--text-2)" }}>Ambang stok rendah belum diisi di Konfigurasi sistem.</span>
+          <span className="a-sm mu">Ambang stok rendah belum diisi di Konfigurasi sistem.</span>
         )}
       </div>
       {error ? (
@@ -237,12 +237,12 @@ function CategoryDrawer({ cats, canEdit, onAuth, setToast, onChanged, onClose }:
 
   return (
     <Drawer label="Kategori reward" title="Kategori reward" onClose={onClose}>
-      <p className="a-sm" style={{ marginTop: 0 }}>Urutan ini dipakai di aplikasi member. Reward di kategori nonaktif tidak tampil di aplikasi.</p>
+      <p className="a-sm mt0">Urutan ini dipakai di aplikasi member. Reward di kategori nonaktif tidak tampil di aplikasi.</p>
       {canEdit && (
         <div className="a-field">
           <label htmlFor="cat-new">Kategori baru</label>
           <div style={{ display: "flex", gap: 8 }}>
-            <div className={"a-in" + (fe ? " err" : "")} style={{ flex: 1 }}>
+            <div className={"a-in f1" + (fe ? " err" : "")}>
               <input id="cat-new" value={name} maxLength={60} onChange={(e) => setName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && name.trim().length >= 2 && !busy && add()} />
             </div>
@@ -252,13 +252,13 @@ function CategoryDrawer({ cats, canEdit, onAuth, setToast, onChanged, onClose }:
         </div>
       )}
       {cats.length === 0 ? (
-        <p className="a-sm" style={{ color: "var(--text-2)" }}>Belum ada kategori.</p>
+        <p className="a-sm mu">Belum ada kategori.</p>
       ) : (
         <ul style={{ listStyle: "none", margin: "12px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
           {cats.map((c, i) => (
             <li key={c.id} className="v-prev" style={{ display: "flex", alignItems: "center", gap: 8 }}>
               {edit?.id === c.id ? (
-                <div style={{ flex: 1 }}>
+                <div className="f1">
                   <div className={"a-in" + (edit.err ? " err" : "")}>
                     <input aria-label="Nama kategori" value={edit.name} maxLength={60} autoFocus
                       onChange={(e) => setEdit({ ...edit, name: e.target.value, err: undefined })}
@@ -269,7 +269,7 @@ function CategoryDrawer({ cats, canEdit, onAuth, setToast, onChanged, onClose }:
               ) : (
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ fontWeight: 600, color: c.active ? undefined : "var(--text-2)" }}>{c.name}</span>
-                  <span className="a-sm" style={{ display: "block", color: "var(--text-2)" }}>
+                  <span className="a-sm db mu">
                     {fpts(c.reward_count)} reward{c.active ? "" : " · nonaktif"}
                   </span>
                 </div>

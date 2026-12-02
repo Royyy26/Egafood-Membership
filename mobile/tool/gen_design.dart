@@ -6,6 +6,7 @@
 //
 // Yang diambil:
 //   design/egafood-ui.css   token warna (hex/rgba), spasi (--sN) dan radius (--r-*) dari blok :root
+//   design/egafood-v2.css   token v2 (dokumen 47) menimpa nilai di atas; variabel khusus admin (--a-*, --code-*) dilewati
 //   design/egafood-icons.js simbol SVG ikon (i-*) dan ilustrasi (ill-*); style CSS diubah menjadi atribut SVG
 //   design/assets/          logo dan foto kemasan
 import 'dart:io';
@@ -58,12 +59,15 @@ String _camel(String css) {
 }
 
 String tokens() {
-  final css = File('$design/egafood-ui.css').readAsStringSync().replaceAll('\r\n', '\n');
+  final css = ['egafood-ui.css', 'egafood-v2.css']
+      .map((f) => File('$design/$f').readAsStringSync().replaceAll('\r\n', '\n'))
+      .join('\n');
   // Semua deklarasi custom property di blok :root (ada lebih dari satu blok).
   final vars = <String, String>{};
   for (final block in RegExp(r':root\{([^}]*)\}').allMatches(css)) {
     final body = block.group(1)!.replaceAll(RegExp(r'/\*.*?\*/', dotAll: true), '');
     for (final m in RegExp(r'--([a-z0-9-]+)\s*:\s*([^;]+);').allMatches(body)) {
+      if (m.group(1)!.startsWith('a-') || m.group(1)!.startsWith('code-')) continue;
       vars[m.group(1)!] = m.group(2)!.trim();
     }
   }
@@ -111,7 +115,7 @@ String tokens() {
     if (RegExp(r'^s\d+$').hasMatch(name)) space.writeln('  static const double $name = ${px.group(1)};');
     if (name.startsWith('r-')) radius.writeln('  static const double ${_camel(name.substring(2))} = ${px.group(1)};');
   });
-  return '''// DIBUAT OTOMATIS oleh tool/gen_design.dart dari design/egafood-ui.css. Jangan diubah langsung.
+  return '''// DIBUAT OTOMATIS oleh tool/gen_design.dart dari design/egafood-ui.css + egafood-v2.css. Jangan diubah langsung.
 // ignore_for_file: constant_identifier_names
 import 'dart:ui' show Color;
 

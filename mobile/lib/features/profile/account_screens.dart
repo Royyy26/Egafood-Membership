@@ -20,7 +20,7 @@ void _back(BuildContext context) => context.canPop() ? context.pop() : context.g
 
 Widget _section(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(EgSpace.s1, EgSpace.s4, 0, EgSpace.s2),
-      child: Semantics(header: true, child: Text(text.toUpperCase(), style: EgText.over)),
+      child: Semantics(header: true, child: Text(text, style: EgText.over)),
     );
 
 class _Kv extends StatelessWidget {
@@ -176,7 +176,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
                               : l[i].lastSeenAt == null
                                   ? 'Belum pernah aktif'
                                   : 'Terakhir aktif ${fmtDateTime(l[i].lastSeenAt!.toLocal())}',
-                          style: inter(400, 12, 16, color: EgColors.text2)),
+                          style: inter(400, 13, 18, color: EgColors.text2)),
                     ]),
                   ),
                   if (l[i].isCurrent)
@@ -253,7 +253,7 @@ class HelpScreen extends StatelessWidget {
             Text('Pertanyaan tentang transaksi', style: EgText.title),
             const SizedBox(height: EgSpace.s1),
             Row(children: [
-              Expanded(child: Text(transaction!, style: inter(600, 15, 20, color: EgColors.text).copyWith(fontFeatures: tabular))),
+              Expanded(child: Text(transaction!, style: inter(600, 15, 22, color: EgColors.text).copyWith(fontFeatures: tabular))),
               EgIconButton('i-copy', label: 'Salin nomor transaksi', onPressed: () {
                 Clipboard.setData(ClipboardData(text: transaction!));
                 showEgSnack(context, 'Nomor transaksi disalin', icon: 'i-check');
@@ -274,7 +274,7 @@ class HelpScreen extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('Kontak layanan member menyusul', style: inter(600, 14, 20, color: EgColors.text)),
                     Text('Saluran dan jam layanan sedang ditetapkan. Sementara itu, lihat pertanyaan umum di bawah.',
-                        style: inter(400, 12, 18, color: EgColors.text2)),
+                        style: inter(400, 13, 18, color: EgColors.text2)),
                   ]),
                 ),
               ])
@@ -285,7 +285,7 @@ class HelpScreen extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(contact, style: inter(600, 14, 20, color: EgColors.text)),
                     if (AppConfig.supportHours.isNotEmpty)
-                      Text(AppConfig.supportHours, style: inter(400, 12, 16, color: EgColors.text2)),
+                      Text(AppConfig.supportHours, style: inter(400, 13, 18, color: EgColors.text2)),
                   ]),
                 ),
                 EgIconButton('i-copy', label: 'Salin kontak', onPressed: () {

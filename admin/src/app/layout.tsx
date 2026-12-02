@@ -3,13 +3,11 @@ import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
-import "@fontsource/montserrat/600.css";
-import "@fontsource/montserrat/700.css";
-import "@fontsource/montserrat/800.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "@/styles/egafood-ui.css";
 import "@/styles/egafood-admin.css";
 import "@/styles/app.css";
+import "@/styles/egafood-v2.css"; // design system v2 (dokumen 47) paling akhir: menimpa gaya dasar dan per layar
 import { IconSprite } from "@/components/IconSprite";
 
 export const metadata: Metadata = {

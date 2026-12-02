@@ -64,7 +64,7 @@ class PointsText extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text('${fmtPts(points)}$suffix',
-              style: mont(800, size, size + 5, color: color ?? EgColors.primaryInk).copyWith(fontFeatures: tabular)),
+              style: inter(700, size, size + 6, color: color ?? EgColors.primaryInk).copyWith(fontFeatures: tabular)),
         ),
       ]);
 }
@@ -86,7 +86,7 @@ class BalancePill extends ConsumerWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Coin(),
           const SizedBox(width: 6),
-          Text(fmtPts(p.available), style: mont(700, 14, 18, color: Colors.white).copyWith(fontFeatures: tabular)),
+          Text(fmtPts(p.available), style: inter(600, 14, 20, color: Colors.white).copyWith(fontFeatures: tabular)),
         ]),
       ),
     );
@@ -180,7 +180,7 @@ class SegTabs extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(label, style: inter(600, 14, 18, color: on ? EgColors.title : EgColors.text2)),
+                Text(label, style: inter(600, 14, 20, color: on ? EgColors.title : EgColors.text2)),
                 if (i == 1 && (badge ?? 0) > 0) ...[
                   const SizedBox(width: 6),
                   Container(
@@ -189,7 +189,7 @@ class SegTabs extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     decoration: BoxDecoration(color: EgColors.accent, borderRadius: BorderRadius.circular(10)),
                     alignment: Alignment.center,
-                    child: Text('$badge', style: inter(700, 11, 14, color: EgColors.onAccent)),
+                    child: Text('$badge', style: inter(600, 12, 16, color: EgColors.onAccent)),
                   ),
                 ],
               ]),

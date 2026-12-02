@@ -160,16 +160,16 @@ export function RewardForm({ id, canEdit, canContent, canStock }: { id: string |
       <Head title={d ? d.name : "Reward baru"} chip={d && <span className={`a-st ${STATUS[d.status][0]}`}><Icon id={STATUS[d.status][1]} />{STATUS[d.status][2]}</span>}
         acts={acts || <Link className="a-btn sec" href="/reward/katalog">Kembali</Link>} />
       {conflict && (
-        <div className="a-note warn" role="alert" style={{ marginBottom: 12 }}>
+        <div className="a-note warn mb12" role="alert">
           <Icon id="i-alert" />
           <span><b>Reward sudah diubah admin lain.</b> Perubahan Anda belum disimpan. Muat ulang untuk melihat versi terbaru, lalu ulangi perubahan.</span>
           <span className="a-sp" />
           <button type="button" className="a-btn sec sm" onClick={load}>Muat ulang</button>
         </div>
       )}
-      {err && <div className="a-note err" role="alert" style={{ marginBottom: 12 }}><Icon id="i-alert" /><span>{err}</span></div>}
+      {err && <div className="a-note err mb12" role="alert"><Icon id="i-alert" /><span>{err}</span></div>}
       {!canEdit && canContent && (
-        <div className="a-note info" style={{ marginBottom: 12 }}><Icon id="i-info" /><span>Role Anda bisa mengubah nama, deskripsi, syarat, dan gambar. Field lain hanya bisa dilihat.</span></div>
+        <div className="a-note info mb12"><Icon id="i-info" /><span>Role Anda bisa mengubah nama, deskripsi, syarat, dan gambar. Field lain hanya bisa dilihat.</span></div>
       )}
       <div className="c-grid">
         <div className="c-col">
@@ -198,11 +198,11 @@ export function RewardForm({ id, canEdit, canContent, canStock }: { id: string |
               {text("end_at", "Berakhir", { type: "datetime-local", hint: "Kosong = tanpa batas" })}
             </div>
             {d && d.in_progress_count > 0 && (
-              <p className="a-sm" style={{ color: "var(--text-2)", marginBottom: 0 }}>
+              <p className="a-sm mu mb0">
                 Mengubah poin tidak memengaruhi {fpts(d.in_progress_count)} penukaran yang sedang berjalan.
               </p>
             )}
-            <div className="a-field" style={{ marginTop: 12 }}>
+            <div className="a-field mt12">
               <label id="rw-tg">Untuk kategori member</label>
               <div role="group" aria-labelledby="rw-tg" style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 6 }}>
                 {MEMBER_CATEGORIES.map((c) => {
@@ -222,7 +222,7 @@ export function RewardForm({ id, canEdit, canContent, canStock }: { id: string |
           <Card title="Status">
             <div className="v-rad" role="radiogroup" aria-label="Status reward" style={{ flexDirection: "row", gap: 8 }}>
               {(["DRAFT", "ACTIVE", "INACTIVE"] as RewardStatus[]).map((s) => (
-                <label key={s} className={f.status === s ? "on" : ""} style={{ flex: 1 }}>
+                <label key={s} className={"f1" + (f.status === s ? " on" : "")}>
                   <input type="radio" name="rw-status" checked={f.status === s} disabled={ro("status")} onChange={() => set("status")(s)} />
                   <span className="r" />
                   <span>{STATUS[s][2]}<small>{s === "DRAFT" ? "Belum tampil di aplikasi" : s === "ACTIVE" ? "Tampil dan bisa ditukar" : "Disembunyikan dari aplikasi"}</small></span>
@@ -234,25 +234,25 @@ export function RewardForm({ id, canEdit, canContent, canStock }: { id: string |
         </div>
         <div className="c-col">
           {d ? <ImageCard d={d} canChange={canEdit || canContent} onAuth={fail} setToast={setToast} onChanged={setD} />
-            : <Card title="Gambar"><p className="a-sm" style={{ margin: 0, color: "var(--text-2)" }}>Gambar bisa ditambahkan setelah reward dibuat.</p></Card>}
+            : <Card title="Gambar"><p className="a-sm m0 mu">Gambar bisa ditambahkan setelah reward dibuat.</p></Card>}
           {d && (
             <Card title="Stok" extra={canStock && <button type="button" className="a-btn sec sm" onClick={() => setDialog("stock")}>Ubah stok</button>}>
               <dl className="a-kv">
                 <dt>Stok sekarang</dt>
-                <dd><b>{fpts(d.stock)}</b>{d.low_stock && <span className="a-risk" style={{ marginLeft: 8 }}><Icon id="i-box" />Stok rendah</span>}</dd>
+                <dd><b>{fpts(d.stock)}</b>{d.low_stock && <span className="a-risk ml8"><Icon id="i-box" />Stok rendah</span>}</dd>
                 <dt>Ditukar</dt><dd>{fpts(d.redeemed_count)}</dd>
                 <dt>Sedang berjalan</dt><dd>{fpts(d.in_progress_count)}</dd>
               </dl>
-              <h3 className="a-h3" style={{ margin: "14px 0 8px", fontSize: 13 }}>Pergerakan terakhir</h3>
+              <h3 className="a-h3 mt16 mb8 fs13">Pergerakan terakhir</h3>
               {d.stock_movements.length === 0 ? (
-                <p className="a-sm" style={{ margin: 0, color: "var(--text-2)" }}>Belum ada pergerakan stok.</p>
+                <p className="a-sm m0 mu">Belum ada pergerakan stok.</p>
               ) : (
                 <ul className="a-tl">
                   {d.stock_movements.map((m, i) => (
                     <li key={i}>
                       <b>{fsigned(m.change)}</b> · {MOVE[m.reason]}{m.redemption_number && <> <span className="a-mono">{m.redemption_number}</span></>}
                       <small>{fdty(m.at)}{m.admin_name && ` · ${m.admin_name}`} · stok {fpts(m.stock_after)}</small>
-                      {m.note && <small style={{ fontWeight: 400 }}>“{m.note}”</small>}
+                      {m.note && <small className="fw4">“{m.note}”</small>}
                     </li>
                   ))}
                 </ul>
@@ -263,11 +263,11 @@ export function RewardForm({ id, canEdit, canContent, canStock }: { id: string |
             <Card title="Hapus reward">
               {d.can_delete ? (
                 <>
-                  <p className="a-sm" style={{ marginTop: 0 }}>Reward ini belum pernah ditukar, jadi bisa dihapus.</p>
+                  <p className="a-sm mt0">Reward ini belum pernah ditukar, jadi bisa dihapus.</p>
                   <button type="button" className="a-btn dan sm" onClick={() => setDialog("delete")}>Hapus reward</button>
                 </>
               ) : (
-                <p className="a-sm" style={{ margin: 0, color: "var(--text-2)" }}>Reward yang sudah pernah ditukar tidak bisa dihapus. Ubah statusnya menjadi Nonaktif untuk menyembunyikannya.</p>
+                <p className="a-sm m0 mu">Reward yang sudah pernah ditukar tidak bisa dihapus. Ubah statusnya menjadi Nonaktif untuk menyembunyikannya.</p>
               )}
             </Card>
           )}
@@ -285,7 +285,7 @@ function Head({ title, chip, acts }: { title: string; chip?: React.ReactNode; ac
   return (
     <div className="a-pagehd">
       <div className="t">
-        <p className="a-sm" style={{ margin: 0 }}><Link href="/reward/katalog">Katalog reward</Link></p>
+        <p className="a-sm m0"><Link href="/reward/katalog">Katalog reward</Link></p>
         <h1 className="a-h1" style={{ display: "flex", gap: 10, alignItems: "center" }}>{title}{chip}</h1>
       </div>
       {acts && <div className="a-acts">{acts}</div>}
@@ -347,11 +347,11 @@ function ImageCard({ d, canChange, onAuth, setToast, onChanged }: {
       <div style={{ aspectRatio: "1 / 1", borderRadius: 8, overflow: "hidden", background: "var(--bg)", display: "grid", placeItems: "center" }}>
         {d.has_image
           ? <img src={imgSrc(d)} alt={`Gambar ${d.name}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-          : <span style={{ textAlign: "center", color: "var(--text-2)" }}><Thumb r={d} size={56} /><span className="a-sm" style={{ display: "block", marginTop: 8 }}>Belum ada gambar</span></span>}
+          : <span className="ctr mu"><Thumb r={d} size={56} /><span className="a-sm" style={{ display: "block", marginTop: 8 }}>Belum ada gambar</span></span>}
       </div>
       <Hint code={code} text="JPG, PNG, atau WebP sampai 5 MB. Tampil persegi di aplikasi." />
       {canChange && (
-        <div className="a-acts" style={{ marginTop: 10 }}>
+        <div className="a-acts mt12">
           <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
           <button type="button" className="a-btn sec sm" disabled={busy} onClick={() => input.current?.click()}>
             {busy ? "Mengunggah…" : d.has_image ? "Ganti gambar" : "Unggah gambar"}
@@ -401,16 +401,16 @@ function StockDialog({ d, onAuth, onClose, onDone }: {
         <button type="button" className="a-btn pri" disabled={!ok || busy} onClick={send}>{busy ? "Menyimpan…" : "Simpan stok"}</button>
       </>
     }>
-      {err && <div className="a-note err" role="alert" style={{ marginBottom: 12 }}><Icon id="i-alert" /><span>{err}</span></div>}
-      <p className="a-sm" style={{ marginTop: 0 }}>{d.name} · stok sekarang <b>{fpts(d.stock)}</b></p>
+      {err && <div className="a-note err mb12" role="alert"><Icon id="i-alert" /><span>{err}</span></div>}
+      <p className="a-sm mt0">{d.name} · stok sekarang <b>{fpts(d.stock)}</b></p>
       <div className="v-rad" role="radiogroup" aria-label="Arah perubahan" style={{ flexDirection: "row", gap: 8 }}>
         {([[1, "Tambah stok"], [-1, "Kurangi stok"]] as [1 | -1, string][]).map(([v, t]) => (
-          <label key={v} className={dir === v ? "on" : ""} style={{ flex: 1 }}>
+          <label key={v} className={"f1" + (dir === v ? " on" : "")}>
             <input type="radio" name="st-dir" checked={dir === v} onChange={() => setDir(v)} /><span className="r" /><span>{t}</span>
           </label>
         ))}
       </div>
-      <div className="a-field" style={{ marginTop: 12 }}>
+      <div className="a-field mt12">
         <label htmlFor="st-qty">Jumlah <span className="req">*</span></label>
         <div className={"a-in" + (fe.change ? " err" : "")} style={{ width: 200 }}>
           <input id="st-qty" type="number" inputMode="numeric" min={1} value={qty} onChange={(e) => setQty(e.target.value)} />
@@ -450,8 +450,8 @@ function DeleteDialog({ d, onAuth, onClose, onDone }: { d: RewardDetail; onAuth:
         <button type="button" className="a-btn dan" disabled={busy} onClick={send}>{busy ? "Menghapus…" : "Hapus reward"}</button>
       </>
     }>
-      {err && <div className="a-note err" role="alert" style={{ marginBottom: 12 }}><Icon id="i-alert" /><span>{err}</span></div>}
-      <p style={{ margin: 0 }}><b>{d.name}</b> akan dihapus dari katalog beserta gambarnya. Riwayat pergerakan stok tetap tersimpan di audit.</p>
+      {err && <div className="a-note err mb12" role="alert"><Icon id="i-alert" /><span>{err}</span></div>}
+      <p className="m0"><b>{d.name}</b> akan dihapus dari katalog beserta gambarnya. Riwayat pergerakan stok tetap tersimpan di audit.</p>
     </Frame>
   );
 }

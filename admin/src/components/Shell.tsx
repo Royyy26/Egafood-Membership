@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { Fragment, createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { request } from "@/lib/client/api";
 import { locateNav, visibleNav } from "@/lib/nav";
@@ -169,18 +169,22 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
             <span><b>Membership</b><small>Web admin</small></span>
           </div>
           <nav className="a-nav" aria-label="Menu utama">
-            {nav.map((g) => {
+            {nav.map((g, gi) => {
+              // RD-4 (dokumen 47): judul kelompok saat kelompok berganti.
+              const sec = g.section && g.section !== nav[gi - 1]?.section
+                ? <span className="sec" key={"s-" + g.section}>{g.section}</span> : null;
               if (!g.items) {
                 return (
-                  <Link key={g.label} href={g.href!} className="g" aria-current={pathname === g.href ? "page" : undefined} title={rail ? g.label : undefined}>
+                  <Fragment key={g.label}>{sec}<Link href={g.href!} className="g" aria-current={here?.group === g ? "page" : undefined} title={rail ? g.label : undefined}>
                     <Icon id={g.icon} />
                     <span className="lbl">{g.label}</span>
-                  </Link>
+                  </Link></Fragment>
                 );
               }
               const isOpen = open === g.label;
               return (
                 <div key={g.label}>
+                  {sec}
                   <button type="button" className="g" aria-expanded={isOpen} title={rail ? g.label : undefined}
                     onClick={() => {
                       if (rail) {
@@ -288,7 +292,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
               {menu === "user" && (
                 <div className="a-menu pop" role="menu" style={{ right: 0, width: 280 }}>
                   <div style={{ padding: "8px 10px 6px" }}>
-                    <b style={{ display: "block", font: "600 13px/18px Inter, sans-serif" }}>{me.name}</b>
+                    <b className="db t-lbl">{me.name}</b>
                     <span className="a-xs" style={{ wordBreak: "break-all" }}>{me.email}</span>
                   </div>
                   <hr />
@@ -306,7 +310,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
 
       <div className="narrow">
         <div className="a-card" style={{ maxWidth: 420, padding: 24 }}>
-          <div className="a-empty" style={{ padding: 0 }}>
+          <div className="a-empty p0">
             <Icon id="i-alert" />
             <h3>Layar terlalu sempit</h3>
             <p>Web admin dirancang untuk layar minimal 1024 piksel. Buka di komputer atau perbesar jendela browser.</p>

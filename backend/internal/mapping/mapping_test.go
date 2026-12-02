@@ -497,6 +497,11 @@ func TestUnlinkMakerChecker(t *testing.T) {
 	if l.data()["status"] != "UNLINKED" {
 		t.Fatalf("member melihat UNLINKED: %s", l.Raw)
 	}
+	// F-4: member dikabari pencabutan.
+	if n := e.one(`SELECT count(*) FROM outbox_events o JOIN membership_customer_mappings x ON x.id = o.aggregate_id
+		WHERE o.event_type = 'customer_link.unlinked' AND x.public_id::text = $1`, id); n != 1 {
+		t.Fatalf("event customer_link.unlinked: %d", n)
+	}
 
 	// Status diperiksa ulang saat checker mengeksekusi: mapping yang sudah tidak terhubung tidak diproses lagi.
 	m2 := e.member()

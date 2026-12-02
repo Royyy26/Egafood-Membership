@@ -22,8 +22,8 @@ type Can = { products: boolean; editProducts: boolean; excluded: boolean; editEx
 
 const EX_BASE = "/api/bff/excluded-customers";
 
-export function ProductsScreen({ initialDb, initialProgram, initialTab, can }: {
-  initialDb: string | null; initialProgram: string | null; initialTab: Tab; can: Can;
+export function ProductsScreen({ initialDb, initialProgram, initialTab, can, pageTabs }: {
+  initialDb: string | null; initialProgram: string | null; initialTab: Tab; can: Can; pageTabs?: React.ReactNode;
 }) {
   const fail = useAuthFail();
   // Produk program milik satu program (bisa draf); customer dikecualikan dan riwayat hanya per database.
@@ -54,13 +54,13 @@ export function ProductsScreen({ initialDb, initialProgram, initialTab, can }: {
   ];
 
   const head = (acts?: React.ReactNode) => (
-    <div className="a-pagehd">
+    <><div className="a-pagehd">
       <div className="t">
         <h1 className="a-h1">Produk program</h1>
         <p className="a-sm">Item Accurate yang menghasilkan poin, diatur per database karena kode item berbeda di setiap database.</p>
       </div>
       {acts && <div className="a-acts">{acts}</div>}
-    </div>
+    </div>{pageTabs}</>
   );
 
   if (!dbs.length) {
@@ -72,7 +72,7 @@ export function ProductsScreen({ initialDb, initialProgram, initialTab, can }: {
       {head(tab === "EXCLUDED" && can.editExcluded
         ? <button type="button" className="a-btn pri" onClick={() => setAdding(true)}><Icon id="i-plus" />Kecualikan customer</button>
         : undefined)}
-      <div className="a-filters" style={{ marginBottom: 12 }}>
+      <div className="a-filters mb12">
         <FilterSelect label="Database" value={db} options={dbOpts} onChange={setDb} />
         {tab === "PRODUCTS" && progs.list && <ProgramPicker list={progs.list} value={progs.pick} onChange={progs.setPick} />}
       </div>
@@ -137,7 +137,7 @@ function ProductsTab({ db, dbName, can, progs, onAuth, setToast, onCount }: {
 
   return (
     <div className="c-col" style={{ flex: 1, minHeight: 0 }}>
-      <p className="a-sm" style={{ margin: 0 }}>{program.name}{program.status === "DRAFT" ? " (draf)" : ""}</p>
+      <p className="a-sm m0">{program.name}{program.status === "DRAFT" ? " (draf)" : ""}</p>
       {pending && (
         <PendingNote p={pending} text={<><b>Perubahan produk program {dbName} menunggu persetujuan.</b> {pending.summary} · diajukan {pending.maker.name}, {fdty(pending.created_at)}.</>} />
       )}
@@ -278,7 +278,7 @@ function Picker({ db, dbName, data, open, programId, onAuth, onCancel, onDone }:
   return (
     <section className="a-card" style={{ flex: 1, minHeight: 320, display: "flex", flexDirection: "column" }}>
       <div style={{ padding: "12px 14px 0" }}>
-        <div className="a-filters" style={{ marginBottom: 12 }}>
+        <div className="a-filters mb12">
           <div className="a-in" style={{ width: 240 }}>
             <Icon id="i-search" />
             <input value={q} placeholder="Cari kode atau nama item" aria-label="Cari kode atau nama item" onChange={(e) => setQ(e.target.value)} />
@@ -318,7 +318,7 @@ function Picker({ db, dbName, data, open, programId, onAuth, onCancel, onDone }:
           </tbody>
         </table>
         {next && show === "ALL" && (
-          <div style={{ padding: 12, textAlign: "center" }}>
+          <div className="ctr p12">
             <button type="button" className="a-btn sec sm" disabled={more} onClick={loadMore}>{more ? "Memuat…" : "Muat lebih banyak"}</button>
           </div>
         )}
@@ -360,7 +360,7 @@ function ConfirmDialog({ db, dbName, data, programId, add, remove, names, onAuth
   }
   const line = (id: number, sign: string) => {
     const n = names.get(id);
-    return <li key={id}><span className="a-mono">{n?.item_no ?? id}</span><span style={{ flex: 1 }}>{n?.name ?? ""}</span><span className="c-zero">{sign}</span></li>;
+    return <li key={id}><span className="a-mono">{n?.item_no ?? id}</span><span className="f1">{n?.name ?? ""}</span><span className="c-zero">{sign}</span></li>;
   };
 
   return (
@@ -642,7 +642,7 @@ function CancelExclusionDialog({ r, onAuth, onClose, onDone }: { r: Excluded; on
         <button type="submit" className="a-btn dan" disabled={sub.sending}>{sub.sending ? "Menyimpan…" : "Batalkan pengecualian"}</button>
       </>}>
         {sub.error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{sub.error}</span></div>}
-        <p className="a-sm" style={{ margin: 0 }}>Pengecualian yang dijadwalkan mulai {fdate(r.effective_from)} tidak akan pernah berlaku. DO customer ini tetap menghasilkan poin seperti biasa. Pembatalan tercatat di audit log dan tidak bisa diurungkan; bila perlu, kecualikan lagi customer ini.</p>
+        <p className="a-sm m0">Pengecualian yang dijadwalkan mulai {fdate(r.effective_from)} tidak akan pernah berlaku. DO customer ini tetap menghasilkan poin seperti biasa. Pembatalan tercatat di audit log dan tidak bisa diurungkan; bila perlu, kecualikan lagi customer ini.</p>
         <div className="a-field">
           <label htmlFor="ce-r">Alasan pembatalan <span className="req">*</span></label>
           <div className={"a-in area" + (re ? " err" : "")}>
@@ -686,7 +686,7 @@ function HistoryTab({ db, onAuth }: { db: string; onAuth: (e: unknown) => boolea
                 return (
                   <tr key={r.id}>
                     <td className="nw">{fdty(r.created_at)}</td>
-                    <td><Link href={approvalHref(r.id)} style={{ color: "inherit" }}><b style={{ whiteSpace: "normal" }}>{r.summary}</b></Link></td>
+                    <td><Link href={approvalHref(r.id)} className="inh"><b style={{ whiteSpace: "normal" }}>{r.summary}</b></Link></td>
                     <td className="nw">{r.maker.name}</td>
                     <td><span className="m-st"><span className={"a-st " + c}><Icon id={i} />{t}</span>
                       {r.decided_at && <span className="sub c-zero">{r.checker?.name ? `${r.checker.name} · ` : ""}{fdate(r.decided_at)}</span>}</span></td>

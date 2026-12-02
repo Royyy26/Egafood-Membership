@@ -78,7 +78,7 @@ function Detail({ e, onClose }: { e: Entry; onClose: () => void }) {
   const both = e.before != null && e.after != null;
   return (
     <Drawer label="Detail audit log" title={actionLabel(e.action)} onClose={onClose} wide>
-      <div className="a-sec" style={{ marginTop: 0 }}>
+      <div className="a-sec mt0">
         <dl className="a-kv">
           <dt>Waktu</dt><dd>{fdt(e.occurred_at)}</dd>
           <dt>Pelaku</dt><dd>{actorName(e)}{e.actor_type !== "ADMIN" && <span className="au-sub"> · {e.actor_type === "MEMBER" ? "aplikasi member" : "otomatis"}</span>}</dd>

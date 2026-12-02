@@ -230,7 +230,7 @@ class EvidenceTiles extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 color: const Color(0xB82A0F05),
-                child: Text('Foto $n', style: inter(500, 11, 16, color: Colors.white)),
+                child: Text('Foto $n', style: inter(500, 12, 16, color: Colors.white)),
               ),
             ),
           ]),
@@ -258,7 +258,7 @@ class EvidenceTiles extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: EgSpace.s2),
-              Text('Mengunggah $pct%', style: inter(500, 11, 16, color: EgColors.text2).copyWith(fontFeatures: tabular)),
+              Text('Mengunggah $pct%', style: inter(500, 12, 16, color: EgColors.text2).copyWith(fontFeatures: tabular)),
             ]),
           ),
         );
@@ -278,7 +278,7 @@ class EvidenceTiles extends StatelessWidget {
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               const EgIcon('i-alert', size: 22, color: EgColors.err),
               const SizedBox(height: 6),
-              Text(msg, textAlign: TextAlign.center, style: inter(600, 11, 14, color: EgExtra.onErrBg)),
+              Text(msg, textAlign: TextAlign.center, style: inter(600, 12, 16, color: EgExtra.onErrBg)),
             ]),
           ),
         );

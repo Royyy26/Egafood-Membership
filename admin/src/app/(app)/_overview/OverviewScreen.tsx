@@ -82,7 +82,7 @@ const CONN: Record<SyncState, [string, string]> = {
 };
 const TODO: Record<TodoKind, { icon: string; label: string; href: string; perm: string }> = {
   MAPPING_QUEUE: { icon: "i-link", label: "Verifikasi mapping", href: "/mapping/verifikasi", perm: "mappings:view" },
-  MEMBER_VERIFICATION: { icon: "i-idcard", label: "Verifikasi member", href: "/member/verifikasi", perm: "members:approve" },
+  MEMBER_VERIFICATION: { icon: "i-idcard", label: "Member menunggu verifikasi", href: "/member?status=PENDING_VERIFICATION", perm: "members:view" },
   REDEMPTION_QUEUE: { icon: "i-redeem", label: "Redemption diajukan", href: "/reward/redemption", perm: "redemptions:view" },
   APPROVALS: { icon: "i-shield", label: "Approval menunggu", href: "/sistem/approval", perm: "approvals:view" },
   NEEDS_REVIEW: { icon: "i-receipt", label: "DO perlu ditinjau", href: "/transaksi/perlu-ditinjau", perm: "delivery_orders:view" },

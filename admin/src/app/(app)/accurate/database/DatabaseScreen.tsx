@@ -258,7 +258,7 @@ export function DatabaseScreen({ can }: { can: Can }) {
   );
 
   const header = (withActions: boolean) => (
-    <div className="a-pagehd" style={{ marginBottom: 14 }}>
+    <div className="a-pagehd mb16">
       <div className="t">
         <h1 className="a-h1">Database Accurate</h1>
         <p className="a-sm">Daftar diambil dari akun Accurate yang terhubung. Database baru muncul di sini dan tidak diproses sampai diaktifkan.</p>
@@ -353,21 +353,21 @@ export function DatabaseScreen({ can }: { can: Can }) {
       ) : (
         <div className="a-note err" style={{ marginBottom: 14, alignItems: "center" }}>
           <Icon id="i-wifi-off" />
-          <span style={{ flex: 1 }}>
+          <span className="f1">
             <b>{account ? "Koneksi akun Accurate terputus." : "Belum ada akun Accurate yang terhubung."}</b>{" "}
             {account
               ? "Token tidak bisa diperbarui, jadi semua database berhenti sinkron. Super Admin perlu menghubungkan ulang akun; Anda akan masuk ke halaman login Accurate."
               : "Database di bawah tidak bisa disinkronkan sampai akun dihubungkan."}
           </span>
           {can.connect && (
-            <button type="button" className="a-btn pri sm" style={{ marginLeft: 12 }} onClick={connect} disabled={!!busy}>
+            <button type="button" className="a-btn pri sm ml12" onClick={connect} disabled={!!busy}>
               <Icon id="i-link" />{busy === "connect" ? "Membuka Accurate…" : account ? "Hubungkan ulang akun" : "Hubungkan akun"}
             </button>
           )}
         </div>
       )}
 
-      <div className="a-filters" style={{ marginBottom: 12 }}>
+      <div className="a-filters mb12">
         <label className="a-in" style={{ width: 260 }}>
           <Icon id="i-search" />
           <input type="search" placeholder="Cari nama atau Database ID" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari database" />
@@ -390,7 +390,7 @@ export function DatabaseScreen({ can }: { can: Can }) {
             </thead>
             <tbody>
               {rows.length === 0 && (
-                <tr><td colSpan={7} style={{ textAlign: "center", color: "var(--text-2)", padding: 24 }}>Tidak ada database yang cocok.</td></tr>
+                <tr><td colSpan={7} className="ctr mu p24">Tidak ada database yang cocok.</td></tr>
               )}
               {rows.map((d) => {
                 const [cc, ct, cs] = connCell(d, accountOk);
@@ -416,7 +416,7 @@ export function DatabaseScreen({ can }: { can: Can }) {
                         <span className="b-run"><span className="sp" aria-hidden="true" />Mengantre</span>
                       ) : failing(d) && d.failing_since ? (
                         <>
-                          <span className="nw" style={{ color: "var(--err)", fontWeight: 600 }}>Gagal sejak {fsince(d.failing_since)}</span>
+                          <span className="nw err-t fw6">Gagal sejak {fsince(d.failing_since)}</span>
                           <span className="sub">{d.last_success_sync_at ? `berhasil terakhir ${fsince(d.last_success_sync_at)}` : "belum pernah berhasil"}</span>
                         </>
                       ) : (
@@ -479,12 +479,12 @@ function RowActions({ d, can, accountOk, busy, running, onSync, onError, onActiv
   if (isNew(d)) {
     if (!can.configure) return null;
     if (d.pending_approval) return more; // keterangan "menunggu persetujuan" sudah ada di kolom Status
-    return <button type="button" className="a-btn pri sm" disabled={!accountOk} onClick={onActivate}>Aktifkan…</button>;
+    return <button type="button" className="a-btn pri sm" disabled={!accountOk} title={accountOk ? undefined : "Akun Accurate terputus. Hubungkan ulang di Integrasi Accurate › Koneksi akun."} onClick={onActivate}>Aktifkan…</button>;
   }
   if (!isActive(d)) return more;
   if (!accountOk) {
     // A-02.5: akun terputus → semua sinkron pasti gagal, tombol dinonaktifkan.
-    return <>{can.sync && <button type="button" className="a-btn sec sm" disabled>Sinkron</button>}{more}</>;
+    return <>{can.sync && <button type="button" className="a-btn sec sm" disabled title={"Akun Accurate terputus. Hubungkan ulang di Integrasi Accurate › Koneksi akun."}>Sinkron</button>}{more}</>;
   }
   if (failing(d)) {
     return <><button type="button" className="a-btn dan-o sm" onClick={onError}>Lihat error</button>{more}</>;
@@ -511,14 +511,16 @@ function RowMenu({ d, at, can, accountOk, onClose, onDetail, onSync, onSession, 
   };
   const active = isActive(d);
   const live = active && accountOk;
+  // F-9 (dokumen 47): alasan aksi nonaktif.
+  const why = live ? undefined : !accountOk ? "Akun Accurate terputus. Hubungkan ulang di Integrasi Accurate › Koneksi akun." : "Database belum aktif.";
   return (
     <PopMenu at={at} label={`Aksi ${d.name}`} onClose={onClose}>
       <button type="button" className="mi" role="menuitem" onClick={act(onDetail)}><Icon id="i-doc" /><span className="tx">Lihat ringkasan</span></button>
       <Link className="mi" role="menuitem" href={`/accurate/database/${d.id}`} onClick={onClose}><Icon id="i-server" /><span className="tx">Buka halaman detail<small>Jadwal, cursor, log, dan error</small></span></Link>
       {can.sync && active && (
         <>
-          <button type="button" className="mi" role="menuitem" disabled={!live} onClick={act(onSync)}><Icon id="i-refresh" /><span className="tx">Sinkron sekarang</span></button>
-          <button type="button" className="mi" role="menuitem" disabled={!live} onClick={act(onSession)}>
+          <button type="button" className="mi" role="menuitem" disabled={!live} title={why} onClick={act(onSync)}><Icon id="i-refresh" /><span className="tx">Sinkron sekarang</span></button>
+          <button type="button" className="mi" role="menuitem" disabled={!live} title={why} onClick={act(onSession)}>
             <Icon id="i-link" /><span className="tx">Muat ulang sesi<small>Membuka ulang sesi database di Accurate</small></span>
           </button>
         </>
@@ -533,7 +535,7 @@ function RowMenu({ d, at, can, accountOk, onClose, onDetail, onSync, onSession, 
         </button>
       )}
       {can.configure && active && (
-        <button type="button" className="mi" role="menuitem" style={{ color: "var(--err)" }} disabled={!!d.pending_approval} onClick={act(onDeactivate)}>
+        <button type="button" className="mi err-t" role="menuitem" disabled={!!d.pending_approval} onClick={act(onDeactivate)}>
           <Icon id="i-x" /><span className="tx">Nonaktifkan integrasi…<small>Perlu persetujuan Super Admin lain</small></span>
         </button>
       )}
@@ -624,7 +626,7 @@ function DetailPanel({ id, version, can, accountOk, busy, onClose, onAuth, onSyn
                     })}
                   </ul>
                   {rd.unevaluated_delivery_orders > 0 && (
-                    <p className="a-sm" style={{ margin: "6px 0 0", fontSize: 12, lineHeight: "16px" }}>
+                    <p className="a-sm mt8 fs13">
                       {num.format(rd.unevaluated_delivery_orders)} DO yang sudah masuk menunggu dihitung. Semuanya dihitung sekali saat perhitungan poin dinyalakan.
                     </p>
                   )}
@@ -704,7 +706,7 @@ function DetailPanel({ id, version, can, accountOk, busy, onClose, onAuth, onSyn
                 <button type="button" className="a-btn pri b-block" disabled={!rd.ready || !!busy} onClick={() => onStart(d)}>
                   {busy === "points:" + d.id ? "Menyalakan…" : "Aktifkan perhitungan poin"}
                 </button>
-                <span className="a-xs" style={{ textAlign: "center" }}>
+                <span className="a-xs ctr">
                   {rd.ready ? "Tanpa persetujuan kedua: program dan produk program sudah disetujui" : `Lengkapi ${rd.steps.filter((x) => !x.done).length} langkah lagi`}
                 </span>
               </>

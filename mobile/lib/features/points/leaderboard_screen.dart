@@ -168,7 +168,7 @@ class _LeaderboardRow extends StatelessWidget {
             child: Text('${entry.name}${isMe ? ' (Anda)' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: EgText.body),
           ),
           const SizedBox(width: EgSpace.s2),
-          Text(fmtPts(entry.points), style: mont(700, 14, 20, color: EgColors.title)),
+          Text(fmtPts(entry.points), style: inter(600, 14, 20, color: EgColors.title)),
         ]),
       );
 }

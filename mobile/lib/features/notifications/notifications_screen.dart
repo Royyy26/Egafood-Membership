@@ -188,7 +188,7 @@ class _Group extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: EdgeInsets.fromLTRB(EgSpace.s1, first ? EgSpace.s1 : EgSpace.s5, 0, EgSpace.s2),
-        child: Semantics(header: true, child: Text(text.toUpperCase(), style: EgText.over)),
+        child: Semantics(header: true, child: Text(text, style: EgText.over)),
       );
 }
 
@@ -202,6 +202,11 @@ class _Group extends StatelessWidget {
     return (t == 'POINTS_EXPIRING' ? 'i-calendar' : t == 'REDEMPTION_REQUESTED' ? 'i-hourglass' : 'i-doc', EgColors.waitBg, EgColors.wait);
   }
   if (t == 'REDEMPTION_REJECTED' || t == 'CUSTOMER_LINK_REJECTED') return ('i-alert', EgColors.errBg, EgColors.err);
+  // F-4 (dokumen 47): poin berkurang/dibatalkan, akun pelanggan dilepas, adjustment admin.
+  if (t == 'POINTS_REDUCED' || t == 'POINTS_CANCELLED' || t == 'CUSTOMER_LINK_UNLINKED') {
+    return ('i-alert', EgColors.waitBg, EgColors.wait);
+  }
+  if (t == 'POINTS_ADJUSTED') return ('i-wallet', null, null);
   return switch (t) {
     'REDEMPTION_SHIPPED' => ('i-truck', null, null),
     'REDEMPTION_PROCESSING' => ('i-box', null, null),

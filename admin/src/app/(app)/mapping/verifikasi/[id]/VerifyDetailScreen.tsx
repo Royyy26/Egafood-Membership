@@ -119,6 +119,9 @@ export function VerifyDetailScreen({ id, can }: { id: string; can: DetailCan }) 
   const blocked = blocks.length > 0;
   const backHref = d.status === "WAITING_MEMBER_DOCUMENT" ? "/mapping/verifikasi?tab=WAITING_MEMBER_DOCUMENT" : "/mapping/verifikasi";
   const canAct = can.decide && pending.length === 0;
+  // F-9 (dokumen 47): alasan tombol keputusan nonaktif.
+  const actWhy = pending.length > 0 ? "Masih ada pengajuan approval untuk mapping ini. Tunggu sampai diputuskan." : undefined;
+  const approveWhy = actWhy ?? (blocked ? "Lihat alasannya di bagian Kenapa tidak bisa disetujui." : undefined);
   const imp = d.impact;
   const who = d.customer_no ?? acc?.customer_no ?? acc?.name ?? "customer";
   const shop = d.member_data.company_name ?? d.member.name;
@@ -141,9 +144,9 @@ export function VerifyDetailScreen({ id, can }: { id: string; can: DetailCan }) 
   ];
 
   return (
-    <div className="m-page" style={{ paddingTop: 0 }}>
+    <div className="m-page pt0">
       <Link href={backHref} className="v-back"><Icon id="i-chev-l" />Antrean verifikasi</Link>
-      <div className="a-pagehd" style={{ marginBottom: 12 }}>
+      <div className="a-pagehd mb12">
         <div className="t">
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <h1 className="a-h1">{d.member.name}</h1>
@@ -171,7 +174,7 @@ export function VerifyDetailScreen({ id, can }: { id: string; can: DetailCan }) 
           {stale && acc && (
             <div className="a-note err"><Icon id="i-wifi-off" />
               <span><b>Sinkron {d.company.name} gagal.</b> Data customer di bawah dari sinkron terakhir yang berhasil, {fdty(acc.data_as_of)}.{" "}
-                <Link href="/accurate/log-sinkron" style={{ color: "inherit", fontWeight: 700, textDecoration: "underline" }}>Lihat log sinkron</Link></span>
+                <Link href="/accurate/log-sinkron" className="nlink">Lihat log sinkron</Link></span>
             </div>
           )}
           {d.status === "WAITING_MEMBER_DOCUMENT" && (
@@ -207,7 +210,7 @@ export function VerifyDetailScreen({ id, can }: { id: string; can: DetailCan }) 
                 </tbody>
               </table>
             ) : (
-              <div className="a-empty" style={{ padding: 24 }}>
+              <div className="a-empty p24">
                 <h3>Customer tidak ada di data sinkron</h3>
                 <p>Data customer {d.customer_no ?? ""} di {d.company.name} belum tersedia. Periksa log sinkron perusahaan ini.</p>
               </div>
@@ -236,7 +239,7 @@ export function VerifyDetailScreen({ id, can }: { id: string; can: DetailCan }) 
               {dos.length === 0 ? (
                 <p className="a-sm" style={{ padding: "12px 16px", margin: 0 }}>Customer ini tidak punya DO yang belum diklaim.</p>
               ) : (
-                <div className="v-dos" style={{ paddingTop: 8 }}>
+                <div className="v-dos pt8">
                   <table><tbody>
                     {dos.slice(0, 10).map((x) => (
                       <tr key={x.id}>
@@ -276,7 +279,7 @@ export function VerifyDetailScreen({ id, can }: { id: string; can: DetailCan }) 
             {pending.length > 0 && (
               <div className="a-note info" style={{ margin: "8px 0 4px" }}><Icon id="i-shield" />
                 <span><b>Menunggu approver kedua.</b> Diajukan {pending[0].maker.name} pada {fdt(pending[0].created_at)}.{" "}
-                  {can.approvals && <Link href="/sistem/approval" style={{ color: "inherit", fontWeight: 700, textDecoration: "underline" }}>Buka Approval</Link>}</span>
+                  {can.approvals && <Link href="/sistem/approval" className="nlink">Buka Approval</Link>}</span>
               </div>
             )}
             {d.status === "PENDING_VERIFICATION" && imp.requires_second_approval && pending.length === 0 && (
@@ -295,7 +298,7 @@ export function VerifyDetailScreen({ id, can }: { id: string; can: DetailCan }) 
               ))}
             </ul>
             {QUEUE.has(d.status) && (
-              <div className="a-sec" style={{ marginTop: 12 }}>
+              <div className="a-sec mt12">
                 {blocked ? (
                   <>
                     <span className="a-xs">Kenapa tidak bisa disetujui</span>
@@ -323,25 +326,25 @@ export function VerifyDetailScreen({ id, can }: { id: string; can: DetailCan }) 
             {!can.decide && QUEUE.has(d.status) && <p className="why">Anda hanya bisa melihat pengajuan ini.</p>}
             {can.decide && d.status === "PENDING_VERIFICATION" && (shared ? (
               <>
-                <button type="button" className="a-btn pri" style={{ width: "100%" }} disabled={!canAct} onClick={() => setDialog("docs")}><Icon id="i-doc" />Minta dokumen tambahan…</button>
+                <button type="button" className="a-btn pri" style={{ width: "100%" }} disabled={!canAct} title={actWhy} onClick={() => setDialog("docs")}><Icon id="i-doc" />Minta dokumen tambahan…</button>
                 <div className="row">
-                  <button type="button" className="a-btn dan-o" disabled={!canAct} onClick={() => setDialog("reject")}>Tolak…</button>
-                  <button type="button" className="a-btn sec" disabled={!canAct || blocked} onClick={() => setDialog("approve")}>Setujui</button>
+                  <button type="button" className="a-btn dan-o" disabled={!canAct} title={actWhy} onClick={() => setDialog("reject")}>Tolak…</button>
+                  <button type="button" className="a-btn sec" disabled={!canAct || blocked} title={approveWhy} onClick={() => setDialog("approve")}>Setujui</button>
                 </div>
               </>
             ) : (
               <>
                 <div className="row">
-                  <button type="button" className="a-btn dan-o" disabled={!canAct} onClick={() => setDialog("reject")}>Tolak…</button>
-                  <button type="button" className="a-btn pri" disabled={!canAct || blocked} onClick={() => setDialog("approve")}>
+                  <button type="button" className="a-btn dan-o" disabled={!canAct} title={actWhy} onClick={() => setDialog("reject")}>Tolak…</button>
+                  <button type="button" className="a-btn pri" disabled={!canAct || blocked} title={approveWhy} onClick={() => setDialog("approve")}>
                     {imp.requires_second_approval ? "Setujui dan ajukan" : "Setujui"}
                   </button>
                 </div>
-                <button type="button" className="a-btn gho" style={{ width: "100%" }} disabled={!canAct} onClick={() => setDialog("docs")}><Icon id="i-doc" />Minta dokumen tambahan…</button>
+                <button type="button" className="a-btn gho" style={{ width: "100%" }} disabled={!canAct} title={actWhy} onClick={() => setDialog("docs")}><Icon id="i-doc" />Minta dokumen tambahan…</button>
               </>
             ))}
             {can.decide && d.status === "WAITING_MEMBER_DOCUMENT" && (
-              <button type="button" className="a-btn dan-o" style={{ width: "100%" }} disabled={!canAct} onClick={() => setDialog("reject")}>Tolak…</button>
+              <button type="button" className="a-btn dan-o" style={{ width: "100%" }} disabled={!canAct} title={actWhy} onClick={() => setDialog("reject")}>Tolak…</button>
             )}
             {(d.status === "LINKED" || d.status === "SUSPENDED") && (can.unlink ? (
               <button type="button" className="a-btn dan-o" style={{ width: "100%" }} disabled={pending.length > 0} onClick={() => setDialog("unlink")}>Cabut mapping…</button>

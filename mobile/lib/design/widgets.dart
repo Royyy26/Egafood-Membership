@@ -94,7 +94,7 @@ class EgButton extends StatelessWidget {
     }
     if (!enabled && !busy) {
       if (kind == EgButtonKind.text) {
-        fg = const Color(0xFFA8998D);
+        fg = EgColors.n400;
       } else {
         bg = EgColors.surfaceTint;
         fg = EgExtra.disabledFg;
@@ -166,7 +166,7 @@ class EgIconButton extends StatelessWidget {
             onTap: onPressed,
             child: SizedBox.square(
                 dimension: 48,
-                child: Center(child: EgIcon(icon, color: onPressed == null ? const Color(0xFFB5A79B) : EgColors.primaryInk))),
+                child: Center(child: EgIcon(icon, color: onPressed == null ? EgColors.n400 : EgColors.primaryInk))),
           ),
         ),
       );
@@ -339,7 +339,7 @@ class EgField extends StatelessWidget {
                   if (optional) TextSpan(text: ' (opsional)', style: EgText.label.copyWith(fontWeight: FontWeight.w400, fontVariations: const [], color: EgColors.text2)),
                 ])),
               ),
-            if (counter != null) Text(counter!, style: inter(400, 12, 16, color: EgColors.text2).copyWith(fontFeatures: tabular)),
+            if (counter != null) Text(counter!, style: inter(400, 13, 18, color: EgColors.text2).copyWith(fontFeatures: tabular)),
           ]),
         ),
       child,
@@ -547,7 +547,7 @@ class PickCard extends StatelessWidget {
                   child: body ??
                       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Wrap(spacing: EgSpace.s2, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                          Text(title ?? '', style: inter(600, 15, 20, color: EgColors.text)),
+                          Text(title ?? '', style: inter(600, 15, 22, color: EgColors.text)),
                           if (badge != null) RecBadge(badge!),
                         ]),
                         if (subtitle != null)
@@ -594,7 +594,7 @@ class RecBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: EgSpace.s2, vertical: 3),
         decoration: BoxDecoration(color: EgColors.or100, borderRadius: BorderRadius.circular(6)),
-        child: Text(text, style: inter(700, 11, 14, color: EgColors.br800, ls: 0.22)),
+        child: Text(text, style: inter(600, 12, 16, color: EgColors.br800, ls: 0.22)),
       );
 }
 
@@ -629,7 +629,7 @@ class InfoNote extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(padding: const EdgeInsets.only(top: 1), child: EgIcon(icon, size: 20, color: EgColors.primary)),
           const SizedBox(width: EgSpace.s2),
-          Expanded(child: Text(text, style: inter(400, 12, 18, color: EgColors.text2))),
+          Expanded(child: Text(text, style: inter(400, 13, 18, color: EgColors.text2))),
         ]),
       );
 }
@@ -646,10 +646,10 @@ class AlertBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg, ic, defIcon) = switch (tone) {
-      Tone.info => (EgColors.surfaceTint, EgColors.primaryInk, EgColors.primaryInk, 'i-info'),
+      Tone.info => (EgColors.infoBg, EgExtra.onInfoBg, EgColors.info, 'i-info'),
       Tone.warn => (EgColors.waitBg, EgExtra.onWaitBg, EgColors.wait, 'i-alert'),
       Tone.err => (EgColors.errBg, EgExtra.onErrBg, EgColors.err, 'i-alert'),
-      Tone.ok => (EgColors.okBg, const Color(0xFF0F4A25), EgColors.ok, 'i-check-circle'),
+      Tone.ok => (EgColors.okBg, EgExtra.onOkBg, EgColors.ok, 'i-check-circle'),
     };
     return Container(
       padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s3, EgSpace.s3, EgSpace.s3),
@@ -827,7 +827,7 @@ class EgSteps extends StatelessWidget {
                         style: switch (s.state) {
                           EgStepState.now => inter(600, 12, 16, color: EgColors.wait),
                           EgStepState.fail => inter(500, 12, 16, color: EgColors.err),
-                          _ => inter(400, 12, 16, color: EgColors.text2),
+                          _ => inter(400, 13, 18, color: EgColors.text2),
                         }.copyWith(fontFeatures: tabular)),
                   ),
               ]),
@@ -921,8 +921,8 @@ class Lockup extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text('Egafood', style: mont(800, 15, 18, color: EgColors.title, ls: -0.15)),
-            Text('MEMBERSHIP', style: inter(600, 11, 14, color: EgColors.link, ls: 0.88)),
+            Text('Egafood', style: inter(600, 15, 22, color: EgColors.title, ls: -0.15)),
+            Text('MEMBERSHIP', style: inter(600, 12, 16, color: EgColors.link, ls: 0.88)),
           ]),
         ]),
       );
@@ -956,7 +956,7 @@ Future<T?> showEgDialog<T>(
               ),
             Padding(
               padding: const EdgeInsets.only(right: EgSpace.s3),
-              child: Text(title, textAlign: center ? TextAlign.center : null, style: mont(700, 20, 28, color: EgColors.title)),
+              child: Text(title, textAlign: center ? TextAlign.center : null, style: inter(650, 20, 28, color: EgColors.title)),
             ),
             Padding(
               padding: const EdgeInsets.only(top: EgSpace.s3, right: EgSpace.s3),
@@ -1052,7 +1052,7 @@ class EgChip extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(on ? EgSpace.s3 : EgSpace.s4, 0, EgSpace.s4, 0),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   if (on) ...[const EgIcon('i-check', size: 16, color: EgColors.corn300), const SizedBox(width: 6)],
-                  Text(label, style: inter(600, 13, 16, color: on ? Colors.white : EgColors.primaryInk)),
+                  Text(label, style: inter(600, 13, 18, color: on ? Colors.white : EgColors.primaryInk)),
                 ]),
               ),
             ),

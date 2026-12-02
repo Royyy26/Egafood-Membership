@@ -97,7 +97,7 @@ class _RedemptionDetailScreenState extends ConsumerState<RedemptionDetailScreen>
             const SizedBox(width: EgSpace.s3),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(d.rewardName, style: inter(600, 15, 20, color: EgColors.text)),
+                Text(d.rewardName, style: inter(600, 15, 22, color: EgColors.text)),
                 const SizedBox(height: 2),
                 Text('${fmtPts(d.pointsUsed)} poin · ${fmtDate(d.requestedAt)}',
                     style: inter(400, 13, 18, color: EgColors.text2).copyWith(fontFeatures: tabular)),
@@ -117,7 +117,7 @@ class _RedemptionDetailScreenState extends ConsumerState<RedemptionDetailScreen>
               border: const Border(left: BorderSide(color: EgColors.err, width: 4)),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('ALASAN DARI TIM EGAFOOD', style: EgText.over),
+              Text('Alasan dari tim Egafood', style: EgText.over),
               const SizedBox(height: 4),
               Text(d.rejectedReasonLabel!, style: inter(400, 14, 20, color: EgColors.text)),
             ]),
@@ -153,12 +153,12 @@ class _RedemptionDetailScreenState extends ConsumerState<RedemptionDetailScreen>
               const SizedBox(width: EgSpace.s3),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('ALAMAT PENGIRIMAN', style: EgText.over),
+                  Text('Alamat pengiriman', style: EgText.over),
                   Text(d.shippingAddress!.recipientName, style: inter(600, 14, 20, color: EgColors.text)),
                   Text(fmtPhone(d.shippingAddress!.phoneE164), style: inter(400, 13, 18, color: EgColors.text2).copyWith(fontFeatures: tabular)),
                   Text(d.shippingAddress!.addressLine, style: inter(400, 13, 18, color: EgColors.text2)),
                   if ((d.shippingAddress!.notes ?? '').isNotEmpty)
-                    Text('Catatan: ${d.shippingAddress!.notes}', style: inter(400, 12, 16, color: EgColors.text2)),
+                    Text('Catatan: ${d.shippingAddress!.notes}', style: inter(400, 13, 18, color: EgColors.text2)),
                 ]),
               ),
             ]),
@@ -233,7 +233,7 @@ class _Tracking extends StatelessWidget {
           const SizedBox(width: EgSpace.s3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('PENGIRIMAN', style: EgText.over),
+              Text('Pengiriman', style: EgText.over),
               if ((courier ?? '').isNotEmpty) Text(courier!, style: inter(600, 14, 20, color: EgColors.text)),
               if ((number ?? '').isNotEmpty)
                 Text('No. resi $number', style: inter(400, 13, 18, color: EgColors.text2).copyWith(fontFeatures: tabular)),

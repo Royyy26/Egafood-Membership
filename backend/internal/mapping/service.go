@@ -186,6 +186,7 @@ var linkEvents = map[string]string{
 	"LINKED":                  "customer_link.linked",
 	"REJECTED":                "customer_link.rejected",
 	"WAITING_MEMBER_DOCUMENT": "customer_link.document_requested",
+	"UNLINKED":                "customer_link.unlinked", // F-4 (dokumen 47)
 }
 
 func strp(s string) *string { return &s }

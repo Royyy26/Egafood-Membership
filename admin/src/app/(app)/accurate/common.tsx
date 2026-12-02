@@ -460,7 +460,7 @@ export function FilterSelect<T extends string>({ label, value, options, onChange
     <>
       <button type="button" className={"a-fchip" + (value !== options[0]?.[0] ? " on" : "")} aria-haspopup="menu" aria-expanded={!!at}
         onClick={(e) => setAt(at ? null : (e.currentTarget as HTMLElement).getBoundingClientRect())}>
-        {label}: <b style={{ fontWeight: 600, marginLeft: 2 }}>{cur}</b><Icon id="i-chev-d" />
+        {label}: <b className="fw6 ml4">{cur}</b><Icon id="i-chev-d" />
       </button>
       {at && (
         <PopMenu at={at} label={label} align="left" width={260} onClose={() => setAt(null)}>

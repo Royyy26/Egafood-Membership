@@ -104,7 +104,7 @@ class _Detail extends ConsumerWidget {
       children: [
         _Hero(r: r, out: out, targets: st == _St.notForCategory && targets.isNotEmpty ? targets : null),
         const SizedBox(height: EgSpace.s4),
-        if (r.category?.name != null) Text(r.category!.name!.toUpperCase(), style: EgText.over),
+        if (r.category?.name != null) Text(r.category!.name!, style: EgText.over),
         Padding(
           padding: const EdgeInsets.only(top: 2),
           child: Semantics(header: true, child: Text(r.name, style: EgText.head)),
@@ -123,7 +123,7 @@ class _Detail extends ConsumerWidget {
             Expanded(
               child: Text.rich(TextSpan(style: inter(500, 13, 18, color: EgColors.text), children: [
                 const TextSpan(text: 'Kurang '),
-                TextSpan(text: fmtPts(short), style: inter(700, 13, 18, color: EgColors.text).copyWith(fontFeatures: tabular)),
+                TextSpan(text: fmtPts(short), style: inter(600, 13, 18, color: EgColors.text).copyWith(fontFeatures: tabular)),
                 const TextSpan(text: ' poin lagi'),
               ])),
             ),
@@ -150,7 +150,7 @@ class _Detail extends ConsumerWidget {
         ],
         if ((r.description ?? '').isNotEmpty) ...[
           const SizedBox(height: EgSpace.s4),
-          Text(r.description!, style: inter(400, 14, 22, color: EgColors.text)),
+          Text(r.description!, style: inter(400, 14, 20, color: EgColors.text)),
         ],
         if ((r.terms ?? '').isNotEmpty) ...[
           const SizedBox(height: EgSpace.s4),
@@ -159,7 +159,7 @@ class _Detail extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Semantics(header: true, child: Text('Syarat penukaran', style: EgText.title)),
               const SizedBox(height: EgSpace.s2),
-              Text(r.terms!, style: inter(400, 13, 20, color: EgColors.text2)),
+              Text(r.terms!, style: inter(400, 13, 18, color: EgColors.text2)),
             ]),
           ),
         ],
@@ -203,7 +203,7 @@ class _Hero extends StatelessWidget {
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     EgIcon(out ? 'i-x' : 'i-user', size: 13, stroke: 2.4, color: out ? Colors.white : EgColors.link),
                     const SizedBox(width: 4),
-                    Text(out ? 'Habis' : 'Khusus $targets', style: inter(700, 11, 14, color: out ? Colors.white : EgColors.primaryInk)),
+                    Text(out ? 'Habis' : 'Khusus $targets', style: inter(600, 12, 16, color: out ? Colors.white : EgColors.primaryInk)),
                   ]),
                 ),
               ),
@@ -224,7 +224,7 @@ class _Sum extends StatelessWidget {
     Widget part(String l, int v, TextAlign a) => Text.rich(
           TextSpan(style: inter(400, 13, 18, color: EgColors.text2), children: [
             TextSpan(text: '$l '),
-            TextSpan(text: fmtPts(v), style: inter(700, 13, 18, color: EgColors.text).copyWith(fontFeatures: tabular)),
+            TextSpan(text: fmtPts(v), style: inter(600, 13, 18, color: EgColors.text).copyWith(fontFeatures: tabular)),
           ]),
           textAlign: a,
         );
@@ -395,7 +395,7 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
           child: Row(children: [
             Expanded(child: Text(l, style: sum ? inter(600, 14, 20, color: EgColors.text) : inter(400, 14, 20, color: EgColors.text2))),
             Text(v,
-                style: (sum ? mont(800, 16, 22, color: bad ? EgColors.err : EgColors.primaryInk) : inter(600, 14, 20, color: EgColors.text))
+                style: (sum ? inter(600, 17, 24, color: bad ? EgColors.err : EgColors.primaryInk) : inter(600, 14, 20, color: EgColors.text))
                     .copyWith(fontFeatures: tabular)),
           ]),
         );
@@ -534,7 +534,7 @@ class _AddressBox extends StatelessWidget {
         const SizedBox(width: EgSpace.s3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('DIKIRIM KE', style: EgText.over),
+            Text('Dikirim ke', style: EgText.over),
             if (empty)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
@@ -544,7 +544,7 @@ class _AddressBox extends StatelessWidget {
               Text(name, style: inter(600, 14, 20, color: EgColors.text)),
               if (phone.isNotEmpty) Text(phone, style: inter(400, 13, 18, color: EgColors.text2).copyWith(fontFeatures: tabular)),
               Text(line!, style: inter(400, 13, 18, color: EgColors.text2)),
-              if ((addr?.notes ?? '').isNotEmpty) Text('Catatan: ${addr!.notes}', style: inter(400, 12, 16, color: EgColors.text2)),
+              if ((addr?.notes ?? '').isNotEmpty) Text('Catatan: ${addr!.notes}', style: inter(400, 13, 18, color: EgColors.text2)),
             ],
           ]),
         ),

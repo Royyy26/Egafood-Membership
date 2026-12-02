@@ -50,7 +50,7 @@ export function RejectDialog({ d, onAuth, onClose, onDone }: Props) {
         </button>
       </>}>
       <ErrNote error={error} />
-      <p>Poin <b style={{ color: "var(--text)" }}>{fpts(d.points_used)}</b> dikembalikan penuh ke {d.member.name}. Member melihat alasan ini di aplikasi.</p>
+      <p>Poin <b className="t1">{fpts(d.points_used)}</b> dikembalikan penuh ke {d.member.name}. Member melihat alasan ini di aplikasi.</p>
       <div className="a-field">
         <label id="rj-l">Alasan penolakan <span className="req">*</span></label>
         {!reasons ? <p className="a-sm">Memuat alasan…</p> : reasons.length === 0 ? (
@@ -77,7 +77,7 @@ export function RejectDialog({ d, onAuth, onClose, onDone }: Props) {
       <label style={{ display: "flex", gap: 10, alignItems: "flex-start", cursor: "pointer" }}>
         <input type="checkbox" className="p-cbx" style={{ marginTop: 1, flex: "none" }} checked={restock} onChange={(e) => setRestock(e.target.checked)} />
         <span>
-          <b style={{ display: "block", font: "600 13px/18px Inter" }}>Kembalikan 1 stok ke katalog</b>
+          <b className="db t-lbl">Kembalikan 1 stok ke katalog</b>
           <span className="a-sm">
             {restock ? `Stok katalog menjadi ${fpts(d.reward_stock + 1)}.` : `Matikan jika barang memang tidak ada di gudang. Stok katalog tetap ${fpts(d.reward_stock)}.`}
           </span>

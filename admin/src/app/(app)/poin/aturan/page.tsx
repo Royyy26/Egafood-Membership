@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Placeholder } from "@/components/Placeholder";
 import { getMe } from "@/lib/server/me";
+import { ProgramTabs } from "../ProgramTabs";
 import { RulesScreen } from "./RulesScreen";
 
 export const metadata: Metadata = { title: "Aturan poin" };
@@ -13,5 +14,9 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
   const me = await getMe();
   const p = new Set(me.permissions);
   if (!p.has("point_rules:view")) return <Placeholder title="Aturan poin" group="Poin" denied />;
-  return <RulesScreen canEdit={p.has("point_rules:edit")} meId={me.id} initialProgram={programId} />;
+  return (
+    <>
+      <RulesScreen tabs={<ProgramTabs current="/poin/aturan" perms={p} programId={programId} />} canEdit={p.has("point_rules:edit")} meId={me.id} initialProgram={programId} />
+    </>
+  );
 }

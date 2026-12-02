@@ -4,14 +4,39 @@
     {
       "name": "admin",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "admin", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "admin",
+        "run",
+        "dev"
+      ],
       "port": 3000
     },
     {
       "name": "design",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "18091", "--bind", "127.0.0.1", "--directory", "design"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "18091",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "design"
+      ],
       "port": 18091
+    },
+    {
+      "name": "member-web",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "mobile/tool/serve_web.py",
+        "--port",
+        "18092",
+        "--api",
+        "http://127.0.0.1:18080"
+      ],
+      "port": 18092
     }
   ]
 }

@@ -141,7 +141,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
                       border: Border.all(color: EgColors.surface, width: 2),
                     ),
                     alignment: Alignment.center,
-                    child: Text(badge > 99 ? '99+' : '$badge', style: inter(700, 10, 12, color: Colors.white)),
+                    child: Text(badge > 99 ? '99+' : '$badge', style: inter(600, 12, 16, color: Colors.white)),
                   ),
                 ),
             ]),

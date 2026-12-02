@@ -221,8 +221,8 @@ export function PendingNote({ p, text }: { p: PendingRef; text: React.ReactNode 
   return (
     <div className="a-note info">
       <Icon id="i-hourglass" />
-      <span style={{ flex: 1 }}>{text}</span>
-      <Link href={approvalHref(p.id)} style={{ color: "inherit", fontWeight: 700, textDecoration: "underline", whiteSpace: "nowrap", marginLeft: 12 }}>Lihat pengajuan</Link>
+      <span className="f1">{text}</span>
+      <Link href={approvalHref(p.id)} className="nlink nw ml12">Lihat pengajuan</Link>
     </div>
   );
 }

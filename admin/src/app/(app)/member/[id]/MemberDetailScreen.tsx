@@ -46,7 +46,7 @@ export function MemberDetailScreen({ id, canMappings, canLedger, canDOs }: {
               </div>
             </div>
             {d.partially_hidden_by_scope && (
-              <div className="a-note" style={{ marginBottom: 12 }}><Icon id="i-info" /><span className="tx">Sebagian Customer ID dan mutasi poin member ini ada di perusahaan di luar cakupan data Anda, jadi tidak ditampilkan.</span></div>
+              <div className="a-note mb12"><Icon id="i-info" /><span className="tx">Sebagian Customer ID dan mutasi poin member ini ada di perusahaan di luar cakupan data Anda, jadi tidak ditampilkan.</span></div>
             )}
 
             <div className="a-card o-kpi lk-kpi">

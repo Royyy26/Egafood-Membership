@@ -136,7 +136,7 @@ export function RedemptionScreen({ canApprove, canFulfil }: { canApprove: boolea
           );
         })}
       </div>
-      <div className="a-filters" style={{ marginBottom: 12 }}>
+      <div className="a-filters mb12">
         <label className="a-in m-q" style={{ width: 260 }}>
           <Icon id="i-search" />
           <span className="sr-only">Cari no. penukaran, member, atau reward</span>
@@ -316,7 +316,7 @@ function DetailPanel({ item, canApprove, canFulfil, onAuth, setToast, onDecided,
 
   const head = (chip: RedemptionStatus) => (
     <div className="hd">
-      <h2 className="a-h3 a-mono" style={{ fontSize: 15, fontWeight: 600 }}>{item.redemption_number}</h2>
+      <h2 className="a-h3 a-mono t-strong">{item.redemption_number}</h2>
       <span className={`a-st ${STATUS[chip][0]}`}><Icon id={STATUS[chip][1]} />{STATUS[chip][2]}</span>
       <button type="button" className="a-btn gho ico sm" aria-label="Tutup panel" onClick={onClose}><Icon id="i-x" /></button>
     </div>
@@ -338,7 +338,7 @@ function DetailPanel({ item, canApprove, canFulfil, onAuth, setToast, onDecided,
   const canReject = open && canApprove && (d.status === "REQUESTED" || d.status === "APPROVED");
   let foot: React.ReactNode = null;
   if (conflict) {
-    foot = <button type="button" className="a-btn pri" style={{ flex: 1 }} onClick={onChanged}><Icon id="i-refresh" />Muat ulang antrean</button>;
+    foot = <button type="button" className="a-btn pri f1" onClick={onChanged}><Icon id="i-refresh" />Muat ulang antrean</button>;
   } else if (d.status === "REQUESTED" && canApprove) {
     foot = <>
       <button type="button" className="a-btn dan-o" disabled={busy} onClick={() => setDialog("reject")}>Tolak…</button>
@@ -350,9 +350,9 @@ function DetailPanel({ item, canApprove, canFulfil, onAuth, setToast, onDecided,
       {canFulfil && <button type="button" className="a-btn pri" disabled={busy} onClick={() => act("process")}>{busy ? "Menyimpan…" : "Mulai proses"}</button>}
     </>;
   } else if (d.status === "PROCESSING" && canFulfil) {
-    foot = <button type="button" className="a-btn pri" style={{ flex: 1 }} onClick={() => setDialog("ship")}><Icon id="i-truck" />Tandai dikirim…</button>;
+    foot = <button type="button" className="a-btn pri f1" onClick={() => setDialog("ship")}><Icon id="i-truck" />Tandai dikirim…</button>;
   } else if (d.status === "SHIPPED" && canFulfil) {
-    foot = <button type="button" className="a-btn pri" style={{ flex: 1 }} disabled={busy} onClick={() => act("complete")}><Icon id="i-check" />{busy ? "Menyimpan…" : "Tandai selesai"}</button>;
+    foot = <button type="button" className="a-btn pri f1" disabled={busy} onClick={() => act("complete")}><Icon id="i-check" />{busy ? "Menyimpan…" : "Tandai selesai"}</button>;
   }
 
   return (
@@ -372,36 +372,36 @@ function DetailPanel({ item, canApprove, canFulfil, onAuth, setToast, onDecided,
         <div style={{ display: "flex", gap: 12, alignItems: "center", marginTop: conflict || d.risk_flags.length || d.rejected_reason_label ? 16 : 0 }}>
           <span className="a-thumb"><Icon id="i-gift" /></span>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <b style={{ display: "block", font: "600 14px/20px Inter" }}>{d.reward_name}</b>
+            <b className="db t-lbl14">{d.reward_name}</b>
             <span className="a-sm">
               {d.status === "REJECTED" && d.rejected_restock === false ? "stok tidak dikembalikan" : `stok ${fpts(d.reward_stock)}`}
               {lowStock && " · menipis"}
             </span>
           </span>
-          <span style={{ textAlign: "right" }}><b className="a-pnum" style={{ display: "block" }}>{fpts(d.points_used)}</b><span className="a-xs">poin</span></span>
+          <span className="tr"><b className="a-pnum" style={{ display: "block" }}>{fpts(d.points_used)}</b><span className="a-xs">poin</span></span>
         </div>
         <Sec t="Member">
           <dl className="a-kv">
             <dt>Member</dt><dd><b>{d.member.name}</b></dd>
             <dt>Kategori</dt><dd>{CATEGORY[d.member.category] ?? d.member.category}</dd>
             <dt>Saldo member</dt><dd><b>{fpts(d.member_available_points)}</b> siap ditukar
-              <span className="a-xs" style={{ display: "block", fontWeight: 400 }}>{refunded ? "setelah poin dikembalikan" : "sudah dikurangi penukaran ini"}</span></dd>
-            <dt>Koreksi tertunda</dt><dd>{d.member_point_debt > 0 ? <b style={{ color: "var(--wait)" }}>{fsigned(-d.member_point_debt)}</b> : "Tidak ada"}</dd>
+              <span className="a-xs db fw4">{refunded ? "setelah poin dikembalikan" : "sudah dikurangi penukaran ini"}</span></dd>
+            <dt>Koreksi tertunda</dt><dd>{d.member_point_debt > 0 ? <b className="wait-t">{fsigned(-d.member_point_debt)}</b> : "Tidak ada"}</dd>
           </dl>
         </Sec>
         <Shipping d={d} />
         {d.status === "REQUESTED" && open && (
           <Sec>
-            <div className="a-note info"><Icon id="i-info" /><span>Poin sudah dipotong (<span className="a-mono" style={{ fontSize: 12 }}>REDEMPTION</span> {fsigned(-d.points_used)}). Menolak mengembalikan poin; stok bisa dikembalikan ke katalog.</span></div>
+            <div className="a-note info"><Icon id="i-info" /><span>Poin sudah dipotong (<span className="a-mono fs13">REDEMPTION</span> {fsigned(-d.points_used)}). Menolak mengembalikan poin; stok bisa dikembalikan ke katalog.</span></div>
           </Sec>
         )}
         {refunded && (
           <Sec t="Ledger">
             <dl className="a-kv">
-              <dt>Dipotong</dt><dd><span className="a-mono" style={{ fontSize: 12 }}>REDEMPTION</span> {fsigned(-d.points_used)}
-                <span className="a-xs" style={{ display: "block", fontWeight: 400 }}>{fdty(d.requested_at)}</span></dd>
-              <dt>Dikembalikan</dt><dd><span className="a-mono" style={{ fontSize: 12 }}>REDEMPTION_REVERSAL</span> {fsigned(d.points_used)}
-                <span className="a-xs" style={{ display: "block", fontWeight: 400 }}>{ended ? fdty(ended.at) : "—"}</span></dd>
+              <dt>Dipotong</dt><dd><span className="a-mono fs13">REDEMPTION</span> {fsigned(-d.points_used)}
+                <span className="a-xs db fw4">{fdty(d.requested_at)}</span></dd>
+              <dt>Dikembalikan</dt><dd><span className="a-mono fs13">REDEMPTION_REVERSAL</span> {fsigned(d.points_used)}
+                <span className="a-xs db fw4">{ended ? fdty(ended.at) : "—"}</span></dd>
             </dl>
           </Sec>
         )}
@@ -424,7 +424,7 @@ function DetailPanel({ item, canApprove, canFulfil, onAuth, setToast, onDecided,
         </Sec>
         {open && (d.status === "REQUESTED" || d.status === "APPROVED") && (
           <Sec t="Langkah berikutnya">
-            <p className="a-sm" style={{ margin: 0 }}>
+            <p className="a-sm m0">
               {d.status === "REQUESTED"
                 ? "Disetujui → Diproses → Dikirim (kurir dan no. resi wajib) → Selesai"
                 : "Tandai “Mulai proses” saat gudang menyiapkan barang. Member mendapat notifikasi “Sedang diproses”. Masih bisa ditolak di tahap ini."}

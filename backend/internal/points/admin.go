@@ -205,5 +205,15 @@ func (s *Service) PostManualAdjustment(ctx context.Context, tx pgx.Tx, m ManualA
 	if err := b.flush(ctx); err != nil {
 		return err
 	}
-	return b.syncOthers(ctx, 0)
+	if err := b.syncOthers(ctx, 0); err != nil {
+		return err
+	}
+	// Notifikasi adjustment ke member (F-4, dokumen 47).
+	_, err := tx.Exec(ctx, `INSERT INTO outbox_events (event_type, aggregate_type, aggregate_id, payload, created_at)
+		SELECT 'points.adjusted', 'membership', $1, jsonb_build_object('points', $2::bigint, 'do_number', d.do_number,
+		  'company', db.alias, 'transaction_id', (SELECT a.public_id FROM point_accruals a
+		    WHERE a.delivery_order_id = d.id AND a.membership_id = $1 ORDER BY a.id LIMIT 1)), $4
+		FROM delivery_orders d JOIN accurate_databases db ON db.id = d.accurate_database_id WHERE d.id = $3`,
+		m.MembershipID, m.Points, m.DOID, now)
+	return err
 }

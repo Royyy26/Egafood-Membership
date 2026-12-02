@@ -119,7 +119,7 @@ export function RunsView({ fixedDb, initialDb, onAuth, setToast, onShowErrors }:
   }, [running, load, page]);
 
   const filters = (
-    <div className="a-filters" style={{ marginBottom: 12 }}>
+    <div className="a-filters mb12">
       {!fixedDb && <FilterSelect label="Database" value={db} options={dbOpts} onChange={setDb} />}
       <FilterSelect label="Jenis data" value={entity} options={RUN_ENTITY_OPTS} onChange={setEntity} />
       <FilterSelect label="Pemicu" value={trigger} options={TRIGGER_OPTS} onChange={setTrigger} />
@@ -142,10 +142,10 @@ export function RunsView({ fixedDb, initialDb, onAuth, setToast, onShowErrors }:
               </tr>
             </thead>
             <tbody>
-              {err && <tr><td colSpan={cols} style={{ textAlign: "center", color: "var(--err)", padding: 24 }}>{err}</td></tr>}
-              {!err && !page && <tr><td colSpan={cols} style={{ textAlign: "center", color: "var(--text-2)", padding: 24 }}>Memuat log…</td></tr>}
+              {err && <tr><td colSpan={cols} className="ctr err-t p24">{err}</td></tr>}
+              {!err && !page && <tr><td colSpan={cols} className="ctr mu p24">Memuat log…</td></tr>}
               {!err && page?.data.length === 0 && (
-                <tr><td colSpan={cols} style={{ textAlign: "center", color: "var(--text-2)", padding: 24 }}>Tidak ada run yang cocok dengan filter.</td></tr>
+                <tr><td colSpan={cols} className="ctr mu p24">Tidak ada run yang cocok dengan filter.</td></tr>
               )}
               {page?.data.map((r) => (
                 <tr key={r.id} className={open === r.id ? "sel" : undefined} style={{ cursor: "pointer" }} onClick={() => setOpen(r.id)}
@@ -241,7 +241,7 @@ export function RunDrawer({ id, fixedDb, onClose, onAuth, onShowErrors }: Common
                     <Icon id="i-alert" />
                     <span>{docLabel(e)} · <span className="a-mono">{e.error_code}</span>
                       {e.status !== "OPEN" && <> · {ERROR_STATUS[e.status].toLowerCase()}</>}
-                      <br /><span className="a-sm" style={{ margin: 0 }}>{e.message}</span></span>
+                      <br /><span className="a-sm m0">{e.message}</span></span>
                   </li>
                 ))}
               </ul>
@@ -351,7 +351,7 @@ export function ErrorsView({ fixedDb, preset, canSync, canViewDO = false, onAuth
   const dbCount = page && !page.meta.next_cursor && pager.first ? new Set(page.data.map((x) => x.company.database_id)).size : 0;
 
   const filters = (
-    <div className="a-filters" style={{ marginBottom: 12 }}>
+    <div className="a-filters mb12">
       <FilterSelect label="Status" value={status} options={STATUS_OPTS} onChange={setStatus} />
       {!fixedDb && <FilterSelect label="Database" value={db} options={dbOpts} onChange={setDb} />}
       <FilterSelect label="Jenis data" value={entity} options={ENTITY_OPTS} onChange={setEntity} />
@@ -388,7 +388,7 @@ export function ErrorsView({ fixedDb, preset, canSync, canViewDO = false, onAuth
                       {/* DO yang sudah tersimpan: buka di Monitoring DO (I-3b1). Error sinkron hanya membawa nomor dan
                           database, jadi tautannya pencarian nomor dalam perusahaan itu, bukan id DO. */}
                       <b>{canViewDO && e.entity === "DELIVERY_ORDER" && e.document_number
-                        ? <Link href={`/transaksi/do?q=${encodeURIComponent(e.document_number)}&database_id=${e.company.database_id}`} style={{ color: "inherit" }}>{docLabel(e)}</Link>
+                        ? <Link href={`/transaksi/do?q=${encodeURIComponent(e.document_number)}&database_id=${e.company.database_id}`} className="inh">{docLabel(e)}</Link>
                         : docLabel(e)}</b>
                       {sub && <span className="sub">{sub}</span>}
                     </td>
@@ -543,7 +543,7 @@ function PayloadDrawer({ e, onClose, onAuth }: Common & { e: SyncError; onClose:
             </dl>
           </div>
           <JsonView value={p.payload} />
-          <p className="a-xs" style={{ margin: 0 }}>Payload asli disimpan tanpa diubah, seperti diterima dari Accurate.</p>
+          <p className="a-xs m0">Payload asli disimpan tanpa diubah, seperti diterima dari Accurate.</p>
         </>
       )}
     </Drawer>

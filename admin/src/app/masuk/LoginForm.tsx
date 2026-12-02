@@ -63,7 +63,7 @@ export function LoginForm({ notice, localDemoAuth }: { notice: string | null; lo
       <button type="submit" className="a-btn pri block" disabled={busy} aria-busy={busy}>
         {busy ? "Memeriksa…" : "Lanjut"}
       </button>
-      {localDemoAuth && <p className="a-sm" style={{ textAlign: "center", margin: "14px 0 0" }}>
+      {localDemoAuth && <p className="a-sm ctr mt16">
         <a href="/masuk/reset-password">Reset kata sandi demo lokal</a>
       </p>}
     </form>

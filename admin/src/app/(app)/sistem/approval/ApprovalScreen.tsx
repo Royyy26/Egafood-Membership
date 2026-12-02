@@ -131,7 +131,7 @@ function DiffTable({ a }: { a: Approval }) {
     ? [`Versi ${vn - 1}`, pending ? `Versi ${vn}` : "Diajukan"]
     : pending ? ["Sekarang", "Setelah disetujui"] : ["Sebelumnya", "Diajukan"];
   if (!rows.length) {
-    return <p className="a-sm" style={{ margin: 0 }}>{pending ? "Tidak ada perbandingan untuk pengajuan ini." : "Tidak ada salinan perbandingan untuk pengajuan ini."}</p>;
+    return <p className="a-sm m0">{pending ? "Tidak ada perbandingan untuk pengajuan ini." : "Tidak ada salinan perbandingan untuk pengajuan ini."}</p>;
   }
   return (
     <>
@@ -343,7 +343,7 @@ export function ApprovalScreen({ meId, linkId }: { meId: string; linkId: string 
           );
         })}
       </div>
-      <div className="a-filters" style={{ marginBottom: 12 }}>
+      <div className="a-filters mb12">
         {hist && <FilterSelect label="Hasil" value={result} options={RESULT} onChange={setResult} />}
         <FilterSelect label="Jenis" value={type} options={typeOpts} onChange={setType} />
         <FilterSelect label="Perusahaan" value={db} options={dbOpts} onChange={setDb} />
@@ -522,8 +522,8 @@ function Panel({ id, meId, onAuth, setToast, onChanged, onClose }: {
   if (decide) {
     foot = (
       <div className="ft q-ft">
-        <div className="a-field" style={{ margin: 0 }}>
-          <label htmlFor="q-note">Catatan penyetuju <span className="c-zero" style={{ fontWeight: 400 }}>(opsional)</span></label>
+        <div className="a-field m0">
+          <label htmlFor="q-note">Catatan penyetuju <span className="c-zero fw4">(opsional)</span></label>
           <div className={"a-in area" + (noteLen > 500 ? " err" : "")}>
             <textarea id="q-note" value={note} maxLength={500} placeholder="Tulis catatan untuk pengaju dan audit log" onChange={(e) => setNote(e.target.value)} />
           </div>

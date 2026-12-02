@@ -329,7 +329,7 @@ class RewardCard extends StatelessWidget {
                 padding: const EdgeInsets.all(EgSpace.s3),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   if (r.category?.name != null)
-                    Text(r.category!.name!.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: EgText.over),
+                    Text(r.category!.name!, maxLines: 1, overflow: TextOverflow.ellipsis, style: EgText.over),
                   const SizedBox(height: 2),
                   SizedBox(
                     height: 40,
@@ -372,7 +372,7 @@ class _Flag extends StatelessWidget {
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(EgRadius.sm), boxShadow: EgShadow.e1),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[EgIcon(icon!, size: 13, stroke: 2.4, color: fg), const SizedBox(width: 4)],
-        Text(text, style: inter(700, 11, 14, color: fg)),
+        Text(text, style: inter(600, 12, 16, color: fg)),
       ]),
     );
   }
@@ -586,13 +586,13 @@ class _RedemptionRow extends StatelessWidget {
                 Text(r.rewardName, maxLines: 2, overflow: TextOverflow.ellipsis, style: inter(600, 14, 20, color: EgColors.text)),
                 const SizedBox(height: 2),
                 Text('${r.redemptionNumber} · ${noBreak(fmtDayMonth(r.requestedAt))}',
-                    style: inter(400, 12, 16, color: EgColors.text2).copyWith(fontFeatures: tabular)),
+                    style: inter(400, 13, 18, color: EgColors.text2).copyWith(fontFeatures: tabular)),
                 const SizedBox(height: EgSpace.s2),
                 RedemptionChip(r.status),
               ]),
             ),
             const SizedBox(width: EgSpace.s2),
-            Text('−${fmtPts(r.pointsUsed)}', style: mont(700, 14, 20, color: EgColors.text).copyWith(fontFeatures: tabular)),
+            Text('−${fmtPts(r.pointsUsed)}', style: inter(600, 14, 20, color: EgColors.text).copyWith(fontFeatures: tabular)),
           ]),
         ),
       ),

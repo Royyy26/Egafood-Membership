@@ -54,7 +54,7 @@ function connText(d: Detail, accountOk: boolean): [string, string] {
 }
 
 function RunsTable({ runs }: { runs: Run[] }) {
-  if (!runs.length) return <p className="a-sm" style={{ margin: 0 }}>Belum ada run untuk database ini.</p>;
+  if (!runs.length) return <p className="a-sm m0">Belum ada run untuk database ini.</p>;
   return (
     <div className="a-tbl-wrap">
       <table className="a-tbl c-tbl">
@@ -206,7 +206,7 @@ export function DatabaseDetailScreen({ id, can }: { id: string; can: DetailCan }
       </>
     );
   } else if (isNew && can.configure && !d.pending_approval) {
-    actions = <button type="button" className="a-btn pri" disabled={!accountOk} onClick={() => setDlg("activate")}>Aktifkan…</button>;
+    actions = <button type="button" className="a-btn pri" disabled={!accountOk} title={accountOk ? undefined : "Akun Accurate terputus. Hubungkan ulang di Integrasi Accurate › Koneksi akun."} onClick={() => setDlg("activate")}>Aktifkan…</button>;
   }
   const hasMenu = isActive(d) && (can.sync || can.configure);
 
@@ -247,7 +247,7 @@ export function DatabaseDetailScreen({ id, can }: { id: string; can: DetailCan }
           <div className="a-card c-stat"><small>Produk program</small><b>{num.format(d.eligible_products_count)}</b><Link href="/poin/produk-program">{d.eligible_products_count ? "Produk program" : "Pilih produk program"}</Link></div>
         </div>
         <Card title="Sinkron terakhir" extra={can.logs && (
-          <button type="button" className="a-xs" style={{ color: "var(--link)", fontWeight: 600 }} onClick={() => setTab("log")}>Semua log</button>
+          <button type="button" className="a-xs lnk" onClick={() => setTab("log")}>Semua log</button>
         )}>
           <RunsTable runs={d.recent_runs.slice(0, 5)} />
         </Card>
@@ -313,7 +313,7 @@ export function DatabaseDetailScreen({ id, can }: { id: string; can: DetailCan }
             Setiap run mengambil dokumen yang berubah sejak cursor, dikurangi {overlap != null ? <b>{overlap} menit</b> : "waktu"} tumpang tindih (Konfigurasi sistem).
             {" "}Cursor hanya maju setelah run selesai. Cursor tidak bisa diubah manual.
             {can.sync && live && !d.pending_approval
-              ? <> Untuk mengambil ulang periode tertentu, pakai <button type="button" style={{ color: "var(--link)", fontWeight: 600 }} onClick={() => setDlg("resync")}>Sinkron ulang rentang tanggal</button>.</>
+              ? <> Untuk mengambil ulang periode tertentu, pakai <button type="button" className="lnk" onClick={() => setDlg("resync")}>Sinkron ulang rentang tanggal</button>.</>
               : " Untuk mengambil ulang periode tertentu, pakai Sinkron ulang rentang tanggal."}
           </p>
         </Card>
@@ -371,7 +371,7 @@ export function DatabaseDetailScreen({ id, can }: { id: string; can: DetailCan }
       </div>
 
       {le && tab === "ringkasan" && (
-        <div className="a-note err" style={{ marginBottom: 16 }}>
+        <div className="a-note err mb16">
           <Icon id="i-wifi-off" />
           <span><b>{ERR_TITLE[le.code] ?? "Sinkron terakhir gagal."}</b> Tercatat sejak {fsince(d.failing_since ?? le.at)}. DO baru belum masuk, dan tidak ada yang hilang: sinkron melanjutkan dari titik terakhir saat pulih. Database lain tetap berjalan.</span>
         </div>
@@ -392,14 +392,14 @@ export function DatabaseDetailScreen({ id, can }: { id: string; can: DetailCan }
             </button>
           )}
           {can.configure && (
-            <button type="button" className="mi" role="menuitem" disabled={!isActive(d)} onClick={() => { setMenu(null); setDlg("schedule"); }}>
+            <button type="button" className="mi" role="menuitem" disabled={!isActive(d)} title={isActive(d) ? undefined : "Jadwal hanya bisa diatur untuk database aktif."} onClick={() => { setMenu(null); setDlg("schedule"); }}>
               <Icon id="i-clock" /><span className="tx">Ubah jadwal…</span>
             </button>
           )}
           {can.configure && (
             <>
               <hr />
-              <button type="button" className="mi" role="menuitem" style={{ color: "var(--err)" }} disabled={!!d.pending_approval} onClick={() => { setMenu(null); setDlg("deactivate"); }}>
+              <button type="button" className="mi err-t" role="menuitem" disabled={!!d.pending_approval} onClick={() => { setMenu(null); setDlg("deactivate"); }}>
                 <Icon id="i-x" /><span className="tx">Nonaktifkan integrasi…<small>Perlu persetujuan Super Admin lain</small></span>
               </button>
             </>

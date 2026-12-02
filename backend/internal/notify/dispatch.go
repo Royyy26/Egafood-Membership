@@ -247,7 +247,7 @@ func (s *Service) render(ctx context.Context, q db.Q, e event) (*message, error)
 			return nil, nil
 		}
 	case "point_accrual":
-		if e.kind != "points.available" {
+		if e.kind != "points.available" && e.kind != "points.reduced" {
 			return nil, nil
 		}
 		var uid *int64
@@ -260,15 +260,43 @@ func (s *Service) render(ctx context.Context, q db.Q, e event) (*message, error)
 		}
 		m.userID, m.category = *uid, CategoryPoints
 		m.target = &target{Screen: "TRANSACTION", ID: idp("transaction_id")}
+		if e.kind == "points.reduced" {
+			// F-4: poin berkurang karena perubahan transaksi (mis. retur) atau dibatalkan seluruhnya.
+			if num("points") == 0 {
+				m.typ, m.title = "POINTS_CANCELLED", "Poin transaksi dibatalkan"
+				m.body = "Poin dari " + str("do_number") + " (" + str("company") + ") dibatalkan karena transaksinya berubah, misalnya retur."
+			} else {
+				m.typ, m.title = "POINTS_REDUCED", "Poin transaksi berkurang"
+				m.body = "Poin dari " + str("do_number") + " (" + str("company") + ") berubah dari " + fmtPts(num("points_before")) +
+					" menjadi " + fmtPts(num("points")) + " karena transaksinya berubah, misalnya retur."
+			}
+			break
+		}
 		m.typ = "POINTS_AVAILABLE"
 		m.title = fmtPts(num("points")) + " poin siap ditukar"
 		m.body = "Poin dari " + str("do_number") + " (" + str("company") + ") sudah bisa ditukar."
 	case "membership":
-		if e.kind != "points.expiring" {
+		if e.kind != "points.expiring" && e.kind != "points.adjusted" {
 			return nil, nil
 		}
 		if err = q.QueryRow(ctx, `SELECT member_user_id FROM memberships WHERE id = $1`, e.aggID).Scan(&m.userID); err != nil {
 			return nil, err
+		}
+		if e.kind == "points.adjusted" {
+			// F-4: adjustment poin DO yang disetujui admin.
+			m.category, m.typ = CategoryPoints, "POINTS_ADJUSTED"
+			m.target = &target{Screen: "POINTS"}
+			if id := idp("transaction_id"); id != nil {
+				m.target = &target{Screen: "TRANSACTION", ID: id}
+			}
+			p := num("points")
+			if p > 0 {
+				m.title = fmtPts(p) + " poin ditambahkan"
+			} else {
+				m.title = fmtPts(-p) + " poin dikurangi"
+			}
+			m.body = "Penyesuaian poin untuk " + str("do_number") + " (" + str("company") + ") oleh admin."
+			break
 		}
 		m.category, m.typ = CategoryPoints, "POINTS_EXPIRING"
 		m.target = &target{Screen: "POINTS"}
@@ -292,6 +320,9 @@ func (s *Service) render(ctx context.Context, q db.Q, e event) (*message, error)
 		case "customer_link.document_requested":
 			m.typ, m.title = "CUSTOMER_LINK_DOCUMENT_REQUESTED", "Dokumen tambahan diminta"
 			m.body = "Admin meminta dokumen untuk akun pelanggan di " + co + ". Kirim sebelum batas waktu."
+		case "customer_link.unlinked":
+			m.typ, m.title = "CUSTOMER_LINK_UNLINKED", "Akun pelanggan dilepas"
+			m.body = "Akun pelanggan di " + co + " tidak lagi terhubung. Pembelian baru dari akun ini tidak menjadi poin."
 		default:
 			return nil, nil
 		}

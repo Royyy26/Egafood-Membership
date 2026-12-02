@@ -164,7 +164,7 @@ class _AdminMessage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: EgSpace.s4, vertical: EgSpace.s3),
         decoration: BoxDecoration(color: EgColors.waitBg, borderRadius: BorderRadius.circular(EgRadius.md)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('PESAN DARI TIM EGAFOOD', style: inter(600, 11, 16, color: EgExtra.onWaitBg, ls: .88)),
+          Text('Pesan dari tim Egafood', style: inter(600, 13, 18, color: EgExtra.onWaitBg)),
           const SizedBox(height: 2),
           Text(text, style: inter(500, 13, 18, color: EgExtra.onWaitBg)),
         ]),
@@ -181,7 +181,7 @@ class _Reason extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: EgSpace.s4, vertical: EgSpace.s3),
         decoration: BoxDecoration(color: EgColors.errBg, borderRadius: BorderRadius.circular(EgRadius.md)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('ALASAN DARI TIM EGAFOOD', style: inter(600, 11, 16, color: EgExtra.onErrBg, ls: .88)),
+          Text('Alasan dari tim Egafood', style: inter(600, 13, 18, color: EgExtra.onErrBg)),
           const SizedBox(height: 2),
           Text(text, style: inter(500, 13, 18, color: EgExtra.onErrBg)),
         ]),

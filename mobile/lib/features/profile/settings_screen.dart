@@ -76,7 +76,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return EgPage(top: top, children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(EgSpace.s1, EgSpace.s2, 0, EgSpace.s2),
-        child: Semantics(header: true, child: Text('PEMBERITAHUAN DI HP', style: EgText.over)),
+        child: Semantics(header: true, child: Text('Pemberitahuan di HP', style: EgText.over)),
       ),
       Surface(
         child: Column(children: [
@@ -128,7 +128,7 @@ class _Toggle extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title, style: inter(600, 14, 20, color: EgColors.text)),
-                  Text(sub, style: inter(400, 12, 16, color: EgColors.text2)),
+                  Text(sub, style: inter(400, 13, 18, color: EgColors.text2)),
                 ]),
               ),
               const SizedBox(width: EgSpace.s3),

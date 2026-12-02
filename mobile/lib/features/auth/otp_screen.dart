@@ -324,7 +324,7 @@ class OtpBoxes extends StatelessWidget {
       alignment: Alignment.center,
       child: ch.isEmpty && active
           ? Container(width: 2, height: 22, color: EgColors.primary)
-          : Text(ch, style: mont(700, 20, 24, color: dim ? EgColors.text2 : EgColors.title).copyWith(fontFeatures: tabular)),
+          : Text(ch, style: inter(650, 20, 28, color: dim ? EgColors.text2 : EgColors.title).copyWith(fontFeatures: tabular)),
     );
   }
 }

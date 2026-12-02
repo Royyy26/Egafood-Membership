@@ -212,6 +212,13 @@ func TestAdjustmentMakerChecker(t *testing.T) {
 	if got := e.available("Makmur"); got != 5000 {
 		t.Fatalf("saldo setelah retur %d", got)
 	}
+	// F-4: member dikabari poin berkurang (10.000 → 5.000), sekali saja.
+	e.eval("DO-A")
+	if n := e.one(`SELECT count(*) FROM outbox_events o JOIN point_accruals a ON a.id = o.aggregate_id
+		WHERE o.event_type = 'points.reduced' AND a.delivery_order_id = $1
+		AND o.payload->>'points_before' = '10000' AND o.payload->>'points' = '5000'`, e.dos["DO-A"]); n != 1 {
+		t.Fatalf("event points.reduced: %d", n)
+	}
 	e.expect(e.do("POST", "/admin/approvals/"+apID+"/approve", maker, map[string]any{}), 403, "MAKER_CANNOT_APPROVE")
 	e.expect(e.do("POST", "/admin/approvals/"+apID+"/approve", checker, map[string]any{}), 422, "INSUFFICIENT_BALANCE")
 	if n := e.one(`SELECT count(*) FROM approval_requests WHERE public_id = $1 AND status = 'PENDING'`, apID); n != 1 {
@@ -226,6 +233,12 @@ func TestAdjustmentMakerChecker(t *testing.T) {
 	e.expect(e.do("POST", "/admin/approvals/"+r.data()["id"].(string)+"/approve", checker, map[string]any{}), 200, "")
 	if got := e.available("Makmur"); got != 6500 {
 		t.Fatalf("saldo setelah +1500: %d", got)
+	}
+	// F-4: member dikabari adjustment; ditolak tidak menghasilkan kabar.
+	if n := e.one(`SELECT count(*) FROM outbox_events o JOIN delivery_orders d ON d.do_number = o.payload->>'do_number'
+		WHERE o.event_type = 'points.adjusted' AND d.id = $1
+		AND o.payload->>'points' = '1500' AND o.payload->>'transaction_id' IS NOT NULL`, e.dos["DO-A"]); n != 1 {
+		t.Fatalf("event points.adjusted: %d", n)
 	}
 	d = e.do("GET", "/admin/delivery-orders/"+e.doPub("DO-A"), maker, nil)
 	acc := d.data()["accrual"].(map[string]any)

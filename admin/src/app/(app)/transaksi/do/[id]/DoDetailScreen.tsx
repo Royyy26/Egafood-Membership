@@ -118,12 +118,12 @@ export function DoDetailScreen({ id, can }: { id: string; can: DetailCan }) {
   return (
     <>
       <Link href={back.href} className="d-back"><Icon id="i-chev-l" />{back.label}</Link>
-      <div style={{ marginBottom: 12 }}>
+      <div className="mb12">
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <h1 className="a-h1" style={{ font: "600 22px/30px 'JetBrains Mono', monospace" }}>{d.do_number}</h1>
+          <h1 className="a-h1 t-mono-xl">{d.do_number}</h1>
           <StatusChip status={d.point_status} />
           {d.accrual_state === "ADJUSTED" && <span className="a-st neu"><Icon id="i-refresh" />Dikoreksi</span>}
-          <span style={{ flex: 1 }} />
+          <span className="f1" />
           <div className="d-acts">
             {can.sync && ignored && (
               <button type="button" className="a-btn sec" disabled={busy}
@@ -230,7 +230,7 @@ function Banners({ d, can }: { d: DODetail; can: DetailCan }) {
         ? <><b>Akun Accurate tidak terhubung.</b>{last} Sinkron ulang tersedia lagi setelah akun dihubungkan ulang.</>
         : <><b>Database {d.company.name} tidak aktif.</b> DO tidak bisa disinkron ulang.</>;
     out.push(
-      <div key="sync" className="a-note err"><Icon id="i-wifi-off" /><span>{text}{can.logs && <> <Link href={`/accurate/log-sinkron?database_id=${d.company.database_id}&tab=error`} style={{ color: "inherit", fontWeight: 700, textDecoration: "underline" }}>Lihat log sinkron</Link></>}</span></div>,
+      <div key="sync" className="a-note err"><Icon id="i-wifi-off" /><span>{text}{can.logs && <> <Link href={`/accurate/log-sinkron?database_id=${d.company.database_id}&tab=error`} className="nlink">Lihat log sinkron</Link></>}</span></div>,
     );
   }
   if (d.deleted_in_source) {
@@ -416,7 +416,7 @@ function PointStatusCard({ d }: { d: DODetail }) {
       {a && a.manual_adjustment_points !== 0 && (
         <p className="d-mode">Termasuk adjustment manual {fsigned(a.manual_adjustment_points)}. Target mesin tetap {fpts(a.target_points)} (RD-3).</p>
       )}
-      <ul className="a-tl d-tl" style={{ marginTop: 4 }}>
+      <ul className="a-tl d-tl mt4">
         {steps.map(([c, t, s]) => (
           <li key={t} className={c}>{c === "off" ? t : <b>{t}</b>}{s && <small>{s}</small>}</li>
         ))}
@@ -479,7 +479,7 @@ function Revisions({ d, onAuth, onRaw }: { d: DODetail; onAuth: (e: unknown) => 
   };
   return (
     <>
-      <div className="a-card" style={{ marginBottom: 16 }}>
+      <div className="a-card mb16">
         <div className="a-tbl-wrap">
           <table className="a-tbl d-tbl">
             <thead><tr><th>Rev</th><th>Terdeteksi</th><th>Perubahan</th><th>Status Accurate</th><th>payload_hash</th></tr></thead>
@@ -505,11 +505,11 @@ function Revisions({ d, onAuth, onRaw }: { d: DODetail; onAuth: (e: unknown) => 
             <button type="button" className="a-btn gho sm" onClick={onRaw}><Icon id="i-doc" />Buka data mentah</button>
           </div>
           {a.err || b.err ? (
-            <div className="d-bd"><p className="a-sm" style={{ margin: 0 }}>Data mentah tidak bisa dimuat.</p></div>
+            <div className="d-bd"><p className="a-sm m0">Data mentah tidak bisa dimuat.</p></div>
           ) : !diff ? (
-            <div className="d-bd"><p className="a-sm" style={{ margin: 0 }}>Memuat…</p></div>
+            <div className="d-bd"><p className="a-sm m0">Memuat…</p></div>
           ) : diff.length === 0 ? (
-            <div className="d-bd"><p className="a-sm" style={{ margin: 0 }}>Isi kedua revisi sama.</p></div>
+            <div className="d-bd"><p className="a-sm m0">Isi kedua revisi sama.</p></div>
           ) : (
             <table className="a-tbl compact d-diff">
               <thead><tr><th style={{ width: 200 }}>Field</th><th>Revisi {prev.revision_no}</th><th>Revisi {cur.revision_no}</th></tr></thead>
@@ -583,7 +583,7 @@ function Docs({ d }: { d: DODetail }) {
   }
   return (
     <>
-      <div className="a-card" style={{ marginBottom: 16 }}>
+      <div className="a-card mb16">
         <div className="a-tbl-wrap">
           <table className="a-tbl d-tbl">
             <thead><tr><th>Jenis</th><th>Nomor</th><th>Tanggal</th><th>Status</th><th>Pengaruh ke poin</th></tr></thead>
@@ -661,17 +661,17 @@ function Raw({ d, onAuth, setToast }: { d: DODetail; onAuth: (e: unknown) => boo
         </div>
         <div className="a-card">
           <div className="d-hd">
-            <span className="a-xs" style={{ flex: 1 }}>{p ? <>Sumber {p.source === "FIXTURE" ? "data contoh" : "Accurate"} · diambil {fdty(p.fetched_at)} · hash <span className="d-hash">{short(p.payload_hash)}</span></> : "Memuat…"}</span>
+            <span className="a-xs f1">{p ? <>Sumber {p.source === "FIXTURE" ? "data contoh" : "Accurate"} · diambil {fdty(p.fetched_at)} · hash <span className="d-hash">{short(p.payload_hash)}</span></> : "Memuat…"}</span>
             <button type="button" className="a-btn gho sm" disabled={!p}
               onClick={() => navigator.clipboard.writeText(text).then(() => setToast({ text: "JSON disalin." }), () => setToast({ text: "JSON tidak bisa disalin.", err: true }))}>
               <Icon id="i-copy" />Salin JSON
             </button>
           </div>
-          {err ? <div className="d-bd"><p className="a-sm" style={{ margin: 0 }}>Data mentah tidak bisa dimuat.</p></div>
+          {err ? <div className="d-bd"><p className="a-sm m0">Data mentah tidak bisa dimuat.</p></div>
             : p && <pre className="d-code" aria-label={`Payload JSON revisi ${p.revision_no}`}>{text.split("\n").map((l, i) => <JsonLine key={i} text={l} />)}</pre>}
         </div>
       </div>
-      <p className="a-xs" style={{ marginTop: 10 }}>Payload disimpan apa adanya untuk setiap revisi sebagai jejak audit. Hanya baca; setiap pembukaan tercatat di audit log.</p>
+      <p className="a-xs mt12">Payload disimpan apa adanya untuk setiap revisi sebagai jejak audit. Hanya baca; setiap pembukaan tercatat di audit log.</p>
     </>
   );
 }
@@ -748,7 +748,7 @@ function SimulateDialog({ d, onAuth, onClose }: { d: DODetail; onAuth: (e: unkno
           ) : (
             <div className="a-note info"><Icon id="i-info" /><span><b>Ada selisih {fsigned(s.delta_points)} poin{s.bucket ? ` di bucket ${BUCKET[s.bucket]}` : ""}.</b> Mesin memposting selisih ini pada evaluasi berikutnya (Proses ulang). Penyebab umum: data DO, faktur, atau retur berubah sejak evaluasi terakhir.</span></div>
           )}
-          <p style={{ fontSize: 13, lineHeight: "18px" }}>Simulasi tidak mengubah poin dan tidak membuat entri ledger. Yang tercatat hanya di audit log: siapa menjalankan dan kapan.</p>
+          <p className="fs13">Simulasi tidak mengubah poin dan tidak membuat entri ledger. Yang tercatat hanya di audit log: siapa menjalankan dan kapan.</p>
         </>
       )}
     </Frame>
@@ -811,7 +811,7 @@ function AdjustDialog({ d, onAuth, onClose, onDone }: { d: DODetail; onAuth: (e:
           <label htmlFor="adj-n">Jumlah poin <span className="req">*</span></label>
           <div className={"a-in d-in-n" + (amountErr || over ? " err" : "")}>
             <input id="adj-n" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 12))} />
-            <span className="a-xs" style={{ marginLeft: 8 }}>poin</span>
+            <span className="a-xs ml8">poin</span>
           </div>
           {over ? <span className="hint err"><Icon id="i-alert" />Melebihi saldo siap ditukar member ({fpts(bal)}).</span> : <Hint code={amountErr} />}
         </div>
@@ -835,11 +835,11 @@ function AdjustDialog({ d, onAuth, onClose, onDone }: { d: DODetail; onAuth: (e:
         <Hint code={noteErr} text="Tercatat di audit log. Member hanya melihat &quot;Dikoreksi&quot; dengan alasan umum." />
       </div>
       <div className="d-prev">
-        <Icon id="i-receipt" /><span style={{ flex: 1 }}>Poin DO ini</span>
+        <Icon id="i-receipt" /><span className="f1">Poin DO ini</span>
         <span className="from">{fpts(now)}</span><Icon id="i-chev-r" /><b>{fpts(now + pts)}</b>
         <span className="a-st ok">Siap ditukar</span>
       </div>
-      <p className="a-sm" style={{ margin: 0 }}>Saldo siap ditukar {d.member?.name ?? "member"}: {fpts(bal)} → {fpts(bal + pts)}.</p>
+      <p className="a-sm m0">Saldo siap ditukar {d.member?.name ?? "member"}: {fpts(bal)} → {fpts(bal + pts)}.</p>
       <div className="a-note info"><Icon id="i-shield" /><span>Diteruskan ke <b>approver kedua</b>. Anda tidak bisa menyetujui pengajuan sendiri.</span></div>
     </Frame>
   );

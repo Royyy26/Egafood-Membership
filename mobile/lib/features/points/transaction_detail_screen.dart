@@ -170,7 +170,7 @@ class _Summary extends StatelessWidget {
           excludeSemantics: true,
           child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
             Text('+${fmtPts(shown)}',
-                style: mont(800, 32, 40, color: cancelled ? EgColors.text2 : EgColors.title).copyWith(
+                style: inter(700, 34, 40, color: cancelled ? EgColors.text2 : EgColors.title).copyWith(
                   fontFeatures: tabular,
                   decoration: cancelled ? TextDecoration.lineThrough : null,
                   decorationColor: EgColors.text2,
@@ -220,7 +220,7 @@ class _History extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: EgSpace.s4, vertical: EgSpace.s3),
           child: Row(children: [
             Expanded(child: Text('Poin bersih', style: inter(600, 14, 20, color: EgColors.text))),
-            Text(fmtPts(net), style: mont(800, 15, 20, color: EgColors.title).copyWith(fontFeatures: tabular)),
+            Text(fmtPts(net), style: inter(600, 15, 22, color: EgColors.title).copyWith(fontFeatures: tabular)),
           ]),
         ),
       ]),
@@ -256,7 +256,7 @@ class _Receipt extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s2, EgSpace.s2, EgSpace.s4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: Semantics(header: true, child: Text('Rincian perhitungan', style: mont(700, 15, 22, color: EgColors.title)))),
+          Expanded(child: Semantics(header: true, child: Text('Rincian perhitungan', style: inter(600, 15, 22, color: EgColors.title)))),
           EgIconButton('i-info', label: 'Cara poin dihitung', onPressed: () => showHowPointsWork(context)),
         ]),
         Padding(
@@ -277,9 +277,9 @@ class _Receipt extends StatelessWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(l.itemName, style: inter(600, 14, 20, color: EgColors.text)),
                       Text('${fmtQty(l.quantity)}${l.unitName == null ? '' : ' ${l.unitName}'}',
-                          style: inter(400, 12, 16, color: EgColors.text2).copyWith(fontFeatures: tabular)),
+                          style: inter(400, 13, 18, color: EgColors.text2).copyWith(fontFeatures: tabular)),
                       const SizedBox(height: 4),
-                      Text('Termasuk program', style: inter(600, 11, 14, color: EgColors.ok)),
+                      Text('Termasuk program', style: inter(600, 12, 16, color: EgColors.ok)),
                     ]),
                   ),
                   const SizedBox(width: EgSpace.s2),
@@ -304,7 +304,7 @@ class _Receipt extends StatelessWidget {
                     Text('Poin', style: inter(600, 14, 20, color: EgColors.text)),
                   ]),
                 ),
-                Text(fmtPts(c.targetPoints), style: mont(800, 20, 26, color: EgColors.title).copyWith(fontFeatures: tabular)),
+                Text(fmtPts(c.targetPoints), style: inter(650, 20, 28, color: EgColors.title).copyWith(fontFeatures: tabular)),
               ]),
             ),
           ]),

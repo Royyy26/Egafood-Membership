@@ -117,11 +117,11 @@ class _PhoneState extends ConsumerState<PhoneScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
           child: Text.rich(
-            TextSpan(style: inter(400, 12, 18, color: EgColors.text2), children: [
+            TextSpan(style: inter(400, 13, 18, color: EgColors.text2), children: [
               const TextSpan(text: 'Dengan melanjutkan, Anda menyetujui '),
-              TextSpan(text: 'Syarat & Ketentuan', style: inter(600, 12, 18, color: EgColors.text)),
+              TextSpan(text: 'Syarat & Ketentuan', style: inter(600, 12, 16, color: EgColors.text)),
               const TextSpan(text: ' dan '),
-              TextSpan(text: 'Kebijakan Privasi', style: inter(600, 12, 18, color: EgColors.text)),
+              TextSpan(text: 'Kebijakan Privasi', style: inter(600, 12, 16, color: EgColors.text)),
               const TextSpan(text: ' Egafood Membership.'),
             ]),
             textAlign: TextAlign.center,

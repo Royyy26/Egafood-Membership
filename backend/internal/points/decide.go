@@ -168,6 +168,7 @@ func (s *Service) post(ctx context.Context, tx pgx.Tx, d doRow, prog *program, a
 		ruleID = acc.ruleVersionID
 	}
 	prevState := ""
+	var prevTarget int64
 	if acc == nil {
 		var id int64
 		if err := tx.QueryRow(ctx, `INSERT INTO point_accruals (public_id, delivery_order_id, program_id, accurate_database_id,
@@ -186,6 +187,7 @@ func (s *Service) post(ctx context.Context, tx pgx.Tx, d doRow, prog *program, a
 		}
 		acc = locked
 		prevState = locked.state
+		prevTarget = locked.target
 	}
 	ref := accRef{id: acc.id, doID: d.id, dbID: d.dbID}
 	st := &step{accrualID: acc.id, evalNo: acc.evalNo + 1, seq: 1, related: related, expiresAt: lotExpiry(prog, now)}
@@ -249,6 +251,20 @@ func (s *Service) post(ctx context.Context, tx pgx.Tx, d doRow, prog *program, a
 			  'do_number', d.do_number, 'company', db.alias, 'points', a.target_points), $2
 			FROM point_accruals a JOIN delivery_orders d ON d.id = a.delivery_order_id
 			JOIN accurate_databases db ON db.id = a.accurate_database_id WHERE a.id = $1`, acc.id, now); err != nil {
+			return nil, err
+		}
+	}
+	// Notifikasi poin berkurang atau dibatalkan (F-4, dokumen 47): pemilik yang sama, atau DO dibatalkan seluruhnya.
+	// Pergantian pemilik karena mapping dicabut sudah dikabarkan lewat notifikasi pencabutan.
+	sameOwner := oldOwner != nil && newOwner != nil && *oldOwner == *newOwner
+	reversed := oldOwner != nil && newOwner == nil && dc.state == "REVERSED"
+	if (sameOwner || reversed) && prevTarget > 0 && target < prevTarget && prevState != "UNCLAIMED" {
+		if _, err := tx.Exec(ctx, `INSERT INTO outbox_events (event_type, aggregate_type, aggregate_id, payload, created_at)
+			SELECT 'points.reduced', 'point_accrual', a.id, jsonb_build_object('transaction_id', a.public_id,
+			  'do_number', d.do_number, 'company', db.alias, 'points_before', $2::bigint, 'points', $3::bigint), $4
+			FROM point_accruals a JOIN delivery_orders d ON d.id = a.delivery_order_id
+			JOIN accurate_databases db ON db.id = a.accurate_database_id WHERE a.id = $1`,
+			acc.id, prevTarget, target, now); err != nil {
 			return nil, err
 		}
 	}

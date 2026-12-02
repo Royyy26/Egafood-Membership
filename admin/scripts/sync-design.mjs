@@ -32,6 +32,8 @@ function sprite() {
 const outputs = [
   ["src/styles/egafood-ui.css", lf(readFileSync(join(design, "egafood-ui.css")))],
   ["src/styles/egafood-admin.css", lf(readFileSync(join(design, "egafood-admin.css")))],
+  // Design system v2 (dokumen 47, RD-1–RD-5): lapisan token dan komponen dasar di atas dua file di atas.
+  ["src/styles/egafood-v2.css", lf(readFileSync(join(design, "egafood-v2.css")))],
   ["src/components/IconSprite.tsx", Buffer.from(sprite())],
   ["public/egafood-logo.webp", readFileSync(join(design, "assets", "egafood-logo.webp"))],
 ];

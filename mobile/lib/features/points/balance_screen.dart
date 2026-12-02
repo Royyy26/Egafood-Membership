@@ -69,10 +69,10 @@ class BalanceScreen extends ConsumerWidget {
             label: 'Poin siap ditukar ${fmtPts(p.available)}',
             excludeSemantics: true,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('POIN SIAP DITUKAR', style: EgText.over),
+              Text('Poin siap ditukar', style: EgText.over),
               const SizedBox(height: 2),
               Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                Text(fmtPts(p.available), style: mont(800, 32, 40, color: EgColors.title).copyWith(fontFeatures: tabular)),
+                Text(fmtPts(p.available), style: inter(700, 34, 40, color: EgColors.title).copyWith(fontFeatures: tabular)),
                 const SizedBox(width: 6),
                 Text('poin', style: inter(600, 14, 20, color: EgColors.text2)),
               ]),
@@ -163,11 +163,11 @@ class _Row extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: inter(600, 14, 20, color: EgColors.text)),
-            Text(sub, style: inter(400, 12, 16, color: EgColors.text2)),
+            Text(sub, style: inter(400, 13, 18, color: EgColors.text2)),
           ]),
         ),
         const SizedBox(width: EgSpace.s2),
-        Text(fmtPts(value), style: mont(800, 17, 22, color: EgColors.title).copyWith(fontFeatures: tabular)),
+        Text(fmtPts(value), style: inter(600, 17, 24, color: EgColors.title).copyWith(fontFeatures: tabular)),
         if (onTap != null) ...[const SizedBox(width: 4), const EgIcon('i-chev-r', size: 20, color: EgColors.iconMuted)],
       ]),
     );

@@ -1,8 +1,9 @@
 "use client";
 
-// A-07 Daftar member dan A-09 Verifikasi member (dokumen 46). Data: GET /admin/members (data scope: admin terbatas
-// hanya melihat member yang punya mapping di perusahaannya). Verifikasi member terjadi lewat verifikasi mapping
-// (A-03): member berstatus "Menunggu verifikasi" menjadi Terverifikasi saat mapping pertamanya disetujui.
+// A-07 Daftar member (dokumen 46). Data: GET /admin/members (data scope: admin terbatas hanya melihat member yang
+// punya mapping di perusahaannya). Verifikasi member terjadi lewat verifikasi mapping (A-03): member "Menunggu
+// verifikasi" menjadi Terverifikasi saat mapping pertamanya disetujui. Menu terpisah A-09 digabung ke tab
+// "Menunggu verifikasi" di sini (F-5, dokumen 47).
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -25,9 +26,10 @@ const TABS: [string, string][] = [
 const CAT: Option<string>[] = [["", "Semua"], ["DISTRIBUTOR", "Distributor"], ["AGENT", "Agen"], ["CUSTOMER", "Customer"]];
 const PAGE_SIZE = 25;
 
-export function MembersScreen({ verify = false, canMappings }: { verify?: boolean; canMappings: boolean }) {
+export function MembersScreen({ initialStatus = "", canMappings }: { initialStatus?: string; canMappings: boolean }) {
   const router = useRouter();
-  const [tab, setTab] = useState(verify ? "PENDING_VERIFICATION" : "");
+  const [tab, setTab] = useState(TABS.some(([k]) => k === initialStatus) ? initialStatus : "");
+  const verify = tab === "PENDING_VERIFICATION";
   const [cat, setCat] = useState("");
   const [typed, setTyped] = useState("");
   const q = useDebounced(typed);
@@ -52,23 +54,23 @@ export function MembersScreen({ verify = false, canMappings }: { verify?: boolea
     <div className="lk">
       <div className="a-pagehd">
         <div className="t">
-          <h1 className="a-h1">{verify ? "Verifikasi member" : "Daftar member"}</h1>
-          <p className="a-sm">{verify
-            ? "Member yang sudah mendaftar dan menunggu pengajuan Customer ID-nya diverifikasi. Member menjadi Terverifikasi saat mapping pertamanya disetujui di Verifikasi mapping."
-            : "Semua member aplikasi beserta kategori, saldo poin, dan jumlah customer Accurate yang terhubung."}</p>
+          <h1 className="a-h1">Daftar member</h1>
+          <p className="a-sm">Semua member aplikasi beserta kategori, saldo poin, dan jumlah customer Accurate yang terhubung.</p>
         </div>
-        {verify && canMappings && (
-          <div className="a-acts"><Link className="a-btn pri" href="/mapping/verifikasi"><Icon id="i-link" />Buka Verifikasi mapping</Link></div>
-        )}
       </div>
 
-      {!verify && (
-        <div className="a-tabs lk-tabs" role="tablist" aria-label="Status member">
-          {TABS.map(([k, l]) => (
-            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
-              {l}<span className="n">{pts.format(k ? counts[k] ?? 0 : all)}</span>
-            </button>
-          ))}
+      <div className="a-tabs lk-tabs" role="tablist" aria-label="Status member">
+        {TABS.map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+            {l}<span className="n">{pts.format(k ? counts[k] ?? 0 : all)}</span>
+          </button>
+        ))}
+      </div>
+      {verify && (
+        <div className="a-note mb12">
+          <Icon id="i-info" />
+          <span className="tx">Member menjadi Terverifikasi saat pengajuan Customer ID pertamanya disetujui di Verifikasi mapping.</span>
+          {canMappings && <Link className="a-btn sec sm" href="/mapping/verifikasi">Buka Verifikasi mapping</Link>}
         </div>
       )}
 

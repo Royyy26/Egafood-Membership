@@ -54,7 +54,7 @@ export function TwoFactorForm({ setup }: { setup: boolean }) {
       <button type="submit" className="a-btn pri block" disabled={busy || code.length !== 6} aria-busy={busy}>
         {busy ? "Memverifikasi…" : setup ? "Aktifkan dan masuk" : "Masuk"}
       </button>
-      <p className="a-sm" style={{ margin: 0, textAlign: "center" }}>
+      <p className="a-sm m0 ctr">
         <Link className="auth-link" href="/masuk">Kembali ke halaman masuk</Link>
       </p>
     </form>
