@@ -10,6 +10,7 @@ import { useScope, useScopeDatabases, useSetScope } from "@/components/Shell";
 import { request } from "@/lib/client/api";
 import { type CompanyRef, errText, fdate, fdt, fdty, fsince, today, useAuthFail } from "../accurate/common";
 import { fmoneyShort, fpts } from "../transaksi/common";
+import { SkeletonBlock, SkeletonPage } from "@/components/ui";
 
 type SyncState = "POINTS_RUNNING" | "POINTS_PAUSED" | "NOT_ACTIVE" | "DEACTIVATED" | "PROBLEM";
 type TodoKind = "MAPPING_QUEUE" | "MEMBER_VERIFICATION" | "REDEMPTION_QUEUE" | "NEEDS_REVIEW" | "APPROVALS" | "SYNC_ERRORS";
@@ -342,7 +343,7 @@ function ChartCard({ dbID, company, reload, onFail }: {
       {error ? (
         <div className="o-cempty"><div><p className="a-sm">{error}</p></div></div>
       ) : !cur ? (
-        <div className="o-cempty" aria-busy="true"><div><p className="a-sm">Memuat grafik…</p></div></div>
+        <SkeletonBlock label="Memuat grafik…" />
       ) : empty ? (
         <div className="o-cempty"><div><Icon id="i-chart" className="lg" />
           <p className="a-sm">{key === "COMPANY_PERFORMANCE" || key === "POINT_DISTRIBUTION"
@@ -439,7 +440,7 @@ export function OverviewScreen({ perms, allDatabases }: { perms: string[]; allDa
         {error ? (
           <div className="a-note err" role="alert"><Icon id="i-alert" /><span className="tx">{error}</span>
             <button type="button" className="o-link" onClick={refresh}>Coba lagi</button></div>
-        ) : <div className="a-card o-skel" aria-busy="true"><p className="a-sm">Memuat Overview…</p></div>}
+        ) : <SkeletonPage title={false} label="Memuat Overview…" />}
       </div>
     );
   }

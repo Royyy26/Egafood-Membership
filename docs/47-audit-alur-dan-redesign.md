@@ -102,6 +102,19 @@ Catatan: pratinjau file lokal belum memuat font Inter, jadi teks tampil dengan f
 
 Konsep di [design/logo-konsep.html](../design/logo-konsep.html). **Dipilih: A Jagung Poin** ("A Jagung Poin", 2 Des 2026): tongkol jagung miring dengan kelobot hijau dan percikan poin oranye di latar cokelat tua. Sumber SVG dan generator di `design/app-icon/`; dipakai untuk ikon launcher Android, ikon web aplikasi member, dan favicon admin. Logo korporat tetap dipakai di dalam aplikasi.
 
+## 6f. R-6 Muat dan gerak
+
+Tanpa paket baru; semua gerak berhenti saat "kurangi gerakan" aktif (CSS `prefers-reduced-motion`, Flutter `MediaQuery.disableAnimations`). Logika, API, dan data tidak berubah.
+
+- **Admin:** komponen `SkeletonRows` (baris tabel), `SkeletonCard` (kartu/ringkasan), dan `SkeletonPage` (halaman detail) di `ui.tsx` menggantikan teks "Memuat…". Bentuk menyerupai isi agar tata letak tidak meloncat; `aria-busy` dan label tersembunyi untuk pembaca layar. Teks "Memuat…" di tombol dan pilihan tetap.
+- **Mobile:** skeleton di semua daftar (pengganti putaran loading); angka poin di Beranda naik bertahap saat berubah; transisi halaman pudar halus; tanda centang beranimasi dan getar ringan setelah penukaran berhasil; tarik-untuk-muat-ulang di semua daftar.
+
+**Hasil (2 Des 2026):**
+
+- Admin: 30 file layar memakai `SkeletonRows`/`SkeletonCard`/`SkeletonPage`/`SkeletonBlock`; Overview dan detail member/DO/database memakai bentuk halaman (angka kunci + kartu). CSS lama `.m-loading` dan `.o-skel` dihapus.
+- Mobile: `EgShimmer` + `SkBox` (kilau sama dengan `.sk`), `LoadingBody` jadi kerangka halaman, `RowSkeleton` dipindah ke `widgets.dart` dan dipakai di leaderboard, penukaran saya, akun terhubung, dan perangkat. `CountUpText` di saldo Beranda (hanya beranimasi saat angka berubah), `EgPopIn` + getar ringan di layar Penukaran diajukan, transisi pudar 300 ms (iOS tetap bawaan agar geser-kembali jalan), `EgPage.onRefresh` dipakai di Saldo poin dan Status penukaran. Putaran loading tersisa hanya di tombol, muat-lebih-banyak, dan layar awal.
+- Cek: `tsc`, `check:design`, `npm run build`, `flutter analyze`, `flutter test` (4 tes gerak baru) lulus. Di browser dengan API diperlambat: tabel Member, Overview, Transaksi, grid Reward, Leaderboard tampil sebagai kerangka. Belum dicek di perangkat: getar dan layar Penukaran diajukan (akun demo belum terverifikasi).
+
 ## 7. Persetujuan
 
 **Disetujui** 2 Des 2026 ("Ya, mulai"): kerjakan F-4, F-5, F-6, F-9, lalu R-1. F-1, F-2, F-3, F-7 menunggu keputusan atau akses Egafood.
@@ -115,3 +128,5 @@ Konsep di [design/logo-konsep.html](../design/logo-konsep.html). **Dipilih: A Ja
 **R-4 disetujui** 2 Des 2026 ("Yes, start R-5"): lanjut R-5 (cek aksesibilitas dan responsif).
 
 **R-5 disetujui** 2 Des 2026 ("Approve R-5"): redesign R-1–R-5 selesai. F-1, F-2, F-3, F-7 tetap menunggu keputusan atau akses Egafood.
+
+**R-6 disetujui** 2 Des 2026 ("Approve R-6"): kerangka muat admin dan mobile, angka saldo naik bertahap, transisi pudar, animasi penukaran berhasil, tarik-untuk-muat-ulang berlaku.

@@ -8,6 +8,7 @@ import { Icon } from "@/components/Icon";
 import { useScopeDatabases } from "@/components/Shell";
 import { isApiError, request } from "@/lib/client/api";
 import { type AdminRef, type CompanyRef, Drawer, errText, fdt, Frame, num, useAuthFail, useSubmit, useToast } from "../../accurate/common";
+import { SkeletonCard } from "@/components/ui";
 
 type Status = "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
 type User = {
@@ -252,7 +253,7 @@ function UsersTab({ me, canEdit, canAll, roles, toast }: { me: string; canEdit: 
         {canEdit && <button type="button" className="a-btn pri" onClick={() => setDialog({ kind: "new" })}><Icon id="i-plus" />Undang admin</button>}
       </div>
       {error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span className="tx">{error}</span></div>}
-      {!data ? (!error && <div className="a-card o-skel" aria-busy="true"><p className="a-sm">Memuat pengguna…</p></div>) : (
+      {!data ? (!error && <SkeletonCard label="Memuat pengguna…" />) : (
         <div className="a-card pu-card">
           <div className="a-tbl-wrap"><table className="a-tbl pu-tbl">
             <thead><tr><th>Nama</th><th>Role</th><th>Cakupan data</th><th>Status</th><th>2FA</th><th>Terakhir masuk</th></tr></thead>
@@ -480,7 +481,7 @@ export function PenggunaScreen({ meId, canEdit, allDatabases, permissions }: {
         <button type="button" role="tab" aria-selected={tab === "ROLES"} onClick={() => setTab("ROLES")}>Role{roles && <span className="n">{num.format(roles.length)}</span>}</button>
       </div>
       {error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span className="tx">{error}</span></div>}
-      {!roles ? (!error && <div className="a-card o-skel" aria-busy="true"><p className="a-sm">Memuat…</p></div>)
+      {!roles ? (!error && <SkeletonCard label="Memuat…" />)
         : tab === "USERS" ? <UsersTab me={meId} canEdit={canEdit} canAll={allDatabases} roles={roles} toast={toast} />
           : <RolesTab canEdit={canEdit} mine={mine} roles={roles} catalog={catalog} reload={loadRoles} toast={toast} />}
       {!canEdit && <p className="a-xs pu-ro">Anda hanya bisa melihat. Mengundang atau mengubah admin dan role butuh izin Kelola pengguna admin.</p>}

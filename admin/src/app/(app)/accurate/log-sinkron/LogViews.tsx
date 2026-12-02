@@ -13,6 +13,7 @@ import {
   fsince, ftms, Hint, notifySyncErrors, num, type Option, PopMenu, reasonErr, RunResult, type SyncError, type SyncRunItem,
   type Toast, TRIGGER_T, useSubmit,
 } from "../common";
+import { SkeletonRows, SkeletonCard } from "@/components/ui";
 
 type Common = {
   /** Database tetap (tab A-27): filter dan kolom database disembunyikan. */
@@ -143,7 +144,7 @@ export function RunsView({ fixedDb, initialDb, onAuth, setToast, onShowErrors }:
             </thead>
             <tbody>
               {err && <tr><td colSpan={cols} className="ctr err-t p24">{err}</td></tr>}
-              {!err && !page && <tr><td colSpan={cols} className="ctr mu p24">Memuat log…</td></tr>}
+              {!err && !page && <SkeletonRows cols={cols} label="Memuat log…" />}
               {!err && page?.data.length === 0 && (
                 <tr><td colSpan={cols} className="ctr mu p24">Tidak ada run yang cocok dengan filter.</td></tr>
               )}
@@ -210,7 +211,7 @@ export function RunDrawer({ id, fixedDb, onClose, onAuth, onShowErrors }: Common
     <Drawer label="Detail run" title={r ? `${ENTITY[r.entity] ?? r.entity} · ${r.company.name}` : "Memuat…"}
       chip={r && <RunResult status={r.status} />} onClose={onClose} foot={foot}>
       {err && <div className="a-note err"><Icon id="i-alert" /><span>{err}</span></div>}
-      {!r && !err && <p className="a-sm">Memuat detail run…</p>}
+      {!r && !err && <SkeletonCard card={false} lines={4} label="Memuat detail run…" />}
       {r && (
         <>
           <div className="a-sec">
@@ -365,7 +366,7 @@ export function ErrorsView({ fixedDb, preset, canSync, canViewDO = false, onAuth
       <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => void load()}><Icon id="i-refresh" />Coba lagi</button></div>
     </EmptyCard>;
   } else if (!page) {
-    body = <EmptyCard icon="i-hourglass" title="Memuat error…" />;
+    body = <SkeletonCard lines={4} label="Memuat error…" />;
   } else if (page.data.length === 0) {
     body = filtered
       ? <EmptyCard icon="i-search" title="Tidak ada error yang cocok" text="Ubah filter untuk melihat error lain." />
@@ -533,7 +534,7 @@ function PayloadDrawer({ e, onClose, onAuth }: Common & { e: SyncError; onClose:
         <span><b>Berisi data pribadi customer.</b> Membuka payload ini tercatat di audit log atas nama Anda. Jangan menyalin ke luar sistem.</span>
       </div>
       {err && <div className="a-note err"><Icon id="i-alert" /><span>{err}</span></div>}
-      {!p && !err && <p className="a-sm">Memuat payload…</p>}
+      {!p && !err && <SkeletonCard card={false} lines={6} label="Memuat payload…" />}
       {p && (
         <>
           <div className="a-sec">

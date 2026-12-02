@@ -11,6 +11,7 @@ import { request } from "@/lib/client/api";
 import { EmptyCard, errText, fdt, FilterSelect, type Option, useAuthFail } from "../../accurate/common";
 import { CATEGORY, fpts } from "../../transaksi/common";
 import { fwait, type ListPage, MAP_BASE, MAPPINGS_EVENT, METHOD } from "./common";
+import { SkeletonRows } from "@/components/ui";
 
 type Tab = "PENDING_VERIFICATION" | "WAITING_MEMBER_DOCUMENT";
 const PAGE_SIZE = 50;
@@ -172,7 +173,7 @@ export function VerifyListScreen() {
                 </tr>
               </thead>
               <tbody>
-                {!data && <tr className="m-loading"><td colSpan={6}>Memuat antrean…</td></tr>}
+                {!data && <SkeletonRows cols={6} label="Memuat antrean…" />}
                 {rows.map((r) => (
                   <tr key={r.id} onClick={() => open(r.id)}>
                     <td className="nw">{fdt(r.submitted_at)}</td>

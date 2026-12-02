@@ -9,6 +9,7 @@ import { useScope, useScopeDatabases } from "@/components/Shell";
 import { type AdminRef, type CompanyRef, FilterSelect, type Option } from "../../accurate/common";
 import { STATUS } from "../verifikasi/common";
 import { ACTOR, Empty, ErrorCard, fwhen, type MemberRef, type PageMeta, SearchBox, TableFoot, useDebounced, useFetch } from "../../_lengkap/shared";
+import { SkeletonRows } from "@/components/ui";
 
 type Row = {
   created_at: string; mapping_id: string; member: MemberRef; company: CompanyRef; customer_no: string | null;
@@ -66,7 +67,7 @@ export function HistoryScreen({ canMembers }: { canMembers: boolean }) {
             <table className="a-tbl lk-tbl">
               <thead><tr><th style={{ width: 150 }}>Waktu</th><th>Member</th><th>Customer</th><th>Perubahan</th><th>Pelaku</th><th>Catatan</th><th /></tr></thead>
               <tbody>
-                {!data && <tr className="m-loading"><td colSpan={7}>Memuat riwayat…</td></tr>}
+                {!data && <SkeletonRows cols={7} label="Memuat riwayat…" />}
                 {rows.map((r, i) => (
                   <tr key={r.mapping_id + r.created_at + i}>
                     <td className="nw">{fwhen(r.created_at)}</td>

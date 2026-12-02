@@ -16,6 +16,7 @@ import {
   addDays, approvalHref, type Customer, type Excluded, type Item, lastDay, NoProgram, notifyApprovals, PendingNote, poinErr,
   PROG_BASE, type ProductRow, type Products, ProgramPicker, tomorrow, usePrograms,
 } from "../common";
+import { SkeletonRows, SkeletonCard } from "@/components/ui";
 
 type Tab = "PRODUCTS" | "EXCLUDED" | "HISTORY";
 type Can = { products: boolean; editProducts: boolean; excluded: boolean; editExcluded: boolean; approvals: boolean; programs: boolean };
@@ -127,10 +128,10 @@ function ProductsTab({ db, dbName, can, progs, onAuth, setToast, onCount }: {
   }, [data, editable, open.length, picking]);
 
   if (perr && !program) return <EmptyCard icon="i-alert" title="Program tidak bisa dimuat" text={perr} />;
-  if (loading) return <p className="a-sm">Memuat…</p>;
+  if (loading) return <SkeletonCard lines={4} label="Memuat program…" />;
   if (!program) return <NoProgram canEdit={can.programs && can.editProducts} />;
   if (err) return <EmptyCard icon="i-alert" title="Produk program tidak bisa dimuat" text={err} />;
-  if (!data) return <p className="a-sm">Memuat produk program…</p>;
+  if (!data) return <SkeletonCard lines={4} label="Memuat produk program…" />;
 
   const pending = data.pending_change;
   const rows = [...data.items].sort((a, b) => Number(!!a.effective_to) - Number(!!b.effective_to) || a.name.localeCompare(b.name));
@@ -299,7 +300,7 @@ function Picker({ db, dbName, data, open, programId, onAuth, onCancel, onDone }:
             <th>Kode item</th><th>Nama item di Accurate</th><th>Kategori item</th><th>Petunjuk</th>
           </tr></thead>
           <tbody>
-            {!items && <tr className="m-loading"><td colSpan={5}>Memuat item…</td></tr>}
+            {!items && <SkeletonRows cols={5} label="Memuat item…" />}
             {items && visible.length === 0 && <tr><td colSpan={5} className="c-zero">{show === "SEL" ? "Belum ada item yang dipilih." : "Tidak ada item yang cocok."}</td></tr>}
             {visible.map((i) => {
               const on = checked.has(i.id);
@@ -441,7 +442,7 @@ function ExcludedTab({ db, dbName, canEdit, adding, onAdding, onAuth, setToast, 
               <table className="a-tbl c-tbl">
                 <thead><tr><th>Customer</th><th>Berlaku untuk DO</th><th>Alasan</th><th>Oleh</th><th>Status</th>{canEdit && <th />}</tr></thead>
                 <tbody>
-                  {!rows && <tr className="m-loading"><td colSpan={6}>Memuat…</td></tr>}
+                  {!rows && <SkeletonRows cols={6} label="Memuat…" />}
                   {rows?.map((r) => {
                     const end = lastDay(r.effective_to);
                     const cancelled = r.status === "CANCELLED";
@@ -680,7 +681,7 @@ function HistoryTab({ db, onAuth }: { db: string; onAuth: (e: unknown) => boolea
           <table className="a-tbl c-tbl">
             <thead><tr><th>Diajukan</th><th>Ringkasan</th><th>Pengaju</th><th>Hasil</th></tr></thead>
             <tbody>
-              {!rows && <tr className="m-loading"><td colSpan={4}>Memuat…</td></tr>}
+              {!rows && <SkeletonRows cols={4} label="Memuat…" />}
               {rows?.map((r) => {
                 const [c, i, t] = HIST_ST[r.status] ?? ["neu", "i-info", r.status];
                 return (

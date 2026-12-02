@@ -10,6 +10,7 @@ import { useScope, useScopeDatabases } from "@/components/Shell";
 import { FilterSelect, type Option } from "../../accurate/common";
 import { STATUS } from "../verifikasi/common";
 import { Empty, ErrorCard, type MemberRef, type PageMeta, PendingAction, pts, SearchBox, TableFoot, useDebounced, useFetch } from "../../_lengkap/shared";
+import { SkeletonRows } from "@/components/ui";
 
 type Row = {
   id: number; customer_no: string | null; name: string; category_name: string | null; phone_masked: string | null;
@@ -72,7 +73,7 @@ export function CustomerScreen({ canMembers }: { canMembers: boolean }) {
               <table className="a-tbl lk-tbl">
                 <thead><tr><th>Customer</th><th>Kategori Accurate</th><th>HP</th><th>Member</th><th style={{ width: 200 }}>Status mapping</th></tr></thead>
                 <tbody>
-                  {!data && <tr className="m-loading"><td colSpan={5}>Memuat customer…</td></tr>}
+                  {!data && <SkeletonRows cols={5} label="Memuat customer…" />}
                   {rows.map((r) => {
                     const st = r.mapping ? STATUS[r.mapping.status] : null;
                     return (

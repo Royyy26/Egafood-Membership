@@ -12,6 +12,7 @@ import { fmoneyShort, fpts, fqty } from "../transaksi/common";
 import {
   Bars, type ChartData, type ChartDef, dateOf, dm, HBars, monthLong, presetRange, PRESETS, type Preset, SERIES,
 } from "../_overview/OverviewScreen";
+import { SkeletonCard } from "@/components/ui";
 
 type Kind = "TEXT" | "INT" | "NUMBER" | "MONEY" | "DATE" | "MONTH" | "STATUS";
 type Column = { key: string; label: string; kind: Kind; total: boolean; options?: Record<string, string> };
@@ -195,7 +196,7 @@ function Pager({ page, last, busy, onPage }: { page: number; last: number; busy:
 // ---------- ekspor saya ----------
 
 function ExportList({ items, onDownload, busy }: { items: Export[] | null; onDownload: (x: Export) => void; busy: string | null }) {
-  if (!items) return <p className="a-sm r-exp-empty" aria-busy="true">Memuat daftar ekspor…</p>;
+  if (!items) return <SkeletonCard card={false} className="r-exp-empty" lines={2} label="Memuat daftar ekspor…" />;
   if (items.length === 0) return <p className="a-sm r-exp-empty">Belum ada ekspor. File yang Anda buat muncul di sini dan bisa diunduh sampai masa simpannya habis.</p>;
   return (
     <ul className="r-exp-list">
@@ -356,7 +357,7 @@ export function ReportsScreen({ canExport, allDatabases }: { canExport: boolean;
       <div className="rp">
         <div className="o-hd"><div className="t"><h1 className="a-h1">Laporan</h1></div></div>
         {defsErr ? <div className="a-note err" role="alert"><Icon id="i-alert" /><span className="tx">{defsErr}</span></div>
-          : <div className="a-card o-skel" aria-busy="true"><p className="a-sm">Memuat daftar laporan…</p></div>}
+          : <SkeletonCard label="Memuat daftar laporan…" />}
       </div>
     );
   }
@@ -420,7 +421,7 @@ export function ReportsScreen({ canExport, allDatabases }: { canExport: boolean;
                 <button type="button" className="o-link" onClick={() => setReload((n) => n + 1)}>Coba lagi</button></div>
             )}
             {!cur ? (
-              !error && <p className="a-sm r-empty" aria-busy="true">Memuat laporan…</p>
+              !error && <SkeletonCard card={false} lines={6} label="Memuat laporan…" />
             ) : cur.row_count === 0 ? (
               <div className="r-empty"><Icon id="i-chart" className="lg" /><p className="a-sm">Tidak ada data untuk {def.period ? "periode dan filter ini" : "cakupan ini"}.</p></div>
             ) : (

@@ -240,45 +240,6 @@ class LedgerRow extends StatelessWidget {
 
 // ---------------------------------------------------------------- skeleton & kosong
 
-/// Skeleton berbentuk baris transaksi (M-12 memuat).
-class RowSkeleton extends StatelessWidget {
-  const RowSkeleton({super.key, this.rows = 3});
-  final int rows;
-  @override
-  Widget build(BuildContext context) {
-    Widget bar(double w, double h, {double r = 6}) => Container(
-          width: w,
-          height: h,
-          decoration: BoxDecoration(color: EgColors.surfaceTint, borderRadius: BorderRadius.circular(r)),
-        );
-    return Semantics(
-      label: 'Memuat',
-      child: Surface(
-        padding: const EdgeInsets.all(EgSpace.s4),
-        child: Column(children: [
-          for (var i = 0; i < rows; i++) ...[
-            if (i > 0) const SizedBox(height: EgSpace.s6),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              bar(40, 40, r: 12),
-              const SizedBox(width: EgSpace.s3),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  FractionallySizedBox(widthFactor: .62, child: bar(double.infinity, 14)),
-                  const SizedBox(height: EgSpace.s2),
-                  FractionallySizedBox(widthFactor: .45, child: bar(double.infinity, 10)),
-                  const SizedBox(height: EgSpace.s2),
-                  bar(84, 22, r: 12),
-                ]),
-              ),
-              bar(68, 14),
-            ]),
-          ],
-        ]),
-      ),
-    );
-  }
-}
-
 /// .empty — ilustrasi, judul, teks, tombol opsional.
 class EmptyState extends StatelessWidget {
   const EmptyState({super.key, required this.art, required this.title, required this.body, this.action, this.icon, this.onAction});

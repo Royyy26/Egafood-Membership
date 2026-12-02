@@ -121,7 +121,7 @@ class MemberProfileScreen extends ConsumerWidget {
                   ),
                   links.when(
                     skipLoadingOnRefresh: true,
-                    loading: () => const LoadingBody(),
+                    loading: () => const RowSkeleton(rows: 2),
                     error: (e, _) => ErrorBody(
                         message: ApiException.from(e).userMessage, onRetry: () => ref.invalidate(customerLinksProvider)),
                     data: (l) {

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { request } from "@/lib/client/api";
 import { type AdminRef, errText, fdt, Frame, num, useAuthFail, useSubmit, useToast } from "../../accurate/common";
+import { SkeletonCard } from "@/components/ui";
 
 type Setting = {
   key: string; value: unknown; is_set: boolean; required: boolean; description: string | null;
@@ -147,7 +148,7 @@ export function KonfigurasiScreen({ canEdit }: { canEdit: boolean }) {
       </div>
       {error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span className="tx">{error}</span>
         <button type="button" className="o-link" onClick={load}>Coba lagi</button></div>}
-      {!items ? (!error && <div className="a-card o-skel" aria-busy="true"><p className="a-sm">Memuat pengaturan…</p></div>) : (
+      {!items ? (!error && <SkeletonCard label="Memuat pengaturan…" />) : (
         <>
           {empty.length > 0 && (
             <div className="a-note warn cf-warn"><Icon id="i-alert" />

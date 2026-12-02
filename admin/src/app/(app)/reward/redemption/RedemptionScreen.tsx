@@ -13,6 +13,7 @@ import {
   type RedemptionStatus, RISK, STATUS,
 } from "./common";
 import { RejectDialog, ShipDialog } from "./dialogs";
+import { SkeletonRows, SkeletonCard } from "@/components/ui";
 
 const PAGE_SIZE = 50;
 type Tab = "REQUESTED" | "APPROVED" | "PROCESSING" | "SHIPPED" | "COMPLETED" | "FINAL";
@@ -208,7 +209,7 @@ export function RedemptionScreen({ canApprove, canFulfil }: { canApprove: boolea
                 </tr>
               </thead>
               <tbody>
-                {!data && <tr className="m-loading"><td colSpan={6}>Memuat antrean…</td></tr>}
+                {!data && <SkeletonRows cols={6} label="Memuat antrean…" />}
                 {rows.map((r) => {
                   const on = r.id === cur?.id;
                   const ck = checked.includes(r.id);
@@ -325,7 +326,7 @@ function DetailPanel({ item, canApprove, canFulfil, onAuth, setToast, onDecided,
     return (
       <aside className="a-panel" aria-label={`Detail ${item.redemption_number}`}>
         {head(item.status)}
-        <div className="bd">{err ? <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{err}</span></div> : <p className="a-sm">Memuat…</p>}</div>
+        <div className="bd">{err ? <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{err}</span></div> : <SkeletonCard card={false} lines={4} label="Memuat detail…" />}</div>
       </aside>
     );
   }

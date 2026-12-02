@@ -243,6 +243,7 @@ class EgPage extends StatelessWidget {
     this.scrollController,
     this.overlay,
     this.topPadding = 0,
+    this.onRefresh,
   });
   final Widget? top;
   final List<Widget> children;
@@ -251,6 +252,8 @@ class EgPage extends StatelessWidget {
   final ScrollController? scrollController;
   final Widget? overlay;
   final double topPadding;
+  /// Tarik-untuk-muat-ulang (pola sama dengan daftar).
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -283,11 +286,12 @@ class EgPage extends StatelessWidget {
           child: Column(children: [
             ?top,
             Expanded(
-              child: SingleChildScrollView(
+              child: _refreshable(SingleChildScrollView(
                 controller: scrollController,
+                physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(EgSpace.s4, topPadding, EgSpace.s4, EgSpace.s6),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-              ),
+              )),
             ),
             ?foot,
           ]),
@@ -296,6 +300,9 @@ class EgPage extends StatelessWidget {
       ]),
     );
   }
+
+  Widget _refreshable(Widget scroll) =>
+      onRefresh == null ? scroll : RefreshIndicator(color: EgColors.primary, onRefresh: onRefresh!, child: scroll);
 }
 
 /// .lede
@@ -994,9 +1001,26 @@ void showEgSnack(BuildContext context, String text, {String icon = 'i-info', boo
 class LoadingBody extends StatelessWidget {
   const LoadingBody({super.key});
   @override
-  Widget build(BuildContext context) => const Padding(
-        padding: EdgeInsets.only(top: 96),
-        child: Center(child: CircularProgressIndicator(color: EgColors.primary)),
+  Widget build(BuildContext context) => Semantics(
+        label: 'Memuat',
+        child: const EgShimmer(
+          child: Padding(
+            padding: EdgeInsets.only(top: EgSpace.s4),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SkBox(height: 132, radius: EgRadius.lg),
+              SizedBox(height: EgSpace.s6),
+              SkBox(widthFactor: .45, height: 16),
+              SizedBox(height: EgSpace.s3),
+              SkBox(widthFactor: 1, height: 12),
+              SizedBox(height: EgSpace.s2),
+              SkBox(widthFactor: .8, height: 12),
+              SizedBox(height: EgSpace.s2),
+              SkBox(widthFactor: .6, height: 12),
+              SizedBox(height: EgSpace.s6),
+              SkBox(height: 88, radius: EgRadius.lg),
+            ]),
+          ),
+        ),
       );
 }
 
@@ -1059,4 +1083,191 @@ class EgChip extends StatelessWidget {
           ),
         ),
       );
+}
+
+// ---------------------------------------------------------------- gerak (R-6)
+// Semua gerak berhenti bila "kurangi gerakan"/"hapus animasi" aktif di HP (MediaQuery.disableAnimations).
+
+bool egReduceMotion(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+/// .sk — pembungkus kerangka muat. Semua [SkBox] di dalamnya berkilau bersamaan.
+class EgShimmer extends StatefulWidget {
+  const EgShimmer({super.key, required this.child});
+  final Widget child;
+  @override
+  State<EgShimmer> createState() => _EgShimmerState();
+}
+
+class _EgShimmerState extends State<EgShimmer> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (egReduceMotion(context)) {
+      _c.stop();
+      _c.value = 0;
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _ShimmerScope(anim: egReduceMotion(context) ? null : _c, child: widget.child);
+}
+
+class _ShimmerScope extends InheritedWidget {
+  const _ShimmerScope({required this.anim, required super.child});
+  final Animation<double>? anim;
+  @override
+  bool updateShouldNotify(_ShimmerScope old) => anim != old.anim;
+}
+
+/// Satu balok kerangka. Tanpa [EgShimmer] di atasnya (atau saat kurangi gerakan) tampil diam.
+class SkBox extends StatelessWidget {
+  const SkBox({super.key, this.width, this.height = 12, this.radius = 6, this.widthFactor});
+  final double? width;
+  final double height;
+  final double radius;
+  final double? widthFactor;
+
+  @override
+  Widget build(BuildContext context) {
+    final anim = context.dependOnInheritedWidgetOfExactType<_ShimmerScope>()?.anim;
+    Widget box(double t) => Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            color: anim == null ? EgColors.surfaceTint : null,
+            gradient: anim == null
+                ? null
+                : LinearGradient(
+                    begin: Alignment(-3 + 4 * t, 0),
+                    end: Alignment(-1 + 4 * t, 0),
+                    colors: const [EgColors.surfaceTint, EgExtra.skHighlight, EgColors.surfaceTint],
+                  ),
+          ),
+        );
+    final b = anim == null ? box(0) : AnimatedBuilder(animation: anim, builder: (_, _) => box(anim.value));
+    return widthFactor == null ? b : FractionallySizedBox(widthFactor: widthFactor, alignment: Alignment.centerLeft, child: b);
+  }
+}
+
+/// Angka yang naik bertahap ke nilai baru (saldo poin). Hanya beranimasi saat nilainya berubah:
+/// pertama kali tampil dalam sesi aplikasi, atau setelah saldo bertambah/berkurang.
+class CountUpText extends StatefulWidget {
+  const CountUpText({super.key, required this.id, required this.value, required this.format, required this.style});
+  /// Kunci untuk mengingat angka terakhir yang tampil (mis. 'saldo').
+  final String id;
+  final int? value;
+  final String Function(int? v) format;
+  final TextStyle style;
+  @override
+  State<CountUpText> createState() => _CountUpTextState();
+}
+
+class _CountUpTextState extends State<CountUpText> {
+  static final _shown = <String, int>{};
+  late final int _from = _shown[widget.id] ?? 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = widget.value;
+    if (v == null || egReduceMotion(context)) {
+      if (v != null) _shown[widget.id] = v;
+      return Text(widget.format(v), style: widget.style);
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: _from.toDouble(), end: v.toDouble()),
+      duration: Duration(milliseconds: _from == v ? 0 : 900),
+      curve: Curves.easeOutCubic,
+      onEnd: () => _shown[widget.id] = v,
+      builder: (_, x, _) => Text(widget.format(x.round()), style: widget.style),
+    );
+  }
+}
+
+/// Muncul membesar sedikit lalu menetap (tanda berhasil). [haptic] memberi getar ringan sekali.
+class EgPopIn extends StatefulWidget {
+  const EgPopIn({super.key, required this.child, this.haptic = false});
+  final Widget child;
+  final bool haptic;
+  @override
+  State<EgPopIn> createState() => _EgPopInState();
+}
+
+class _EgPopInState extends State<EgPopIn> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
+  late final Animation<double> _scale =
+      Tween(begin: .72, end: 1.0).animate(CurvedAnimation(parent: _c, curve: Curves.easeOutBack));
+  late final Animation<double> _fade = CurvedAnimation(parent: _c, curve: const Interval(0, .5, curve: Curves.easeOut));
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.haptic) HapticFeedback.lightImpact();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (egReduceMotion(context)) {
+      _c.value = 1;
+    } else if (_c.value == 0 && !_c.isAnimating) {
+      _c.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: _fade, child: ScaleTransition(scale: _scale, child: widget.child));
+}
+
+/// Skeleton berbentuk baris transaksi (M-12 memuat).
+class RowSkeleton extends StatelessWidget {
+  const RowSkeleton({super.key, this.rows = 3});
+  final int rows;
+  @override
+  Widget build(BuildContext context) {
+    Widget bar(double w, double h, {double r = 6}) => SkBox(width: w, height: h, radius: r);
+    return Semantics(
+      label: 'Memuat',
+      child: EgShimmer(child: Surface(
+        padding: const EdgeInsets.all(EgSpace.s4),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (var i = 0; i < rows; i++) ...[
+            if (i > 0) const SizedBox(height: EgSpace.s6),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              bar(40, 40, r: 12),
+              const SizedBox(width: EgSpace.s3),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  FractionallySizedBox(widthFactor: .62, child: bar(double.infinity, 14)),
+                  const SizedBox(height: EgSpace.s2),
+                  FractionallySizedBox(widthFactor: .45, child: bar(double.infinity, 10)),
+                  const SizedBox(height: EgSpace.s2),
+                  bar(84, 22, r: 12),
+                ]),
+              ),
+              bar(68, 14),
+            ]),
+          ],
+        ]),
+      )),
+    );
+  }
 }

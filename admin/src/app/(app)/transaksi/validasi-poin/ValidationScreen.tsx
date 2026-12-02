@@ -9,6 +9,7 @@ import { Icon } from "@/components/Icon";
 import { type CompanyRef, fdate } from "../../accurate/common";
 import { fmoney } from "../common";
 import { Empty, ErrorCard, type MemberRef, type PageMeta, PendingAction, pts, TableFoot, useFetch } from "../../_lengkap/shared";
+import { SkeletonRows } from "@/components/ui";
 
 type Row = {
   delivery_order: { id: string; number: string; trans_date: string }; company: CompanyRef; member: MemberRef;
@@ -46,7 +47,7 @@ export function ValidationScreen({ canPrograms }: { canPrograms: boolean }) {
                 <table className="a-tbl lk-tbl">
                   <thead><tr><th>DO</th><th>Member</th><th>Program</th><th className="n">Nilai eligible</th><th className="n">Poin</th><th>Menunggu sejak</th><th /></tr></thead>
                   <tbody>
-                    {!data && <tr className="m-loading"><td colSpan={7}>Memuat DO…</td></tr>}
+                    {!data && <SkeletonRows cols={7} label="Memuat DO…" />}
                     {rows.map((r) => (
                       <tr key={r.delivery_order.id}>
                         <td><Link href={`/transaksi/do/${r.delivery_order.id}`} className="a-mono">{r.delivery_order.number}</Link>

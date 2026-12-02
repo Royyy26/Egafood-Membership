@@ -13,6 +13,7 @@ import {
   ACTIVATION_BASIS, EXPIRY, notifyApprovals, PendingNote, poinErr, PROG_BASE, type Program,
   ProgramChip, ProgramPicker, PROGRAM_FIELD, tomorrow, usePrograms, VALUE_SOURCE,
 } from "../common";
+import { SkeletonCard } from "@/components/ui";
 
 const LOCK_T = "Terkunci sejak program berlaku, karena mengubahnya ikut mengubah DO yang sudah dihitung (PP-8).";
 const SUB = "Aturan program poin: kapan poin aktif, masa berlaku, dan sumber nilai.";
@@ -71,7 +72,7 @@ export function SettingsScreen({ canEdit, initialProgram, tabs }: { canEdit: boo
       </div>
     );
   }
-  if (loading || !list) return <div className="m-page">{head()}<p className="a-sm">Memuat…</p></div>;
+  if (loading || !list) return <div className="m-page">{head()}<SkeletonCard lines={4} label="Memuat pengaturan poin…" /></div>;
   if (!program) {
     return (
       <div className="m-page">

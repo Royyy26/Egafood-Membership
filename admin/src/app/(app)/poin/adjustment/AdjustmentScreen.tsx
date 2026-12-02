@@ -9,6 +9,7 @@ import { Icon } from "@/components/Icon";
 import { type CompanyRef, fdt } from "../../accurate/common";
 import { approvalHref } from "../common";
 import { ErrorCard, Empty, type LedgerRow, LedgerTable, type PageMeta, PendingAction, pts, TableFoot, useFetch } from "../../_lengkap/shared";
+import { SkeletonRows } from "@/components/ui";
 
 type Approval = {
   id: string; action_type: string; status: string; summary: string; company: CompanyRef | null;
@@ -40,7 +41,7 @@ function Approvals() {
             <table className="a-tbl lk-tbl">
               <thead><tr><th style={{ width: 150 }}>Diajukan</th><th>Ringkasan</th><th>Perusahaan</th><th>Pengaju</th><th>Status</th><th /></tr></thead>
               <tbody>
-                {!data && <tr className="m-loading"><td colSpan={6}>Memuat pengajuan…</td></tr>}
+                {!data && <SkeletonRows cols={6} label="Memuat pengajuan…" />}
                 {rows.map((a) => {
                   const [cls, label] = APPROVAL_ST[a.status] ?? ["neu", a.status];
                   return (

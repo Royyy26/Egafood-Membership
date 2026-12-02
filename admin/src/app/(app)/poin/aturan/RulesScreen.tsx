@@ -13,6 +13,7 @@ import {
   addDays, approvalHref, lastDay, NoProgram, notifyApprovals, PendingNote, pctText, poinErr, PROG_BASE, type Program,
   ProgramPicker, tomorrow, usePrograms, type Version,
 } from "../common";
+import { SkeletonRows, SkeletonCard } from "@/components/ui";
 
 const CATS = Object.keys(CATEGORY);
 const EXAMPLE = 1_000_000; // nilai contoh di teks bantuan, bukan data bisnis
@@ -52,7 +53,7 @@ export function RulesScreen({ canEdit, meId, initialProgram, tabs }: { canEdit: 
   );
 
   if (error && !program) return <div className="m-page">{head()}<EmptyCard icon="i-alert" title="Aturan poin tidak bisa dimuat" text={error} /></div>;
-  if (loading || !list) return <div className="m-page">{head()}<p className="a-sm">Memuat…</p></div>;
+  if (loading || !list) return <div className="m-page">{head()}<SkeletonCard lines={4} label="Memuat aturan poin…" /></div>;
   if (!program) return <div className="m-page">{head()}<div className="c-col"><NoProgram canEdit={canEdit} /><How /></div></div>;
 
   const rows = versions ?? [];
@@ -97,7 +98,7 @@ export function RulesScreen({ canEdit, meId, initialProgram, tabs }: { canEdit: 
                   {CATS.map((c) => <th key={c} className="n">{CATEGORY[c]}</th>)}<th>Status</th>
                 </tr></thead>
                 <tbody>
-                  {!versions && <tr className="m-loading"><td colSpan={CATS.length + 4}>Memuat versi…</td></tr>}
+                  {!versions && <SkeletonRows cols={CATS.length + 4} label="Memuat versi…" />}
                   {rows.map((v) => {
                     const prev = rows.find((x) => x.version_no === v.version_no - 1) ?? null;
                     const on = v.version_no === sel;

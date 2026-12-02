@@ -674,7 +674,7 @@ class RedeemSuccessScreen extends ConsumerWidget {
         ],
         children: [
           const SizedBox(height: 32),
-          const StatusArt(icon: 'i-check-circle', tone: ArtTone.ok),
+          const EgPopIn(haptic: true, child: StatusArt(icon: 'i-check-circle', tone: ArtTone.ok)),
           const SizedBox(height: EgSpace.s8),
           Semantics(header: true, child: Text('Penukaran diajukan', textAlign: TextAlign.center, style: EgText.head)),
           Lede.text('${r.rewardName} sedang diproses tim Egafood. Kami kabari setiap ada perkembangan.', center: true),

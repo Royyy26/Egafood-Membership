@@ -9,6 +9,7 @@ import { type AdminRef, type CompanyRef, fdate, fdt } from "../../accurate/commo
 import { CATEGORY } from "../../transaksi/common";
 import { METHOD, STATUS } from "../../mapping/verifikasi/common";
 import { AccountChip, ErrorCard, type LedgerRow, LedgerTable, PendingAction, pts, useFetch } from "../../_lengkap/shared";
+import { SkeletonPage } from "@/components/ui";
 
 type Mapping = {
   id: string; status: keyof typeof STATUS; match_method: string; company: CompanyRef; customer_no: string | null;
@@ -37,7 +38,7 @@ export function MemberDetailScreen({ id, canMappings, canLedger, canDOs }: {
     <div className="lk">
       <Link href="/member" className="a-back lk-back"><Icon id="i-arrow-l" />Daftar member</Link>
       {error ? <ErrorCard title="Member tidak bisa dimuat" text={error} onRetry={() => setReload((n) => n + 1)} />
-        : !d ? <div className="a-card o-skel" aria-busy="true"><p className="a-sm">Memuat member…</p></div> : (
+        : !d ? <SkeletonPage title={false} label="Memuat member…" /> : (
           <>
             <div className="a-pagehd">
               <div className="t">

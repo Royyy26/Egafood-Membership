@@ -267,7 +267,6 @@ body { background: var(--bg); }
 .m-tbl tbody tr:focus-visible td{background:var(--a-row-hover)}
 .m-tbl a.no{color:inherit}
 .m-tbl a.no:hover .a-mono{text-decoration:underline}
-.m-loading td{height:120px;text-align:center;color:var(--text-2);cursor:default}
 .v-rad label input{position:absolute;opacity:0;pointer-events:none}
 .v-rad label:focus-within{box-shadow:inset 0 0 0 2px var(--primary)}
 .d-tabs{margin-bottom:14px}
@@ -563,7 +562,6 @@ body { background: var(--bg); }
 .o-conn.err{color:var(--err);font-weight:600}.o-conn.err::before{background:var(--err)}
 .o-conn.neu::before{background:var(--line-strong)}
 .o-late{color:var(--err);font-weight:600}
-.o-skel{padding:24px 16px}
 
 /* A-25 Laporan (I-7, dokumen 44) */
 .rp .o-hd .a-acts{display:flex;gap:8px;flex:none}

@@ -216,7 +216,8 @@ class _MemberCard extends ConsumerWidget {
                   label: v == null ? 'Memuat saldo' : '${fmtPts(v.available)} poin siap ditukar',
                   excludeSemantics: true,
                   child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                    Text(n(v?.available), style: EgText.display.copyWith(color: Colors.white, fontFeatures: tabular)),
+                    CountUpText(id: 'saldo', value: v?.available, format: n,
+                        style: EgText.display.copyWith(color: Colors.white, fontFeatures: tabular)),
                     const SizedBox(width: EgSpace.s2),
                     Text('poin', style: inter(600, 14, 20, color: EgColors.corn300)),
                   ]),

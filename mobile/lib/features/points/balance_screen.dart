@@ -28,11 +28,11 @@ class BalanceScreen extends ConsumerWidget {
           child: ErrorBody(message: ApiException.from(e).userMessage, onRetry: () => ref.invalidate(pointsProvider)),
         ),
       ]),
-      data: (p) => _body(context, p, top),
+      data: (p) => _body(context, p, top, ref),
     );
   }
 
-  Widget _body(BuildContext context, PointSummary p, Widget top) {
+  Widget _body(BuildContext context, PointSummary p, Widget top, WidgetRef ref) {
     final expiring = p.expiringSoon.fold<int>(0, (s, e) => s + e.points);
     final first = p.expiringSoon.isEmpty
         ? null
@@ -44,6 +44,7 @@ class BalanceScreen extends ConsumerWidget {
     };
     return EgPage(
       top: top,
+      onRefresh: () => ref.refresh(pointsProvider.future).then((_) {}, onError: (_) {}),
       footerStyle: FooterStyle.bar,
       footer: [
         if (!p.canRedeem && blocked != null)

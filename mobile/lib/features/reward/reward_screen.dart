@@ -382,11 +382,8 @@ class _SkeletonGrid extends StatelessWidget {
   const _SkeletonGrid();
   @override
   Widget build(BuildContext context) {
-    Widget bar(double w, double h) => FractionallySizedBox(
-          widthFactor: w,
-          child: Container(height: h, decoration: BoxDecoration(color: EgColors.surfaceTint, borderRadius: BorderRadius.circular(4))),
-        );
-    return SliverPadding(
+    Widget bar(double w, double h) => SkBox(widthFactor: w, height: h, radius: 4);
+    return EgShimmer(child: SliverPadding(
       padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s3, EgSpace.s4, 0),
       sliver: SliverGrid(
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -396,7 +393,7 @@ class _SkeletonGrid extends StatelessWidget {
             label: i == 0 ? 'Memuat reward' : null,
             child: Surface(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Container(height: 120, color: EgColors.surfaceTint),
+                const SkBox(height: 120, radius: 0),
                 Padding(
                   padding: const EdgeInsets.all(EgSpace.s3),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -415,7 +412,7 @@ class _SkeletonGrid extends StatelessWidget {
           childCount: 4,
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -496,7 +493,11 @@ class _MyRedemptionsState extends ConsumerState<_MyRedemptions> {
       if (next.hasValue && !next.isLoading && prev?.value != next.value) _loadDone();
     });
     final points = ref.watch(pointsProvider).value;
-    if (ongoing.isLoading && !ongoing.hasValue || !_doneLoaded) return const LoadingBody();
+    if (ongoing.isLoading && !ongoing.hasValue || !_doneLoaded) {
+      return const Align(
+          alignment: Alignment.topCenter,
+          child: Padding(padding: EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s4, EgSpace.s4, 0), child: RowSkeleton(rows: 5)));
+    }
     if (ongoing.hasError && !ongoing.hasValue) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: EgSpace.s4),

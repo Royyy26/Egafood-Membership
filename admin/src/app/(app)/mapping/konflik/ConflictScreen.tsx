@@ -11,6 +11,7 @@ import { useScope, useScopeDatabases } from "@/components/Shell";
 import { type CompanyRef, fdate, FilterSelect, type Option } from "../../accurate/common";
 import { STATUS } from "../verifikasi/common";
 import { Empty, ErrorCard, type MemberRef, PendingAction, pts, useFetch } from "../../_lengkap/shared";
+import { SkeletonCard } from "@/components/ui";
 
 type Claim = { mapping_id: string; member: MemberRef; customer_no: string | null; status: keyof typeof STATUS; submitted_at: string; linked_at: string | null };
 type Case = {
@@ -65,7 +66,7 @@ export function ConflictScreen({ canMembers }: { canMembers: boolean }) {
       <PendingAction>Satu customer hanya bisa dimiliki satu mapping aktif, jadi pengajuan kedua ditolak otomatis (I4a-6). Penyelesaian kasus dari layar ini (pindah kepemilikan, gabung customer) menunggu keputusan aturannya (dokumen 46 keputusan L-7).</PendingAction>
 
       {error ? <ErrorCard title="Kasus tidak bisa dimuat" text={error} onRetry={() => setReload((n) => n + 1)} />
-        : !data ? <div className="a-card o-skel" aria-busy="true"><p className="a-sm">Memuat kasus…</p></div>
+        : !data ? <SkeletonCard label="Memuat kasus…" />
           : rows.length === 0 ? (
             <div className="a-card"><Empty title="Tidak ada konflik atau duplikat" text="Setiap customer hanya diajukan oleh satu member, dan tidak ada member dengan customer ganda di perusahaan yang sama." /></div>
           ) : rows.map((c, i) => {

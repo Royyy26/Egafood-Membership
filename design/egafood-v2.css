@@ -182,3 +182,17 @@
 .t-mono-xl{font:600 22px/30px "JetBrains Mono",ui-monospace,monospace}
 .mb0{margin-bottom:0}.p12{padding:12px}
 .in-chip{display:inline-flex;vertical-align:middle;margin-left:6px}
+
+/* R-6 Kerangka muat: shimmer .sk dari egafood-ui.css (berhenti saat kurangi gerakan) */
+.a-skbar{display:block;height:12px;max-width:100%}
+.a-skbar.w1{width:72%}.a-skbar.w2{width:46%}.a-skbar.w3{width:88%}.a-skbar.w4{width:34%}
+.a-skrow td{cursor:default}
+.a-tbl tbody tr.a-skrow{cursor:default}.a-tbl tbody tr.a-skrow:hover td{background:transparent}
+.a-skcard{display:flex;flex-direction:column;gap:12px;padding:24px}
+.a-skcard.flat{padding:4px 0}
+.a-skcard .a-skbar.hd{height:16px;width:38%;margin-bottom:4px}
+.a-skpage{display:flex;flex-direction:column;gap:12px}
+.a-skpage>.a-skbar.ttl{height:28px;width:30%}
+.a-skfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:8px 0 4px}
+.a-skfacts .sk{display:block;height:72px}
+.a-skblock{display:block;height:226px;border-radius:10px}

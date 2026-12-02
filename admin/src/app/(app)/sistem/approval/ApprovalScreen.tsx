@@ -14,6 +14,7 @@ import {
 } from "../../accurate/common";
 import { ACTIVATION_BASIS, addDays, approvalHref, EXPIRY, notifyApprovals, pctText, PROGRAM_FIELD, VALUE_SOURCE } from "../../poin/common";
 import { CATEGORY, fsigned, notifyReview, trxErr } from "../../transaksi/common";
+import { SkeletonRows, SkeletonCard } from "@/components/ui";
 
 const BASE = "/api/bff/approvals";
 const PAGE_SIZE = 50;
@@ -379,7 +380,7 @@ export function ApprovalScreen({ meId, linkId }: { meId: string; linkId: string 
                 <th style={{ width: hist ? 170 : mine ? 150 : 130 }}>{hist ? "Hasil" : mine ? "Status" : "Pengaju"}</th>
               </tr></thead>
               <tbody>
-                {!data && <tr className="m-loading"><td colSpan={4}>Memuat pengajuan…</td></tr>}
+                {!data && <SkeletonRows cols={4} label="Memuat pengajuan…" />}
                 {rows.map((r) => {
                   const on = r.id === sel;
                   return (
@@ -483,7 +484,7 @@ function Panel({ id, meId, onAuth, setToast, onChanged, onClose }: {
     return (
       <aside className="a-panel" aria-label="Pengajuan">
         {head}
-        <div className="bd">{err ? <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{err}</span></div> : <p className="a-sm">Memuat…</p>}</div>
+        <div className="bd">{err ? <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{err}</span></div> : <SkeletonCard card={false} lines={4} label="Memuat detail…" />}</div>
       </aside>
     );
   }

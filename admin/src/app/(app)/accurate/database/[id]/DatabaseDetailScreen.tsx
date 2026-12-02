@@ -15,6 +15,7 @@ import {
 import { ActivateDialog, DeactivateDialog, ResyncDialog, ScheduleDialog } from "../../dialogs";
 import { useOpenErrorCount } from "../../log-sinkron/LogScreen";
 import { ErrorsView, RunsView } from "../../log-sinkron/LogViews";
+import { SkeletonPage } from "@/components/ui";
 
 export type DetailCan = { connect: boolean; configure: boolean; sync: boolean; logs: boolean; logsSync: boolean; settings: boolean };
 
@@ -180,7 +181,7 @@ export function DatabaseDetailScreen({ id, can }: { id: string; can: DetailCan }
       </EmptyCard>
     );
   }
-  if (!d) return <EmptyCard icon="i-hourglass" title="Memuat detail database…" />;
+  if (!d) return <SkeletonPage label="Memuat detail database…" />;
 
   const [cc, ci, ct] = chip(d);
   const le = isActive(d) ? d.last_error : null;

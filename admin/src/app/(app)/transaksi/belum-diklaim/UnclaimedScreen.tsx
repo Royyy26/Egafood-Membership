@@ -11,6 +11,7 @@ import { useScope, useScopeDatabases } from "@/components/Shell";
 import { download, isApiError, request } from "@/lib/client/api";
 import { type CompanyRef, EmptyCard, errText, fdate, fdty, FilterSelect, type Option, type Toast, useAuthFail, useToast } from "../../accurate/common";
 import { DO_BASE, type DOSummary, fpts } from "../common";
+import { SkeletonRows, SkeletonCard } from "@/components/ui";
 
 type MappingStatus = "PENDING_VERIFICATION" | "WAITING_MEMBER_DOCUMENT";
 type Customer = {
@@ -234,7 +235,7 @@ export function UnclaimedScreen({ canExport, canMappings, canDOs }: { canExport:
                 )}
               </thead>
               <tbody>
-                {!data && <tr className="m-loading"><td colSpan={cur ? 5 : 7}>Memuat customer…</td></tr>}
+                {!data && <SkeletonRows cols={cur ? 5 : 7} label="Memuat customer…" />}
                 {rows.map((r) => {
                   const k = keyOf(r);
                   const [rest, tone] = restOf(r.nearest_claim_deadline, meta!.today, warn);
@@ -409,7 +410,7 @@ function CustomerPanel({ c, today, canMappings, canDOs, onAuth, onClose }: {
             {err ? (
               <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{err}</span></div>
             ) : !dos ? (
-              <p className="a-sm">Memuat DO…</p>
+              <SkeletonCard card={false} lines={3} label="Memuat DO…" />
             ) : (
               <>
                 <table className="u-dos">

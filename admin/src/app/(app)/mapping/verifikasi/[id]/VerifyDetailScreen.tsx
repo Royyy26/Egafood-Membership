@@ -16,6 +16,7 @@ import {
   takeToast,
 } from "../common";
 import { ApproveDialog, EvidenceDialog, RejectDialog, RequestDocsDialog, UnlinkDialog } from "./dialogs";
+import { SkeletonPage } from "@/components/ui";
 
 export type DetailCan = { decide: boolean; unlink: boolean; dos: boolean; approvals: boolean };
 type DialogKind = "approve" | "reject" | "docs" | "unlink" | { evidence: number };
@@ -105,7 +106,7 @@ export function VerifyDetailScreen({ id, can }: { id: string; can: DetailCan }) 
       </div>
     );
   }
-  if (!d) return <div className="m-page"><p className="a-sm">Memuat pengajuan…</p></div>;
+  if (!d) return <div className="m-page"><SkeletonPage label="Memuat pengajuan…" /></div>;
 
   const st = STATUS[d.status];
   const acc = d.accurate_data;

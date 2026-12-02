@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { request } from "@/lib/client/api";
 import { type CompanyRef, errText, useAuthFail } from "../accurate/common";
+import { SkeletonRows } from "@/components/ui";
 
 export type MemberRef = { id: string; name: string; membership_number: string | null };
 export type PageMeta = { page: number; page_size: number; total: number };
@@ -170,7 +171,7 @@ export function LedgerTable({ rows, showMember = true, canDOs, loading }: {
         </tr>
       </thead>
       <tbody>
-        {loading && rows.length === 0 && <tr className="m-loading"><td colSpan={cols}>Memuat ledger…</td></tr>}
+        {loading && rows.length === 0 && <SkeletonRows cols={cols} label="Memuat ledger…" />}
         {rows.map((r) => (
           <tr key={r.id}>
             <td className="nw">{fwhen(r.created_at)}</td>

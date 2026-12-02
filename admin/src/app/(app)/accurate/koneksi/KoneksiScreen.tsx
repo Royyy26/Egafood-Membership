@@ -10,6 +10,7 @@ import { request } from "@/lib/client/api";
 import {
   type Account, BASE, Card, EmptyCard, errText, fdty, fsince, Frame, Hint, reasonErr, useAuthFail, useSubmit, useToast,
 } from "../common";
+import { SkeletonCard } from "@/components/ui";
 
 export type KoneksiCan = { configure: boolean; databases: boolean; audit: boolean };
 
@@ -128,7 +129,7 @@ export function KoneksiScreen({ can }: { can: KoneksiCan }) {
     );
   }
   if (!accounts) {
-    return <>{header}<EmptyCard icon="i-hourglass" title="Memuat status koneksi…" /></>;
+    return <>{header}<SkeletonCard lines={4} label="Memuat status koneksi…" /></>;
   }
 
   // Akun yang dipakai: yang belum diputus; bila semua sudah diputus, yang terakhir.
@@ -261,7 +262,7 @@ export function KoneksiScreen({ can }: { can: KoneksiCan }) {
           </Card>
           {can.audit && (
             <Card title="Riwayat koneksi" extra={<Link href="/sistem/audit-log" className="a-xs lnk">Audit log</Link>}>
-              {history === null ? <p className="a-sm m0">Memuat riwayat…</p>
+              {history === null ? <SkeletonCard card={false} label="Memuat riwayat…" />
                 : history.length === 0 ? <p className="a-sm m0">Belum ada riwayat.</p>
                 : (
                   <ul className="a-tl">

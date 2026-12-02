@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { request } from "@/lib/client/api";
 import { type AdminRef, type CompanyRef, Drawer, errText, fdt, FilterSelect, type Option, useAuthFail } from "../../accurate/common";
+import { SkeletonCard } from "@/components/ui";
 
 type Entry = {
   id: string; occurred_at: string; actor_type: "ADMIN" | "MEMBER" | "SYSTEM"; actor: AdminRef | null; action: string;
@@ -182,7 +183,7 @@ export function AuditScreen() {
       </div>
       {error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span className="tx">{error}</span>
         <button type="button" className="o-link" onClick={load}>Coba lagi</button></div>}
-      {!rows ? (!error && <div className="a-card o-skel" aria-busy="true"><p className="a-sm">Memuat audit log…</p></div>) : (
+      {!rows ? (!error && <SkeletonCard label="Memuat audit log…" />) : (
         <div className="a-card au-card" aria-busy={loading}>
           {rows.length === 0 ? (
             <div className="a-empty"><Icon id="i-history" /><h3>{filtered ? "Tidak ada catatan yang cocok" : "Belum ada catatan"}</h3>

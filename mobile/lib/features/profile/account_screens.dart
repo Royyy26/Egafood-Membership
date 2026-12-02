@@ -151,7 +151,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
     return EgPage(top: EgTopBar(title: 'Keamanan & akun', onBack: () => _back(context)), children: [
       _section('Perangkat yang masuk'),
       devices.when(
-        loading: () => const LoadingBody(),
+        loading: () => const RowSkeleton(rows: 2),
         error: (e, _) => ErrorBody(message: ApiException.from(e).userMessage, onRetry: () => ref.invalidate(devicesProvider)),
         data: (l) => Surface(
           child: Column(children: [

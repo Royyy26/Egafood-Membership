@@ -11,6 +11,7 @@ import { Icon } from "@/components/Icon";
 import { fdate, FilterSelect, type Option } from "../accurate/common";
 import { CATEGORY } from "../transaksi/common";
 import { AccountChip, ErrorCard, Empty, type PageMeta, pts, SearchBox, TableFoot, useDebounced, useFetch } from "../_lengkap/shared";
+import { SkeletonRows } from "@/components/ui";
 
 type Row = {
   id: string; membership_number: string; name: string; phone_masked: string; category: string; account_status: string;
@@ -92,7 +93,7 @@ export function MembersScreen({ initialStatus = "", canMappings }: { initialStat
                 </tr>
               </thead>
               <tbody>
-                {!data && <tr className="m-loading"><td colSpan={7}>Memuat member…</td></tr>}
+                {!data && <SkeletonRows cols={7} label="Memuat member…" />}
                 {rows.map((r) => (
                   <tr key={r.id} tabIndex={0} className="lk-row" onClick={() => open(r)}
                     onKeyDown={(e) => { if (e.key === "Enter") open(r); }}>

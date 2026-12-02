@@ -14,6 +14,7 @@ import {
   REVIEW_REASON, type ReviewGroup, type ReviewItem, type SalesReturn, trxErr,
 } from "../common";
 import { IgnoreDODialog, IgnoreReturnDialog } from "../dialogs";
+import { SkeletonRows, SkeletonCard } from "@/components/ui";
 
 type Status = "OPEN" | "RESOLVED" | "IGNORED";
 type Meta = { page: number; page_size: number; total: number; counts: Record<string, number> };
@@ -119,7 +120,7 @@ export function ReviewScreen({ canAct }: { canAct: boolean }) {
             <table className="a-tbl c-tbl m-tbl">
               <thead><tr><th>{open ? "Masuk" : "Selesai"}</th><th>Masalah</th><th>Dokumen · perusahaan</th><th className="n">Poin dibekukan</th></tr></thead>
               <tbody>
-                {!data && <tr className="m-loading"><td colSpan={4}>Memuat antrean…</td></tr>}
+                {!data && <SkeletonRows cols={4} label="Memuat antrean…" />}
                 {rows.map((r) => {
                   const on = key(r) === sel;
                   const when = open ? r.review_since ?? r.trans_date : r.resolved_at ?? r.review_since ?? r.trans_date;
@@ -227,7 +228,7 @@ function Closed({ item }: { item: ReviewItem }) {
 function Loading({ id, item, onClose, err }: { id: string; item: ReviewItem; onClose: () => void; err: string | null }) {
   return (
     <Panel id={id} chip={<Chip item={item} />} onClose={onClose}>
-      {err ? <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{err}</span></div> : <p className="a-sm">Memuat…</p>}
+      {err ? <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{err}</span></div> : <SkeletonCard card={false} lines={4} label="Memuat detail…" />}
     </Panel>
   );
 }

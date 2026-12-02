@@ -15,6 +15,7 @@ import {
   fsigned, issueText, type LedgerRow, notifyReview, REVIEW_REASON, type Simulation, StatusChip, trxErr,
 } from "../../common";
 import { IgnoreDODialog } from "../../dialogs";
+import { SkeletonCard, SkeletonPage } from "@/components/ui";
 
 export type DetailCan = { sync: boolean; adjust: boolean; audit: boolean; logs: boolean };
 type Tab = "sum" | "rev" | "led" | "docs" | "raw" | "audit";
@@ -103,7 +104,7 @@ export function DoDetailScreen({ id, can }: { id: string; can: DetailCan }) {
       </div></div>
     );
   }
-  if (!d) return <p className="a-sm">Memuat DO…</p>;
+  if (!d) return <SkeletonPage label="Memuat DO…" />;
 
   const review = d.processing_status === "NEEDS_REVIEW";
   const ignored = d.processing_status === "IGNORED";
@@ -507,7 +508,7 @@ function Revisions({ d, onAuth, onRaw }: { d: DODetail; onAuth: (e: unknown) => 
           {a.err || b.err ? (
             <div className="d-bd"><p className="a-sm m0">Data mentah tidak bisa dimuat.</p></div>
           ) : !diff ? (
-            <div className="d-bd"><p className="a-sm m0">Memuat…</p></div>
+            <div className="d-bd"><SkeletonCard card={false} lines={4} label="Memuat data mentah…" /></div>
           ) : diff.length === 0 ? (
             <div className="d-bd"><p className="a-sm m0">Isi kedua revisi sama.</p></div>
           ) : (
@@ -691,7 +692,7 @@ function Audit({ id, onAuth }: { id: string; onAuth: (e: unknown) => boolean }) 
     return () => { live = false; };
   }, [id, onAuth]);
   if (err) return <div className="a-card"><div className="a-empty"><Icon id="i-alert" /><h3>Audit log tidak bisa dimuat</h3></div></div>;
-  if (!rows) return <p className="a-sm">Memuat…</p>;
+  if (!rows) return <SkeletonCard card={false} lines={4} label="Memuat audit log…" />;
   if (!rows.length) return <div className="a-card"><div className="a-empty"><Icon id="i-shield" /><h3>Belum ada aksi admin</h3><p>Simulasi, sinkron ulang, proses ulang, abaikan, dan pembukaan data mentah DO ini tercatat di sini.</p></div></div>;
   return (
     <div className="a-card">

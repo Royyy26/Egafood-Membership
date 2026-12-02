@@ -15,6 +15,7 @@ import {
   CAT_BASE, type Category, fromLocal, Hint, imgSrc, MEMBER_CATEGORIES, type MemberCategory, MOVE, type RewardDetail,
   type RewardStatus, RW_BASE, rwErr, STATUS, Thumb, toLocal,
 } from "./common";
+import { SkeletonCard } from "@/components/ui";
 
 type Form = {
   name: string; category_id: string; description: string; terms: string; required_points: string; initial_stock: string;
@@ -128,7 +129,7 @@ export function RewardForm({ id, canEdit, canContent, canStock }: { id: string |
       </div>
     );
   }
-  if (id && !d) return <div className="m-page"><Head title="Reward" /><p className="a-sm">Memuat reward…</p></div>;
+  if (id && !d) return <div className="m-page"><Head title="Reward" /><SkeletonCard lines={6} label="Memuat reward…" /></div>;
 
   const catOpts = cats.filter((c) => c.active || c.id === d?.category?.id);
   const text = (k: keyof Form, label: string, o: { req?: boolean; hint?: string; type?: string; max?: number; area?: boolean; min?: string } = {}) => (

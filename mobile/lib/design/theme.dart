@@ -63,6 +63,8 @@ abstract final class EgExtra {
   static const onInfoBg = Color(0xFF1D4A70);
   static const errOnInverse = Color(0xFFFFB4A8);
   static const inverseAction = EgColors.corn300;
+  /// Kilau kerangka muat (sama dengan .sk di egafood-ui.css).
+  static const skHighlight = Color(0xFFFBF3E8);
 }
 
 ThemeData egTheme() {
@@ -97,9 +99,34 @@ ThemeData egTheme() {
       actionTextColor: EgExtra.inverseAction,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(EgRadius.md)),
     ),
+    pageTransitionsTheme: PageTransitionsTheme(builders: {
+      for (final p in TargetPlatform.values) p: const EgFadePageTransitionsBuilder(),
+      // iOS tetap memakai transisi bawaan agar geser-kembali dari tepi layar tetap jalan.
+      TargetPlatform.iOS: const PageTransitionsTheme().builders[TargetPlatform.iOS]!,
+    }),
     dialogTheme: DialogThemeData(
       backgroundColor: EgColors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(EgRadius.sheet)),
     ),
   );
+}
+
+/// Transisi halaman R-6: pudar dan naik 2% dari bawah, 300 ms. Tanpa gerak bila "kurangi gerakan" aktif.
+class EgFadePageTransitionsBuilder extends PageTransitionsBuilder {
+  const EgFadePageTransitionsBuilder();
+
+  static final _rise = Tween(begin: const Offset(0, .02), end: Offset.zero);
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
+    final a = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+    return FadeTransition(opacity: a, child: SlideTransition(position: _rise.animate(a), child: child));
+  }
 }

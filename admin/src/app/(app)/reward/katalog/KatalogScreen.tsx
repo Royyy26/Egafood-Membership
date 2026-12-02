@@ -11,6 +11,7 @@ import { request } from "@/lib/client/api";
 import { Drawer, EmptyCard, fdate, FilterSelect, type Option, type Toast, useAuthFail, useToast } from "../../accurate/common";
 import { CATEGORY, fpts } from "../../transaksi/common";
 import { CAT_BASE, type Category, Hint, type ListPage, RW_BASE, type RewardStatus, rwErr, STATUS, Thumb } from "./common";
+import { SkeletonRows } from "@/components/ui";
 
 const PAGE_SIZE = 50;
 const TABS: RewardStatus[] = ["ACTIVE", "DRAFT", "INACTIVE"];
@@ -133,7 +134,7 @@ export function KatalogScreen({ canEdit }: { canEdit: boolean }) {
                 <tr><th>Reward</th><th className="n">Poin</th><th className="n">Stok</th><th>Untuk</th><th>Periode</th><th className="n">Ditukar</th></tr>
               </thead>
               <tbody>
-                {!data && <tr className="m-loading"><td colSpan={6}>Memuat katalog…</td></tr>}
+                {!data && <SkeletonRows cols={6} label="Memuat katalog…" />}
                 {rows.map((r) => {
                   const go = () => router.push(`/reward/katalog/${r.id}`);
                   return (

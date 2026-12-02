@@ -75,3 +75,61 @@ export function EmptyState({ icon = "i-search", title, text, action }: { icon?: 
     </div>
   );
 }
+
+// ---------------------------------------------------------------- kerangka muat (R-6)
+// Bentuk menyerupai isi agar tata letak tidak meloncat saat data datang. Shimmer `.sk` berhenti
+// saat "kurangi gerakan" aktif; label dibacakan pembaca layar lewat role="status".
+const SK_W = ["w1", "w2", "w3", "w4"];
+
+/** Baris kerangka di dalam <tbody> tabel. */
+export function SkeletonRows({ cols, rows = 5, label = "Memuat data…" }: { cols: number; rows?: number; label?: string }) {
+  return (
+    <>
+      {Array.from({ length: rows }, (_, r) => (
+        <tr key={r} className="a-skrow" aria-busy="true">
+          {Array.from({ length: cols }, (_, c) => (
+            <td key={c}>
+              {r === 0 && c === 0 && <span className="sr-only" role="status">{label}</span>}
+              <span className={`sk a-skbar ${SK_W[(r + c * 3) % 4]}`} aria-hidden="true" />
+            </td>
+          ))}
+        </tr>
+      ))}
+    </>
+  );
+}
+
+/** Kerangka kartu atau blok isi (ringkasan, panel detail, isi drawer). `card={false}` tanpa bingkai kartu. */
+export function SkeletonCard({ label = "Memuat data…", lines = 3, card = true, className }: {
+  label?: string; lines?: number; card?: boolean; className?: string;
+}) {
+  return (
+    <div className={["a-skcard", card ? "a-card" : "flat", className].filter(Boolean).join(" ")} aria-busy="true">
+      {label && <span className="sr-only" role="status">{label}</span>}
+      <span className="sk a-skbar hd" aria-hidden="true" />
+      {Array.from({ length: lines }, (_, i) => <span key={i} className={`sk a-skbar ${SK_W[i % 4]}`} aria-hidden="true" />)}
+    </div>
+  );
+}
+
+/** Kerangka halaman detail: judul, baris angka kunci, dan satu kartu isi. */
+export function SkeletonPage({ label = "Memuat data…", facts = 4, title = true }: { label?: string; facts?: number; title?: boolean }) {
+  return (
+    <div className="a-skpage" aria-busy="true">
+      <span className="sr-only" role="status">{label}</span>
+      {title && <span className="sk a-skbar ttl" aria-hidden="true" />}
+      {title && <span className="sk a-skbar w2" aria-hidden="true" />}
+      {facts > 0 && <div className="a-skfacts" aria-hidden="true">{Array.from({ length: facts }, (_, i) => <span key={i} className="sk r12" />)}</div>}
+      <SkeletonCard label="" lines={5} />
+    </div>
+  );
+}
+
+/** Blok kerangka setinggi grafik. */
+export function SkeletonBlock({ label = "Memuat data…", className }: { label?: string; className?: string }) {
+  return (
+    <div className={["sk a-skblock", className].filter(Boolean).join(" ")} aria-busy="true">
+      <span className="sr-only" role="status">{label}</span>
+    </div>
+  );
+}

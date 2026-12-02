@@ -13,6 +13,7 @@ import {
   ERR_TITLE, SUGGEST, type Toast, TRIGGER,
 } from "../common";
 import { ActivateDialog, DeactivateDialog, ResyncDialog } from "../dialogs";
+import { SkeletonCard } from "@/components/ui";
 
 export type Can = { connect: boolean; configure: boolean; sync: boolean; logs: boolean };
 
@@ -297,7 +298,7 @@ export function DatabaseScreen({ can }: { can: Can }) {
     return (
       <>
         {header(false)}
-        <div className="a-card a-ph"><div className="a-empty"><Icon id="i-hourglass" /><h3>Memuat daftar database…</h3></div></div>
+        <SkeletonCard className="a-ph" lines={4} label="Memuat daftar database…" />
       </>
     );
   }
@@ -600,7 +601,7 @@ function DetailPanel({ id, version, can, accountOk, busy, onClose, onAuth, onSyn
         </div>
         <div className="bd">
           {err && <div className="a-note err"><Icon id="i-alert" /><span>{err}</span></div>}
-          {!d && !err && <p className="a-sm">Memuat detail…</p>}
+          {!d && !err && <SkeletonCard card={false} lines={4} label="Memuat detail…" />}
           {d && (
             <>
               {le && (

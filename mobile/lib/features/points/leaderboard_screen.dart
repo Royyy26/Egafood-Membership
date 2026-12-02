@@ -65,7 +65,9 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
           Expanded(
             child: board.when(
               skipLoadingOnRefresh: true,
-              loading: () => const LoadingBody(),
+              loading: () => const Align(
+                  alignment: Alignment.topCenter,
+                  child: Padding(padding: EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s4, EgSpace.s4, 0), child: RowSkeleton(rows: 5))),
               error: (error, _) => Padding(
                 padding: const EdgeInsets.all(EgSpace.s5),
                 child: ErrorBody(

@@ -11,6 +11,7 @@ import { useScope, useScopeDatabases } from "@/components/Shell";
 import { request } from "@/lib/client/api";
 import { EmptyCard, errText, FilterSelect, type Option, PopMenu, useAuthFail } from "../../accurate/common";
 import { CATEGORY, DO_BASE, type DOSummary, fday, fmoney, fpts, type PointStatus, PointStatusCell } from "../common";
+import { SkeletonRows } from "@/components/ui";
 
 type Meta = { page: number; page_size: number; total: number; counts: Record<string, number>; all: number; search_all_dates: boolean };
 type Page = { data: DOSummary[]; meta: Meta };
@@ -248,7 +249,7 @@ export function DoListScreen() {
                 </tr>
               </thead>
               <tbody>
-                {!data && <tr className="m-loading"><td colSpan={7}>Memuat DO…</td></tr>}
+                {!data && <SkeletonRows cols={7} label="Memuat DO…" />}
                 {rows.map((r) => (
                   <tr key={r.id} onClick={() => router.push(`/transaksi/do/${r.id}`)}>
                     <td className="nw">{fday(r.trans_date)}</td>

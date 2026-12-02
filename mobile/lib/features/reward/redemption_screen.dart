@@ -86,6 +86,7 @@ class _RedemptionDetailScreenState extends ConsumerState<RedemptionDetailScreen>
       top: EgTopBar(title: d.redemptionNumber, onBack: () => context.canPop() ? context.pop() : context.go('/reward?tab=penukaran')),
       footer: footer,
       footerStyle: FooterStyle.bar,
+      onRefresh: () => ref.refresh(redemptionDetailProvider(d.id).future).then((_) {}, onError: (_) {}),
       children: [
         Surface(
           padding: const EdgeInsets.all(EgSpace.s3),
