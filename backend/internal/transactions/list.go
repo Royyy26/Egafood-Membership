@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"egafood-membership/backend/internal/admin"
+	"egafood-membership/backend/internal/membercat"
 	"egafood-membership/backend/internal/platform/httpx"
 	"egafood-membership/backend/internal/points"
 )
@@ -285,7 +286,15 @@ func (s *Service) handleList(w http.ResponseWriter, r *http.Request) error {
 	if f.to, err = dateQuery(r, "to"); err != nil {
 		return err
 	}
-	if f.category, err = enumQuery(r, "member_category", map[string]bool{"DISTRIBUTOR": true, "AGENT": true, "CUSTOMER": true}); err != nil {
+	cats, err := membercat.AllCodes(ctx, s.pool)
+	if err != nil {
+		return err
+	}
+	allowedCats := map[string]bool{}
+	for _, c := range cats {
+		allowedCats[c] = true
+	}
+	if f.category, err = enumQuery(r, "member_category", allowedCats); err != nil {
 		return err
 	}
 	if f.process, err = enumQuery(r, "processing_status", map[string]bool{"OK": true, "NEEDS_REVIEW": true, "IGNORED": true}); err != nil {

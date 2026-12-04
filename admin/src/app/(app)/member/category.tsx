@@ -2,11 +2,18 @@
 
 // Kategori member ditetapkan admin (V3-4, dokumen 49 P-2/DP-2): POST /admin/members/{id}/category dengan alasan,
 // tercatat di audit log. Dipakai Member terhubung dan Detail member.
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { useCategories, useCategoryNames } from "@/lib/client/categories";
 import { Frame, Hint, type Option, useSubmit } from "../accurate/common";
 
-export const CAT: Option<string>[] = [["", "Semua"], ["DISTRIBUTOR", "Distributor"], ["AGENT", "Agen"], ["CUSTOMER", "Pelanggan"]];
+/** Pilihan filter kategori dari backend (dokumen 51): "Semua" lalu semua kategori, yang nonaktif ditandai. */
+export function useCategoryOptions(): Option<string>[] {
+  const list = useCategories();
+  return useMemo(() => [["", "Semua"], ...list.map((c) => [c.code, c.is_active ? c.name : `${c.name} (nonaktif)`] as Option<string>)], [list]);
+}
+
+export { useCategoryNames };
 // Sumber kategori selain ADMIN: DEFAULT = bawaan saat daftar (belum ditetapkan admin), SELF_DECLARED = diisi member (data lama).
 export const SOURCE: Record<string, string> = { DEFAULT: "Belum ditetapkan admin", SELF_DECLARED: "Diisi member" };
 
@@ -15,6 +22,8 @@ export function CategoryDialog({ row, onAuth, onClose, onDone }: {
   row: { id: string; name: string; category: string }; onAuth: (e: unknown) => boolean; onClose: () => void; onDone: (category: string) => void;
 }) {
   const [cat, setCat] = useState(row.category);
+  // Hanya kategori aktif yang bisa dipilih; kategori nonaktif yang sedang dipakai tetap tampil (dokumen 51 Q-3).
+  const choices = useCategories().filter((c) => c.is_active || c.code === row.category);
   const [reason, setReason] = useState("");
   const [touched, setTouched] = useState(false);
   const { send, sending, error, fields } = useSubmit(`/api/bff/members/${row.id}/category`, onAuth);
@@ -37,10 +46,11 @@ export function CategoryDialog({ row, onAuth, onClose, onDone }: {
       <div className="a-field">
         <label id="kc-l">Kategori <span className="req">*</span></label>
         <div className="v-rad" role="radiogroup" aria-labelledby="kc-l">
-          {CAT.slice(1).map(([v, l]) => (
-            <label key={v} className={cat === v ? "on" : ""}>
-              <input type="radio" name="kc" value={v} checked={cat === v} onChange={() => setCat(v)} />
-              <span className="r" />{l}
+          {choices.map((c) => (
+            <label key={c.code} className={cat === c.code ? "on" : ""}>
+              <input type="radio" name="kc" value={c.code} checked={cat === c.code} disabled={!c.is_active}
+                onChange={() => setCat(c.code)} />
+              <span className="r" />{c.is_active ? c.name : `${c.name} (nonaktif)`}
             </label>
           ))}
         </div>

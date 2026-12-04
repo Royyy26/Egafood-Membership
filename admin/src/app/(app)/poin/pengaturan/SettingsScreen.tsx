@@ -61,7 +61,7 @@ export function SettingsScreen({ canEdit, initialProgram, tabs }: { canEdit: boo
 
   if (error && !program) {
     return <div className="m-page">{head()}<EmptyCard icon="i-alert" title="Pengaturan poin tidak bisa dimuat" text={error}>
-      <div className="a-acts"><button type="button" className="a-btn sec" onClick={reload}>Coba lagi</button></div></EmptyCard></div>;
+      <div className="a-acts"><button type="button" className="a-btn sec" onClick={reload}><Icon id="i-refresh" />Coba lagi</button></div></EmptyCard></div>;
   }
   if (creating) {
     return (

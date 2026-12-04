@@ -30,12 +30,8 @@ final goalRewardProvider = FutureProvider.autoDispose<MemberReward?>((ref) async
   return best;
 });
 
-String categoryLabel(MembershipCategory c) => switch (c) {
-      MembershipCategory.distributor => 'Distributor',
-      MembershipCategory.agent => 'Agen',
-      MembershipCategory.customer => 'Pelanggan',
-      MembershipCategory.unknown => 'Member',
-    };
+/// Nama kategori member dari server (dokumen 51 KM-4: kategori diatur Super Admin, bukan daftar tetap di aplikasi).
+String categoryLabel(MemberProfile m) => m.categoryName.trim().isEmpty ? m.category : m.categoryName;
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -264,7 +260,7 @@ class _MemberCard extends ConsumerWidget {
               if (p.hasError && v == null)
                 Row(children: [
                   Expanded(child: Text('Saldo belum bisa dimuat.', style: inter(500, 14, 20, color: EgColors.onCard2))),
-                  EgButton.text('Coba lagi', onPressed: () => ref.invalidate(pointsProvider)),
+                  EgButton.text('Coba lagi', icon: 'i-refresh', onPressed: () => ref.invalidate(pointsProvider)),
                 ])
               else
                 Semantics(
@@ -325,7 +321,7 @@ class _MemberCard extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: EgSpace.s4),
             child: Row(children: [
               Expanded(
-                child: Text('Member ${categoryLabel(member?.category ?? MembershipCategory.unknown)}',
+                child: Text(member == null ? 'Member' : 'Member ${categoryLabel(member!)}',
                     style: inter(600, 12, 16, color: EgColors.onAccent, ls: 1.3)),
               ),
               Text(member?.membershipNumber ?? '',

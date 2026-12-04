@@ -21,6 +21,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"egafood-membership/backend/internal/admin"
+	"egafood-membership/backend/internal/membercat"
 	"egafood-membership/backend/internal/platform/db"
 	"egafood-membership/backend/internal/platform/httpx"
 )
@@ -34,7 +35,6 @@ const (
 
 var (
 	rewardStatuses = []string{"DRAFT", "ACTIVE", "INACTIVE"}
-	memberCats     = []string{"DISTRIBUTOR", "AGENT", "CUSTOMER"}
 	imageTypes     = []string{"image/jpeg", "image/png", "image/webp"}
 	imageName      = regexp.MustCompile(`^[a-f0-9]{32}$`)
 )
@@ -532,9 +532,19 @@ func (in *rewardInput) check(ctx context.Context, tx pgx.Tx, cur *adminReward) e
 	if in.Targets == nil {
 		f.Add("target_categories", "REQUIRED")
 	}
+	// Kategori dari member_categories (dokumen 51 KM-4). Kategori nonaktif tidak bisa ditambahkan sebagai target baru,
+	// tetapi target lama yang sudah tersimpan tetap boleh dipertahankan.
+	cats, err := membercat.List(ctx, tx)
+	if err != nil {
+		return err
+	}
 	for i, t := range in.Targets {
-		if !contains(memberCats, t) || slices.Contains(in.Targets[:i], t) {
+		c := membercat.Find(cats, t)
+		switch {
+		case c == nil || slices.Contains(in.Targets[:i], t):
 			f.Add("target_categories", "INVALID")
+		case !c.Active && (cur == nil || !slices.Contains(cur.Targets, t)):
+			f.Add("target_categories", "CATEGORY_INACTIVE")
 		}
 	}
 	slices.Sort(in.Targets)

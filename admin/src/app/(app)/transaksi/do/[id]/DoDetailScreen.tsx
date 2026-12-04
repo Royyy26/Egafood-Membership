@@ -100,7 +100,7 @@ export function DoDetailScreen({ id, can }: { id: string; can: DetailCan }) {
     return (
       <div className="a-card"><div className="a-empty">
         <Icon id="i-alert" /><h3>Detail faktur tidak bisa dimuat</h3><p>Coba lagi; bila berulang, hubungi tim teknis.</p>
-        <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => { setState("load"); void load(); }}>Coba lagi</button></div>
+        <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => { setState("load"); void load(); }}><Icon id="i-refresh" />Coba lagi</button></div>
       </div></div>
     );
   }

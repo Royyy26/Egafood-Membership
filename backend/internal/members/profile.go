@@ -20,6 +20,7 @@ type Profile struct {
 	PhoneMasked      string       `json:"phone_masked"`
 	Email            *string      `json:"email"`
 	Category         string       `json:"category"`
+	CategoryName     string       `json:"category_name"` // nama tampilan dari member_categories (dokumen 51 KM-4)
 	AccountStatus    string       `json:"account_status"`
 	CompanyName      *string      `json:"company_name"`
 	PICName          *string      `json:"pic_name"`
@@ -48,12 +49,12 @@ func (s *Service) profile(ctx context.Context, q db.Q, userID int64) (*Profile, 
 	p := &Profile{}
 	var ph string
 	err := q.QueryRow(ctx, `SELECT u.public_id, ms.membership_number, u.name, u.phone_e164, u.email, ms.category,
-		  u.account_status, ms.company_name, ms.pic_name, ms.address, ms.distribution_area, ms.joined_at,
+		  (SELECT c.name FROM member_categories c WHERE c.code = ms.category), u.account_status, ms.company_name, ms.pic_name, ms.address, ms.distribution_area, ms.joined_at,
 		  count(*) FILTER (WHERE m.status = 'LINKED'), count(*) FILTER (WHERE m.status = 'PENDING_VERIFICATION'),
 		  count(*) FILTER (WHERE m.status = 'WAITING_MEMBER_DOCUMENT'), count(*) FILTER (WHERE m.status = 'SUSPENDED')
 		FROM member_users u JOIN memberships ms ON ms.member_user_id = u.id
 		LEFT JOIN membership_customer_mappings m ON m.membership_id = ms.id
-		WHERE u.id = $1 GROUP BY u.id, ms.id`, userID).Scan(&p.ID, &p.MembershipNumber, &p.Name, &ph, &p.Email, &p.Category,
+		WHERE u.id = $1 GROUP BY u.id, ms.id`, userID).Scan(&p.ID, &p.MembershipNumber, &p.Name, &ph, &p.Email, &p.Category, &p.CategoryName,
 		&p.AccountStatus, &p.CompanyName, &p.PICName, &p.Address, &p.Area, &p.JoinedAt,
 		&p.Links.Linked, &p.Links.Pending, &p.Links.WaitingDocument, &p.Links.Suspended)
 	p.PhoneMasked = MaskPhone(ph)

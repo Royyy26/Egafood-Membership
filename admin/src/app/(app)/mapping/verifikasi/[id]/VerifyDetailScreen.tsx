@@ -10,7 +10,8 @@ import { Icon } from "@/components/Icon";
 import { useCrumb } from "@/components/Shell";
 import { request } from "@/lib/client/api";
 import { EmptyCard, errText, fdt, fdty, useAuthFail, useToast } from "../../../accurate/common";
-import { CATEGORY, DO_BASE, type DOSummary, fday, fpts } from "../../../transaksi/common";
+import { DO_BASE, type DOSummary, fday, fpts } from "../../../transaksi/common";
+import { useCategoryNames } from "@/lib/client/categories";
 import {
   BLOCKING, carryToast, checkText, fwait, type ListPage, MAP_BASE, type MappingDetail, mapErr, METHOD, notifyMappings, STATUS,
   takeToast,
@@ -29,6 +30,7 @@ function Mark({ t }: { t: "ok" | "wait" | "err" | "info" }) {
 }
 
 export function VerifyDetailScreen({ id, can }: { id: string; can: DetailCan }) {
+  const CATEGORY = useCategoryNames();
   const router = useRouter();
   const fail = useAuthFail();
   const [toastEl, setToast] = useToast();
@@ -101,7 +103,7 @@ export function VerifyDetailScreen({ id, can }: { id: string; can: DetailCan }) 
       <div className="m-page">
         <Link href="/mapping/verifikasi" className="v-back"><Icon id="i-chev-l" />Antrean verifikasi</Link>
         <EmptyCard icon="i-alert" title="Pengajuan tidak bisa dimuat" text={error}>
-          <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => setReload((n) => n + 1)}>Coba lagi</button></div>
+          <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => setReload((n) => n + 1)}><Icon id="i-refresh" />Coba lagi</button></div>
         </EmptyCard>
       </div>
     );

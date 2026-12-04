@@ -10,6 +10,6 @@ export const metadata: Metadata = { title: "Member terhubung" };
 export default async function LinkedMembersPage() {
   const me = await getMe();
   const p = new Set(me.permissions);
-  if (!p.has("members:view")) return <Placeholder title="Member terhubung" group="Member" denied />;
+  if (!p.has("members:view")) return <Placeholder title="Member terhubung" group="Kelola Member" denied />;
   return <LinkedMembersScreen canEdit={p.has("members:edit")} />;
 }

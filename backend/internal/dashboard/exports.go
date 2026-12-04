@@ -117,7 +117,10 @@ type exportBody struct {
 func (s *Service) handleExportCreate(w http.ResponseWriter, r *http.Request) error {
 	ctx := r.Context()
 	p := admin.PrincipalFrom(ctx)
-	d := reportIndex[chi.URLParam(r, "type")]
+	d, err := s.reportDef(ctx, chi.URLParam(r, "type"))
+	if err != nil {
+		return err
+	}
 	if d == nil {
 		return httpx.ErrNotFound()
 	}
@@ -354,7 +357,10 @@ func (s *Service) runExport(ctx context.Context, id int64) error {
 
 func (s *Service) buildExport(ctx context.Context, id int64, typ, format string, raw []byte, dbID *int64, ids []int64,
 	created time.Time) (string, error) {
-	d := reportIndex[typ]
+	d, err := s.reportDef(ctx, typ)
+	if err != nil {
+		return "", err
+	}
 	f, okFmt := formats[format]
 	if d == nil || !okFmt || s.store == nil {
 		return "INVALID", errors.New("jenis, format, atau penyimpanan ekspor tidak dikenal")

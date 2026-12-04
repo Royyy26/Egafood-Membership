@@ -30,7 +30,7 @@ func TestReports(t *testing.T) {
 	e.expect(e.do("GET", "/admin/reports", none, nil), 403, "")
 	r := e.do("GET", "/admin/reports", onlyA, nil)
 	e.expect(r, 200, "")
-	if len(r.list()) != 10 {
+	if len(r.list()) != 11 {
 		t.Fatalf("jumlah laporan: %d", len(r.list()))
 	}
 	e.expect(e.do("GET", "/admin/reports/TIDAK_ADA", onlyA, nil), 404, "")
@@ -103,6 +103,15 @@ func TestReports(t *testing.T) {
 	d = get(ab, "/admin/reports/MEMBER_GROWTH?from="+today+"&to="+today)
 	if rows := d["rows"].([]any); len(rows) != 1 || rows[0].(map[string]any)["new_members"] != 2.0 {
 		t.Fatalf("pertumbuhan: %v", d)
+	}
+	// Ringkasan member (dokumen 51): revenue faktur dari customer terhubung, sesuai data scope.
+	d = get(onlyA, "/admin/reports/MEMBER_SUMMARY")
+	if d["row_count"].(float64) != 1 || tot(d, "revenue") != "100000.00" || tot(d, "points_earned") != 10000.0 {
+		t.Fatalf("ringkasan member A: %v", d)
+	}
+	d = get(ab, "/admin/reports/MEMBER_SUMMARY")
+	if d["row_count"].(float64) != 2 || tot(d, "revenue") != "150000.00" {
+		t.Fatalf("ringkasan member A+B: %v", d)
 	}
 	d = get(ab, "/admin/reports/POINT_LIABILITY")
 	if d["period"] != nil {

@@ -83,7 +83,7 @@ class MemberProfileScreen extends ConsumerWidget {
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(name, style: inter(600, 17, 24, color: EgColors.title)),
-                            Text([?pic, if (m != null) categoryLabel(m.category)].join(' · '),
+                            Text([?pic, if (m != null) categoryLabel(m)].join(' · '),
                                 style: inter(400, 13, 18, color: EgColors.text2)),
                             const SizedBox(height: 6),
                             verified

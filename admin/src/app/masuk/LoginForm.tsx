@@ -56,9 +56,10 @@ export function LoginForm({ notice }: { notice: string | null }) {
         <div className="a-in">
           <input id="password" type={show ? "text" : "password"} autoComplete="current-password" value={password}
             onChange={(e) => setPassword(e.target.value)} required />
-          <button type="button" className="a-btn gho sm" onClick={() => setShow((v) => !v)} aria-pressed={show}
-            aria-label={show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}>
-            {show ? "Sembunyikan" : "Tampilkan"}
+          {/* Ikon mata (dokumen 51 KM-5); aria-label dan tooltip menyebut aksinya. */}
+          <button type="button" className="a-btn gho ico sm" onClick={() => setShow((v) => !v)} aria-pressed={show}
+            aria-label={show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} title={show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}>
+            <Icon id={show ? "i-eye-off" : "i-eye"} />
           </button>
         </div>
       </div>

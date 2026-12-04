@@ -8,20 +8,30 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { request } from "@/lib/client/api";
 import { Card, Drawer, EmptyCard, errText, fdate, fdty, Hint, num, reasonErr, type Toast, useAuthFail, useSubmit, useToast } from "../../accurate/common";
-import { CATEGORY } from "../../transaksi/common";
+import { useCategories } from "@/lib/client/categories";
 import {
   addDays, approvalHref, lastDay, NoProgram, notifyApprovals, PendingNote, rpText, poinErr, PROG_BASE, type Program,
   ProgramPicker, tomorrow, usePrograms, type Version,
 } from "../common";
 import { SkeletonRows, SkeletonCard } from "@/components/ui";
 
-const CATS = Object.keys(CATEGORY);
+// Kategori dari backend (dokumen 51 KM-4): semua kategori untuk tabel versi, hanya yang aktif untuk versi baru.
+// Kategori tanpa nilai memakai aturan umum.
+function useCats() {
+  const list = useCategories();
+  return useMemo(() => ({
+    CATEGORY: Object.fromEntries(list.map((c) => [c.code, c.name])) as Record<string, string>,
+    CATS: list.map((c) => c.code),
+    ACTIVE: list.filter((c) => c.is_active).map((c) => c.code),
+  }), [list]);
+}
 const EXAMPLE = 12_000_000; // nilai contoh di teks bantuan, bukan data bisnis
 
 const pctOf = (v: Version, c: string | null) => (c ? v.categories[c] ?? null : v.general_rupiah_per_point);
 const effective = (v: Version, c: string) => v.categories[c] ?? v.general_rupiah_per_point;
 
 export function RulesScreen({ canEdit, meId, initialProgram, tabs }: { canEdit: boolean; meId: string; initialProgram: string | null; tabs?: React.ReactNode }) {
+  const { CATEGORY, CATS } = useCats();
   const fail = useAuthFail();
   const [toastEl, setToast] = useToast();
   const { list, program, pick, setPick, reload: reloadProgram, error, loading } = usePrograms(fail, initialProgram);
@@ -209,6 +219,7 @@ function DetailDrawer({ v, prev, program, meId, onAuth, setToast, onClose, onCha
   v: Version; prev: Version | null; program: Program; meId: string; onAuth: (e: unknown) => boolean; setToast: (t: Toast) => void;
   onClose: () => void; onChanged: () => void;
 }) {
+  const { CATEGORY, CATS } = useCats();
   const a = v.approval;
   const own = !!a && a.maker.id === meId;
   const cancel = useSubmit(a ? `/api/bff/approvals/${a.id}/cancel` : "", onAuth, "POST", poinErr);
@@ -283,10 +294,14 @@ const toInput = (v: string | null | undefined) =>
 function NewVersion({ program, base, next, onAuth, onClose, onDone }: {
   program: Program; base: Version | null; next: number; onAuth: (e: unknown) => boolean; onClose: () => void; onDone: (queued: boolean) => void;
 }) {
+  const { CATEGORY, ACTIVE: CATS } = useCats();
   const draft = program.status === "DRAFT";
   const [from, setFrom] = useState(draft ? program.effective_from : "");
   const [general, setGeneral] = useState(toInput(base?.general_rupiah_per_point));
-  const [cats, setCats] = useState<Record<string, string>>(() => Object.fromEntries(CATS.map((c) => [c, toInput(base?.categories[c])])));
+  const [edited, setCats] = useState<Record<string, string>>({});
+  // Nilai awal dari versi dasar; kategori yang dimuat belakangan tetap mendapat nilainya.
+  const cats = useMemo(() => Object.fromEntries(CATS.map((c) => [c, edited[c] ?? toInput(base?.categories[c])])) as Record<string, string>,
+    [CATS, edited, base]);
   const [reason, setReason] = useState("");
   const [touched, setTouched] = useState(false);
   const sub = useSubmit(`${PROG_BASE}/${program.id}/rule-versions`, onAuth, "POST", poinErr);
@@ -316,7 +331,7 @@ function NewVersion({ program, base, next, onAuth, onClose, onDone }: {
       return <>Contoh total faktur {money} yang belum diklaim: <b>{pts(base.general_rupiah_per_point)} → {pts(g)} poin</b>.</>;
     }
     return null;
-  }, [general, cats, base]);
+  }, [general, cats, base, CATS, CATEGORY]);
 
   async function submit() {
     setTouched(true);

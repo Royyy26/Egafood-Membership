@@ -160,7 +160,7 @@ export function KonfigurasiScreen({ canEdit }: { canEdit: boolean }) {
         </div>
       </div>
       {error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span className="tx">{error}</span>
-        <button type="button" className="o-link" onClick={load}>Coba lagi</button></div>}
+        <button type="button" className="o-link" onClick={load}><Icon id="i-refresh" />Coba lagi</button></div>}
       {!items ? (!error && <SkeletonCard label="Memuat pengaturan…" />) : (
         <>
           {empty.length > 0 && (

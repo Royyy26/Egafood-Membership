@@ -64,6 +64,8 @@
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.75 12a7.75 7.75 0 1 1-2.3-5.5"/><path d="M19.75 4.25v3.5h-3.5"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.75V12l2.75 1.75"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.75"/><path d="m16 16 4.25 4.25"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.75 12S6.25 5.25 12 5.25 21.25 12 21.25 12 17.75 18.75 12 18.75 2.75 12 2.75 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3.75 3.75l16.5 16.5"/><path d="M10.1 5.45A9.6 9.6 0 0 1 12 5.25c5.75 0 9.25 6.75 9.25 6.75a16.6 16.6 0 0 1-2.6 3.45M6.6 6.65C4.1 8.35 2.75 12 2.75 12S6.25 18.75 12 18.75a9 9 0 0 0 4.9-1.45"/><path d="M9.9 9.95a3 3 0 0 0 4.15 4.15"/></symbol>
   <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.75" y="4.25" width="16.5" height="6.5" rx="1.75"/><rect x="3.75" y="13.25" width="16.5" height="6.5" rx="1.75"/><path d="M7.5 7.5h.01M7.5 16.5h.01M11 7.5h5.5M11 16.5h5.5"/></symbol>
 
   <!-- ilustrasi empty / error state: garis cokelat 2,5 px, isian krem dan aksen oranye -->

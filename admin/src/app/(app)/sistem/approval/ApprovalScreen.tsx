@@ -13,7 +13,8 @@ import {
   type Toast, useAuthFail, useSubmit, useToast,
 } from "../../accurate/common";
 import { ACTIVATION_BASIS, addDays, approvalHref, EXPIRY, notifyApprovals, rpText, PROGRAM_FIELD, VALUE_SOURCE } from "../../poin/common";
-import { CATEGORY, fsigned, notifyReview, trxErr } from "../../transaksi/common";
+import { fsigned, notifyReview, trxErr } from "../../transaksi/common";
+import { useCategoryNames } from "@/lib/client/categories";
 import { SkeletonRows, SkeletonCard } from "@/components/ui";
 
 const BASE = "/api/bff/approvals";
@@ -90,7 +91,7 @@ const ENUM: Record<string, string> = {
   ...Object.fromEntries(Object.entries(ACTIVATION_BASIS).map(([k, v]) => [k, v[0]])), ...VALUE_SOURCE, ...EXPIRY,
 };
 
-function fieldLabel(f: string, a: Approval): React.ReactNode {
+function fieldLabel(f: string, a: Approval, CATEGORY: Record<string, string>): React.ReactNode {
   if (f.startsWith("item:")) return f.slice(5);
   if (f.startsWith("categories.")) return CATEGORY[f.slice(11)] ?? <span className="a-mono">{f}</span>;
   if (a.action_type === "POINT_RULE_CHANGE" && f === "effective_from") return "Berlaku untuk faktur mulai";
@@ -125,6 +126,7 @@ function fval(f: string, v: unknown): React.ReactNode {
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 function DiffTable({ a }: { a: Approval }) {
+  const CATEGORY = useCategoryNames();
   const rows = a.diff ?? [];
   const pending = a.status === "PENDING";
   const vn = typeof a.payload?.version_no === "number" ? (a.payload.version_no as number) : null;
@@ -141,7 +143,7 @@ function DiffTable({ a }: { a: Approval }) {
         <tbody>
           {rows.map((r) => (
             <tr key={r.field} className={same(r.before, r.after) ? "same" : undefined}>
-              <td>{fieldLabel(r.field, a)}</td>
+              <td>{fieldLabel(r.field, a, CATEGORY)}</td>
               <td className="n old">{fval(r.field, r.before)}</td>
               <td className="n new">{fval(r.field, r.after)}</td>
             </tr>
@@ -352,7 +354,7 @@ export function ApprovalScreen({ meId, linkId }: { meId: string; linkId: string 
       </div>
       {error ? (
         <EmptyCard icon="i-alert" title="Daftar pengajuan tidak bisa dimuat" text={error}>
-          <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => setReload((n) => n + 1)}>Coba lagi</button></div>
+          <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => setReload((n) => n + 1)}><Icon id="i-refresh" />Coba lagi</button></div>
         </EmptyCard>
       ) : data && rows.length === 0 ? (
         <div className="a-card m-tblcard" style={{ display: "grid", placeItems: "center" }}>

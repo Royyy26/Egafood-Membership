@@ -7,7 +7,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { isApiError, request } from "@/lib/client/api";
 import { EmptyCard, fdt, fdty, FilterSelect, ftm, type Option, type Toast, useAuthFail, useToast } from "../../accurate/common";
-import { CATEGORY, fpts, fsigned } from "../../transaksi/common";
+import { fpts, fsigned } from "../../transaksi/common";
+import { useCategoryNames } from "@/lib/client/categories";
 import {
   fphone, HISTORY, type ListPage, notifyRedemptions, RDM_BASE, rdmErr, type Redemption, type RedemptionDetail,
   type RedemptionStatus, RISK, STATUS,
@@ -28,6 +29,7 @@ const FOOT: Record<RedemptionStatus, string> = {
 };
 
 export function RedemptionScreen({ canApprove, canFulfil }: { canApprove: boolean; canFulfil: boolean }) {
+  const CATEGORY = useCategoryNames();
   const fail = useAuthFail();
   const [toastEl, setToast] = useToast();
   const [tab, setTab] = useState<Tab>("REQUESTED");
@@ -154,7 +156,7 @@ export function RedemptionScreen({ canApprove, canFulfil }: { canApprove: boolea
       </div>
       {error ? (
         <EmptyCard icon="i-alert" title="Antrean tidak bisa dimuat" text={error}>
-          <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => setReload((n) => n + 1)}>Coba lagi</button></div>
+          <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => setReload((n) => n + 1)}><Icon id="i-refresh" />Coba lagi</button></div>
         </EmptyCard>
       ) : data && rows.length === 0 ? (
         <div className="a-card m-tblcard" style={{ display: "grid", placeItems: "center" }}>
@@ -272,6 +274,7 @@ function DetailPanel({ item, canApprove, canFulfil, onAuth, setToast, onDecided,
   item: Redemption; canApprove: boolean; canFulfil: boolean; onAuth: (e: unknown) => boolean; setToast: (t: Toast) => void;
   onDecided: (id: string) => void; onChanged: () => void; onClose: () => void;
 }) {
+  const CATEGORY = useCategoryNames();
   const [d, setD] = useState<RedemptionDetail | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

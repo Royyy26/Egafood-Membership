@@ -9,7 +9,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { request } from "@/lib/client/api";
 import { Drawer, EmptyCard, fdate, FilterSelect, type Option, type Toast, useAuthFail, useToast } from "../../accurate/common";
-import { CATEGORY, fpts } from "../../transaksi/common";
+import { fpts } from "../../transaksi/common";
+import { useCategoryNames } from "@/lib/client/categories";
 import { CAT_BASE, type Category, Hint, type ListPage, RW_BASE, type RewardStatus, rwErr, STATUS, Thumb } from "./common";
 import { SkeletonRows } from "@/components/ui";
 
@@ -24,6 +25,7 @@ export function periode(start: string | null, end: string | null): string {
 }
 
 export function KatalogScreen({ canEdit }: { canEdit: boolean }) {
+  const CATEGORY = useCategoryNames();
   const fail = useAuthFail();
   const router = useRouter();
   const [toastEl, setToast] = useToast();
@@ -109,7 +111,7 @@ export function KatalogScreen({ canEdit }: { canEdit: boolean }) {
       </div>
       {error ? (
         <EmptyCard icon="i-alert" title="Katalog tidak bisa dimuat" text={error}>
-          <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => setReload((n) => n + 1)}>Coba lagi</button></div>
+          <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => setReload((n) => n + 1)}><Icon id="i-refresh" />Coba lagi</button></div>
         </EmptyCard>
       ) : data && rows.length === 0 ? (
         <div className="a-card m-tblcard" style={{ display: "grid", placeItems: "center" }}>

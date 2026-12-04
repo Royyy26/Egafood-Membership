@@ -87,7 +87,7 @@ class _ProfileDataScreenState extends ConsumerState<ProfileDataScreen> {
           _Kv('Nama', m.name),
           _Kv('Nomor HP', m.phoneMasked),
           _Kv('Email', m.email),
-          _Kv('Kategori', categoryLabel(m.category)),
+          _Kv('Kategori', categoryLabel(m)),
           _Kv('Bergabung', fmtDate(m.joinedAt.toLocal())),
         ]),
       ),

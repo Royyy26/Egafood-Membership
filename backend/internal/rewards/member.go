@@ -31,6 +31,8 @@ type availability struct {
 	State      string   `json:"state"`
 	Shortfall  *int64   `json:"shortfall_points"`
 	TargetCats []string `json:"target_categories"`
+	// Nama tampilan target, urutan sama (dokumen 51 KM-4).
+	TargetNames []string `json:"target_category_names"`
 }
 
 type memberReward struct {
@@ -91,15 +93,18 @@ type rewardRow struct {
 	startAt, endAt      *time.Time
 	catActive, notInCat bool
 	image               *string
+	targetNames         []string
 }
 
 const rewardCols = `r.id, r.public_id, r.name, c.public_id, c.name, r.required_points, r.stock, r.target_categories,
-	r.description, r.terms, r.status, r.start_at, r.end_at, COALESCE(c.active, true), r.image_object_key`
+	r.description, r.terms, r.status, r.start_at, r.end_at, COALESCE(c.active, true), r.image_object_key,
+	ARRAY(SELECT mc.name FROM unnest(r.target_categories) WITH ORDINALITY t(code, o)
+	  JOIN member_categories mc ON mc.code = t.code ORDER BY t.o)`
 
 func scanReward(row pgx.Row) (*rewardRow, error) {
 	x := &rewardRow{}
 	err := row.Scan(&x.id, &x.pub, &x.name, &x.catPub, &x.catName, &x.points, &x.stock, &x.targets, &x.description,
-		&x.terms, &x.status, &x.startAt, &x.endAt, &x.catActive, &x.image)
+		&x.terms, &x.status, &x.startAt, &x.endAt, &x.catActive, &x.image, &x.targetNames)
 	return x, err
 }
 
@@ -115,9 +120,12 @@ func forCategory(targets []string, cat string) bool {
 
 func (s *Service) view(x *rewardRow, v *viewer) memberReward {
 	out := memberReward{ID: x.pub, Name: x.name, Points: x.points, StockStatus: "IN_STOCK", ImageURL: s.imageURL(x.image),
-		Avail: availability{State: "AVAILABLE", TargetCats: x.targets}}
+		Avail: availability{State: "AVAILABLE", TargetCats: x.targets, TargetNames: x.targetNames}}
 	if out.Avail.TargetCats == nil {
 		out.Avail.TargetCats = []string{}
+	}
+	if out.Avail.TargetNames == nil {
+		out.Avail.TargetNames = []string{}
 	}
 	if x.catPub != nil {
 		out.Category = &categoryRef{ID: *x.catPub, Name: *x.catName}

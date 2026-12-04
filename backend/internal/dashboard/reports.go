@@ -6,6 +6,7 @@ package dashboard
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -13,6 +14,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"egafood-membership/backend/internal/admin"
+	"egafood-membership/backend/internal/membercat"
 	"egafood-membership/backend/internal/platform/httpx"
 )
 
@@ -65,6 +67,9 @@ type reportDef struct {
 	Columns      []column    `json:"columns"`
 	order        string      // ORDER BY atas kolom keluaran kueri (alias t)
 	query        func(rq *reportQuery) (string, []any)
+	perCategory  bool                 // kolom per kategori member ditambahkan withOptions (dokumen 51 KM-4)
+	cats         []membercat.Category // diisi withOptions
+	optioned     bool                 // withOptions sudah diterapkan
 }
 
 // reportQuery: masukan satu laporan yang sudah divalidasi.
@@ -73,6 +78,7 @@ type reportQuery struct {
 	from, to time.Time // tanggal (zona server), to inklusif
 	filters  map[string]string
 	now      time.Time
+	cats     []membercat.Category // kategori member, urutan tampil
 }
 
 func (rq *reportQuery) fromDate() string     { return rq.from.Format(dateFmt) }
@@ -107,8 +113,7 @@ func (rq *reportQuery) months() (labels []string, startTS, endTS []time.Time, st
 }
 
 var (
-	categoryLabels = map[string]string{"DISTRIBUTOR": "Distributor", "AGENT": "Agen", "CUSTOMER": "Pelanggan"}
-	accountLabels  = map[string]string{"INVITED": "Diundang", "REGISTERED": "Terdaftar", "PENDING_VERIFICATION": "Menunggu verifikasi",
+	accountLabels = map[string]string{"INVITED": "Diundang", "REGISTERED": "Terdaftar", "PENDING_VERIFICATION": "Menunggu verifikasi",
 		"VERIFIED": "Terverifikasi", "REJECTED": "Ditolak", "SUSPENDED": "Ditangguhkan", "INACTIVE": "Tidak aktif"}
 	linkLabels   = map[string]string{"LINKED": "Terhubung", "UNLINKED": "Tidak terhubung lagi"}
 	pointLabels  = map[string]string{"PENDING": "Poin tertunda", "AVAILABLE": "Siap ditukar", "ADJUSTED": "Dikoreksi", "ON_HOLD": "Ditahan"}
@@ -127,7 +132,6 @@ func opts(labels map[string]string, order ...string) []option {
 }
 
 var (
-	catOrder     = []string{"DISTRIBUTOR", "AGENT", "CUSTOMER"}
 	accountOrder = []string{"INVITED", "REGISTERED", "PENDING_VERIFICATION", "VERIFIED", "REJECTED", "SUSPENDED", "INACTIVE"}
 	redeemOrder  = []string{"REQUESTED", "APPROVED", "PROCESSING", "SHIPPED", "COMPLETED", "REJECTED", "CANCELLED"}
 )
@@ -141,13 +145,13 @@ func reportDefs() []*reportDef {
 		{
 			Type: "MEMBER_REGISTRATION", Group: "MEMBER", Label: "Registrasi member", Period: true,
 			Description: "Member yang mendaftar dalam periode. Di cakupan perusahaan: member yang terhubung ke perusahaan itu.",
-			Filters: []filterDef{{"category", "Kategori", opts(categoryLabels, catOrder...)},
+			Filters: []filterDef{{"category", "Kategori", nil},
 				{"account_status", "Status akun", opts(accountLabels, accountOrder...)}},
 			Columns: []column{
 				{Key: "joined_on", Label: "Tanggal daftar", Kind: kDate, tz: true},
 				{Key: "membership_number", Label: "No. member", Kind: kText},
 				{Key: "member", Label: "Nama member", Kind: kText},
-				{Key: "category", Label: "Kategori", Kind: kStatus, Options: categoryLabels},
+				{Key: "category", Label: "Kategori", Kind: kStatus},
 				{Key: "account_status", Label: "Status akun", Kind: kStatus, Options: accountLabels},
 				{Key: "linked_accounts", Label: "Akun pelanggan terhubung", Kind: kInt, Total: true},
 			},
@@ -165,44 +169,46 @@ func reportDefs() []*reportDef {
 		{
 			Type: "MEMBER_GROWTH", Group: "MEMBER", Label: "Pertumbuhan member", Period: true,
 			Description: "Member baru per bulan per kategori dan jumlah member sampai akhir bulan.",
-			Filters:     []filterDef{{"category", "Kategori", opts(categoryLabels, catOrder...)}},
+			Filters:     []filterDef{{"category", "Kategori", nil}},
 			Chart:       &chartSpec{X: "month", Series: []string{"new_members"}},
+			// Kolom "<kategori> baru" disisipkan setelah Bulan oleh withOptions, satu per kategori member.
 			Columns: []column{
 				{Key: "month", Label: "Bulan", Kind: kMonth},
-				{Key: "distributor", Label: "Distributor baru", Kind: kInt, Total: true},
-				{Key: "agent", Label: "Agen baru", Kind: kInt, Total: true},
-				{Key: "customer", Label: "Customer baru", Kind: kInt, Total: true},
 				{Key: "new_members", Label: "Member baru", Kind: kInt, Total: true},
 				{Key: "cumulative", Label: "Total member", Kind: kInt},
 			},
-			order: "t._ord",
+			perCategory: true,
+			order:       "t._ord",
 			query: func(rq *reportQuery) (string, []any) {
 				labels, s, e, _, _ := rq.months()
-				return `SELECT b.label AS month, b.ord AS _ord,
-					  count(m.joined_at) FILTER (WHERE m.category = 'DISTRIBUTOR' AND m.joined_at >= b.s)::bigint AS distributor,
-					  count(m.joined_at) FILTER (WHERE m.category = 'AGENT' AND m.joined_at >= b.s)::bigint AS agent,
-					  count(m.joined_at) FILTER (WHERE m.category = 'CUSTOMER' AND m.joined_at >= b.s)::bigint AS customer,
+				args := []any{rq.sc.ids, labels, s, e, rq.f("category")}
+				perCat := ""
+				for _, c := range rq.cats {
+					args = append(args, c.Code)
+					perCat += fmt.Sprintf("count(m.joined_at) FILTER (WHERE m.category = $%d AND m.joined_at >= b.s)::bigint AS %s,\n",
+						len(args), categoryKey(c.Code))
+				}
+				return `SELECT b.label AS month, b.ord AS _ord, ` + perCat + `
 					  count(m.joined_at) FILTER (WHERE m.joined_at >= b.s)::bigint AS new_members,
 					  count(m.joined_at)::bigint AS cumulative
 					FROM unnest($2::text[], $3::timestamptz[], $4::timestamptz[]) WITH ORDINALITY AS b(label, s, e, ord)
 					LEFT JOIN (SELECT ms.joined_at, ms.category FROM memberships ms JOIN member_users u ON u.id = ms.member_user_id
 					  WHERE u.deactivated_at IS NULL AND ` + inScopeMember + ` AND ($5::text IS NULL OR ms.category = $5)) m
 					  ON m.joined_at < b.e
-					GROUP BY b.label, b.ord`,
-					[]any{rq.sc.ids, labels, s, e, rq.f("category")}
+					GROUP BY b.label, b.ord`, args
 			},
 		},
 		{
 			Type: "CUSTOMER_ACTIVITY", Group: "MEMBER", Label: "Aktivitas customer", Period: true,
 			Description: "Customer Accurate dengan faktur dihitung dalam periode, beserta member pemilik poinnya.",
-			Filters: []filterDef{{"category", "Kategori member", opts(categoryLabels, catOrder...)},
+			Filters: []filterDef{{"category", "Kategori member", nil},
 				{"mapping_status", "Status mapping", opts(linkLabels, "LINKED", "UNLINKED")}},
 			Columns: []column{
 				{Key: "company", Label: "Perusahaan", Kind: kText},
 				{Key: "customer_no", Label: "No. pelanggan", Kind: kText},
 				{Key: "customer_name", Label: "Nama customer", Kind: kText},
 				{Key: "member", Label: "Member", Kind: kText},
-				{Key: "category", Label: "Kategori", Kind: kStatus, Options: categoryLabels},
+				{Key: "category", Label: "Kategori", Kind: kStatus},
 				{Key: "mapping_status", Label: "Mapping", Kind: kStatus, Options: linkLabels},
 				{Key: "delivery_orders", Label: "Faktur", Kind: kInt, Total: true},
 				{Key: "counted_amount", Label: "Nilai dihitung", Kind: kMoney, Total: true},
@@ -232,6 +238,50 @@ func reportDefs() []*reportDef {
 					WHERE ($4::text IS NULL OR m.category = $4)
 					  AND ($5::text IS NULL OR (CASE WHEN m.linked THEN 'LINKED' ELSE 'UNLINKED' END) = $5)`,
 					[]any{rq.sc.ids, rq.fromDate(), rq.toDate(), rq.f("category"), rq.f("mapping_status")}
+			},
+		},
+		{
+			// Sama dengan layar Ringkasan member (dokumen 51 KM-2, Q-1): revenue = nilai neto semua baris faktur
+			// (revisi terakhir) dari customer yang terhubung ke member, tanggal faktur dalam periode.
+			Type: "MEMBER_SUMMARY", Group: "MEMBER", Label: "Ringkasan member", Period: true,
+			Description: "Per member: kategori, revenue faktur dalam periode, nilai produk program, dan poin.",
+			Filters:     []filterDef{{"category", "Kategori", nil}},
+			Columns: []column{
+				{Key: "membership_number", Label: "No. member", Kind: kText},
+				{Key: "member", Label: "Nama member", Kind: kText},
+				{Key: "company_name", Label: "Nama usaha", Kind: kText},
+				{Key: "category", Label: "Kategori", Kind: kStatus},
+				{Key: "invoices", Label: "Faktur", Kind: kInt, Total: true},
+				{Key: "revenue", Label: "Revenue", Kind: kMoney, Total: true},
+				{Key: "counted_amount", Label: "Nilai produk program", Kind: kMoney, Total: true},
+				{Key: "points_earned", Label: "Poin terkumpul", Kind: kInt, Total: true},
+				{Key: "points_available", Label: "Poin tersedia", Kind: kInt, Total: true},
+			},
+			order: "t.revenue DESC, t.member, t._id",
+			query: func(rq *reportQuery) (string, []any) {
+				return `SELECT ms.id AS _id, ms.membership_number, u.name AS member, ms.company_name, ms.category,
+					  COALESCE(r.invoices, 0)::bigint AS invoices, COALESCE(r.revenue, 0)::numeric(18,2) AS revenue,
+					  COALESCE(r.counted, 0)::numeric(18,2) AS counted_amount,
+					  COALESCE(b.lifetime_earned, 0)::bigint AS points_earned, COALESCE(b.available, 0)::bigint AS points_available
+					FROM memberships ms JOIN member_users u ON u.id = ms.member_user_id
+					LEFT JOIN point_balances b ON b.membership_id = ms.id AND b.point_type = 'REWARD'
+					LEFT JOIN LATERAL (SELECT count(*) AS invoices, sum(x.net) AS revenue,
+					    sum(COALESCE(d.total_eligible_amount, 0)) AS counted
+					  FROM membership_customer_mappings mm
+					  JOIN delivery_orders d ON d.accurate_database_id = mm.accurate_database_id
+					    AND d.accurate_customer_id = mm.accurate_customer_id
+					  CROSS JOIN LATERAL (SELECT COALESCE(sum(l.net_amount), 0) AS net
+					    FROM delivery_order_revisions rv JOIN delivery_order_lines l ON l.revision_id = rv.id
+					    WHERE rv.delivery_order_id = d.id AND rv.revision_no = d.current_revision_no) x
+					  WHERE mm.membership_id = ms.id AND mm.status = 'LINKED'
+					    AND ($1::bigint[] IS NULL OR mm.accurate_database_id = ANY($1))
+					    AND NOT d.deleted_in_source AND d.processing_status <> 'IGNORED'
+					    AND d.trans_date BETWEEN $2::date AND $3::date) r ON true
+					WHERE u.anonymized_at IS NULL
+					  AND ($1::bigint[] IS NULL OR EXISTS (SELECT 1 FROM membership_customer_mappings sm
+					    WHERE sm.membership_id = ms.id AND sm.accurate_database_id = ANY($1)))
+					  AND ($4::text IS NULL OR ms.category = $4)`,
+					[]any{rq.sc.ids, rq.fromDate(), rq.toDate(), rq.f("category")}
 			},
 		},
 		{
@@ -480,12 +530,52 @@ func (s *Service) rewardCategoryOptions(ctx context.Context) ([]option, error) {
 	return out, rows.Err()
 }
 
-// withOptions: salinan definisi dengan pilihan filter dari data.
+// categoryKey: nama kolom laporan untuk satu kategori. Kode kategori dijamin [A-Z][A-Z0-9_] (CHECK member_categories).
+func categoryKey(code string) string { return "cat_" + strings.ToLower(code) }
+
+// reportDef: definisi laporan dengan pilihan dari data, atau nil bila jenis tidak dikenal.
+func (s *Service) reportDef(ctx context.Context, typ string) (*reportDef, error) {
+	d := reportIndex[typ]
+	if d == nil {
+		return nil, nil
+	}
+	return s.withOptions(ctx, d)
+}
+
+// withOptions: salinan definisi dengan pilihan filter dan kolom kategori dari data. Aman dipanggil ulang.
 func (s *Service) withOptions(ctx context.Context, d *reportDef) (*reportDef, error) {
+	if d.optioned {
+		return d, nil
+	}
+	cats, err := membercat.List(ctx, s.pool)
+	if err != nil {
+		return nil, err
+	}
+	names := membercat.Names(cats)
 	c := *d
+	c.optioned, c.cats = true, cats
+	c.Columns = make([]column, 0, len(d.Columns)+len(cats))
+	for _, col := range d.Columns {
+		if col.Key == "category" {
+			col.Options = names
+		}
+		c.Columns = append(c.Columns, col)
+		if d.perCategory && col.Key == "month" {
+			for _, k := range cats {
+				c.Columns = append(c.Columns, column{Key: categoryKey(k.Code), Label: k.Name + " baru", Kind: kInt, Total: true})
+			}
+		}
+	}
 	c.Filters = make([]filterDef, len(d.Filters))
 	copy(c.Filters, d.Filters)
 	for i, f := range c.Filters {
+		if f.Key == "category" {
+			o := make([]option, 0, len(cats))
+			for _, k := range cats {
+				o = append(o, option{k.Code, k.Name})
+			}
+			c.Filters[i].Options = o
+		}
 		if f.Key == "reward_category" {
 			o, err := s.rewardCategoryOptions(ctx)
 			if err != nil {
@@ -528,6 +618,7 @@ func (s *Service) parseReport(ctx context.Context, d *reportDef, sc *scope, get 
 	if err != nil {
 		return nil, err
 	}
+	rq.cats = c.cats
 	bad := httpx.Fields{}
 	for _, f := range c.Filters {
 		v := get(f.Key)
@@ -706,7 +797,10 @@ func (s *Service) newResult(d *reportDef, rq *reportQuery) *reportResult {
 
 func (s *Service) handleReport(w http.ResponseWriter, r *http.Request) error {
 	ctx := r.Context()
-	d := reportIndex[chi.URLParam(r, "type")]
+	d, err := s.reportDef(ctx, chi.URLParam(r, "type"))
+	if err != nil {
+		return err
+	}
 	if d == nil {
 		return httpx.ErrNotFound()
 	}

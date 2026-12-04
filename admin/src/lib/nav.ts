@@ -27,10 +27,13 @@ export type NavGroup = {
 export const NAV: NavGroup[] = [
   { label: "Overview", icon: "i-grid", href: "/", anyOf: ["dashboard:view"], stage: "I-6" },
   // Verifikasi member digabung ke tab Daftar member (F-5, dokumen 47). Member terhubung + kategori oleh admin (V3-5, dokumen 48).
+  // Kelola Member (dokumen 51 KM-1): ringkasan revenue dan poin per member, serta kategori member (CRUD Super Admin).
   {
-    label: "Member", section: "Operasional", icon: "i-user", items: [
+    label: "Kelola Member", section: "Operasional", icon: "i-user", items: [
+      { label: "Ringkasan member", href: "/member/ringkasan", anyOf: ["members:view"], stage: "KM" },
       { label: "Daftar member", href: "/member", anyOf: ["members:view"], stage: "I-4", match: ["/member/verifikasi"] },
       { label: "Member terhubung", href: "/member/terhubung", anyOf: ["members:view"], stage: "V-3" },
+      { label: "Kategori member", href: "/member/kategori", anyOf: ["members:view", "member_categories:manage"], stage: "KM" },
     ],
   },
   {

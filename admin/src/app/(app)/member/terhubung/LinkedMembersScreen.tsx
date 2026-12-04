@@ -7,8 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { SkeletonRows } from "@/components/ui";
 import { type CompanyRef, fdate, FilterSelect, useAuthFail, useToast } from "../../accurate/common";
-import { CATEGORY } from "../../transaksi/common";
-import { CAT, CategoryDialog, SOURCE } from "../category";
+import { CategoryDialog, SOURCE, useCategoryNames, useCategoryOptions } from "../category";
 import { Company, ErrorCard, Empty, type PageMeta, pts, SearchBox, TableFoot, useDebounced, useFetch } from "../../_lengkap/shared";
 
 type Linked = { customer_name: string; company: CompanyRef };
@@ -22,6 +21,8 @@ const PAGE_SIZE = 25;
 
 export function LinkedMembersScreen({ canEdit }: { canEdit: boolean }) {
   const router = useRouter();
+  const CATEGORY = useCategoryNames();
+  const CAT = useCategoryOptions();
   const fail = useAuthFail();
   const [toast, setToast] = useToast();
   const [cat, setCat] = useState("");

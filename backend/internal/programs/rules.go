@@ -6,18 +6,20 @@ import (
 	"errors"
 	"net/http"
 	"regexp"
+	"sort"
 	"strconv"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 
 	"egafood-membership/backend/internal/admin"
+	"egafood-membership/backend/internal/membercat"
 	"egafood-membership/backend/internal/platform/db"
 	"egafood-membership/backend/internal/platform/httpx"
 )
 
-// categories: kategori member yang boleh punya nilai Rupiah per poin sendiri (CHECK point_rule_versions.membership_category).
-var categories = []string{"DISTRIBUTOR", "AGENT", "CUSTOMER"}
+// Kategori member yang boleh punya nilai Rupiah per poin sendiri dibaca dari member_categories (dokumen 51 KM-4).
+// Kategori tanpa nilai sendiri memakai nilai umum.
 
 var rupiahRe = regexp.MustCompile(`^[0-9]{1,16}(\.[0-9]{1,2})?$`)
 
@@ -118,6 +120,10 @@ func (s *Service) handleListRules(w http.ResponseWriter, r *http.Request) error 
 // versions: versi dikelompokkan per version_no, terbaru dulu; pengajuan menunggu tampil sebagai versi PENDING.
 func (s *Service) versions(ctx context.Context, q db.Q, pr *admin.Principal, p *Program) ([]versionView, error) {
 	rows, err := loadRules(ctx, q, p.ID)
+	if err != nil {
+		return nil, err
+	}
+	categories, err := membercat.AllCodes(ctx, q)
 	if err != nil {
 		return nil, err
 	}
@@ -279,17 +285,21 @@ func (s *Service) handleCreateRule(w http.ResponseWriter, r *http.Request) error
 	}
 	f := httpx.Fields{}
 	general := rupiah("general_rupiah_per_point", in.GeneralRupiah, true, f)
+	all, err := membercat.List(ctx, s.pool)
+	if err != nil {
+		return err
+	}
 	cats := map[string]*string{}
-	for k := range in.Categories {
-		known := false
-		for _, c := range categories {
-			known = known || c == k
-		}
-		if !known {
+	for k, v := range in.Categories {
+		c := membercat.Find(all, k)
+		switch {
+		case c == nil:
 			f.Add("categories."+k, "UNKNOWN_FIELD")
+		case !c.Active && v != nil:
+			f.Add("categories."+k, "CATEGORY_INACTIVE")
 		}
 	}
-	for _, c := range categories {
+	for _, c := range membercat.Codes(all, false) {
 		cats[c] = rupiah("categories."+c, in.Categories[c], false, f)
 	}
 	reason, code := textCode(in.Reason)
@@ -299,7 +309,7 @@ func (s *Service) handleCreateRule(w http.ResponseWriter, r *http.Request) error
 	var key string
 	var status int
 	var out any
-	err := db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
+	err = db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
 		p, err := s.programParam(ctx, tx, r, true)
 		if err != nil {
 			return err
@@ -408,7 +418,12 @@ func insertVersion(ctx context.Context, tx pgx.Tx, programID int64, no int, from
 	if _, err := tx.Exec(ctx, ins, programID, no, nil, general, from, approvalID, adminID, reason); err != nil {
 		return err
 	}
-	for _, c := range categories {
+	codes := make([]string, 0, len(cats))
+	for c := range cats {
+		codes = append(codes, c)
+	}
+	sort.Strings(codes)
+	for _, c := range codes {
 		if v := cats[c]; v != nil {
 			if _, err := tx.Exec(ctx, ins, programID, no, c, *v, from, approvalID, adminID, reason); err != nil {
 				return err
@@ -488,6 +503,10 @@ func (e ruleExecutor) Diff(ctx context.Context, q db.Q, req *admin.ApprovalRow) 
 		return nil, err
 	}
 	rows, err := loadRules(ctx, q, p.ID)
+	if err != nil {
+		return nil, err
+	}
+	categories, err := membercat.AllCodes(ctx, q)
 	if err != nil {
 		return nil, err
 	}

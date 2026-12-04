@@ -19,6 +19,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"egafood-membership/backend/internal/admin"
+	"egafood-membership/backend/internal/membercat"
 	"egafood-membership/backend/internal/members"
 	"egafood-membership/backend/internal/platform/db"
 	"egafood-membership/backend/internal/platform/httpx"
@@ -39,6 +40,12 @@ func (s *Service) Mount(r chi.Router) {
 		r.With(admin.Require("members:view")).Get("/admin/members/{member_id}", w(s.handleMember))
 		r.With(admin.Require("members:edit")).Post("/admin/members/{member_id}/category", w(s.handleSetCategory))
 		r.With(admin.Require("members:edit")).Post("/admin/members/{member_id}/notes", w(s.handleAddNote))
+		r.With(admin.Require("members:view")).Get("/admin/member-summary", w(s.handleMemberSummary))
+		// Nama kategori dipakai layar member, mapping, aturan poin, reward, laporan, dan Overview (dokumen 51 KM-4).
+		r.With(admin.RequireAny(categoryReaders...)).Get("/admin/member-categories", w(s.handleCategories))
+		r.With(admin.Require("member_categories:manage")).Post("/admin/member-categories", w(s.handleCreateCategory))
+		r.With(admin.Require("member_categories:manage")).Patch("/admin/member-categories/{code}", w(s.handleUpdateCategory))
+		r.With(admin.Require("member_categories:manage")).Delete("/admin/member-categories/{code}", w(s.handleDeleteCategory))
 		r.With(admin.Require("point_ledger:view")).Get("/admin/point-ledger", w(s.handleLedger))
 		r.With(admin.Require("points.activation:approve")).Get("/admin/points/awaiting-validation", w(s.handleAwaiting))
 		r.With(admin.Require("mappings:view")).Get("/admin/mapping-history", w(s.handleMappingHistory))
@@ -171,7 +178,7 @@ var memberSorts = map[string]string{
 	"joined_desc": `ms.joined_at DESC, ms.id DESC`,
 	"joined_asc":  `ms.joined_at, ms.id`,
 	"name":        `u.name, ms.id`,
-	"category":    `CASE ms.category WHEN 'DISTRIBUTOR' THEN 1 WHEN 'AGENT' THEN 2 ELSE 3 END, u.name, ms.id`,
+	"category":    `(SELECT c.sort_order FROM member_categories c WHERE c.code = ms.category), u.name, ms.id`,
 	"points_desc": `COALESCE((SELECT b.available FROM point_balances b WHERE b.membership_id = ms.id AND b.point_type = 'REWARD'), 0) DESC, ms.id DESC`,
 }
 
@@ -191,7 +198,11 @@ func (s *Service) handleMembers(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	category, err := oneOf(r, "category", "DISTRIBUTOR", "AGENT", "CUSTOMER")
+	cats, err := membercat.AllCodes(ctx, s.pool)
+	if err != nil {
+		return err
+	}
+	category, err := oneOf(r, "category", cats...)
 	if err != nil {
 		return err
 	}
@@ -309,9 +320,10 @@ func (s *Service) handleSetCategory(w http.ResponseWriter, r *http.Request) erro
 		return err
 	}
 	f := httpx.Fields{}
-	switch in.Category {
-	case "DISTRIBUTOR", "AGENT", "CUSTOMER":
-	default:
+	// Hanya kategori aktif yang bisa dipilih (dokumen 51 KM-3).
+	if ok, err := membercat.IsActive(ctx, s.pool, in.Category); err != nil {
+		return err
+	} else if !ok {
 		f.Add("category", "INVALID")
 	}
 	reason := strings.TrimSpace(in.Reason)

@@ -11,7 +11,7 @@ import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../design/theme.dart';
 import '../../design/widgets.dart';
-import '../auth/register_screens.dart' show memberCategoryLabel;
+import '../home/home_screen.dart' show categoryLabel;
 import 'reward_common.dart';
 
 final rewardDetailProvider = FutureProvider.autoDispose.family<GetRewardResponseData, String>((ref, id) async {
@@ -64,7 +64,7 @@ class _Detail extends ConsumerWidget {
     final short = st == _St.insufficientPoints ? (r.availability.shortfallPoints ?? 0) : null;
     final avail = points?.available;
     final member = ref.watch(sessionProvider).member;
-    final targets = (r.availability.targetCategories ?? const <MembershipCategory>[]).map(memberCategoryLabel).join(', ');
+    final targets = (r.availability.targetCategoryNames ?? r.availability.targetCategories ?? const <String>[]).join(', ');
 
     final stock = switch (r.stockStatus) {
       GetRewardResponseDataStockStatus.outOfStock => 'Stok habis',
@@ -134,7 +134,7 @@ class _Detail extends ConsumerWidget {
         if (st == _St.notForCategory) ...[
           const SizedBox(height: EgSpace.s3),
           AlertBox(
-            member == null ? 'Reward ini untuk kategori member lain.' : 'Kategori member Anda saat ini: ${memberCategoryLabel(member.category)}.',
+            member == null ? 'Reward ini untuk kategori member lain.' : 'Kategori member Anda saat ini: ${categoryLabel(member)}.',
             title: targets.isEmpty ? null : 'Khusus member $targets',
           ),
         ],

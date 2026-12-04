@@ -62,12 +62,12 @@ class _PasswordFieldState extends State<PasswordField> {
         textInputAction: widget.textInputAction,
         onSubmitted: widget.onSubmitted,
         onChanged: widget.onChanged,
-        suffix: Padding(
-          padding: const EdgeInsets.only(right: EgSpace.s1),
-          child: SizedBox(
-            height: 40,
-            child: EgButton.text(_show ? 'Sembunyikan' : 'Tampilkan', onPressed: () => setState(() => _show = !_show)),
-          ),
+        // Ikon mata (dokumen 51 KM-5); label untuk pembaca layar tetap menyebut aksinya.
+        suffix: Tooltip(
+          message: _show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi',
+          child: EgIconButton(_show ? 'i-eye-off' : 'i-eye',
+              label: _show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi',
+              onPressed: () => setState(() => _show = !_show)),
         ),
       ),
     );

@@ -10,6 +10,7 @@ import (
 	"egafood-membership/backend/internal/admin"
 	"egafood-membership/backend/internal/integration"
 	"egafood-membership/backend/internal/mapping"
+	"egafood-membership/backend/internal/membercat"
 	"egafood-membership/backend/internal/platform/httpx"
 	"egafood-membership/backend/internal/rewards"
 	"egafood-membership/backend/internal/transactions"
@@ -104,7 +105,14 @@ func (s *Service) handleOverview(w http.ResponseWriter, r *http.Request) error {
 	q := s.pool
 
 	// Member. Konsolidasi tanpa data scope = semua akun terdaftar; selain itu member yang terhubung ke database dalam cakupan.
-	o.Members.ByCategory = map[string]int{"DISTRIBUTOR": 0, "AGENT": 0, "CUSTOMER": 0}
+	cats, err := membercat.AllCodes(ctx, q)
+	if err != nil {
+		return err
+	}
+	o.Members.ByCategory = map[string]int{}
+	for _, c := range cats {
+		o.Members.ByCategory[c] = 0
+	}
 	rows, err := q.Query(ctx, `SELECT ms.category, count(*) FROM memberships ms JOIN member_users u ON u.id = ms.member_user_id
 		WHERE u.deactivated_at IS NULL AND ($1::bigint[] IS NULL OR EXISTS (SELECT 1 FROM membership_customer_mappings mm
 		  WHERE mm.membership_id = ms.id AND mm.status = 'LINKED' AND mm.accurate_database_id = ANY($1)))

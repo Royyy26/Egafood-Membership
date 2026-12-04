@@ -10,8 +10,8 @@ export const RW_BASE = "/api/bff/rewards";
 export const CAT_BASE = "/api/bff/reward-categories";
 
 export type RewardStatus = "DRAFT" | "ACTIVE" | "INACTIVE";
-export type MemberCategory = "DISTRIBUTOR" | "AGENT" | "CUSTOMER";
-export const MEMBER_CATEGORIES: MemberCategory[] = ["DISTRIBUTOR", "AGENT", "CUSTOMER"];
+// Kode kategori member dari backend (dokumen 51): daftar diatur Super Admin.
+export type MemberCategory = string;
 
 export type Category = { id: string; name: string; sort_order: number; active: boolean; reward_count: number };
 

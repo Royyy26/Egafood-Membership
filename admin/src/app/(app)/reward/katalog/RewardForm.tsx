@@ -10,9 +10,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { isApiError, request } from "@/lib/client/api";
 import { Card, EmptyCard, fdty, Frame, type Toast, useAuthFail, useToast } from "../../accurate/common";
-import { CATEGORY, fpts, fsigned } from "../../transaksi/common";
+import { fpts, fsigned } from "../../transaksi/common";
+import { useCategories } from "@/lib/client/categories";
 import {
-  CAT_BASE, type Category, fromLocal, Hint, imgSrc, MEMBER_CATEGORIES, type MemberCategory, MOVE, type RewardDetail,
+  CAT_BASE, type Category, fromLocal, Hint, imgSrc, type MemberCategory, MOVE, type RewardDetail,
   type RewardStatus, RW_BASE, rwErr, STATUS, Thumb, toLocal,
 } from "./common";
 import { SkeletonCard } from "@/components/ui";
@@ -40,6 +41,7 @@ const intOrNaN = (s: string) => (/^-?\d+$/.test(s.trim()) ? Number(s.trim()) : N
 export function RewardForm({ id, canEdit, canContent, canStock }: { id: string | null; canEdit: boolean; canContent: boolean; canStock: boolean }) {
   const fail = useAuthFail();
   const router = useRouter();
+  const memberCats = useCategories();
   const [toastEl, setToast] = useToast();
   const [d, setD] = useState<RewardDetail | null>(null);
   const [loadErr, setLoadErr] = useState<string | null>(null);
@@ -124,7 +126,7 @@ export function RewardForm({ id, canEdit, canContent, canStock }: { id: string |
       <div className="m-page">
         <Head title="Reward" />
         <EmptyCard icon="i-alert" title="Reward tidak bisa dimuat" text={loadErr}>
-          <div className="a-acts"><button type="button" className="a-btn sec" onClick={load}>Coba lagi</button></div>
+          <div className="a-acts"><button type="button" className="a-btn sec" onClick={load}><Icon id="i-refresh" />Coba lagi</button></div>
         </EmptyCard>
       </div>
     );
@@ -165,7 +167,7 @@ export function RewardForm({ id, canEdit, canContent, canStock }: { id: string |
           <Icon id="i-alert" />
           <span><b>Reward sudah diubah admin lain.</b> Perubahan Anda belum disimpan. Muat ulang untuk melihat versi terbaru, lalu ulangi perubahan.</span>
           <span className="a-sp" />
-          <button type="button" className="a-btn sec sm" onClick={load}>Muat ulang</button>
+          <button type="button" className="a-btn sec ico sm" onClick={load} aria-label="Muat ulang" title="Muat ulang"><Icon id="i-refresh" /></button>
         </div>
       )}
       {err && <div className="a-note err mb12" role="alert"><Icon id="i-alert" /><span>{err}</span></div>}
@@ -206,13 +208,14 @@ export function RewardForm({ id, canEdit, canContent, canStock }: { id: string |
             <div className="a-field mt12">
               <label id="rw-tg">Untuk kategori member</label>
               <div role="group" aria-labelledby="rw-tg" style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 6 }}>
-                {MEMBER_CATEGORIES.map((c) => {
+                {/* Kategori nonaktif hanya tampil bila sudah menjadi target; bisa dilepas, tidak bisa dipilih lagi. */}
+                {memberCats.filter((m) => m.is_active || f.target_categories.includes(m.code)).map(({ code: c, name, is_active }) => {
                   const on = f.target_categories.includes(c);
                   return (
                     <label key={c} style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
-                      <input type="checkbox" className="p-cbx" checked={on} disabled={ro("target_categories")}
+                      <input type="checkbox" className="p-cbx" checked={on} disabled={ro("target_categories") || (!is_active && !on)}
                         onChange={() => set("target_categories")((on ? f.target_categories.filter((x) => x !== c) : [...f.target_categories, c]).sort())} />
-                      {CATEGORY[c] ?? c}
+                      {is_active ? name : `${name} (nonaktif)`}
                     </label>
                   );
                 })}

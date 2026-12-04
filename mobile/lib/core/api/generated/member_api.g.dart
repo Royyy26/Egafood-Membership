@@ -543,4 +543,16 @@ class MemberApi {
     return GetSupportResponse.fromJson(r.data as Map<String, dynamic>);
   }
 
+  /// Kontak layanan member untuk halaman web publik "Hapus akun" (dokumen 49 HA-7)
+  ///
+  /// GET /public/support
+  Future<PublicGetSupportResponse> publicGetSupport({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/public/support',
+      options: Options(method: 'GET', extra: {'auth': false}),
+      cancelToken: cancelToken,
+    );
+    return PublicGetSupportResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
 }

@@ -9,8 +9,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { fdate, FilterSelect, type Option } from "../accurate/common";
-import { CATEGORY } from "../transaksi/common";
-import { CAT, SOURCE } from "./category";
+import { SOURCE, useCategoryNames, useCategoryOptions } from "./category";
 import { AccountChip, ErrorCard, Empty, type PageMeta, pts, SearchBox, TableFoot, useDebounced, useFetch } from "../_lengkap/shared";
 import { SkeletonRows } from "@/components/ui";
 
@@ -29,11 +28,13 @@ const SORT: Option<string>[] = [["joined_desc", "Terbaru bergabung"], ["joined_a
   ["category", "Kategori"], ["points_desc", "Poin terbanyak"]];
 const PAGE_SIZE = 25;
 
-export function MembersScreen({ initialStatus = "", canMappings }: { initialStatus?: string; canMappings: boolean }) {
+export function MembersScreen({ initialStatus = "", initialCategory = "", canMappings }: { initialStatus?: string; initialCategory?: string; canMappings: boolean }) {
   const router = useRouter();
+  const CATEGORY = useCategoryNames();
+  const CAT = useCategoryOptions();
   const [tab, setTab] = useState(TABS.some(([k]) => k === initialStatus) ? initialStatus : "");
   const verify = tab === "PENDING_VERIFICATION";
-  const [cat, setCat] = useState("");
+  const [cat, setCat] = useState(initialCategory);
   const [sort, setSort] = useState("joined_desc");
   const [typed, setTyped] = useState("");
   const q = useDebounced(typed);

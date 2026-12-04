@@ -170,6 +170,7 @@ bool ledgerMirror(MemberLedgerEntry e) =>
     MemberLedgerEntryEntryType.expiration => ('Kedaluwarsa', 'i-calendar'),
     MemberLedgerEntryEntryType.debtRecorded => ('Koreksi tertunda', 'i-alert'),
     MemberLedgerEntryEntryType.debtOffset => ('Pelunasan koreksi tertunda', 'i-refresh'),
+    MemberLedgerEntryEntryType.forfeiture => ('Poin hangus', 'i-x'),
     MemberLedgerEntryEntryType.unknown => ('Perubahan poin', 'i-coin'),
   };
 }

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { type AdminRef, type CompanyRef, fdate, fdt, Hint, useAuthFail, useSubmit, useToast } from "../../accurate/common";
 import { CategoryDialog, SOURCE } from "../category";
-import { CATEGORY } from "../../transaksi/common";
+import { useCategoryNames } from "@/lib/client/categories";
 import { METHOD, STATUS } from "../../mapping/verifikasi/common";
 import { AccountChip, ErrorCard, type LedgerRow, LedgerTable, PendingAction, pts, useFetch } from "../../_lengkap/shared";
 import { SkeletonPage } from "@/components/ui";
@@ -34,6 +34,7 @@ const dash = (v: string | null) => v || "—";
 export function MemberDetailScreen({ id, canMappings, canLedger, canDOs, canEdit }: {
   id: string; canMappings: boolean; canLedger: boolean; canDOs: boolean; canEdit: boolean;
 }) {
+  const CATEGORY = useCategoryNames();
   const [reload, setReload] = useState(0);
   const { data, error } = useFetch<{ data: Detail }>(`/api/bff/members/${id}`, reload);
   const d = data?.data;

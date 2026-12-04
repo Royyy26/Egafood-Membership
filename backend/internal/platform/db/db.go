@@ -65,6 +65,12 @@ func IsUniqueViolation(err error, constraint string) bool {
 	return false
 }
 
+// IsForeignKeyViolation memeriksa pelanggaran FOREIGN KEY (mis. baris masih dirujuk).
+func IsForeignKeyViolation(err error) bool {
+	var pe *pgconn.PgError
+	return errors.As(err, &pe) && pe.Code == "23503"
+}
+
 // SchemaVersion mengembalikan versi migrasi terakhir yang sudah diterapkan.
 func SchemaVersion(ctx context.Context, q Q) (int64, error) {
 	var v int64

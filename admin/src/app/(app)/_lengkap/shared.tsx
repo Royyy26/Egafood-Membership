@@ -133,7 +133,7 @@ export function ErrorCard({ title, text, onRetry }: { title: string; text: strin
   return (
     <div className="a-card"><div className="a-empty">
       <Icon id="i-alert" /><h3>{title}</h3><p>{text}</p>
-      <div className="a-acts"><button type="button" className="a-btn sec" onClick={onRetry}>Coba lagi</button></div>
+      <div className="a-acts"><button type="button" className="a-btn sec" onClick={onRetry}><Icon id="i-refresh" />Coba lagi</button></div>
     </div></div>
   );
 }

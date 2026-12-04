@@ -2,7 +2,7 @@
 // di sini karena server component tidak bisa menulis cookie.
 import { NextResponse, type NextRequest } from "next/server";
 import { clientMeta, needsRefresh, refreshSession } from "@/lib/server/backend";
-import { CSRF_COOKIE, readSession, SESSION_COOKIE, writeSession } from "@/lib/server/session";
+import { CSRF_COOKIE, readSession, SESSION_COOKIE, writeCsrf, writeSession } from "@/lib/server/session";
 
 function toLogin(req: NextRequest) {
   const res = NextResponse.redirect(new URL("/masuk", req.url));
@@ -13,7 +13,14 @@ function toLogin(req: NextRequest) {
 export async function proxy(req: NextRequest) {
   const s = readSession(req.cookies);
   if (!s) return toLogin(req);
-  if (!needsRefresh(s)) return NextResponse.next();
+  // Sesi sah tetapi cookie CSRF hilang (mis. browser hanya memulihkan cookie httpOnly): terbitkan token baru agar
+  // aksi ubah dan Keluar tidak terkunci. Token acak dan hanya bisa dibaca halaman asal yang sama.
+  const noCsrf = !req.cookies.get(CSRF_COOKIE)?.value;
+  if (!needsRefresh(s)) {
+    const res = NextResponse.next();
+    if (noCsrf) writeCsrf(res.cookies as never);
+    return res;
+  }
   const fresh = await refreshSession(s, clientMeta(req));
   if (!fresh) return toLogin(req);
   // Cookie baru dipakai juga oleh render halaman ini (request) dan dikirim ke browser (response).
@@ -22,6 +29,7 @@ export async function proxy(req: NextRequest) {
   headers.set("cookie", req.cookies.toString());
   const res = NextResponse.next({ request: { headers } });
   writeSession(res.cookies as never, fresh);
+  if (noCsrf) writeCsrf(res.cookies as never);
   return res;
 }
 

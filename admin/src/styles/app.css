@@ -783,3 +783,20 @@ a.a-st{text-decoration:none}
 .ha-two{display:grid;grid-template-columns:1fr;gap:20px}
 .ha-help{padding:14px 16px;border-radius:12px;background:var(--bg)}
 .ha-help .a-body{margin:0}
+
+/* Kelola Member (dokumen 51 KM-2/KM-3) */
+.km-per{margin:0 0 8px}
+.km-cats{overflow-x:auto}
+.km-cats>section{padding:0;min-width:150px}
+.km-cats>section:first-child{padding:12px 16px 10px}
+.km-cat{all:unset;box-sizing:border-box;display:block;width:100%;height:100%;padding:12px 16px 10px;cursor:pointer}
+.km-cat:hover{background:var(--surface-2,rgba(0,0,0,.03))}
+.km-cat:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+.km-cats>section.on{box-shadow:inset 0 -3px 0 var(--accent,#E77C16)}
+.km-cats>section.on+section,.km-cats>section+section.on{box-shadow:inset 1px 0 0 var(--line),inset 0 -3px 0 var(--accent,#E77C16)}
+.km-range{display:inline-flex;align-items:center;gap:6px}
+.km-range .a-in{width:160px}
+.km-acts{display:flex;gap:6px;justify-content:flex-end}
+.km-acts .a-btn{white-space:nowrap}
+.km-del{color:var(--err)}
+.lk-tbl tfoot td{border-top:1px solid var(--line);background:var(--surface-2,transparent)}

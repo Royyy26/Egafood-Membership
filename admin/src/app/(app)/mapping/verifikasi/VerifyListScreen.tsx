@@ -9,7 +9,8 @@ import { Icon } from "@/components/Icon";
 import { useScope, useScopeDatabases } from "@/components/Shell";
 import { request } from "@/lib/client/api";
 import { EmptyCard, errText, fdt, FilterSelect, type Option, useAuthFail } from "../../accurate/common";
-import { CATEGORY, fpts } from "../../transaksi/common";
+import { fpts } from "../../transaksi/common";
+import { useCategoryNames } from "@/lib/client/categories";
 import { fwait, type ListPage, MAP_BASE, MAPPINGS_EVENT, METHOD } from "./common";
 import { SkeletonRows } from "@/components/ui";
 
@@ -18,6 +19,7 @@ const PAGE_SIZE = 50;
 const TABS: [Tab, string][] = [["PENDING_VERIFICATION", "Menunggu verifikasi"], ["WAITING_MEMBER_DOCUMENT", "Menunggu dokumen member"]];
 
 export function VerifyListScreen() {
+  const CATEGORY = useCategoryNames();
   const router = useRouter();
   const fail = useAuthFail();
   const scope = useScope();
@@ -130,7 +132,7 @@ export function VerifyListScreen() {
 
       {error ? (
         <EmptyCard icon="i-alert" title="Antrean tidak bisa dimuat" text={error}>
-          <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => setReload((n) => n + 1)}>Coba lagi</button></div>
+          <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => setReload((n) => n + 1)}><Icon id="i-refresh" />Coba lagi</button></div>
         </EmptyCard>
       ) : data && rows.length === 0 ? (
         <div className="a-card m-tblcard" style={{ display: "grid", placeItems: "center" }}>

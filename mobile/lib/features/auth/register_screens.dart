@@ -15,14 +15,6 @@ import '../../design/widgets.dart';
 import 'auth_flow.dart';
 import 'password_screens.dart';
 
-/// Nama kategori member (ditetapkan admin), dipakai di Detail Reward (M-16).
-String memberCategoryLabel(MembershipCategory c) => switch (c) {
-      MembershipCategory.distributor => 'Distributor',
-      MembershipCategory.agent => 'Agen',
-      MembershipCategory.customer => 'Pelanggan',
-      _ => c.json,
-    };
-
 void _guard(BuildContext context, WidgetRef ref) {
   // Setelah akun dibuat, sesi sudah masuk dan alur direset; jangan dialihkan ke M-03.
   if (ref.read(sessionProvider).status == SessionStatus.signedIn) return;

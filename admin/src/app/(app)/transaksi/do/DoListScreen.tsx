@@ -10,7 +10,8 @@ import { Icon } from "@/components/Icon";
 import { useScope, useScopeDatabases } from "@/components/Shell";
 import { request } from "@/lib/client/api";
 import { EmptyCard, errText, FilterSelect, type Option, PopMenu, useAuthFail } from "../../accurate/common";
-import { accStatus, CATEGORY, DO_BASE, type DOSummary, fday, fmoney, fpts, type PointStatus, PointStatusCell } from "../common";
+import { accStatus, DO_BASE, type DOSummary, fday, fmoney, fpts, type PointStatus, PointStatusCell } from "../common";
+import { useCategoryOptions } from "../../member/category";
 import { SkeletonRows } from "@/components/ui";
 
 type Meta = { page: number; page_size: number; total: number; counts: Record<string, number>; all: number; search_all_dates: boolean };
@@ -23,7 +24,6 @@ const TABS: [PointStatus | "", string][] = [
 ];
 const OTHER: Option<string>[] = [["", "Semua"], ["ON_HOLD", "Ditahan"], ["REVERSED", "Dibatalkan"],
   ["EXPIRED_UNCLAIMED", "Lewat batas klaim"], ["IGNORED", "Diabaikan"]];
-const CATEGORY_OPTS: Option<string>[] = [["", "Semua"], ...Object.entries(CATEGORY) as Option<string>[]];
 type Range = "7" | "30" | "90" | "all";
 const RANGE: Option<Range>[] = [["30", "30 hari terakhir"], ["7", "7 hari terakhir"], ["90", "90 hari terakhir"], ["all", "Semua tanggal"]];
 
@@ -36,6 +36,7 @@ const fromOf = (r: Range) => {
 };
 
 export function DoListScreen() {
+  const CATEGORY_OPTS = useCategoryOptions();
   const router = useRouter();
   const fail = useAuthFail();
   const scope = useScope();
@@ -218,7 +219,7 @@ export function DoListScreen() {
 
       {error ? (
         <EmptyCard icon="i-alert" title="Daftar faktur tidak bisa dimuat" text={error}>
-          <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => setReload((n) => n + 1)}>Coba lagi</button></div>
+          <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => setReload((n) => n + 1)}><Icon id="i-refresh" />Coba lagi</button></div>
         </EmptyCard>
       ) : data && rows.length === 0 ? (
         <div className="a-card m-tblcard" style={{ display: "grid", placeItems: "center" }}>

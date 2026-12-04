@@ -367,7 +367,7 @@ export function ReportsScreen({ canExport, allDatabases }: { canExport: boolean;
             )}
             {error && (
               <div className="a-note err r-note" role="alert"><Icon id="i-alert" /><span className="tx">{error}</span>
-                <button type="button" className="o-link" onClick={() => setReload((n) => n + 1)}>Coba lagi</button></div>
+                <button type="button" className="o-link" onClick={() => setReload((n) => n + 1)}><Icon id="i-refresh" />Coba lagi</button></div>
             )}
             {!cur ? (
               !error && <SkeletonCard card={false} lines={6} label="Memuat laporan…" />

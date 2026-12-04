@@ -4,6 +4,7 @@
 // satu perusahaan; cakupan dari top bar. Angka mengikuti definisi RO-2 di backend (GET /admin/dashboard/overview),
 // grafik per bulan 6 bulan terakhir (GET /admin/dashboard/charts/{chart}). Nama perusahaan dari data, bukan kode.
 import Link from "next/link";
+import { useCategories } from "@/lib/client/categories";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useScope, useScopeDatabases, useSetScope } from "@/components/Shell";
@@ -18,7 +19,7 @@ type Overview = {
   scope: { consolidated: boolean; company: CompanyRef | null };
   period: { from: string; to: string };
   data_as_of: string;
-  members: { total: number; by_category: Record<"DISTRIBUTOR" | "AGENT" | "CUSTOMER", number>; active_30d: number; pending_verification: number };
+  members: { total: number; by_category: Record<string, number>; active_30d: number; pending_verification: number };
   transactions: { delivery_orders: number; counted_amount: string; unclaimed_delivery_orders: number };
   points: { issued: number; redeemed: number | null; outstanding: number | null; pending?: number };
   redemptions: { count: number };
@@ -105,7 +106,7 @@ export type ChartDef = {
 };
 const CHARTS: Record<ChartKey, ChartDef> = {
   MEMBER_GROWTH: { title: "Pertumbuhan member", sub: "Member baru per bulan, per kategori", menu: "Member baru per bulan, per kategori",
-    icon: "i-user", stacked: true, names: { DISTRIBUTOR: "Distributor", AGENT: "Agen", CUSTOMER: "Pelanggan" } },
+    icon: "i-user", stacked: true }, // nama seri = nama kategori dari backend (dokumen 51)
   MONTHLY_TRANSACTIONS: { title: "Transaksi bulanan", sub: "Jumlah faktur dari member terhubung, 6 bulan terakhir",
     menu: "Jumlah faktur dari member terhubung", icon: "i-receipt", names: { DELIVERY_ORDERS: "Faktur" } },
   COUNTED_SALES: { title: "Penjualan dihitung", sub: "Nilai pembelian produk program, 6 bulan terakhir · Rupiah",
@@ -381,6 +382,7 @@ function Rows({ items }: { items: [string, React.ReactNode, boolean?][] }) {
 }
 
 export function OverviewScreen({ perms, allDatabases }: { perms: string[]; allDatabases: boolean }) {
+  const memberCats = useCategories();
   const fail = useAuthFail();
   const scope = useScope();
   const setScope = useSetScope();
@@ -439,7 +441,7 @@ export function OverviewScreen({ perms, allDatabases }: { perms: string[]; allDa
         <div className="o-hd"><div className="t"><h1 className="a-h1">Overview</h1></div></div>
         {error ? (
           <div className="a-note err" role="alert"><Icon id="i-alert" /><span className="tx">{error}</span>
-            <button type="button" className="o-link" onClick={refresh}>Coba lagi</button></div>
+            <button type="button" className="o-link" onClick={refresh}><Icon id="i-refresh" />Coba lagi</button></div>
         ) : <SkeletonPage title={false} label="Memuat Overview…" />}
       </div>
     );
@@ -468,7 +470,9 @@ export function OverviewScreen({ perms, allDatabases }: { perms: string[]; allDa
       body: <><b>{fpts(tr.unclaimed_delivery_orders)} faktur menunggu member.</b> Poin dari faktur ini masuk ke member setelah customer-nya mendaftar dan terhubung, selama masih dalam masa klaim.</> });
   }
 
-  const cats = [["Distributor", m.by_category.DISTRIBUTOR], ["Agen", m.by_category.AGENT], ["Pelanggan", m.by_category.CUSTOMER]] as const;
+  // Urutan dan nama kategori dari backend; kategori kosong yang nonaktif tidak ditampilkan (dokumen 51 KM-4).
+  const cats = (memberCats.length ? memberCats : Object.keys(m.by_category).map((code) => ({ code, name: code, is_active: true })))
+    .map((c) => [c.name, m.by_category[c.code] ?? 0, c.is_active] as const).filter(([, v, on]) => on || v > 0);
   const team = o.todo.length > 0 && o.todo.every((x) => !x.actionable);
 
   return (
@@ -480,7 +484,7 @@ export function OverviewScreen({ perms, allDatabases }: { perms: string[]; allDa
             {one ? company : allDatabases ? "Semua perusahaan" : "Semua perusahaan dalam cakupan Anda"} · poin dan transaksi dihitung dari faktur penjualan Accurate
           </p>
         </div>
-        <span className="o-fresh">Data sampai {fdty(o.data_as_of)} · <button type="button" className="o-link" onClick={refresh} disabled={loading}>{loading ? "Memuat…" : "Muat ulang"}</button></span>
+        <span className="o-fresh">Data sampai {fdty(o.data_as_of)} · <button type="button" className="a-btn gho ico sm o-reload" onClick={refresh} disabled={loading} aria-label={loading ? "Memuat…" : "Muat ulang"} title="Muat ulang"><Icon id="i-refresh" /></button></span>
         <div className="o-pop" data-per-pop>
           <button type="button" className="o-per" aria-haspopup="menu" aria-expanded={!!perMenu} onClick={() => setPerMenu(perMenu ? "" : "list")}>
             <Icon id="i-calendar" />{presetLabel} <small>{fdate(from) === fdate(to) ? fdate(from) : `${dm.format(dateOf(from))} – ${dm.format(dateOf(to))}`}</small><Icon id="i-chev-d" />
@@ -522,7 +526,7 @@ export function OverviewScreen({ perms, allDatabases }: { perms: string[]; allDa
 
       {error && (
         <div className="o-alerts"><div className="a-note err" role="alert"><Icon id="i-alert" /><span className="tx">{error} Angka di bawah dari pemuatan sebelumnya.</span>
-          <button type="button" className="o-link" onClick={refresh}>Coba lagi</button></div></div>
+          <button type="button" className="o-link" onClick={refresh}><Icon id="i-refresh" />Coba lagi</button></div></div>
       )}
       {alerts.length > 0 && (
         <div className="o-alerts">

@@ -228,7 +228,7 @@ PAIRS = [
     ("components/schemas/AccrualState", "point_accruals.state", "eq"),
     ("components/schemas/ApprovalActionType", "approval_requests.action_type", "eq"),
     ("components/schemas/ApprovalStatus", "approval_requests.status", "eq"),
-    ("components/schemas/MembershipCategory", "memberships.category", "eq"),
+    # MembershipCategory: kode dari tabel member_categories (dokumen 51), bukan CHECK; tidak dipasangkan.
     ("components/schemas/SyncEntity", "sync_cursors.entity", "eq"),
     ("components/schemas/MemberLedgerEntry/properties/entry_type", "point_ledger.entry_type", "eq"),
     ("components/schemas/MemberLedgerEntry/properties/bucket", "point_ledger.bucket", "eq"),

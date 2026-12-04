@@ -38,9 +38,10 @@ void main() {
     await t.pumpAndSettle();
     TextField pw() => t.widget<TextField>(find.byType(TextField).last);
     expect(pw().obscureText, isTrue);
-    await t.tap(find.text('Tampilkan'));
+    await t.tap(find.bySemanticsLabel('Tampilkan kata sandi'));
     await t.pump();
     expect(pw().obscureText, isFalse);
+    expect(find.bySemanticsLabel('Sembunyikan kata sandi'), findsOneWidget);
   });
 
   testWidgets('tautan lupa kata sandi dan daftar', (t) async {

@@ -18,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"egafood-membership/backend/internal/admin"
+	"egafood-membership/backend/internal/membercat"
 	"egafood-membership/backend/internal/platform/crypto"
 	"egafood-membership/backend/internal/platform/db"
 	"egafood-membership/backend/internal/platform/httpx"
@@ -174,6 +175,7 @@ func (s *Service) handleRegister(w http.ResponseWriter, r *http.Request) error {
 		now := s.now()
 		pub := uuid.New()
 		var userID, msID int64
+		var category string
 		if err := tx.QueryRow(ctx, `INSERT INTO member_users (public_id, name, phone_e164, account_status,
 			consent_tnc_version, consent_privacy_version, consent_at, password_hash, password_set_at)
 			VALUES ($1, $2, $3, 'REGISTERED', $4, $5, $6, $7, $6) RETURNING id`,
@@ -192,9 +194,11 @@ func (s *Service) handleRegister(w http.ResponseWriter, r *http.Request) error {
 			if err != nil {
 				return err
 			}
+			// Kategori bawaan member baru dari member_categories (dokumen 51 KM-3).
 			err = sp.QueryRow(ctx, `INSERT INTO memberships (public_id, member_user_id, membership_number, category,
-				category_source, company_name, address, joined_at) VALUES ($1, $2, $3, 'CUSTOMER', 'DEFAULT', $4, $5, $6) RETURNING id`,
-				uuid.New(), userID, num, company, address, now).Scan(&msID)
+				category_source, company_name, address, joined_at) VALUES ($1, $2, $3, `+membercat.DefaultSQL+`, 'DEFAULT', $4, $5, $6)
+				RETURNING id, category`,
+				uuid.New(), userID, num, company, address, now).Scan(&msID, &category)
 			if err == nil {
 				if err := sp.Commit(ctx); err != nil {
 					return err
@@ -212,7 +216,7 @@ func (s *Service) handleRegister(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 		if err := admin.Audit(ctx, tx, admin.AuditEntry{ActorType: "MEMBER", ActorID: &userID, Action: "member.register",
-			EntityType: "member_user", EntityID: pub.String(), After: map[string]any{"category": "CUSTOMER", "category_source": "DEFAULT",
+			EntityType: "member_user", EntityID: pub.String(), After: map[string]any{"category": category, "category_source": "DEFAULT",
 				"tnc_version": in.Consents.TNC, "privacy_version": in.Consents.Privacy, "marketing_opt_in": in.Consents.Marketing}}); err != nil {
 			return err
 		}

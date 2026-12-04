@@ -186,6 +186,7 @@ enum MemberLedgerEntryEntryType {
   expiration('EXPIRATION'),
   debtRecorded('DEBT_RECORDED'),
   debtOffset('DEBT_OFFSET'),
+  forfeiture('FORFEITURE'),
   /// Nilai yang belum dikenal aplikasi versi ini.
   unknown('');
 
@@ -332,19 +333,6 @@ enum MemberTransactionStatus {
   final String json;
 
   static MemberTransactionStatus fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
-}
-
-enum MembershipCategory {
-  distributor('DISTRIBUTOR'),
-  agent('AGENT'),
-  customer('CUSTOMER'),
-  /// Nilai yang belum dikenal aplikasi versi ini.
-  unknown('');
-
-  const MembershipCategory(this.json);
-  final String json;
-
-  static MembershipCategory fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
 }
 
 enum PointCalculationRounding {
@@ -834,23 +822,28 @@ class GetRewardResponseDataAvailability {
     required this.state,
     this.shortfallPoints,
     this.targetCategories,
+    this.targetCategoryNames,
   });
 
   final GetRewardResponseDataAvailabilityState state;
   /// "Kurang 115.000 poin lagi"
   final int? shortfallPoints;
-  final List<MembershipCategory>? targetCategories;
+  final List<String>? targetCategories;
+  /// Nama tampilan target_categories
+  final List<String>? targetCategoryNames;
 
   factory GetRewardResponseDataAvailability.fromJson(Map<String, dynamic> j) => GetRewardResponseDataAvailability(
       state: GetRewardResponseDataAvailabilityState.fromJson(j['state'] as String),
       shortfallPoints: j['shortfall_points'] == null ? null : (j['shortfall_points'] as num).toInt(),
-      targetCategories: j['target_categories'] == null ? null : (j['target_categories'] as List).map((e) => MembershipCategory.fromJson(e as String)).toList(),
+      targetCategories: j['target_categories'] == null ? null : (j['target_categories'] as List).map((e) => e as String).toList(),
+      targetCategoryNames: j['target_category_names'] == null ? null : (j['target_category_names'] as List).map((e) => e as String).toList(),
     );
 
   Map<String, dynamic> toJson() => {
       'state': state.json,
       if (shortfallPoints != null) 'shortfall_points': shortfallPoints!,
-      if (targetCategories != null) 'target_categories': targetCategories!.map((e) => e.json).toList(),
+      if (targetCategories != null) 'target_categories': targetCategories!.map((e) => e).toList(),
+      if (targetCategoryNames != null) 'target_category_names': targetCategoryNames!.map((e) => e).toList(),
       };
 }
 
@@ -1501,6 +1494,7 @@ class MemberProfile {
     required this.phoneMasked,
     this.email,
     required this.category,
+    required this.categoryName,
     required this.accountStatus,
     this.companyName,
     this.picName,
@@ -1516,7 +1510,9 @@ class MemberProfile {
   /// mis. +62812••••0001
   final String phoneMasked;
   final String? email;
-  final MembershipCategory category;
+  final String category;
+  /// Nama tampilan kategori (dokumen 51 KM-4)
+  final String categoryName;
   final MemberProfileAccountStatus accountStatus;
   final String? companyName;
   final String? picName;
@@ -1531,7 +1527,8 @@ class MemberProfile {
       name: j['name'] as String,
       phoneMasked: j['phone_masked'] as String,
       email: j['email'] == null ? null : j['email'] as String,
-      category: MembershipCategory.fromJson(j['category'] as String),
+      category: j['category'] as String,
+      categoryName: j['category_name'] as String,
       accountStatus: MemberProfileAccountStatus.fromJson(j['account_status'] as String),
       companyName: j['company_name'] == null ? null : j['company_name'] as String,
       picName: j['pic_name'] == null ? null : j['pic_name'] as String,
@@ -1547,7 +1544,8 @@ class MemberProfile {
       'name': name,
       'phone_masked': phoneMasked,
       if (email != null) 'email': email!,
-      'category': category.json,
+      'category': category,
+      'category_name': categoryName,
       'account_status': accountStatus.json,
       if (companyName != null) 'company_name': companyName!,
       if (picName != null) 'pic_name': picName!,
@@ -1809,23 +1807,28 @@ class MemberRewardAvailability {
     required this.state,
     this.shortfallPoints,
     this.targetCategories,
+    this.targetCategoryNames,
   });
 
   final MemberRewardAvailabilityState state;
   /// "Kurang 115.000 poin lagi"
   final int? shortfallPoints;
-  final List<MembershipCategory>? targetCategories;
+  final List<String>? targetCategories;
+  /// Nama tampilan target_categories
+  final List<String>? targetCategoryNames;
 
   factory MemberRewardAvailability.fromJson(Map<String, dynamic> j) => MemberRewardAvailability(
       state: MemberRewardAvailabilityState.fromJson(j['state'] as String),
       shortfallPoints: j['shortfall_points'] == null ? null : (j['shortfall_points'] as num).toInt(),
-      targetCategories: j['target_categories'] == null ? null : (j['target_categories'] as List).map((e) => MembershipCategory.fromJson(e as String)).toList(),
+      targetCategories: j['target_categories'] == null ? null : (j['target_categories'] as List).map((e) => e as String).toList(),
+      targetCategoryNames: j['target_category_names'] == null ? null : (j['target_category_names'] as List).map((e) => e as String).toList(),
     );
 
   Map<String, dynamic> toJson() => {
       'state': state.json,
       if (shortfallPoints != null) 'shortfall_points': shortfallPoints!,
-      if (targetCategories != null) 'target_categories': targetCategories!.map((e) => e.json).toList(),
+      if (targetCategories != null) 'target_categories': targetCategories!.map((e) => e).toList(),
+      if (targetCategoryNames != null) 'target_category_names': targetCategoryNames!.map((e) => e).toList(),
       };
 }
 
@@ -2435,6 +2438,22 @@ class PointSummarySavings {
   Map<String, dynamic> toJson() => {
       'toward_next': towardNext,
       'rupiah_per_point': rupiahPerPoint,
+      };
+}
+
+class PublicGetSupportResponse {
+  const PublicGetSupportResponse({
+    required this.data,
+  });
+
+  final MemberSupport data;
+
+  factory PublicGetSupportResponse.fromJson(Map<String, dynamic> j) => PublicGetSupportResponse(
+      data: MemberSupport.fromJson(j['data'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.toJson(),
       };
 }
 

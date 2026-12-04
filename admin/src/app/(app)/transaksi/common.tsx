@@ -363,7 +363,6 @@ const ACC_STATUS: Record<string, string> = {
 };
 export const accStatus = (v: string | null | undefined) => (v ? ACC_STATUS[v] ?? v : "—");
 
-export const CATEGORY: Record<string, string> = { DISTRIBUTOR: "Distributor", AGENT: "Agen", CUSTOMER: "Pelanggan" };
 
 // ---------- error ----------
 

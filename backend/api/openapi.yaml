@@ -4314,7 +4314,7 @@ paths:
         - $ref: '#/components/parameters/PageSize'
         - { name: q, in: query, schema: { type: string, maxLength: 100 } }
         - { name: status, in: query, schema: { type: string, enum: [INVITED, REGISTERED, PENDING_VERIFICATION, VERIFIED, REJECTED, SUSPENDED, INACTIVE] } }
-        - { name: category, in: query, schema: { type: string, enum: [DISTRIBUTOR, AGENT, CUSTOMER] } }
+        - { name: category, in: query, schema: { $ref: '#/components/schemas/MembershipCategory' } }
         - name: linked
           in: query
           description: true = hanya member yang punya akun Accurate LINKED dalam cakupan (layar Member terhubung, V3-5)
@@ -4462,6 +4462,186 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/member-categories:
+    get:
+      tags: [admin-members]
+      operationId: adminListMemberCategories
+      summary: Daftar kategori member (dokumen 51 KM-3)
+      description: Semua kategori, aktif dan nonaktif, dalam urutan tampil, beserta jumlah pemakainya.
+      security: [{ adminBearer: [] }]
+      x-permission: 'any-of: members:view, mappings:view, point_rules:view, rewards:view, reports:view, dashboard:view, member_categories:manage'
+      responses:
+        '200':
+          description: Daftar kategori
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/MemberCategory' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [admin-members]
+      operationId: adminCreateMemberCategory
+      summary: Tambah kategori member (dokumen 51 KM-3, Q-2)
+      description: >-
+        code dan name wajib. is_default true memindahkan bawaan member baru ke kategori ini. Kategori baru memakai aturan
+        poin umum sampai aturan khusus dibuat (KM-4). Tercatat di audit log (member_category.create).
+      security: [{ adminBearer: [] }]
+      x-permission: member_categories:manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MemberCategoryInput' }
+      responses:
+        '201':
+          description: Kategori dibuat
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/MemberCategory' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/member-categories/{code}:
+    patch:
+      tags: [admin-members]
+      operationId: adminUpdateMemberCategory
+      summary: Ubah atau nonaktifkan kategori member (dokumen 51 KM-3)
+      description: >-
+        Kolom yang tidak dikirim tidak berubah; code tidak bisa diubah. Bawaan dipindah dengan menjadikan kategori lain
+        bawaan (is_default false pada bawaan = 422). Kategori bawaan tidak bisa dinonaktifkan (409 DEFAULT_CATEGORY).
+        Kategori nonaktif tidak bisa dipilih untuk member, aturan, atau reward baru; pemakai lama tetap.
+      security: [{ adminBearer: [] }]
+      x-permission: member_categories:manage
+      parameters:
+        - { name: code, in: path, required: true, schema: { $ref: '#/components/schemas/MembershipCategory' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MemberCategoryInput' }
+      responses:
+        '200':
+          description: Kategori tersimpan
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/MemberCategory' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [admin-members]
+      operationId: adminDeleteMemberCategory
+      summary: Hapus kategori member yang tidak dipakai (dokumen 51 Q-3)
+      description: >-
+        Hanya kategori tanpa member, aturan poin, dan reward, dan bukan bawaan. Selain itu 409 CATEGORY_IN_USE
+        (dengan member_count, rule_count, reward_count) atau DEFAULT_CATEGORY; nonaktifkan saja.
+      security: [{ adminBearer: [] }]
+      x-permission: member_categories:manage
+      parameters:
+        - { name: code, in: path, required: true, schema: { $ref: '#/components/schemas/MembershipCategory' } }
+      responses:
+        '204': { description: Kategori dihapus }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /admin/member-summary:
+    get:
+      tags: [admin-members]
+      operationId: adminMemberSummary
+      summary: Ringkasan member, revenue, dan poin (dokumen 51 KM-2, Q-1)
+      description: >-
+        revenue = jumlah nilai neto semua baris faktur (revisi terakhir) dari customer LINKED milik member dengan tanggal
+        faktur dalam periode, tidak dihapus di Accurate dan tidak diabaikan. counted_amount = nilai produk program (dasar
+        poin). points_earned = total poin yang pernah diperoleh. Periode bawaan awal tahun sampai hari ini. meta.categories
+        = kartu per kategori dengan pencarian dan periode yang sama, tanpa saringan kategori. Ekspor Excel: laporan MEMBER_SUMMARY.
+      security: [{ adminBearer: [] }]
+      x-permission: members:view
+      x-data-scope: true
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: category, in: query, schema: { $ref: '#/components/schemas/MembershipCategory' } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: sort, in: query, schema: { type: string, enum: [revenue_desc, points_desc, name, category], default: revenue_desc } }
+      responses:
+        '200':
+          description: Ringkasan member
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, membership_number, name, company_name, category, revenue, counted_amount, invoice_count, points_earned, points_available]
+                      properties:
+                        id: { $ref: '#/components/schemas/Uuid' }
+                        membership_number: { type: string }
+                        name: { type: string }
+                        company_name: { type: [string, 'null'] }
+                        category: { $ref: '#/components/schemas/MembershipCategory' }
+                        revenue: { $ref: '#/components/schemas/Money' }
+                        counted_amount: { $ref: '#/components/schemas/Money' }
+                        invoice_count: { type: integer, minimum: 0 }
+                        points_earned: { type: integer }
+                        points_available: { type: integer }
+                  meta:
+                    type: object
+                    required: [page, page_size, total, period, totals, categories]
+                    properties:
+                      page: { type: integer }
+                      page_size: { type: integer }
+                      total: { type: integer }
+                      period:
+                        type: object
+                        required: [from, to]
+                        properties:
+                          from: { type: string, format: date }
+                          to: { type: string, format: date }
+                      totals:
+                        type: object
+                        required: [members, revenue, counted_amount, points_earned]
+                        properties:
+                          members: { type: integer }
+                          revenue: { $ref: '#/components/schemas/Money' }
+                          counted_amount: { $ref: '#/components/schemas/Money' }
+                          points_earned: { type: integer }
+                      categories:
+                        type: array
+                        items:
+                          type: object
+                          required: [code, name, is_active, member_count, revenue, points_earned]
+                          properties:
+                            code: { $ref: '#/components/schemas/MembershipCategory' }
+                            name: { type: string }
+                            is_active: { type: boolean }
+                            member_count: { type: integer }
+                            revenue: { $ref: '#/components/schemas/Money' }
+                            points_earned: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /admin/point-ledger:
@@ -5001,7 +5181,37 @@ components:
       pattern: '^-?[0-9]+\.[0-9]{2}$'
       description: Rupiah sebagai string desimal 2 angka (AP-3)
     PhoneE164: { type: string, pattern: '^\+[1-9][0-9]{7,14}$' }
-    MembershipCategory: { type: string, enum: [DISTRIBUTOR, AGENT, CUSTOMER] }
+    MembershipCategory:
+      type: string
+      pattern: '^[A-Z][A-Z0-9_]{1,29}$'
+      description: >-
+        Kode kategori member dari tabel member_categories, diatur Super Admin (dokumen 51 KM-3). Bukan daftar tetap:
+        tampilkan nama dari category_name atau GET /admin/member-categories, jangan memetakan kode di aplikasi.
+    MemberCategory:
+      type: object
+      required: [code, name, description, sort_order, is_active, is_default, member_count, rule_count, reward_count, in_use, updated_at]
+      properties:
+        code: { $ref: '#/components/schemas/MembershipCategory' }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        description: { type: [string, 'null'], maxLength: 200 }
+        sort_order: { type: integer, minimum: 0, maximum: 999 }
+        is_active: { type: boolean }
+        is_default: { type: boolean, description: Kategori member baru; selalu tepat satu dan aktif }
+        member_count: { type: integer, minimum: 0 }
+        rule_count: { type: integer, minimum: 0, description: Versi aturan poin yang memakai kategori ini }
+        reward_count: { type: integer, minimum: 0, description: Reward yang menargetkan kategori ini }
+        in_use: { type: boolean, description: true = tidak bisa dihapus, hanya dinonaktifkan }
+        updated_at: { type: string, format: date-time }
+    MemberCategoryInput:
+      type: object
+      additionalProperties: false
+      properties:
+        code: { type: string, description: 'Hanya saat tambah; diseragamkan huruf besar. Tidak bisa diubah sesudahnya.' }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        description: { type: string, maxLength: 200, description: '"" mengosongkan' }
+        sort_order: { type: integer, minimum: 0, maximum: 999 }
+        is_active: { type: boolean }
+        is_default: { type: boolean }
     PermissionCode: { type: string, pattern: '^[a-z_.]+:[a-z_]+$' }
     CompanyRef:
       type: object
@@ -5172,7 +5382,7 @@ components:
     # ---------- member ----------
     MemberProfile:
       type: object
-      required: [id, membership_number, name, phone_masked, category, account_status, joined_at, customer_links_summary]
+      required: [id, membership_number, name, phone_masked, category, category_name, account_status, joined_at, customer_links_summary]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         membership_number: { type: string }
@@ -5180,6 +5390,7 @@ components:
         phone_masked: { type: string, description: 'mis. +62812••••0001' }
         email: { type: [string, 'null'] }
         category: { $ref: '#/components/schemas/MembershipCategory' }
+        category_name: { type: string, description: Nama tampilan kategori (dokumen 51 KM-4) }
         account_status: { type: string, enum: [REGISTERED, PENDING_VERIFICATION, VERIFIED, REJECTED, SUSPENDED] }
         company_name: { type: [string, 'null'] }
         pic_name: { type: [string, 'null'] }
@@ -5362,7 +5573,7 @@ components:
         required_points: { type: integer, minimum: 1, maximum: 1000000000000 }
         start_at: { type: [string, 'null'], format: date-time }
         end_at: { type: [string, 'null'], format: date-time, description: Harus setelah start_at }
-        target_categories: { type: array, uniqueItems: true, items: { type: string, enum: [DISTRIBUTOR, AGENT, CUSTOMER] }, description: Kosong = semua kategori (OBD-08) }
+        target_categories: { type: array, uniqueItems: true, items: { $ref: '#/components/schemas/MembershipCategory' }, description: Kosong = semua kategori (OBD-08) }
         status: { $ref: '#/components/schemas/RewardStatus' }
         initial_stock: { type: integer, minimum: 0, maximum: 1000000, description: Wajib saat membuat, tidak boleh dikirim saat mengubah }
         updated_at: { type: string, format: date-time, description: Wajib saat mengubah, tidak boleh dikirim saat membuat }
@@ -5387,7 +5598,7 @@ components:
         status: { $ref: '#/components/schemas/RewardStatus' }
         start_at: { type: [string, 'null'], format: date-time }
         end_at: { type: [string, 'null'], format: date-time }
-        target_categories: { type: array, items: { type: string, enum: [DISTRIBUTOR, AGENT, CUSTOMER] } }
+        target_categories: { type: array, items: { $ref: '#/components/schemas/MembershipCategory' } }
         has_image: { type: boolean }
         redeemed_count: { type: integer, description: Penukaran selain Ditolak dan Dibatalkan }
         updated_at: { type: string, format: date-time }
@@ -5432,6 +5643,7 @@ components:
             state: { type: string, enum: [AVAILABLE, INSUFFICIENT_POINTS, OUT_OF_STOCK, NOT_FOR_CATEGORY, PENDING_CORRECTION, ACCOUNT_NOT_VERIFIED] }
             shortfall_points: { oneOf: [ { $ref: '#/components/schemas/Points' }, { type: 'null' } ], description: '"Kurang 115.000 poin lagi"' }
             target_categories: { type: array, items: { $ref: '#/components/schemas/MembershipCategory' } }
+            target_category_names: { type: array, items: { type: string }, description: Nama tampilan target_categories, urutan sama (dokumen 51 KM-4) }
     ShippingAddress:
       type: object
       required: [recipient_name, phone_e164, address_line]
@@ -5538,11 +5750,9 @@ components:
             total: { type: integer }
             by_category:
               type: object
-              required: [DISTRIBUTOR, AGENT, CUSTOMER]
-              properties:
-                DISTRIBUTOR: { type: integer }
-                AGENT: { type: integer }
-                CUSTOMER: { type: integer }
+              description: Satu kunci per kategori member (kode dari member_categories, dokumen 51), nilai 0 bila kosong
+              propertyNames: { $ref: '#/components/schemas/MembershipCategory' }
+              additionalProperties: { type: integer }
             active_30d: { type: integer }
             pending_verification: { type: integer }
         transactions:

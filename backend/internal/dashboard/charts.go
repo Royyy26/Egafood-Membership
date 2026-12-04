@@ -9,6 +9,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"egafood-membership/backend/internal/membercat"
 	"egafood-membership/backend/internal/platform/httpx"
 )
 
@@ -77,7 +78,15 @@ func (s *Service) handleChart(w http.ResponseWriter, r *http.Request) error {
 		if err != nil {
 			return err
 		}
-		out.Series = v.series(false, "DISTRIBUTOR", "AGENT", "CUSTOMER")
+		cats, err := membercat.List(ctx, s.pool)
+		if err != nil {
+			return err
+		}
+		out.Series = v.series(false, membercat.Codes(cats, false)...)
+		for i := range out.Series {
+			name := membercat.Names(cats)[out.Series[i].Key]
+			out.Series[i].Label = &name
+		}
 	case "MONTHLY_TRANSACTIONS", "COUNTED_SALES":
 		val, key := "count(*)::text", "DELIVERY_ORDERS"
 		if name == "COUNTED_SALES" {

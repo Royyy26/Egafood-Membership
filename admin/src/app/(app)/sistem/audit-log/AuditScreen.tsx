@@ -189,7 +189,7 @@ export function AuditScreen() {
         {filtered && <button type="button" className="a-clear" onClick={() => { setAction(""); setType(""); setActor(""); setIdText(""); setEntityId(""); }}>Hapus filter</button>}
       </div>
       {error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span className="tx">{error}</span>
-        <button type="button" className="o-link" onClick={load}>Coba lagi</button></div>}
+        <button type="button" className="o-link" onClick={load}><Icon id="i-refresh" />Coba lagi</button></div>}
       {!rows ? (!error && <SkeletonCard label="Memuat audit log…" />) : (
         <div className="a-card au-card" aria-busy={loading}>
           {rows.length === 0 ? (
