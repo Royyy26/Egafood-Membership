@@ -62,3 +62,17 @@ Keamanan: semua rahasia (URL database, kunci sesi, kata sandi demo) hanya disimp
   - Gambar demo ada di `backend/deploy/staging-blobs/`, disalin ke volume saat start.
   - `TRUST_PROXY=false`, karena entri pertama `X-Forwarded-For` bisa dipalsukan.
   - Menunggu layanan Railway dibuat dari dashboard.
+
+## 6. Perubahan DV-1 (disetujui 4 Des: "Pakai Render Free")
+
+Product Owner meminta host backend yang gratis. Pilihan yang cocok untuk backend Go yang berjalan terus:
+
+| Pilihan | Gratis? | Catatan |
+|---|---|---|
+| **Render (paket Free)** | Ya | Region Singapura. Deploy dari GitHub memakai Dockerfile yang sudah ada. Layanan **tidur setelah ±15 menit tanpa akses**, dan akses pertama butuh ±1 menit untuk bangun. Tidak ada disk tetap, sehingga foto bukti yang diunggah member hilang saat layanan dinyalakan ulang. Gambar demo tetap ada karena disalin ulang tiap start. Tugas `worker` (notifikasi, tugas harian) hanya jalan saat layanan bangun. |
+| Koyeb (Free) | Ya | Satu layanan kecil. Region gratis hanya Eropa dan AS, juga bisa tidur. |
+| Oracle Cloud (Always Free VM) | Ya | Tidak tidur dan punya disk, tetapi perlu kartu kredit dan pengaturan server manual. |
+
+Usulan: **Render Free** untuk demo. Perubahannya: tambah `render.yaml`, dan `start.sh` mengisi `BLOB_BASE_URL` otomatis dari alamat Render. Supabase dan Vercel tidak berubah. Sebelum presentasi, buka alamat backend sekitar 1 menit lebih awal supaya layanan sudah bangun.
+
+**Disetujui** Product Owner 4 Des 2026: backend memakai Render Free, menggantikan Railway. `railway.json` dihapus.

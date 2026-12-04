@@ -1,0 +1,29 @@
+# Blueprint Render untuk backend staging (dokumen 50 §6, Render Free). Web admin dan web member di Vercel,
+# database di Supabase. Nilai rahasia (sync: false) diisi di dashboard Render, tidak di repo.
+services:
+  - type: web
+    name: egafood-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: i-1/fondasi
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /healthz
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SIGNING_KEY
+        sync: false
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
+      - key: ADMIN_WEB_BASE_URL
+        sync: false
+      - key: BLOB_DIR
+        value: /tmp/blob
+      - key: LOG_LEVEL
+        value: info
