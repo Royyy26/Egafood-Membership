@@ -238,6 +238,18 @@ enum MemberProfileAccountStatus {
   static MemberProfileAccountStatus fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
 }
 
+enum MemberPromotionKind {
+  banner('BANNER'),
+  info('INFO'),
+  /// Nilai yang belum dikenal aplikasi versi ini.
+  unknown('');
+
+  const MemberPromotionKind(this.json);
+  final String json;
+
+  static MemberPromotionKind fromJson(String v) => values.firstWhere((e) => e.json == v, orElse: () => unknown);
+}
+
 enum MemberRewardAvailabilityState {
   available('AVAILABLE'),
   insufficientPoints('INSUFFICIENT_POINTS'),
@@ -294,7 +306,6 @@ enum MemberTransactionDetailHoldReason {
 }
 
 enum MemberTransactionDetailTimelineItemStep {
-  doReceived('DO_RECEIVED'),
   invoiceIssued('INVOICE_ISSUED'),
   invoicePaid('INVOICE_PAID'),
   adminValidated('ADMIN_VALIDATED'),
@@ -337,7 +348,7 @@ enum MembershipCategory {
 }
 
 enum PointCalculationRounding {
-  floorPerDo('FLOOR_PER_DO'),
+  savings('SAVINGS'),
   /// Nilai yang belum dikenal aplikasi versi ini.
   unknown('');
 
@@ -863,6 +874,22 @@ class GetRewardResponseDataCategory {
       };
 }
 
+class GetSupportResponse {
+  const GetSupportResponse({
+    required this.data,
+  });
+
+  final MemberSupport data;
+
+  factory GetSupportResponse.fromJson(Map<String, dynamic> j) => GetSupportResponse(
+      data: MemberSupport.fromJson(j['data'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.toJson(),
+      };
+}
+
 class GetTransactionResponse {
   const GetTransactionResponse({
     required this.data,
@@ -953,45 +980,6 @@ class LeaderboardResponseData {
       };
 }
 
-class LinkByCustomerNoRequest {
-  const LinkByCustomerNoRequest({
-    required this.customerNo,
-    this.databaseId,
-  });
-
-  final String customerNo;
-  final String? databaseId;
-
-  static const customerNoMinLength = 1;
-  static const customerNoMaxLength = 60;
-
-  factory LinkByCustomerNoRequest.fromJson(Map<String, dynamic> j) => LinkByCustomerNoRequest(
-      customerNo: j['customer_no'] as String,
-      databaseId: j['database_id'] == null ? null : j['database_id'] as String,
-    );
-
-  Map<String, dynamic> toJson() => {
-      'customer_no': customerNo,
-      if (databaseId != null) 'database_id': databaseId!,
-      };
-}
-
-class LinkByCustomerNoResponse {
-  const LinkByCustomerNoResponse({
-    required this.data,
-  });
-
-  final LinkResult data;
-
-  factory LinkByCustomerNoResponse.fromJson(Map<String, dynamic> j) => LinkByCustomerNoResponse(
-      data: LinkResult.fromJson(j['data'] as Map<String, dynamic>),
-    );
-
-  Map<String, dynamic> toJson() => {
-      'data': data.toJson(),
-      };
-}
-
 class LinkByPhoneRequest {
   const LinkByPhoneRequest({
     required this.candidateIds,
@@ -1048,22 +1036,6 @@ class LinkResult {
       'result': result.json,
       if (link != null) 'link': link!.toJson(),
       if (databaseChoices != null) 'database_choices': databaseChoices!.map((e) => e.toJson()).toList(),
-      };
-}
-
-class ListCompaniesResponse {
-  const ListCompaniesResponse({
-    required this.data,
-  });
-
-  final List<CompanyRef> data;
-
-  factory ListCompaniesResponse.fromJson(Map<String, dynamic> j) => ListCompaniesResponse(
-      data: (j['data'] as List).map((e) => CompanyRef.fromJson(e as Map<String, dynamic>)).toList(),
-    );
-
-  Map<String, dynamic> toJson() => {
-      'data': data.map((e) => e.toJson()).toList(),
       };
 }
 
@@ -1173,6 +1145,22 @@ class ListNotificationsResponseMeta {
       };
 }
 
+class ListPromotionsResponse {
+  const ListPromotionsResponse({
+    required this.data,
+  });
+
+  final List<MemberPromotion> data;
+
+  factory ListPromotionsResponse.fromJson(Map<String, dynamic> j) => ListPromotionsResponse(
+      data: (j['data'] as List).map((e) => MemberPromotion.fromJson(e as Map<String, dynamic>)).toList(),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.map((e) => e.toJson()).toList(),
+      };
+}
+
 class ListRedemptionsResponse {
   const ListRedemptionsResponse({
     required this.data,
@@ -1235,20 +1223,27 @@ class ListTransactionsResponse {
 
 class LoginRequest {
   const LoginRequest({
-    required this.otpToken,
+    required this.phoneE164,
+    required this.password,
     required this.device,
   });
 
-  final String otpToken;
+  final String phoneE164;
+  final String password;
   final DeviceInfo device;
 
+  static const passwordMinLength = 1;
+  static const passwordMaxLength = 200;
+
   factory LoginRequest.fromJson(Map<String, dynamic> j) => LoginRequest(
-      otpToken: j['otp_token'] as String,
+      phoneE164: j['phone_e164'] as String,
+      password: j['password'] as String,
       device: DeviceInfo.fromJson(j['device'] as Map<String, dynamic>),
     );
 
   Map<String, dynamic> toJson() => {
-      'otp_token': otpToken,
+      'phone_e164': phoneE164,
+      'password': password,
       'device': device.toJson(),
       };
 }
@@ -1262,55 +1257,6 @@ class LoginResponse {
 
   factory LoginResponse.fromJson(Map<String, dynamic> j) => LoginResponse(
       data: MemberSession.fromJson(j['data'] as Map<String, dynamic>),
-    );
-
-  Map<String, dynamic> toJson() => {
-      'data': data.toJson(),
-      };
-}
-
-class ManualLinkRequestRequest {
-  const ManualLinkRequestRequest({
-    required this.databaseId,
-    this.customerNo,
-    this.note,
-    required this.uploadIds,
-  });
-
-  final String databaseId;
-  final String? customerNo;
-  final String? note;
-  final List<String> uploadIds;
-
-  static const customerNoMaxLength = 60;
-  static const noteMaxLength = 500;
-  static const uploadIdsMinItems = 1;
-  static const uploadIdsMaxItems = 3;
-
-  factory ManualLinkRequestRequest.fromJson(Map<String, dynamic> j) => ManualLinkRequestRequest(
-      databaseId: j['database_id'] as String,
-      customerNo: j['customer_no'] == null ? null : j['customer_no'] as String,
-      note: j['note'] == null ? null : j['note'] as String,
-      uploadIds: (j['upload_ids'] as List).map((e) => e as String).toList(),
-    );
-
-  Map<String, dynamic> toJson() => {
-      'database_id': databaseId,
-      if (customerNo != null) 'customer_no': customerNo!,
-      if (note != null) 'note': note!,
-      'upload_ids': uploadIds.map((e) => e).toList(),
-      };
-}
-
-class ManualLinkRequestResponse {
-  const ManualLinkRequestResponse({
-    required this.data,
-  });
-
-  final MemberCustomerLink data;
-
-  factory ManualLinkRequestResponse.fromJson(Map<String, dynamic> j) => ManualLinkRequestResponse(
-      data: MemberCustomerLink.fromJson(j['data'] as Map<String, dynamic>),
     );
 
   Map<String, dynamic> toJson() => {
@@ -1645,6 +1591,47 @@ class MemberProfileCustomerLinksSummary {
       };
 }
 
+class MemberPromotion {
+  const MemberPromotion({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.body,
+    required this.imageUrl,
+    required this.startAt,
+    required this.endAt,
+  });
+
+  final String id;
+  final MemberPromotionKind kind;
+  final String title;
+  final String? body;
+  /// Alamat publik /promotion-images/{name}
+  final String? imageUrl;
+  final DateTime? startAt;
+  final DateTime? endAt;
+
+  factory MemberPromotion.fromJson(Map<String, dynamic> j) => MemberPromotion(
+      id: j['id'] as String,
+      kind: MemberPromotionKind.fromJson(j['kind'] as String),
+      title: j['title'] as String,
+      body: j['body'] == null ? null : j['body'] as String,
+      imageUrl: j['image_url'] == null ? null : j['image_url'] as String,
+      startAt: j['start_at'] == null ? null : DateTime.parse(j['start_at'] as String),
+      endAt: j['end_at'] == null ? null : DateTime.parse(j['end_at'] as String),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'id': id,
+      'kind': kind.json,
+      'title': title,
+      'body': body == null ? null : body!,
+      'image_url': imageUrl == null ? null : imageUrl!,
+      'start_at': startAt == null ? null : startAt!.toUtc().toIso8601String(),
+      'end_at': endAt == null ? null : endAt!.toUtc().toIso8601String(),
+      };
+}
+
 class MemberRedemption {
   const MemberRedemption({
     required this.id,
@@ -1890,6 +1877,27 @@ class MemberSession {
       };
 }
 
+class MemberSupport {
+  const MemberSupport({
+    required this.csPhone,
+    required this.csHours,
+  });
+
+  /// E.164, mis. +6281211112222
+  final String? csPhone;
+  final String? csHours;
+
+  factory MemberSupport.fromJson(Map<String, dynamic> j) => MemberSupport(
+      csPhone: j['cs_phone'] == null ? null : j['cs_phone'] as String,
+      csHours: j['cs_hours'] == null ? null : j['cs_hours'] as String,
+    );
+
+  Map<String, dynamic> toJson() => {
+      'cs_phone': csPhone == null ? null : csPhone!,
+      'cs_hours': csHours == null ? null : csHours!,
+      };
+}
+
 class MemberTransactionDetail {
   const MemberTransactionDetail({
     required this.id,
@@ -2014,6 +2022,7 @@ class MemberTransactionDetailTimelineItem {
     this.at,
   });
 
+  /// Sejak V-1 langkah pertama selalu INVOICE_ISSUED (dokumen poin = faktur)
   final MemberTransactionDetailTimelineItemStep step;
   final bool done;
   final DateTime? at;
@@ -2257,7 +2266,7 @@ class PointCalculation {
     this.eligibleBeforeReturns,
     this.returnedAmount,
     required this.eligibleAmount,
-    required this.percentage,
+    required this.rupiahPerPoint,
     required this.targetPoints,
     required this.rounding,
   });
@@ -2273,9 +2282,10 @@ class PointCalculation {
   final String? returnedAmount;
   /// "Nilai dihitung"
   final String eligibleAmount;
-  /// Persen, mis. "10"
-  final String percentage;
+  /// Rupiah per 1 poin, mis. "5000000.00"; "0" bila belum dihitung
+  final String rupiahPerPoint;
   final int targetPoints;
+  /// Tabungan member (V1-6): target_points = bagian faktur ini dari floor(jumlah nilai / Rupiah per poin)
   final PointCalculationRounding rounding;
 
   factory PointCalculation.fromJson(Map<String, dynamic> j) => PointCalculation(
@@ -2286,7 +2296,7 @@ class PointCalculation {
       eligibleBeforeReturns: j['eligible_before_returns'] == null ? null : j['eligible_before_returns'] as String,
       returnedAmount: j['returned_amount'] == null ? null : j['returned_amount'] as String,
       eligibleAmount: j['eligible_amount'] as String,
-      percentage: j['percentage'] as String,
+      rupiahPerPoint: j['rupiah_per_point'] as String,
       targetPoints: (j['target_points'] as num).toInt(),
       rounding: PointCalculationRounding.fromJson(j['rounding'] as String),
     );
@@ -2299,7 +2309,7 @@ class PointCalculation {
       if (eligibleBeforeReturns != null) 'eligible_before_returns': eligibleBeforeReturns!,
       if (returnedAmount != null) 'returned_amount': returnedAmount!,
       'eligible_amount': eligibleAmount,
-      'percentage': percentage,
+      'rupiah_per_point': rupiahPerPoint,
       'target_points': targetPoints,
       'rounding': rounding.json,
       };
@@ -2336,6 +2346,7 @@ class PointSummary {
     required this.lifetimeRedeemed,
     required this.canRedeem,
     this.redeemBlockedReason,
+    this.savings,
     required this.dataAsOf,
   });
 
@@ -2350,6 +2361,8 @@ class PointSummary {
   final int lifetimeRedeemed;
   final bool canRedeem;
   final PointSummaryRedeemBlockedReason? redeemBlockedReason;
+  /// Tabungan menuju poin berikutnya (V1-8, dokumen 48). null bila belum ada program atau aturan aktif.
+  final PointSummarySavings? savings;
   /// "Diperbarui 10.42" saat offline (CL-1)
   final DateTime dataAsOf;
 
@@ -2363,6 +2376,7 @@ class PointSummary {
       lifetimeRedeemed: (j['lifetime_redeemed'] as num).toInt(),
       canRedeem: j['can_redeem'] as bool,
       redeemBlockedReason: j['redeem_blocked_reason'] == null ? null : PointSummaryRedeemBlockedReason.fromJson(j['redeem_blocked_reason'] as String),
+      savings: j['savings'] == null ? null : PointSummarySavings.fromJson(j['savings'] as Map<String, dynamic>),
       dataAsOf: DateTime.parse(j['data_as_of'] as String),
     );
 
@@ -2376,6 +2390,7 @@ class PointSummary {
       'lifetime_redeemed': lifetimeRedeemed,
       'can_redeem': canRedeem,
       if (redeemBlockedReason != null) 'redeem_blocked_reason': redeemBlockedReason!.json,
+      if (savings != null) 'savings': savings!.toJson(),
       'data_as_of': dataAsOf.toUtc().toIso8601String(),
       };
 }
@@ -2397,6 +2412,29 @@ class PointSummaryExpiringSoonItem {
   Map<String, dynamic> toJson() => {
       'points': points,
       'expires_at': expiresAt.toUtc().toIso8601String(),
+      };
+}
+
+/// Tabungan menuju poin berikutnya (V1-8, dokumen 48). null bila belum ada program atau aturan aktif.
+class PointSummarySavings {
+  const PointSummarySavings({
+    required this.towardNext,
+    required this.rupiahPerPoint,
+  });
+
+  /// Rupiah yang sudah terkumpul menuju poin berikutnya
+  final String towardNext;
+  /// Rupiah per 1 poin yang berlaku hari ini
+  final String rupiahPerPoint;
+
+  factory PointSummarySavings.fromJson(Map<String, dynamic> j) => PointSummarySavings(
+      towardNext: j['toward_next'] as String,
+      rupiahPerPoint: j['rupiah_per_point'] as String,
+    );
+
+  Map<String, dynamic> toJson() => {
+      'toward_next': towardNext,
+      'rupiah_per_point': rupiahPerPoint,
       };
 }
 
@@ -2483,45 +2521,36 @@ class RegisterRequest {
     required this.otpToken,
     required this.device,
     required this.name,
-    required this.category,
+    required this.password,
     this.companyName,
-    this.picName,
     this.address,
-    this.distributionArea,
-    this.distributorNameText,
     required this.consents,
   });
 
   final String otpToken;
   final DeviceInfo device;
   final String name;
-  final MembershipCategory category;
+  final String password;
+  /// Nama usaha/toko (opsional)
   final String? companyName;
-  final String? picName;
+  /// Wajib di aplikasi; server menerima null untuk klien lama
   final String? address;
-  final String? distributionArea;
-  /// Untuk Agen; diisi bebas lalu direview admin (OBD-07)
-  final String? distributorNameText;
   final RegisterRequestConsents consents;
 
   static const nameMinLength = 2;
   static const nameMaxLength = 120;
+  static const passwordMinLength = 8;
+  static const passwordMaxLength = 200;
   static const companyNameMaxLength = 200;
-  static const picNameMaxLength = 120;
   static const addressMaxLength = 500;
-  static const distributionAreaMaxLength = 200;
-  static const distributorNameTextMaxLength = 200;
 
   factory RegisterRequest.fromJson(Map<String, dynamic> j) => RegisterRequest(
       otpToken: j['otp_token'] as String,
       device: DeviceInfo.fromJson(j['device'] as Map<String, dynamic>),
       name: j['name'] as String,
-      category: MembershipCategory.fromJson(j['category'] as String),
+      password: j['password'] as String,
       companyName: j['company_name'] == null ? null : j['company_name'] as String,
-      picName: j['pic_name'] == null ? null : j['pic_name'] as String,
       address: j['address'] == null ? null : j['address'] as String,
-      distributionArea: j['distribution_area'] == null ? null : j['distribution_area'] as String,
-      distributorNameText: j['distributor_name_text'] == null ? null : j['distributor_name_text'] as String,
       consents: RegisterRequestConsents.fromJson(j['consents'] as Map<String, dynamic>),
     );
 
@@ -2529,12 +2558,9 @@ class RegisterRequest {
       'otp_token': otpToken,
       'device': device.toJson(),
       'name': name,
-      'category': category.json,
+      'password': password,
       if (companyName != null) 'company_name': companyName!,
-      if (picName != null) 'pic_name': picName!,
       if (address != null) 'address': address!,
-      if (distributionArea != null) 'distribution_area': distributionArea!,
-      if (distributorNameText != null) 'distributor_name_text': distributorNameText!,
       'consents': consents.toJson(),
       };
 }
@@ -2572,6 +2598,49 @@ class RegisterResponse {
   final MemberSession data;
 
   factory RegisterResponse.fromJson(Map<String, dynamic> j) => RegisterResponse(
+      data: MemberSession.fromJson(j['data'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'data': data.toJson(),
+      };
+}
+
+class ResetPasswordRequest {
+  const ResetPasswordRequest({
+    required this.otpToken,
+    required this.password,
+    required this.device,
+  });
+
+  final String otpToken;
+  final String password;
+  final DeviceInfo device;
+
+  static const passwordMinLength = 8;
+  static const passwordMaxLength = 200;
+
+  factory ResetPasswordRequest.fromJson(Map<String, dynamic> j) => ResetPasswordRequest(
+      otpToken: j['otp_token'] as String,
+      password: j['password'] as String,
+      device: DeviceInfo.fromJson(j['device'] as Map<String, dynamic>),
+    );
+
+  Map<String, dynamic> toJson() => {
+      'otp_token': otpToken,
+      'password': password,
+      'device': device.toJson(),
+      };
+}
+
+class ResetPasswordResponse {
+  const ResetPasswordResponse({
+    required this.data,
+  });
+
+  final MemberSession data;
+
+  factory ResetPasswordResponse.fromJson(Map<String, dynamic> j) => ResetPasswordResponse(
       data: MemberSession.fromJson(j['data'] as Map<String, dynamic>),
     );
 

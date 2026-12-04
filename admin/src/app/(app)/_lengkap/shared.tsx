@@ -29,10 +29,12 @@ export const ENTRY: Record<string, string> = {
   EARNING: "Poin masuk (pending)", ACTIVATION: "Aktivasi", DEACTIVATION: "Aktivasi dibatalkan",
   REDEMPTION: "Penukaran", REDEMPTION_REVERSAL: "Penukaran dikembalikan", BONUS: "Bonus", ADJUSTMENT: "Adjustment",
   REVERSAL: "Pembatalan", EXPIRATION: "Kedaluwarsa", DEBT_RECORDED: "Utang poin dicatat", DEBT_OFFSET: "Utang poin dilunasi",
+  FORFEITURE: "Hangus (akun dihapus)",
 };
 export const BUCKET: Record<string, string> = { PENDING: "Pending", AVAILABLE: "Tersedia", DEBT: "Utang" };
 export const SOURCE: Record<string, string> = {
-  ACCRUAL: "Transaksi DO", REDEMPTION: "Penukaran", MANUAL_ADJUSTMENT: "Adjustment manual", EXPIRY: "Kedaluwarsa", BONUS: "Bonus",
+  ACCRUAL: "Transaksi faktur", REDEMPTION: "Penukaran", MANUAL_ADJUSTMENT: "Adjustment manual", EXPIRY: "Kedaluwarsa", BONUS: "Bonus",
+  ACCOUNT_DELETION: "Akun dihapus",
 };
 export const ACTOR: Record<string, string> = { ADMIN: "Admin", MEMBER: "Member", SYSTEM: "Sistem" };
 
@@ -166,7 +168,7 @@ export function LedgerTable({ rows, showMember = true, canDOs, loading }: {
       <thead>
         <tr>
           <th style={{ width: 150 }}>Waktu</th>{showMember && <th>Member</th>}<th>Jenis</th>
-          <th className="n" style={{ width: 110 }}>Poin</th><th className="n" style={{ width: 130 }}>Saldo bucket</th>
+          <th className="n" style={{ width: 110 }}>Poin</th><th className="n" style={{ width: 130 }}>Saldo setelah</th>
           <th>Sumber</th><th style={{ width: 140 }}>Oleh</th>
         </tr>
       </thead>
@@ -176,7 +178,7 @@ export function LedgerTable({ rows, showMember = true, canDOs, loading }: {
           <tr key={r.id}>
             <td className="nw">{fwhen(r.created_at)}</td>
             {showMember && (
-              <td><Link href={`/member/${r.member.id}`}><b>{r.member.name}</b></Link><span className="sub a-mono">{r.member.membership_number}</span></td>
+              <td><Link href={`/member/${r.member.id}`}><b>{r.member.name}</b></Link><span className="sub a-mono" style={{ whiteSpace: "nowrap" }}>{r.member.membership_number}</span></td>
             )}
             <td>{ENTRY[r.entry_type] ?? r.entry_type}<span className="sub">{BUCKET[r.bucket] ?? r.bucket}</span></td>
             <td className={"n lk-pts " + (r.points < 0 ? "neg" : "pos")}>{fsigned(r.points)}</td>

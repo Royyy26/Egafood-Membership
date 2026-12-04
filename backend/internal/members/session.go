@@ -111,12 +111,9 @@ func (s *Service) handleRegister(w http.ResponseWriter, r *http.Request) error {
 		OTPToken    string   `json:"otp_token"`
 		Device      deviceIn `json:"device"`
 		Name        string   `json:"name"`
-		Category    string   `json:"category"`
+		Password    string   `json:"password"`
 		CompanyName *string  `json:"company_name"`
-		PICName     *string  `json:"pic_name"`
 		Address     *string  `json:"address"`
-		Area        *string  `json:"distribution_area"`
-		Distributor *string  `json:"distributor_name_text"`
 		Consents    *struct {
 			TNC       string `json:"tnc_version"`
 			Privacy   string `json:"privacy_version"`
@@ -135,19 +132,10 @@ func (s *Service) handleRegister(w http.ResponseWriter, r *http.Request) error {
 	if n := utf8.RuneCountInString(name); n < 2 || n > 120 {
 		f.Add("name", "LENGTH")
 	}
-	switch in.Category {
-	case "DISTRIBUTOR", "AGENT", "CUSTOMER":
-	default:
-		f.Add("category", "INVALID")
-	}
+	checkPassword(f, in.Password)
+	// V3-1 (dokumen 48 §8): member tidak memilih kategori. Kategori awal CUSTOMER (sumber DEFAULT) sampai ditetapkan admin.
 	company := optText(f, "company_name", in.CompanyName, 200)
-	pic := optText(f, "pic_name", in.PICName, 120)
 	address := optText(f, "address", in.Address, 500)
-	area := optText(f, "distribution_area", in.Area, 200)
-	dist := optText(f, "distributor_name_text", in.Distributor, 200)
-	if dist != nil && in.Category != "AGENT" {
-		f.Add("distributor_name_text", "NOT_ALLOWED") // hanya Agen (OBD-07)
-	}
 	if in.Consents == nil {
 		f.Add("consents", "REQUIRED")
 	} else {
@@ -160,9 +148,13 @@ func (s *Service) handleRegister(w http.ResponseWriter, r *http.Request) error {
 	if err := f.Err(); err != nil {
 		return err
 	}
+	hash, err := crypto.HashPassword(in.Password)
+	if err != nil {
+		return err
+	}
 	ctx := r.Context()
 	var out *session
-	err := db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
+	err = db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
 		ph, err := s.useOTPToken(ctx, tx, in.OTPToken, "AUTH")
 		if err != nil {
 			return err
@@ -183,8 +175,9 @@ func (s *Service) handleRegister(w http.ResponseWriter, r *http.Request) error {
 		pub := uuid.New()
 		var userID, msID int64
 		if err := tx.QueryRow(ctx, `INSERT INTO member_users (public_id, name, phone_e164, account_status,
-			consent_tnc_version, consent_privacy_version, consent_at) VALUES ($1, $2, $3, 'REGISTERED', $4, $5, $6) RETURNING id`,
-			pub, name, ph, strings.TrimSpace(in.Consents.TNC), strings.TrimSpace(in.Consents.Privacy), now).Scan(&userID); err != nil {
+			consent_tnc_version, consent_privacy_version, consent_at, password_hash, password_set_at)
+			VALUES ($1, $2, $3, 'REGISTERED', $4, $5, $6, $7, $6) RETURNING id`,
+			pub, name, ph, strings.TrimSpace(in.Consents.TNC), strings.TrimSpace(in.Consents.Privacy), now, hash).Scan(&userID); err != nil {
 			if db.IsUniqueViolation(err, "member_users_phone_uq") {
 				return httpx.E(409, "PHONE_ALREADY_REGISTERED", "nomor sudah terdaftar")
 			}
@@ -200,8 +193,8 @@ func (s *Service) handleRegister(w http.ResponseWriter, r *http.Request) error {
 				return err
 			}
 			err = sp.QueryRow(ctx, `INSERT INTO memberships (public_id, member_user_id, membership_number, category,
-				company_name, pic_name, address, distribution_area, joined_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-				uuid.New(), userID, num, in.Category, company, pic, address, area, now).Scan(&msID)
+				category_source, company_name, address, joined_at) VALUES ($1, $2, $3, 'CUSTOMER', 'DEFAULT', $4, $5, $6) RETURNING id`,
+				uuid.New(), userID, num, company, address, now).Scan(&msID)
 			if err == nil {
 				if err := sp.Commit(ctx); err != nil {
 					return err
@@ -218,14 +211,8 @@ func (s *Service) handleRegister(w http.ResponseWriter, r *http.Request) error {
 			redemption, program_info) VALUES ($1, true, true, $2)`, userID, in.Consents.Marketing); err != nil {
 			return err
 		}
-		if dist != nil {
-			if _, err := tx.Exec(ctx, `INSERT INTO distributor_agent_relations (distributor_name_text, agent_membership_id,
-				effective_from) VALUES ($1, $2, $3)`, *dist, msID, now.Format(time.DateOnly)); err != nil {
-				return err
-			}
-		}
 		if err := admin.Audit(ctx, tx, admin.AuditEntry{ActorType: "MEMBER", ActorID: &userID, Action: "member.register",
-			EntityType: "member_user", EntityID: pub.String(), After: map[string]any{"category": in.Category,
+			EntityType: "member_user", EntityID: pub.String(), After: map[string]any{"category": "CUSTOMER", "category_source": "DEFAULT",
 				"tnc_version": in.Consents.TNC, "privacy_version": in.Consents.Privacy, "marketing_opt_in": in.Consents.Marketing}}); err != nil {
 			return err
 		}
@@ -247,9 +234,113 @@ func (s *Service) handleRegister(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
+// errLogin: pesan sama untuk nomor tidak terdaftar, kata sandi salah, atau kata sandi belum dibuat (V2-6).
+func errLogin() *httpx.Error { return httpx.ErrAuthInvalid("nomor HP atau kata sandi salah") }
+
+// checkPassword: kata sandi member 8–200 karakter, tanpa aturan komposisi (NIST SP 800-63B).
+func checkPassword(f httpx.Fields, pw string) {
+	switch n := utf8.RuneCountInString(pw); {
+	case n == 0:
+		f.Add("password", "REQUIRED")
+	case n < 8:
+		f.Add("password", "TOO_SHORT")
+	case n > 200:
+		f.Add("password", "TOO_LONG")
+	case strings.TrimSpace(pw) == "":
+		f.Add("password", "INVALID")
+	}
+}
+
+// handleLogin: nomor HP + kata sandi, tanpa OTP (V2-6). Sesi tersimpan di perangkat sampai member keluar
+// (refresh token diperpanjang setiap dipakai). Gagal berulang mengunci sementara.
 func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
+		Phone    string   `json:"phone_e164"`
+		Password string   `json:"password"`
+		Device   deviceIn `json:"device"`
+	}
+	if err := httpx.Decode(r, &in); err != nil {
+		return err
+	}
+	f := httpx.Fields{}
+	ph, ok := normPhone(in.Phone)
+	if !ok {
+		f.Add("phone_e164", "INVALID")
+	}
+	if in.Password == "" || utf8.RuneCountInString(in.Password) > 200 {
+		f.Add("password", "REQUIRED")
+	}
+	in.Device.check(f)
+	if err := f.Err(); err != nil {
+		return err
+	}
+	ctx := r.Context()
+	now := s.now()
+	var (
+		userID int64
+		pub    uuid.UUID
+		status string
+		hash   *string
+		locked *time.Time
+	)
+	err := s.pool.QueryRow(ctx, `SELECT id, public_id, account_status, password_hash, locked_until FROM member_users
+		WHERE phone_e164 = $1 AND anonymized_at IS NULL`, ph).Scan(&userID, &pub, &status, &hash, &locked)
+	if errors.Is(err, pgx.ErrNoRows) {
+		crypto.BurnPasswordCheck(in.Password) // waktu respons sama dengan nomor terdaftar
+		return errLogin()
+	}
+	if err != nil {
+		return err
+	}
+	if locked != nil && locked.After(now) {
+		return httpx.RateLimited("RATE_LIMITED", secs(locked.Sub(now)))
+	}
+	if hash == nil {
+		crypto.BurnPasswordCheck(in.Password)
+		return errLogin()
+	}
+	if !crypto.VerifyPassword(in.Password, *hash) {
+		if _, err := s.pool.Exec(ctx, `UPDATE member_users SET
+			  failed_login_count = CASE WHEN failed_login_count + 1 >= $2 THEN 0 ELSE failed_login_count + 1 END,
+			  locked_until       = CASE WHEN failed_login_count + 1 >= $2 THEN $3 ELSE locked_until END
+			WHERE id = $1`, userID, s.cfg.MemberLoginMaxFailure, now.Add(s.cfg.MemberLockDuration)); err != nil {
+			return err
+		}
+		return errLogin()
+	}
+	if blocked(status) {
+		return errBlocked()
+	}
+	var out *session
+	err = db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `UPDATE member_users SET failed_login_count = 0, locked_until = NULL WHERE id = $1`,
+			userID); err != nil {
+			return err
+		}
+		tp, err := s.openSession(ctx, tx, userID, pub, in.Device, nil)
+		if err != nil {
+			return err
+		}
+		prof, err := s.profile(ctx, tx, userID)
+		if err != nil {
+			return err
+		}
+		out = &session{tokenPair: *tp, Member: prof}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	httpx.Data(w, 200, out, nil)
+	return nil
+}
+
+// handleResetPassword: lupa kata sandi (V2-7). OTP membuktikan nomor milik member; kata sandi baru disimpan,
+// semua sesi lain dicabut, lalu perangkat ini langsung masuk. Juga dipakai member lama yang belum punya kata sandi.
+func (s *Service) handleResetPassword(w http.ResponseWriter, r *http.Request) error {
+	var in struct {
 		OTPToken string   `json:"otp_token"`
+		Password string   `json:"password"`
 		Device   deviceIn `json:"device"`
 	}
 	if err := httpx.Decode(r, &in); err != nil {
@@ -259,14 +350,19 @@ func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) error {
 	if in.OTPToken == "" {
 		f.Add("otp_token", "REQUIRED")
 	}
+	checkPassword(f, in.Password)
 	in.Device.check(f)
 	if err := f.Err(); err != nil {
+		return err
+	}
+	hash, err := crypto.HashPassword(in.Password)
+	if err != nil {
 		return err
 	}
 	ctx := r.Context()
 	var out *session
 	var fail error
-	err := db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
+	err = db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
 		ph, err := s.useOTPToken(ctx, tx, in.OTPToken, "AUTH")
 		if err != nil {
 			return err
@@ -286,10 +382,20 @@ func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) error {
 			fail = errBlocked() // token tetap terpakai
 			return nil
 		}
-		if status == "INVITED" { // akun dibuat admin, aktif setelah OTP (G-27)
-			if _, err := tx.Exec(ctx, `UPDATE member_users SET account_status = 'REGISTERED' WHERE id = $1`, userID); err != nil {
-				return err
-			}
+		now := s.now()
+		// INVITED: akun dibuat admin, aktif setelah nomor dibuktikan lewat OTP (G-27).
+		if _, err := tx.Exec(ctx, `UPDATE member_users SET password_hash = $2, password_set_at = $3, failed_login_count = 0,
+			locked_until = NULL, account_status = CASE WHEN account_status = 'INVITED' THEN 'REGISTERED' ELSE account_status END
+			WHERE id = $1`, userID, hash, now); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `UPDATE member_sessions SET revoked_at = $2, revoke_reason = 'PASSWORD_RESET'
+			WHERE member_user_id = $1 AND revoked_at IS NULL`, userID, now); err != nil {
+			return err
+		}
+		if err := admin.Audit(ctx, tx, admin.AuditEntry{ActorType: "MEMBER", ActorID: &userID, Action: "member.password_reset",
+			EntityType: "member_user", EntityID: pub.String()}); err != nil {
+			return err
 		}
 		tp, err := s.openSession(ctx, tx, userID, pub, in.Device, nil)
 		if err != nil {

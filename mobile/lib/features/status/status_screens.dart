@@ -106,7 +106,7 @@ class StatusScreen extends ConsumerWidget {
           ]),
         ], footer: [
           EgButton('Ajukan ulang',
-              onPressed: () => context.go(l.customerNo != null ? '/akun-pelanggan?jalur=no' : '/akun-pelanggan')),
+              onPressed: () => context.go('/akun-pelanggan')),
           EgButton.text('Kembali ke Beranda', expand: true, onPressed: home),
         ]);
       case MemberCustomerLinkStatus.linked:

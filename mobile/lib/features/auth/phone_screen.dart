@@ -1,4 +1,5 @@
-// M-03 Masuk atau daftar. Satu layar untuk keduanya; status nomor baru diketahui setelah OTP benar (RG-6).
+// Nomor HP untuk daftar (/daftar) dan lupa kata sandi (/lupa-sandi), V-2. Masuk memakai LoginScreen (HP + kata sandi).
+// Status nomor baru diketahui setelah OTP benar (RG-6).
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,8 +13,18 @@ import '../../design/theme.dart';
 import '../../design/widgets.dart';
 import 'auth_flow.dart';
 
+/// Validasi nomor HP saat tombol ditekan (hi-fi M-03 · format salah). Nomor seluler Indonesia: 8xx, 9–12 digit.
+String? phoneError(String d) {
+  if (d.isEmpty) return 'Masukkan nomor HP Anda';
+  if (!d.startsWith('8')) return 'Nomor HP diawali 8, contoh 812 3456 7890';
+  if (d.length < 9) return 'Nomor HP belum lengkap';
+  if (d.length > 12) return 'Nomor HP terlalu panjang';
+  return null;
+}
+
 class PhoneScreen extends ConsumerStatefulWidget {
-  const PhoneScreen({super.key});
+  const PhoneScreen({super.key, this.reset = false});
+  final bool reset;
   @override
   ConsumerState<PhoneScreen> createState() => _PhoneState();
 }
@@ -38,18 +49,9 @@ class _PhoneState extends ConsumerState<PhoneScreen> {
     super.dispose();
   }
 
-  /// Validasi saat tombol ditekan (hi-fi M-03 · format salah). Nomor seluler Indonesia: 8xx, 9–12 digit.
-  String? _validate(String d) {
-    if (d.isEmpty) return 'Masukkan nomor HP Anda';
-    if (!d.startsWith('8')) return 'Nomor HP diawali 8, contoh 812 3456 7890';
-    if (d.length < 9) return 'Nomor HP belum lengkap';
-    if (d.length > 12) return 'Nomor HP terlalu panjang';
-    return null;
-  }
-
   Future<void> _send() async {
     final d = nationalDigits(_c.text);
-    final e = _validate(d);
+    final e = phoneError(d);
     setState(() => _err = e);
     if (e != null) {
       _f.requestFocus();
@@ -60,7 +62,7 @@ class _PhoneState extends ConsumerState<PhoneScreen> {
     try {
       final r = await ref.read(publicApiProvider).sendOtp(
           SendOtpRequest(phoneE164: phone, purpose: SendOtpRequestPurpose.auth, channel: SendOtpRequestChannel.primary));
-      ref.read(authFlowProvider.notifier).otpSent(phone, r.data);
+      ref.read(authFlowProvider.notifier).otpSent(phone, r.data, reset: widget.reset);
       if (mounted) context.push('/masuk/kode');
     } catch (x) {
       final a = ApiException.from(x);
@@ -84,13 +86,15 @@ class _PhoneState extends ConsumerState<PhoneScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final reset = widget.reset;
     return EgPage(
-      topPadding: EgSpace.s6,
+      top: EgTopBar(onBack: () => context.go('/masuk')),
       children: [
-        const Align(alignment: Alignment.centerLeft, child: Lockup()),
-        const SizedBox(height: 40),
-        Semantics(header: true, child: Text('Masuk atau daftar', style: EgText.head)),
-        Lede.text('Gunakan nomor HP yang aktif. Kami akan mengirim kode verifikasi.'),
+        const SizedBox(height: EgSpace.s2),
+        Semantics(header: true, child: Text(reset ? 'Lupa kata sandi' : 'Daftar akun', style: EgText.head)),
+        Lede.text(reset
+            ? 'Masukkan nomor HP akun Anda. Kami akan mengirim kode verifikasi untuk membuat kata sandi baru.'
+            : 'Gunakan nomor HP yang aktif. Kami akan mengirim kode verifikasi untuk memastikan nomor ini milik Anda.'),
         const SizedBox(height: EgSpace.s6),
         EgField(
           label: 'Nomor HP',
@@ -114,7 +118,8 @@ class _PhoneState extends ConsumerState<PhoneScreen> {
       ],
       footer: [
         EgButton('Kirim kode verifikasi', busy: _busy, onPressed: _send),
-        Padding(
+        if (!reset)
+          Padding(
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
           child: Text.rich(
             TextSpan(style: inter(400, 13, 18, color: EgColors.text2), children: [
@@ -122,7 +127,7 @@ class _PhoneState extends ConsumerState<PhoneScreen> {
               TextSpan(text: 'Syarat & Ketentuan', style: inter(600, 12, 16, color: EgColors.text)),
               const TextSpan(text: ' dan '),
               TextSpan(text: 'Kebijakan Privasi', style: inter(600, 12, 16, color: EgColors.text)),
-              const TextSpan(text: ' Egafood Membership.'),
+              const TextSpan(text: ' Program Loyalitas Egafood.'),
             ]),
             textAlign: TextAlign.center,
           ),

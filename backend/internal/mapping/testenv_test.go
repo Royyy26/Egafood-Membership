@@ -87,11 +87,10 @@ func prepare(url string) error {
 
 func testConfig() *config.Config {
 	return &config.Config{Env: config.EnvTest, JWTSigningKey: bytes.Repeat([]byte{3}, 32),
-		DataEncryptionKey: bytes.Repeat([]byte{5}, 32), AdminWebBaseURL: "http://admin.uji.local", TOTPIssuer: "Membership Uji",
-		AccurateMode: "fixture", AdminAccessTTL: 10 * time.Minute, AdminRefreshTTL: 12 * time.Hour,
-		AdminChallengeTTL: 5 * time.Minute, AdminInvitationTTL: 72 * time.Hour, AdminLoginMaxFailure: 5,
+		DataEncryptionKey: bytes.Repeat([]byte{5}, 32), AdminWebBaseURL: "http://admin.uji.local", AccurateMode: "fixture", AdminAccessTTL: 10 * time.Minute, AdminRefreshTTL: 12 * time.Hour,
+		AdminInvitationTTL: 72 * time.Hour, AdminPasswordResetTTL: 24 * time.Hour, AdminLoginMaxFailure: 5,
 		AdminLockDuration: 15 * time.Minute, AuthRateLimitPerMin: 100000, OTPSender: "log",
-		MemberAccessTTL: 15 * time.Minute, MemberRefreshTTL: 720 * time.Hour, MemberOTPTokenTTL: 10 * time.Minute,
+		MemberAccessTTL: 15 * time.Minute, MemberRefreshTTL: 720 * time.Hour, MemberOTPTokenTTL: 10 * time.Minute, MemberLoginMaxFailure: 5, MemberLockDuration: 15 * time.Minute,
 		MemberCandidateTTL: 15 * time.Minute, BlobURLTTL: 10 * time.Minute}
 }
 
@@ -262,9 +261,9 @@ func (e *env) program(db string) {
 	e.t.Helper()
 	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO loyalty_programs (public_id, code, name, status, effective_from, effective_to,
 		  claim_window_days, activation_basis, value_source, expiry_policy, redemption_hold_days)
-		VALUES ($1, $2, 'Program Uji', 'ACTIVE', $3, $4, 90, 'INVOICE_ISSUED', 'DELIVERY_ORDER', 'NONE', 0) RETURNING id`,
+		VALUES ($1, $2, 'Program Uji', 'ACTIVE', $3, $4, 90, 'INVOICE_ISSUED', 'SALES_INVOICE', 'NONE', 0) RETURNING id`,
 		uuid.New(), fmt.Sprintf("UJIM_%d", rand.Int64N(1<<62)), e.base, e.base.AddDate(0, 0, 2)).Scan(&e.progID))
-	_, err := e.pool.Exec(e.ctx, `INSERT INTO point_rule_versions (program_id, version_no, percentage, effective_from, created_by_admin_id)
+	_, err := e.pool.Exec(e.ctx, `INSERT INTO point_rule_versions (program_id, version_no, rupiah_per_point, effective_from, created_by_admin_id)
 		VALUES ($1, 1, 10, $2, $3)`, e.progID, e.base, e.adminID)
 	e.must(err)
 	_, err = e.pool.Exec(e.ctx, `INSERT INTO eligible_products (program_id, accurate_database_id, accurate_item_id, effective_from,
@@ -305,8 +304,8 @@ func (e *env) seedAdmin(perms []string, dbAliases ...string) (int64, string) {
 	pub, sess := uuid.New(), uuid.New()
 	var id, roleID int64
 	all := len(dbAliases) == 0
-	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO admin_users (public_id, email, name, password_hash, totp_enabled_at, all_databases)
-		VALUES ($1, $2, 'Admin Uji', 'x', now(), $3) RETURNING id`, pub, uniq("admin")+"@uji.local", all).Scan(&id))
+	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO admin_users (public_id, email, name, password_hash, all_databases)
+		VALUES ($1, $2, 'Admin Uji', 'x', $3) RETURNING id`, pub, uniq("admin")+"@uji.local", all).Scan(&id))
 	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO roles (public_id, code, name) VALUES ($1, $2, 'Role Uji') RETURNING id`,
 		uuid.New(), strings.ToUpper(uniq("UJI_"))).Scan(&roleID))
 	_, err := e.pool.Exec(e.ctx, `INSERT INTO role_permissions (role_id, permission_code) SELECT $1, unnest($2::text[])`, roleID, perms)
@@ -349,12 +348,42 @@ func (e *env) member() member {
 	e.expect(r, 200, "")
 	r = e.do("POST", "/auth/register", "", map[string]any{"otp_token": r.data()["otp_token"],
 		"device": map[string]any{"device_id": uniq("perangkat-"), "platform": "ANDROID"}, "name": "Budi Santoso",
-		"category": "CUSTOMER", "company_name": "Toko Makmur Jaya",
-		"consents": map[string]any{"tnc_version": "v1", "privacy_version": "v1", "marketing_opt_in": false}})
+		"password":     "kata sandi uji 1",
+		"company_name": "Toko Makmur Jaya",
+		"consents":     map[string]any{"tnc_version": "v1", "privacy_version": "v1", "marketing_opt_in": false}})
 	e.expect(r, 201, "")
 	m := member{phone: p, token: r.data()["access_token"].(string)}
 	m.userID = e.one(`SELECT id FROM member_users WHERE phone_e164 = $1`, p)
 	return m
+}
+
+// pendingLink: V-3 (dokumen 48 §8) — satu-satunya jalur member adalah nomor HP. Customer diberi HP member, lalu batas
+// HP bersama diset 0 sehingga hasilnya menunggu verifikasi admin (RG-7). Mengembalikan ID publik mapping.
+func (e *env) pendingLink(m member, db string, c cust) string {
+	e.t.Helper()
+	_, err := e.pool.Exec(e.ctx, `UPDATE accurate_customers SET mobile_phone_e164 = $1
+		WHERE accurate_database_id = $2 AND accurate_customer_id = $3`, m.phone, e.dbs[db], c.id)
+	e.must(err)
+	e.setSetting("mapping.shared_phone_max_customers", "0")
+	r := e.do("POST", "/membership/link-customer/phone-candidates", m.token, nil)
+	e.expect(r, 200, "")
+	want, cand := maskNo(&c.no), ""
+	for _, x := range r.list() {
+		if k := x.(map[string]any); k["customer_no_masked"] == want {
+			cand = k["candidate_id"].(string)
+		}
+	}
+	if cand == "" {
+		e.t.Fatalf("kandidat %s tidak ditemukan: %s", want, r.Raw)
+	}
+	r = e.do("POST", "/membership/link-customer/phone", m.token, map[string]any{"candidate_ids": []string{cand}})
+	e.expect(r, 200, "")
+	lr := r.list()[0].(map[string]any)
+	if lr["result"] != "PENDING" {
+		e.t.Fatalf("harap PENDING: %s", r.Raw)
+	}
+	e.setSetting("mapping.shared_phone_max_customers", testSettings["mapping.shared_phone_max_customers"])
+	return lr["link"].(map[string]any)["id"].(string)
 }
 
 func (e *env) accountStatus(m member) string {

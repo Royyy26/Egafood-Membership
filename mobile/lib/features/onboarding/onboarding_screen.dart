@@ -27,10 +27,10 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
   int _i = 0;
 
   static const _slides = [
-    _Slide('Belanja Maizenaku, kumpulkan poin',
-        'Setiap pembelian Maizenaku yang tercatat di Egafood otomatis menjadi poin.', _ArtDo()),
+    _Slide('Belanja, kumpulkan poin',
+        'Setiap faktur pembelian yang tercatat di Egafood otomatis menjadi poin.', _ArtDo()),
     _Slide('Poin tercatat transparan',
-        'Poin masuk sebagai Tertunda setelah Delivery Order tercatat, lalu Siap ditukar setelah faktur terkait lunas.',
+        'Nilai faktur Anda dikumpulkan seperti tabungan. Setiap kelipatan nilai yang ditentukan program menjadi 1 poin.',
         _ArtStatus()),
     _Slide('Tukar dengan reward', 'Pilih reward dari katalog di tab Reward, lalu tukar dengan poin yang siap ditukar.',
         _ArtReward()),
@@ -149,28 +149,40 @@ Widget _whiteCard({required Widget child, double width = 168}) => Container(
       child: child,
     );
 
-Widget _pack(double h) => Transform.rotate(
+/// Koin poin dekoratif (pengganti foto kemasan produk).
+Widget _coin(double h) => Transform.rotate(
       angle: -0.122,
-      child: Image.asset('assets/images/maizenaku-box.png', height: h),
+      child: Container(
+        width: h * .66,
+        height: h * .66,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: EgColors.accent,
+          shape: BoxShape.circle,
+          border: Border.all(color: EgColors.corn300.withValues(alpha: .55), width: 3),
+          boxShadow: const [BoxShadow(color: Color(0x99140602), offset: Offset(0, 18), blurRadius: 30, spreadRadius: -12)],
+        ),
+        child: EgIcon('i-coin', size: h * .4, stroke: 1.3, color: EgColors.corn300),
+      ),
     );
 
 class _ArtDo extends StatelessWidget {
   const _ArtDo();
   @override
   Widget build(BuildContext context) => _ArtPanel(children: [
-        Positioned(left: 14, bottom: -30, child: _pack(232)),
+        Positioned(left: 14, bottom: -30, child: _coin(232)),
         Positioned(
           right: 16,
           top: 24,
           child: _whiteCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                const EgIcon('i-truck', size: 16, color: EgColors.primary),
+                const EgIcon('i-doc', size: 16, color: EgColors.primary),
                 const SizedBox(width: 6),
-                Text('DELIVERY ORDER', style: EgText.over),
+                Text('FAKTUR', style: EgText.over),
               ]),
               const SizedBox(height: 6),
-              Text('DO-2026-00231', style: inter(600, 14, 20, color: EgColors.text).copyWith(fontFeatures: tabular)),
+              Text('SI-2026-00231', style: inter(600, 14, 20, color: EgColors.text).copyWith(fontFeatures: tabular)),
               Text('Tercatat di Accurate', style: inter(500, 12, 16, color: EgColors.text2)),
             ]),
           ),
@@ -198,7 +210,7 @@ class _ArtDo extends StatelessWidget {
                 height: 32,
                 decoration: const BoxDecoration(color: EgColors.br900, shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: const EgIcon('i-corn', size: 18, color: EgColors.corn300),
+                child: const EgIcon('i-coin', size: 18, color: EgColors.corn300),
               ),
               const SizedBox(width: EgSpace.s2),
               Text('Poin', style: inter(600, 17, 24, color: EgColors.onAccent)),
@@ -214,7 +226,7 @@ class _ArtStatus extends StatelessWidget {
   const _ArtStatus();
   @override
   Widget build(BuildContext context) => _ArtPanel(children: [
-        Positioned(left: 14, bottom: -30, child: _pack(200)),
+        Positioned(left: 14, bottom: -30, child: _coin(200)),
         Positioned(
           right: 16,
           top: 28,
@@ -251,7 +263,7 @@ class _ArtReward extends StatelessWidget {
                   height: 20,
                   decoration: const BoxDecoration(color: EgColors.point, shape: BoxShape.circle),
                   alignment: Alignment.center,
-                  child: const EgIcon('i-corn', size: 13, stroke: 2.4, color: EgColors.onAccent),
+                  child: const EgIcon('i-coin', size: 13, stroke: 2.4, color: EgColors.onAccent),
                 ),
                 const SizedBox(width: 6),
                 Text('Tukar poin', style: inter(600, 13, 18, color: EgColors.text)),

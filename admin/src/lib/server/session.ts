@@ -4,12 +4,10 @@ import { createCipheriv, createDecipheriv, randomBytes, timingSafeEqual } from "
 import { bffConfig } from "./config";
 
 export const SESSION_COOKIE = "eg_admin";
-export const CHALLENGE_COOKIE = "eg_2fa";
 export const CSRF_COOKIE = "eg_csrf";
 export const CSRF_HEADER = "x-csrf-token";
 
 export type Session = { access: string; accessExp: number; refresh: string };
-export type Challenge = { token: string; step: "TOTP_VERIFY" | "TOTP_SETUP"; uri: string | null; exp: number };
 
 function seal(name: string, value: unknown): string {
   const iv = randomBytes(12);
@@ -41,18 +39,9 @@ type CookieStore = {
 const base = () => ({ httpOnly: true, secure: bffConfig().secureCookies, sameSite: "strict" as const, path: "/" });
 
 export const readSession = (c: Pick<CookieStore, "get">) => open<Session>(SESSION_COOKIE, c.get(SESSION_COOKIE)?.value);
-export const readChallenge = (c: Pick<CookieStore, "get">) => {
-  const ch = open<Challenge>(CHALLENGE_COOKIE, c.get(CHALLENGE_COOKIE)?.value);
-  return ch && ch.exp > Date.now() ? ch : undefined;
-};
-
 // Cookie sesi tanpa maxAge: hilang saat browser ditutup. Umur absolut sesi tetap dijaga backend.
 export function writeSession(c: CookieStore, s: Session) {
   c.set(SESSION_COOKIE, seal(SESSION_COOKIE, s), base());
-}
-
-export function writeChallenge(c: CookieStore, ch: Challenge) {
-  c.set(CHALLENGE_COOKIE, seal(CHALLENGE_COOKIE, ch), { ...base(), maxAge: Math.max(1, Math.floor((ch.exp - Date.now()) / 1000)) });
 }
 
 // Token CSRF double-submit: cookie yang bisa dibaca JS halaman ini, dikirim ulang sebagai header.
@@ -61,7 +50,7 @@ export function writeCsrf(c: CookieStore) {
 }
 
 export function clearAll(c: CookieStore) {
-  for (const n of [SESSION_COOKIE, CHALLENGE_COOKIE, CSRF_COOKIE]) c.delete(n);
+  for (const n of [SESSION_COOKIE, CSRF_COOKIE]) c.delete(n);
 }
 
 export function csrfMatches(cookieValue: string | undefined, header: string | null): boolean {

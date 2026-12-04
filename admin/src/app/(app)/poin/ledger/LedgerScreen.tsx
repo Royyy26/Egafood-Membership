@@ -5,7 +5,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useScope, useScopeDatabases } from "@/components/Shell";
-import { FilterSelect, type Option } from "../../accurate/common";
+import { FilterSelect, type Option, today } from "../../accurate/common";
+import { presetRange } from "../../_overview/OverviewScreen";
+import { type Period, PeriodPicker } from "../../_lengkap/period";
 import { ENTRY, ErrorCard, Empty, type LedgerRow, LedgerTable, type PageMeta, SearchBox, SOURCE, TableFoot, useDebounced, useFetch } from "../../_lengkap/shared";
 
 type Res = { data: LedgerRow[]; meta: PageMeta };
@@ -20,8 +22,10 @@ export function LedgerScreen({ canDOs, initialMember }: { canDOs: boolean; initi
   const [db, setDb] = useState("");
   const [entry, setEntry] = useState("");
   const [source, setSource] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [period, setPeriod] = useState<Period>("ALL");
+  const [custom, setCustom] = useState<[string, string] | null>(null);
+  const t = today();
+  const [from, to] = period === "ALL" ? ["", ""] : period === "CUSTOM" && custom ? custom : presetRange(period === "CUSTOM" ? "30" : period, t);
   const [typed, setTyped] = useState("");
   const q = useDebounced(typed);
   const [page, setPage] = useState(1);
@@ -60,12 +64,12 @@ export function LedgerScreen({ canDOs, initialMember }: { canDOs: boolean; initi
       )}
 
       <div className="a-filters lk-bar">
-        <SearchBox value={typed} onChange={setTyped} placeholder="Cari member, No. Member, No. DO, atau dokumen" width={300} />
+        <SearchBox value={typed} onChange={setTyped} placeholder="Cari member, No. Member, No. Faktur, atau dokumen" width={300} />
         <FilterSelect label="Perusahaan" value={db} options={dbOpts} onChange={setDb} />
         <FilterSelect label="Jenis" value={entry} options={ENTRY_OPTS} onChange={setEntry} />
         <FilterSelect label="Sumber" value={source} options={SOURCE_OPTS} onChange={setSource} />
-        <label className="a-in lk-date"><span>Dari</span><input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} /></label>
-        <label className="a-in lk-date"><span>Sampai</span><input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} /></label>
+        <PeriodPicker allowAll preset={period} from={from || t} to={to || t} onPreset={setPeriod}
+          onRange={(r) => { setCustom(r); setPeriod("CUSTOM"); }} />
       </div>
 
       {error ? <ErrorCard title="Ledger poin tidak bisa dimuat" text={error} onRetry={() => setReload((n) => n + 1)} /> : (

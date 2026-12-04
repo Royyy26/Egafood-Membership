@@ -8,9 +8,11 @@ import 'core/api/generated/models.g.dart';
 import 'core/session.dart';
 import 'design/theme.dart';
 import 'features/auth/otp_screen.dart';
+import 'features/auth/password_screens.dart';
 import 'features/auth/phone_screen.dart';
 import 'features/auth/register_screens.dart';
 import 'features/home/home_screen.dart';
+import 'features/home/promotions.dart';
 import 'features/link/link_screens.dart';
 import 'features/notifications/notifications_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
@@ -19,6 +21,7 @@ import 'features/points/leaderboard_screen.dart';
 import 'features/points/transaction_detail_screen.dart';
 import 'features/points/transactions_screen.dart';
 import 'features/profile/account_screens.dart';
+import 'features/profile/delete_account_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/profile/settings_screen.dart';
 import 'features/reward/detail_screen.dart';
@@ -28,7 +31,8 @@ import 'features/shell/main_shell.dart';
 import 'features/status/status_screens.dart';
 
 /// Rute yang boleh dibuka tanpa sesi.
-bool _public(String loc) => loc == '/onboarding' || loc.startsWith('/masuk') || loc.startsWith('/daftar');
+bool _public(String loc) =>
+    loc == '/onboarding' || loc.startsWith('/masuk') || loc.startsWith('/daftar') || loc.startsWith('/lupa-sandi');
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
@@ -51,10 +55,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/memuat', builder: (_, _) => const _Splash()),
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
-      GoRoute(path: '/masuk', builder: (_, _) => const PhoneScreen()),
+      GoRoute(path: '/masuk', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/daftar', builder: (_, _) => const PhoneScreen()),
+      GoRoute(path: '/lupa-sandi', builder: (_, _) => const PhoneScreen(reset: true)),
+      GoRoute(path: '/lupa-sandi/baru', builder: (_, _) => const NewPasswordScreen()),
       GoRoute(path: '/masuk/kode', builder: (_, _) => const OtpScreen()),
       GoRoute(path: '/masuk/terkunci', builder: (_, st) => LockedScreen(wait: st.extra as Duration?)),
-      GoRoute(path: '/daftar/kategori', builder: (_, _) => const CategoryScreen()),
       GoRoute(path: '/daftar/profil', builder: (_, _) => const ProfileScreen()),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => MainShell(shell: shell),
@@ -84,9 +90,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/transaksi/:id', builder: (_, st) => TransactionDetailScreen(id: st.pathParameters['id']!)),
       GoRoute(path: '/saldo', builder: (_, _) => const BalanceScreen()),
       GoRoute(path: '/leaderboard', builder: (_, _) => const LeaderboardScreen()),
+      GoRoute(path: '/info', builder: (_, _) => const InfoListScreen()),
+      GoRoute(path: '/info/:id', builder: (_, st) => InfoDetailScreen(id: st.pathParameters['id']!)),
       GoRoute(path: '/pengaturan', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/profil/data', builder: (_, _) => const ProfileDataScreen()),
       GoRoute(path: '/profil/keamanan', builder: (_, _) => const SecurityScreen()),
+      GoRoute(path: '/profil/hapus-akun', builder: (_, _) => const DeleteAccountScreen()),
       GoRoute(path: '/bantuan', builder: (_, st) => HelpScreen(transaction: st.uri.queryParameters['transaksi'])),
       GoRoute(path: '/syarat', builder: (_, _) => const TermsScreen()),
       GoRoute(path: '/reward/:id', builder: (_, st) => RewardDetailScreen(id: st.pathParameters['id']!)),
@@ -103,20 +112,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/akun-pelanggan',
-        builder: (_, st) => ChoosePathScreen(
-          initial: switch (st.uri.queryParameters['jalur']) {
-            'no' => LinkPath.customerNo,
-            'manual' => LinkPath.manual,
-            _ => null,
-          },
-          firstRun: st.uri.queryParameters['awal'] == '1',
-        ),
+        builder: (_, st) => ChoosePathScreen(firstRun: st.uri.queryParameters['awal'] == '1'),
         routes: [
           GoRoute(path: 'hp', builder: (_, _) => const PhoneResultsScreen()),
           GoRoute(path: 'tidak-ditemukan', builder: (_, _) => const NotFoundScreen()),
-          GoRoute(path: 'no-pelanggan', builder: (_, _) => const CustomerNoScreen()),
-          GoRoute(path: 'pilih-perusahaan', builder: (_, _) => const CompanyChoiceScreen()),
-          GoRoute(path: 'manual', builder: (_, _) => const ManualScreen()),
         ],
       ),
       GoRoute(
@@ -142,7 +141,7 @@ class EgApp extends ConsumerWidget {
   const EgApp({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-        title: 'Egafood Membership',
+        title: 'Program Loyalitas',
         debugShowCheckedModeBanner: false,
         theme: egTheme(),
         routerConfig: ref.watch(routerProvider),

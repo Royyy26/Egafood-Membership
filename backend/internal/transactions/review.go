@@ -568,7 +568,7 @@ func (s *Service) handleLink(w http.ResponseWriter, r *http.Request) error {
 		}
 		return s.submit(w, r, tx, admin.ApprovalInput{ActionType: "RETURN_LINK",
 			Payload: linkPayload{SalesReturnID: ret.PublicID.String(), DeliveryOrderID: doPub.String(), Note: note},
-			Summary: fmt.Sprintf("Tautkan retur %s ke DO %s", ret.Number, doNo), EntityType: entityReturn,
+			Summary: fmt.Sprintf("Tautkan retur %s ke faktur %s", ret.Number, doNo), EntityType: entityReturn,
 			EntityID: &ret.ID, DBID: &ret.DBID, MakerNote: &note, IdempotencyKey: key})
 	})
 }

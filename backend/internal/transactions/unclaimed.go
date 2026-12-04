@@ -31,7 +31,8 @@ const unclaimedBase = `
 	       a.target_points, a.claim_deadline,
 	       EXISTS (SELECT 1 FROM point_ledger l WHERE l.point_accrual_id = a.id) AS released
 	FROM point_accruals a JOIN delivery_orders d ON d.id = a.delivery_order_id
-	WHERE a.state = 'UNCLAIMED' AND a.membership_id IS NULL AND d.processing_status = 'OK'
+	WHERE a.state = 'UNCLAIMED' AND a.membership_id IS NULL AND d.processing_status = 'OK' AND NOT d.deleted_in_source
+	  AND a.claim_deadline >= $3::date
 	  AND ($1::bigint[] IS NULL OR a.accurate_database_id = ANY($1))
 	  AND ($2::bigint IS NULL OR a.accurate_database_id = $2)`
 
@@ -148,7 +149,7 @@ func (f *unclaimedFilter) rowFilter(args []any) (string, []any) {
 }
 
 func (s *Service) listUnclaimed(ctx context.Context, f *unclaimedFilter, limit, offset int) ([]*unclaimedItem, int, error) {
-	where, args := f.rowFilter([]any{f.scope, f.db})
+	where, args := f.rowFilter([]any{f.scope, f.db, f.today.Format(time.DateOnly)})
 	var total int
 	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM (`+unclaimedAgg+` WHERE `+where+`) x`, args...).Scan(&total); err != nil {
 		return nil, 0, err
@@ -228,9 +229,9 @@ func (s *Service) unclaimedSummary(ctx context.Context, f *unclaimedFilter) (*un
 	err := s.pool.QueryRow(ctx, `WITH u AS (`+unclaimedBase+`)
 		SELECT count(DISTINCT (dbid, cid)), count(DISTINCT do_id) FILTER (WHERE NOT released),
 		       coalesce(sum(target_points) FILTER (WHERE NOT released), 0), count(DISTINCT do_id) FILTER (WHERE released),
-		       count(DISTINCT (dbid, cid)) FILTER (WHERE claim_deadline <= $3::date),
-		       count(DISTINCT do_id) FILTER (WHERE claim_deadline <= $3::date)
-		FROM u`, f.scope, f.db, limit).Scan(&out.Customers, &out.DeliveryOrders, &out.PotentialPoints,
+		       count(DISTINCT (dbid, cid)) FILTER (WHERE claim_deadline <= $4::date),
+		       count(DISTINCT do_id) FILTER (WHERE claim_deadline <= $4::date)
+		FROM u`, f.scope, f.db, f.today.Format(time.DateOnly), limit).Scan(&out.Customers, &out.DeliveryOrders, &out.PotentialPoints,
 		&out.ReleasedDeliveryOrders, &nearC, &nearD)
 	if err != nil {
 		return nil, err
@@ -299,8 +300,8 @@ func (s *Service) handleUnclaimedExport(w http.ResponseWriter, r *http.Request) 
 	_, _ = w.Write([]byte{0xEF, 0xBB, 0xBF}) // BOM agar Excel membaca UTF-8
 	cw := csv.NewWriter(w)
 	cw.Comma = ';'
-	_ = cw.Write([]string{"Perusahaan", "No. Pelanggan", "Nama customer", "HP di Accurate", "DO belum diklaim", "Potensi poin",
-		"DO tertua", "Batas klaim terdekat", "DO dilepas dari mapping", "Poin dilepas dari mapping", "Pengajuan mapping"})
+	_ = cw.Write([]string{"Perusahaan", "No. Pelanggan", "Nama customer", "HP di Accurate", "Faktur belum diklaim", "Potensi poin",
+		"Faktur tertua", "Batas klaim terdekat", "Faktur dilepas dari mapping", "Poin dilepas dari mapping", "Pengajuan mapping"})
 	for _, x := range items {
 		phone := "Kosong"
 		if x.HasPhone {

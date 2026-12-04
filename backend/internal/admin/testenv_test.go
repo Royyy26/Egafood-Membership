@@ -3,11 +3,9 @@ package admin
 import (
 	"bytes"
 	"context"
-	"encoding/base32"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"os"
 	"strings"
 	"sync"
@@ -22,7 +20,6 @@ import (
 	"egafood-membership/backend/internal/platform/config"
 	"egafood-membership/backend/internal/platform/crypto"
 	"egafood-membership/backend/internal/platform/httpx"
-	"egafood-membership/backend/internal/platform/totp"
 )
 
 // Uji integrasi butuh database yang sudah dimigrasi, dihubungi sebagai role aplikasi:
@@ -82,9 +79,7 @@ func buildEnv(pool *pgxpool.Pool) (*env, error) {
 	}
 	cfg := &config.Config{
 		Env: config.EnvTest, JWTSigningKey: bytes.Repeat([]byte{3}, 32), DataEncryptionKey: bytes.Repeat([]byte{5}, 32),
-		AdminWebBaseURL: "http://admin.uji.local", TOTPIssuer: "Membership Uji",
-		AdminAccessTTL: 10 * time.Minute, AdminRefreshTTL: 12 * time.Hour, AdminChallengeTTL: 5 * time.Minute,
-		AdminInvitationTTL: 72 * time.Hour, AdminLoginMaxFailure: 5, AdminLockDuration: 15 * time.Minute,
+		AdminWebBaseURL: "http://admin.uji.local", AdminAccessTTL: 10 * time.Minute, AdminRefreshTTL: 12 * time.Hour, AdminInvitationTTL: 72 * time.Hour, AdminPasswordResetTTL: 24 * time.Hour, AdminLoginMaxFailure: 5, AdminLockDuration: 15 * time.Minute,
 		AuthRateLimitPerMin: 100000,
 	}
 	svc, err := New(pool, cfg, cat)
@@ -166,21 +161,18 @@ type account struct {
 	PublicID uuid.UUID
 	Email    string
 	Password string
-	Secret   []byte
 }
 
-// seedAdmin membuat admin aktif dengan kata sandi dan 2FA aktif langsung di database, dengan satu role
+// seedAdmin membuat admin aktif dengan kata sandi langsung di database, dengan satu role
 // berisi izin yang diminta. dbIDs nil + all = true → semua database.
 func (e *env) seedAdmin(perms []string, all bool, dbIDs ...int64) account {
 	e.t.Helper()
 	ctx := context.Background()
 	a := account{PublicID: newID(), Email: uniq("admin") + "@uji.local", Password: "kata-sandi-uji-panjang"}
 	hash, _ := crypto.HashPassword(a.Password)
-	a.Secret, _ = totp.NewSecret()
-	sealed, _ := e.svc.sealer.Seal(a.Secret, totpAAD(a.PublicID))
 	q := e.svc.pool
-	if err := q.QueryRow(ctx, `INSERT INTO admin_users (public_id, email, name, password_hash, totp_secret_enc, totp_enabled_at, all_databases)
-		VALUES ($1, $2, 'Admin Uji', $3, $4, now(), $5) RETURNING id`, a.PublicID, a.Email, hash, sealed, all).Scan(&a.ID); err != nil {
+	if err := q.QueryRow(ctx, `INSERT INTO admin_users (public_id, email, name, password_hash, all_databases)
+		VALUES ($1, $2, 'Admin Uji', $3, $4) RETURNING id`, a.PublicID, a.Email, hash, all).Scan(&a.ID); err != nil {
 		e.t.Fatal(err)
 	}
 	var roleID int64
@@ -204,14 +196,11 @@ func (e *env) seedAdmin(perms []string, all bool, dbIDs ...int64) account {
 
 func (e *env) allPerms() []string { return e.svc.cat.Codes() }
 
-// login menjalankan dua langkah masuk lewat HTTP dan mengembalikan pasangan token.
+// login masuk lewat HTTP (email + kata sandi) dan mengembalikan pasangan token.
 func (e *env) login(a account) (access, refresh string) {
 	e.t.Helper()
 	e.tick()
 	r := e.do("POST", "/admin/auth/login", "", map[string]any{"email": a.Email, "password": a.Password})
-	e.expect(r, 200, "")
-	r = e.do("POST", "/admin/auth/2fa/verify", "", map[string]any{
-		"challenge_token": r.data()["challenge_token"], "code": totp.Code(a.Secret, e.now().Unix()/30)})
 	e.expect(r, 200, "")
 	return r.data()["access_token"].(string), r.data()["refresh_token"].(string)
 }
@@ -237,19 +226,6 @@ func (e *env) seedDatabase() (int64, uuid.UUID) {
 	return id, pub
 }
 
-func secretFromURI(t *testing.T, uri string) []byte {
-	t.Helper()
-	u, err := url.Parse(uri)
-	if err != nil {
-		t.Fatal(err)
-	}
-	s, err := totpEnc.DecodeString(u.Query().Get("secret"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return s
-}
-
 func fragmentToken(t *testing.T, link string) string {
 	t.Helper()
 	_, tok, ok := strings.Cut(link, "#token=")
@@ -258,5 +234,3 @@ func fragmentToken(t *testing.T, link string) string {
 	}
 	return tok
 }
-
-var totpEnc = base32.StdEncoding.WithPadding(base32.NoPadding)

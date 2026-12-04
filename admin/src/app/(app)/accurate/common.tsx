@@ -179,8 +179,8 @@ export const today = () => {
 // ---------- label ----------
 
 export const ENTITY: Record<string, string> = {
-  CUSTOMER: "Customer", ITEM: "Item", DELIVERY_ORDER: "DO", SALES_INVOICE: "Faktur", SALES_RETURN: "Retur",
-  RECONCILE_DELIVERY_ORDER: "Rekonsiliasi DO",
+  CUSTOMER: "Customer", ITEM: "Item", DELIVERY_ORDER: "Pengiriman (lama)", SALES_INVOICE: "Faktur", SALES_RETURN: "Retur",
+  RECONCILE_DELIVERY_ORDER: "Rekonsiliasi faktur",
 };
 /** Pemicu dalam kalimat (A-02: "10.40 · terjadwal · 12 diambil"). */
 export const TRIGGER: Record<string, string> = {
@@ -338,7 +338,7 @@ export function useSubmit(url: string, onAuth: (e: unknown) => boolean, method =
 export const FIELD_ERR: Record<string, string> = {
   REQUIRED: "Wajib diisi.", INVALID: "Tidak valid.", INVALID_FORMAT: "Format tidak valid.", IN_FUTURE: "Tidak boleh melewati hari ini.",
   BEFORE_FROM: "Harus sama atau setelah tanggal awal.", OUT_OF_RANGE: "Nilai di luar batas yang diizinkan.",
-  TOO_SHORT: "Minimal 5 karakter.", TOO_LONG: "Maksimal 500 karakter.", MISMATCH: "Tidak sama dengan email akun.",
+  TOO_SHORT: "Minimal 5 karakter.", MIN_3: "Minimal 3 karakter.", TOO_LONG: "Maksimal 500 karakter.", MISMATCH: "Tidak sama dengan email akun.",
   BELOW_MINIMUM: "Lebih pendek dari batas minimum di Konfigurasi sistem.",
   // Program poin (dokumen 32)
   MIN_TOMORROW: "Paling cepat besok.", MUST_BE_PROGRAM_START: "Versi pertama berlaku sejak tanggal mulai program.",

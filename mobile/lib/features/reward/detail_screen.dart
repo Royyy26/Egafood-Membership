@@ -179,7 +179,12 @@ class _Hero extends StatelessWidget {
         padding: const EdgeInsets.only(top: EgSpace.s2),
         child: Container(
           height: 276,
-          decoration: BoxDecoration(color: EgColors.surfaceTint, borderRadius: BorderRadius.circular(EgRadius.lg)),
+          decoration: BoxDecoration(
+            gradient: const RadialGradient(center: Alignment(-.4, -.6), radius: 1.2, colors: [Color(0xFFFFF9F1), Color(0xFFF3DFC4)]),
+            borderRadius: BorderRadius.circular(EgRadius.lg),
+            border: Border.all(color: EgDepth.ring),
+            boxShadow: EgShadow.e1,
+          ),
           clipBehavior: Clip.antiAlias,
           child: Stack(fit: StackFit.expand, children: [
             Padding(
@@ -247,6 +252,7 @@ Future<void> showRedeemSheet(BuildContext context, GetRewardResponseData r) asyn
     useSafeArea: true,
     backgroundColor: EgColors.surface,
     barrierColor: EgColors.scrim,
+    elevation: 12,
     showDragHandle: false,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(EgRadius.sheet))),
     builder: (_) => _RedeemSheet(r: r),
@@ -463,9 +469,9 @@ class _RedeemSheetState extends ConsumerState<_RedeemSheet> {
                 ]),
               ]),
               const SizedBox(height: EgSpace.s3),
-              Container(
+              EgWell(
+                soft: true,
                 padding: const EdgeInsets.all(EgSpace.s4),
-                decoration: BoxDecoration(color: EgColors.bg, borderRadius: BorderRadius.circular(EgRadius.md)),
                 child: Column(children: [
                   if (insufficient) ...[
                     mathRow('Poin siap ditukar saat ini', a == null ? '–' : fmtPts(a)),

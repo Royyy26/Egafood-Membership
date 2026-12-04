@@ -24,17 +24,20 @@ import (
 	"egafood-membership/backend/internal/adminview"
 	"egafood-membership/backend/internal/catalog"
 	"egafood-membership/backend/internal/dashboard"
+	"egafood-membership/backend/internal/demoseed"
 	"egafood-membership/backend/internal/integration"
 	"egafood-membership/backend/internal/leaderboard"
 	"egafood-membership/backend/internal/mapping"
 	"egafood-membership/backend/internal/members"
 	"egafood-membership/backend/internal/notify"
+	"egafood-membership/backend/internal/platform/blob"
 	"egafood-membership/backend/internal/platform/config"
 	"egafood-membership/backend/internal/platform/db"
 	"egafood-membership/backend/internal/platform/jobs"
 	"egafood-membership/backend/internal/platform/logx"
 	"egafood-membership/backend/internal/points"
 	"egafood-membership/backend/internal/programs"
+	"egafood-membership/backend/internal/promotions"
 	"egafood-membership/backend/internal/rewards"
 	"egafood-membership/backend/internal/server"
 	"egafood-membership/backend/internal/transactions"
@@ -48,7 +51,8 @@ const usage = `pemakaian: membership <mode>
   migrate up|down|status       migrasi skema (memakai MIGRATE_DATABASE_URL, role pemilik skema);
                                up juga menerapkan migrasi tabel River
   migrate up-to N              migrasi sampai versi N (uji migrasi turun)
-  provision --email E --name N menyiapkan izin, template role, dan Super Admin pertama`
+  provision --email E --name N menyiapkan izin, template role, dan Super Admin pertama
+  seed-demo --out FILE         mengisi database kosong dengan data demo (bukan produksi; ACCURATE_MODE=fixture)`
 
 func main() {
 	if len(os.Args) < 2 {
@@ -67,6 +71,8 @@ func main() {
 		err = runMigrate(os.Args[2:])
 	case "provision":
 		err = runProvision(ctx, os.Args[2:])
+	case "seed-demo":
+		err = runSeedDemo(ctx, os.Args[2:])
 	default:
 		fmt.Fprintln(os.Stderr, usage)
 		os.Exit(2)
@@ -130,6 +136,7 @@ type modules struct {
 	rew   *rewards.Service
 	ntf   *notify.Service
 	dash  *dashboard.Service
+	promo *promotions.Service
 }
 
 func (m modules) setJobs(c *jobs.Client) {
@@ -187,6 +194,11 @@ func newModules(cfg *config.Config, svc *admin.Service) (modules, *river.Workers
 	if err != nil {
 		return modules{}, nil, err
 	}
+	// Info & Promosi Beranda dan kontak layanan member (V-4, dokumen 48 §10).
+	promo, err := promotions.New(svc.Pool(), svc, mem, cfg)
+	if err != nil {
+		return modules{}, nil, err
+	}
 	// Kotak notifikasi member, outbox.dispatch, dan push (I-6a).
 	ntf, err := notify.New(svc.Pool(), mem, cfg)
 	if err != nil {
@@ -203,7 +215,8 @@ func newModules(cfg *config.Config, svc *admin.Service) (modules, *river.Workers
 	if err := dash.Workers(workers); err != nil {
 		return modules{}, nil, err
 	}
-	return modules{integ: integ, pts: pts, trx: trx, prog: prog, mem: mem, links: links, rew: rew, ntf: ntf, dash: dash}, workers, nil
+	return modules{integ: integ, pts: pts, trx: trx, prog: prog, mem: mem, links: links, rew: rew, ntf: ntf, dash: dash,
+		promo: promo}, workers, nil
 }
 
 func runAPI(ctx context.Context) error {
@@ -231,7 +244,7 @@ func runAPI(ctx context.Context) error {
 		Addr: cfg.HTTPAddr,
 		Handler: server.Router(cfg, svc.Pool(), svc, integ.Mount, mods.trx.Mount, mods.prog.Mount,
 			mods.mem.Mount, mods.links.Mount, mods.rew.Mount, mods.trx.MemberMount(mods.mem.Authenticate), mods.ntf.Mount,
-			mods.dash.Mount, lb.Mount, adminview.New(svc.Pool(), svc).Mount),
+			mods.dash.Mount, lb.Mount, adminview.New(svc.Pool(), svc).Mount, mods.promo.Mount),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,
@@ -361,4 +374,54 @@ func runProvision(ctx context.Context, args []string) error {
 		fmt.Println(res.InvitationNote)
 	}
 	return nil
+}
+
+// runSeedDemo: data demo staging (dokumen 49 P-1). Ditolak di produksi; database yang sudah berisi data dilewati.
+func runSeedDemo(ctx context.Context, args []string) error {
+	fs := flag.NewFlagSet("seed-demo", flag.ContinueOnError)
+	out := fs.String("out", "", "file akun demo yang akan dibuat (tidak boleh sudah ada; simpan lalu hapus)")
+	domain := fs.String("email-domain", "demo.test", "domain email admin demo")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *out == "" {
+		return errors.New("isi --out FILE untuk akun demo")
+	}
+	cfg, svc, closeDB, err := setup(ctx)
+	if err != nil {
+		return err
+	}
+	defer closeDB()
+	if cfg.Env == config.EnvProduction || cfg.AccurateMode != "fixture" {
+		return errors.New("seed-demo hanya untuk staging/development dengan ACCURATE_MODE=fixture")
+	}
+	if err := svc.SyncPermissions(ctx); err != nil {
+		return fmt.Errorf("sinkron katalog izin: %w", err)
+	}
+	mods, workers, err := newModules(cfg, svc)
+	if err != nil {
+		return err
+	}
+	jc, err := jobs.NewInsertOnly(svc.Pool(), workers)
+	if err != nil {
+		return err
+	}
+	mods.setJobs(jc)
+	var store *blob.Disk
+	if cfg.BlobDir != "" {
+		if store, err = blob.NewDisk(cfg.BlobDir, cfg.BlobBaseURL, cfg.JWTSigningKey); err != nil {
+			return err
+		}
+	}
+	lb := leaderboard.New(svc.Pool(), svc, mods.mem)
+	api := server.Router(cfg, svc.Pool(), svc, mods.integ.Mount, mods.trx.Mount, mods.prog.Mount,
+		mods.mem.Mount, mods.links.Mount, mods.rew.Mount, mods.trx.MemberMount(mods.mem.Authenticate), mods.ntf.Mount,
+		mods.dash.Mount, lb.Mount, adminview.New(svc.Pool(), svc).Mount, mods.promo.Mount)
+	err = demoseed.Run(ctx, demoseed.Deps{Pool: svc.Pool(), Integ: mods.integ, Points: mods.pts, API: api, Blob: store,
+		EmailDomain: *domain, OutFile: *out, Log: os.Stdout})
+	if errors.Is(err, demoseed.ErrNotEmpty) {
+		fmt.Println(err)
+		return nil
+	}
+	return err
 }

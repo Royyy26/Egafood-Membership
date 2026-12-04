@@ -13,8 +13,8 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Evaluasi satu DO (dokumen 20 §3, §4.2). Satu evaluasi = satu transaksi. Hasilnya selalu sama walau
-// dijalankan berkali-kali (target-state, TD-07).
+// Evaluasi satu dokumen poin (dokumen 20 §3, §4.2; sejak V-1 dokumen poin = faktur, nama internal "DO" tetap).
+// Satu evaluasi = satu transaksi. Hasilnya selalu sama walau dijalankan berkali-kali (target-state, TD-07).
 
 const (
 	OutcomePosted      = "POSTED"       // accrual ada dan sudah sesuai target
@@ -33,11 +33,8 @@ const (
 	IssueEvaluationFailed = "EVALUATION_FAILED"
 )
 
-// Nilai status DO dan approval dari Accurate yang tidak menghasilkan poin (Phase 1 A §4.1 [VERIFIED], G-20).
+// Nilai status dan approval dari Accurate yang tidak menghasilkan poin (Phase 1 A §4.1 [VERIFIED], G-20).
 var invalidDOStatus = []string{"DRAFT", "UNAPPROVED", "REJECTED"}
-
-// Status DO yang menandai faktur sudah terbit (Phase 1 A §4.1 [VERIFIED]); PARTIAL_INVOICED tetap tertunda (OBD-29).
-const statusInvoiced = "INVOICED"
 
 // Check: satu pemeriksaan V1–V10. OK nil = tidak bisa diperiksa karena pemeriksaan lain gagal.
 type Check struct {
@@ -58,7 +55,7 @@ type Evaluation struct {
 	Issues         []Issue   `json:"issues,omitempty"`
 	Program        string    `json:"program,omitempty"`
 	ValueSource    string    `json:"value_source,omitempty"`
-	RulePercent    string    `json:"rule_percent,omitempty"`
+	RupiahPerPoint string    `json:"rupiah_per_point,omitempty"` // aturan tabungan (V1-5)
 	EligibleBefore string    `json:"eligible_before_returns,omitempty"`
 	Returned       string    `json:"returned,omitempty"`
 	Eligible       string    `json:"eligible,omitempty"`
@@ -86,6 +83,7 @@ type doRow struct {
 	currency        *string
 	inclusiveTax    *bool
 	headerDiscount  *string
+	isPaid          *bool // status bayar faktur [P-12]
 	deleted         bool
 	processing      string
 	revisionNo      int
@@ -119,15 +117,16 @@ type accrualRow struct {
 	manuallyValidated *time.Time
 	activatedAt       *time.Time
 	claimDeadline     *time.Time
+	eligible          string // eligible_amount tersimpan (2 desimal)
 }
 
 const accrualCols = `id, program_id, membership_id, mapping_id, rule_version_id, target_points, state, posted_absorbed,
-	evaluation_no, activation_eligible_since, manually_validated_at, activated_at, claim_deadline`
+	evaluation_no, activation_eligible_since, manually_validated_at, activated_at, claim_deadline, eligible_amount::text`
 
 func scanAccrual(r pgx.Row) (*accrualRow, error) {
 	a := &accrualRow{}
 	err := r.Scan(&a.id, &a.programID, &a.membershipID, &a.mappingID, &a.ruleVersionID, &a.target, &a.state, &a.absorbed,
-		&a.evalNo, &a.eligibleSince, &a.manuallyValidated, &a.activatedAt, &a.claimDeadline)
+		&a.evalNo, &a.eligibleSince, &a.manuallyValidated, &a.activatedAt, &a.claimDeadline, &a.eligible)
 	return a, err
 }
 
@@ -169,12 +168,12 @@ func (s *Service) evaluateWith(ctx context.Context, tx pgx.Tx, doID int64, dryRu
 	}
 	d := doRow{}
 	err := tx.QueryRow(ctx, `SELECT d.id, d.accurate_database_id, d.do_number, d.trans_date, d.accurate_customer_id, d.status,
-		  d.approval_status, d.currency_code, d.inclusive_tax, d.header_cash_discount::text, d.deleted_in_source,
+		  d.approval_status, d.currency_code, d.inclusive_tax, d.header_cash_discount::text, d.is_paid, d.deleted_in_source,
 		  d.processing_status, d.current_revision_no, d.last_evaluation, db.integration_status, db.point_processing_status
 		FROM delivery_orders d JOIN accurate_databases db ON db.id = d.accurate_database_id
 		WHERE d.id = $1 FOR UPDATE OF d`, doID).Scan(&d.id, &d.dbID, &d.number, &d.transDate, &d.customerID, &d.status,
-		&d.approval, &d.currency, &d.inclusiveTax, &d.headerDiscount, &d.deleted, &d.processing, &d.revisionNo, &d.lastEval,
-		&d.integration, &d.pointProcessing)
+		&d.approval, &d.currency, &d.inclusiveTax, &d.headerDiscount, &d.isPaid, &d.deleted, &d.processing, &d.revisionNo,
+		&d.lastEval, &d.integration, &d.pointProcessing)
 	if err != nil {
 		return nil, err
 	}
@@ -236,7 +235,7 @@ func (s *Service) evaluateWith(ctx context.Context, tx pgx.Tx, doID int64, dryRu
 		pass("V4")
 	default:
 		fail("V4", IssueMultiplePrograms, "")
-		ev.Issues = append(ev.Issues, Issue{Code: IssueMultiplePrograms, Detail: "lebih dari satu program aktif pada tanggal DO"})
+		ev.Issues = append(ev.Issues, Issue{Code: IssueMultiplePrograms, Detail: "lebih dari satu program aktif pada tanggal faktur"})
 	}
 	// V5 (MP-7: pengecualian berperiode)
 	excluded := false
@@ -279,7 +278,7 @@ func (s *Service) evaluateWith(ctx context.Context, tx pgx.Tx, doID int64, dryRu
 			acc = a
 		} else if prog != nil || len(progs) == 0 {
 			// DO berpindah program (tanggal DO berubah). Satu program per DO di MVP (I3-4): ditinjau admin.
-			ev.Issues = append(ev.Issues, Issue{Code: IssueProgramChanged, Detail: "accrual DO ini milik program lain"})
+			ev.Issues = append(ev.Issues, Issue{Code: IssueProgramChanged, Detail: "accrual faktur ini milik program lain"})
 		}
 	}
 	if acc == nil && len(accs) == 1 && prog == nil {
@@ -303,7 +302,7 @@ func (s *Service) evaluateWith(ctx context.Context, tx pgx.Tx, doID int64, dryRu
 			fail("V7", "NO_PROGRAM_PRODUCT", "")
 			zero = true
 		}
-		if prog.valueSource != "DELIVERY_ORDER" {
+		if prog.valueSource != "SALES_INVOICE" { // V1-1: nilai dari baris faktur
 			fail("V8", IssueValueSource, prog.valueSource)
 			ev.Issues = append(ev.Issues, Issue{Code: IssueValueSource, Detail: "sumber nilai " + prog.valueSource + " belum didukung"})
 		} else {
@@ -341,6 +340,19 @@ func (s *Service) evaluateWith(ctx context.Context, tx pgx.Tx, doID int64, dryRu
 	if release != 0 && !zero && acc != nil && acc.mappingID != nil && *acc.mappingID == release && !isAvailable(acc.state) {
 		own = &owner{}
 	}
+	// V1-6: tabungan member dihitung berurutan; pemilik lama dan baru dikunci.
+	if !dryRun {
+		var ids []int64
+		if own.member != nil {
+			ids = append(ids, *own.member)
+		}
+		if acc != nil && acc.membershipID != nil {
+			ids = append(ids, *acc.membershipID)
+		}
+		if err := lockMember(ctx, tx, ids...); err != nil {
+			return nil, err
+		}
+	}
 	switch {
 	case own.member != nil:
 		pass("V9")
@@ -363,25 +375,30 @@ func (s *Service) evaluateWith(ctx context.Context, tx pgx.Tx, doID int64, dryRu
 	review := !zero && len(ev.Issues) > 0
 	var target int64
 	var rule *ruleVersion
+	contrib := new(big.Rat)
 	if !zero && !review {
 		rule, err = s.pickRule(ctx, tx, prog, acc, own, d.transDate, prev.TransDate == transDate)
 		if err != nil {
 			return nil, err
 		}
 		if rule == nil {
-			ev.Issues = append(ev.Issues, Issue{Code: IssueRuleMissing, Detail: "tidak ada versi aturan poin pada tanggal DO"})
+			ev.Issues = append(ev.Issues, Issue{Code: IssueRuleMissing, Detail: "tidak ada versi aturan poin pada tanggal faktur"})
 			review = true
 		} else {
-			target = Target(amount.Final, rule.percent)
-			ev.RulePercent = rule.percent.FloatString(4)
+			contrib = Contribution(amount.Final, rule.rate)
+			ev.RupiahPerPoint = rule.rate.FloatString(2)
 		}
 	}
+	// Tanpa nilai (faktur dibatalkan, dikecualikan, atau nilai eligible 0) → REVERSED. Faktur bernilai di bawah
+	// Rupiah per poin tetap dicatat: nilainya masuk tabungan walau poinnya 0 (V1-6).
+	noValue := zero || contrib.Sign() == 0
+	amountText := "0"
 	if amount != nil && len(amount.Issues) == 0 {
 		ev.EligibleBefore, ev.Returned, ev.Eligible = Dec2(amount.Before), Dec2(amount.Returned), Dec2(amount.Final)
+		amountText = Dec2(amount.Final)
 	}
-	ev.Target = target
 
-	res := &Result{Eval: ev, Target: target}
+	res := &Result{Eval: ev}
 	if review {
 		ev.Outcome = OutcomeNeedsReview
 		res.Outcome = OutcomeNeedsReview
@@ -395,12 +412,18 @@ func (s *Service) evaluateWith(ctx context.Context, tx pgx.Tx, doID int64, dryRu
 	}
 
 	// State (§3.6).
-	st, err := s.decideState(ctx, tx, d, prog, acc, own, target, zero, dbActive, prev.TransDate == transDate, now)
+	st, err := s.decideState(ctx, tx, d, prog, acc, own, noValue, amountText, dbActive, prev.TransDate == transDate, now)
 	if err != nil {
 		return nil, err
 	}
 	ev.State, res.State = st.state, st.state
-	if acc == nil && target == 0 {
+	if !noValue {
+		if target, err = savingsTarget(ctx, tx, d, prog, own, st.state, contrib); err != nil {
+			return nil, err
+		}
+	}
+	ev.Target, res.Target = target, target
+	if acc == nil && noValue {
 		ev.Outcome, res.Outcome = OutcomeNoAccrual, OutcomeNoAccrual
 		if dryRun {
 			return res, nil
@@ -416,7 +439,48 @@ func (s *Service) evaluateWith(ctx context.Context, tx pgx.Tx, doID int64, dryRu
 		return nil, err
 	}
 	res.Rows = rows
-	return res, s.saveEvaluation(ctx, tx, d, ev, amount, revID, now)
+	if err := s.saveEvaluation(ctx, tx, d, ev, amount, revID, now); err != nil {
+		return nil, err
+	}
+	// V1-6: faktur lain milik pemilik lama dan baru yang poinnya bergeser ikut disesuaikan.
+	var progID int64
+	if prog != nil {
+		progID = prog.id
+	} else if acc != nil {
+		progID = acc.programID
+	}
+	if own.member != nil {
+		if err := s.rebalance(ctx, tx, *own.member, progID); err != nil {
+			return nil, err
+		}
+	}
+	if acc != nil && acc.membershipID != nil && (own.member == nil || *own.member != *acc.membershipID) {
+		if err := s.rebalance(ctx, tx, *acc.membershipID, progID); err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+// savingsTarget: poin faktur ini (V1-6, V1-7). Faktur milik member → bagiannya dari tabungan member; faktur belum
+// diklaim → perkiraan faktur itu sendiri; REVERSED → 0.
+func savingsTarget(ctx context.Context, tx pgx.Tx, d doRow, prog *program, o *owner, state string, contrib *big.Rat) (int64, error) {
+	switch state {
+	case "REVERSED":
+		return 0, nil
+	case "UNCLAIMED", "EXPIRED_UNCLAIMED":
+		return floorRat(contrib), nil
+	}
+	if o.member == nil || prog == nil {
+		return floorRat(contrib), nil
+	}
+	docs, err := savingsDocs(ctx, tx, *o.member, prog.id, d.id)
+	if err != nil {
+		return 0, err
+	}
+	docs = append(docs, SavingsDoc{DOID: d.id, TransDate: d.transDate, Contrib: contrib})
+	alloc, _ := Allocate(docs)
+	return alloc[d.id], nil
 }
 
 func newReturns(before, now []string) *string {
@@ -599,8 +663,8 @@ func (s *Service) resolveOwner(ctx context.Context, tx pgx.Tx, d doRow, prog *pr
 }
 
 type ruleVersion struct {
-	id      int64
-	percent *big.Rat
+	id   int64
+	rate *big.Rat // Rupiah per 1 poin (V1-5)
 }
 
 // pickRule: §3.4. Snapshot dipakai lagi kecuali trans_date berubah atau accrual belum punya aturan. Aturan
@@ -610,12 +674,12 @@ func (s *Service) pickRule(ctx context.Context, tx pgx.Tx, prog *program, acc *a
 	r := &ruleVersion{}
 	var pct string
 	if acc != nil && acc.ruleVersionID != nil && sameDate {
-		if err := tx.QueryRow(ctx, `SELECT id, percentage::text FROM point_rule_versions WHERE id = $1`,
+		if err := tx.QueryRow(ctx, `SELECT id, rupiah_per_point::text FROM point_rule_versions WHERE id = $1`,
 			*acc.ruleVersionID).Scan(&r.id, &pct); err != nil {
 			return nil, err
 		}
 	} else {
-		err := tx.QueryRow(ctx, `SELECT id, percentage::text FROM point_rule_versions
+		err := tx.QueryRow(ctx, `SELECT id, rupiah_per_point::text FROM point_rule_versions
 			WHERE program_id = $1 AND (membership_category = $2 OR membership_category IS NULL)
 			  AND effective_from <= $3 AND (effective_to IS NULL OR effective_to > $3)
 			ORDER BY membership_category NULLS LAST LIMIT 1`, prog.id, o.category, transDate).Scan(&r.id, &pct)
@@ -627,8 +691,8 @@ func (s *Service) pickRule(ctx context.Context, tx pgx.Tx, prog *program, acc *a
 		}
 	}
 	var ok bool
-	if r.percent, ok = new(big.Rat).SetString(pct); !ok {
-		return nil, fmt.Errorf("persentase aturan %d tidak valid", r.id)
+	if r.rate, ok = new(big.Rat).SetString(pct); !ok || r.rate.Sign() <= 0 {
+		return nil, fmt.Errorf("Rupiah per poin aturan %d tidak valid", r.id)
 	}
 	return r, nil
 }

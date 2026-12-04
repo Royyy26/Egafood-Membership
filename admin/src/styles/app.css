@@ -13,9 +13,9 @@ body { background: var(--bg); }
 
 /* Layar masuk: satu kartu di tengah, bukan shell */
 .auth { min-height: 100%; display: grid; grid-template-rows: 1fr auto; background: var(--bg); }
-.auth-main { display: grid; place-items: center; padding: 40px 24px; }
+.auth-main { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 40px 24px; }
 .auth-card { width: 400px; max-width: 100%; padding: 28px 28px 24px; }
-.auth-card.wide { width: 480px; }
+.auth-card.wide { width: 560px; }
 .auth-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
 .auth-brand img { height: 32px; width: auto; }
 .auth-brand b { display: block; font: 700 14px/18px Inter, sans-serif; color: var(--title); }
@@ -332,6 +332,7 @@ body { background: var(--bg); }
 .p-pin .a-field label small{font-size:12px;font-weight:400;color:var(--text-2)}
 .p-num{display:flex;align-items:center;gap:6px}
 .p-num .a-in{width:96px}
+.p-num.rp .a-in{width:150px}
 .p-num .a-in input{text-align:right;font-variant-numeric:tabular-nums}
 .p-num span{font:500 13px/18px Inter,sans-serif;color:var(--text-2)}
 .p-cmp{width:100%;border-collapse:collapse;font:400 13px/18px Inter,sans-serif}
@@ -736,6 +737,18 @@ body { background: var(--bg); }
 .lk-sec .lk-pend{margin:12px 0 0}
 .lk-sechd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .lk-sechd .a-h3{margin:0}
+.lk-catdd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lk-catdd .a-btn{margin:-4px 0}
+.lk-noteform{margin-bottom:16px}
+.lk-noteform .a-in.area{min-height:72px}
+.lk-noteft{display:flex;align-items:center;gap:12px;margin-top:6px}
+.lk-noteft .hint{flex:1;margin:0}
+.lk-hasnote{display:inline-flex;align-items:center;gap:4px}
+.lk-hasnote .i{width:14px;height:14px}
+.lk-notes{list-style:none;margin:0;padding:0}
+.lk-notes li{padding:12px 0;border-top:1px solid var(--line)}
+.lk-notes li:first-child{border-top:0;padding-top:0}
+.lk-notes p{margin:0 0 4px;font:400 14px/21px Inter,sans-serif;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
 .lk-pts{font-weight:600;white-space:nowrap}
 .lk-pts.pos{color:var(--ok)}
 .lk-pts.neg{color:var(--err)}
@@ -761,3 +774,12 @@ a.a-st{text-decoration:none}
 .a-tabs a[aria-current="page"]{color:var(--title)}
 .a-tabs a[aria-current="page"]::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--primary)}
 .pg-tabs{margin-bottom:16px}
+
+/* Halaman publik hapus akun (dokumen 49 HA-7) */
+.ha-lede{margin:4px 0 0}
+.ha-sec{margin-top:20px}
+.ha-sec .a-h3{margin:0 0 8px}
+.ha-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font:400 14px/20px Inter,sans-serif;color:var(--text)}
+.ha-two{display:grid;grid-template-columns:1fr;gap:20px}
+.ha-help{padding:14px 16px;border-radius:12px;background:var(--bg)}
+.ha-help .a-body{margin:0}

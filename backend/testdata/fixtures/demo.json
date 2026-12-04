@@ -117,10 +117,10 @@
      "last_update": "2026-11-01T08:02:00+07:00"
     }
    ],
-   "delivery_orders": [
+   "sales_invoices": [
     {
      "id": 301,
-     "number": "DO-2026-00231",
+     "number": "SI-2026-00231",
      "trans_date": "2026-11-18",
      "customer_id": 101,
      "customer_no": "C-01001",
@@ -130,6 +130,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": "0.00",
+     "last_payment_date": "2026-11-21",
      "lines": [
       {
        "line_id": 5001,
@@ -162,7 +164,7 @@
     },
     {
      "id": 302,
-     "number": "DO-2026-01232",
+     "number": "SI-2026-01232",
      "trans_date": "2026-11-19",
      "customer_id": 102,
      "customer_no": "C-01002",
@@ -172,6 +174,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "50000.00",
+     "prime_owing": "3735000.00",
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 5011,
@@ -217,7 +221,7 @@
     },
     {
      "id": 303,
-     "number": "DO-2026-01233",
+     "number": "SI-2026-01233",
      "trans_date": "2026-11-20",
      "customer_id": 103,
      "customer_no": "C-01003",
@@ -227,6 +231,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": null,
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 5021,
@@ -259,7 +265,7 @@
     },
     {
      "id": 304,
-     "number": "DO-2026-01234",
+     "number": "SI-2026-01234",
      "trans_date": "2026-11-21",
      "customer_id": 104,
      "customer_no": "C-01004",
@@ -269,6 +275,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": null,
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 5031,
@@ -301,7 +309,7 @@
     },
     {
      "id": 399,
-     "number": "DO-2026-00244",
+     "number": "SI-2026-00244",
      "trans_date": "2026-11-22",
      "customer_id": 101,
      "customer_no": "C-01001",
@@ -311,6 +319,8 @@
      "inclusive_tax": null,
      "taxable": null,
      "header_cash_discount": null,
+     "prime_owing": null,
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 5999,
@@ -329,58 +339,6 @@
      "last_update": "2026-11-22T10:05:00+07:00"
     }
    ],
-   "sales_invoices": [
-    {
-     "id": 401,
-     "number": "SI-2026-01001",
-     "trans_date": "2026-11-20",
-     "customer_id": 101,
-     "status_name": "Lunas",
-     "total_amount": "1785000.00",
-     "prime_owing": "0.00",
-     "last_payment_date": "2026-11-21",
-     "lines": [
-      {
-       "item_id": 201,
-       "quantity": "10",
-       "amount": "1425000.00",
-       "delivery_order_number": "DO-2026-00231"
-      },
-      {
-       "item_id": 203,
-       "quantity": "4",
-       "amount": "360000.00",
-       "delivery_order_number": "DO-2026-00231"
-      }
-     ],
-     "last_update": "2026-11-21T11:00:00+07:00"
-    },
-    {
-     "id": 402,
-     "number": "SI-2026-01002",
-     "trans_date": "2026-11-21",
-     "customer_id": 102,
-     "status_name": "Belum lunas",
-     "total_amount": "3735000.00",
-     "prime_owing": "3735000.00",
-     "last_payment_date": null,
-     "lines": [
-      {
-       "item_id": 202,
-       "quantity": "2",
-       "amount": "2400000.00",
-       "delivery_order_number": "DO-2026-01232"
-      },
-      {
-       "item_id": 201,
-       "quantity": "10",
-       "amount": "1425000.00",
-       "delivery_order_number": "DO-TIDAK-ADA"
-      }
-     ],
-     "last_update": "2026-11-21T11:05:00+07:00"
-    }
-   ],
    "sales_returns": [
     {
      "id": 501,
@@ -388,8 +346,8 @@
      "trans_date": "2026-11-22",
      "customer_id": 101,
      "return_type": "Dengan faktur",
-     "invoice_number": "SI-2026-01001",
-     "delivery_order_number": "DO-2026-00231",
+     "invoice_number": "SI-2026-00231",
+     "delivery_order_number": "",
      "lines": [
       {
        "item_id": 201,
@@ -415,7 +373,7 @@
      "last_update": "2026-11-22T14:05:00+07:00"
     }
    ],
-   "deleted_delivery_orders": []
+   "deleted_sales_invoices": []
   },
   {
    "accurate_db_id": 1203346,
@@ -522,10 +480,10 @@
      "last_update": "2026-11-01T08:02:00+07:00"
     }
    ],
-   "delivery_orders": [
+   "sales_invoices": [
     {
      "id": 1301,
-     "number": "DO-2026-02231",
+     "number": "SI-2026-02231",
      "trans_date": "2026-11-18",
      "customer_id": 1101,
      "customer_no": "C-02001",
@@ -535,6 +493,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": "0.00",
+     "last_payment_date": "2026-11-21",
      "lines": [
       {
        "line_id": 6001,
@@ -567,7 +527,7 @@
     },
     {
      "id": 1302,
-     "number": "DO-2026-02232",
+     "number": "SI-2026-02232",
      "trans_date": "2026-11-19",
      "customer_id": 1102,
      "customer_no": "C-02002",
@@ -577,6 +537,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "50000.00",
+     "prime_owing": "3735000.00",
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 6011,
@@ -622,7 +584,7 @@
     },
     {
      "id": 1303,
-     "number": "DO-2026-02233",
+     "number": "SI-2026-02233",
      "trans_date": "2026-11-20",
      "customer_id": 1103,
      "customer_no": "C-02003",
@@ -632,6 +594,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": null,
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 6021,
@@ -664,7 +628,7 @@
     },
     {
      "id": 1304,
-     "number": "DO-2026-02234",
+     "number": "SI-2026-02234",
      "trans_date": "2026-11-21",
      "customer_id": 1104,
      "customer_no": "C-02004",
@@ -674,6 +638,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": null,
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 6031,
@@ -705,58 +671,6 @@
      "last_update": "2026-11-21T09:30:00+07:00"
     }
    ],
-   "sales_invoices": [
-    {
-     "id": 1401,
-     "number": "SI-2026-02001",
-     "trans_date": "2026-11-20",
-     "customer_id": 1101,
-     "status_name": "Lunas",
-     "total_amount": "1785000.00",
-     "prime_owing": "0.00",
-     "last_payment_date": "2026-11-21",
-     "lines": [
-      {
-       "item_id": 1201,
-       "quantity": "10",
-       "amount": "1425000.00",
-       "delivery_order_number": "DO-2026-02231"
-      },
-      {
-       "item_id": 1203,
-       "quantity": "4",
-       "amount": "360000.00",
-       "delivery_order_number": "DO-2026-02231"
-      }
-     ],
-     "last_update": "2026-11-21T11:00:00+07:00"
-    },
-    {
-     "id": 1402,
-     "number": "SI-2026-02002",
-     "trans_date": "2026-11-21",
-     "customer_id": 1102,
-     "status_name": "Belum lunas",
-     "total_amount": "3735000.00",
-     "prime_owing": "3735000.00",
-     "last_payment_date": null,
-     "lines": [
-      {
-       "item_id": 1202,
-       "quantity": "2",
-       "amount": "2400000.00",
-       "delivery_order_number": "DO-2026-02232"
-      },
-      {
-       "item_id": 1201,
-       "quantity": "10",
-       "amount": "1425000.00",
-       "delivery_order_number": "DO-TIDAK-ADA"
-      }
-     ],
-     "last_update": "2026-11-21T11:05:00+07:00"
-    }
-   ],
    "sales_returns": [
     {
      "id": 1501,
@@ -764,8 +678,8 @@
      "trans_date": "2026-11-22",
      "customer_id": 1101,
      "return_type": "Dengan faktur",
-     "invoice_number": "SI-2026-02001",
-     "delivery_order_number": "DO-2026-02231",
+     "invoice_number": "SI-2026-02231",
+     "delivery_order_number": "",
      "lines": [
       {
        "item_id": 1201,
@@ -791,7 +705,7 @@
      "last_update": "2026-11-22T14:05:00+07:00"
     }
    ],
-   "deleted_delivery_orders": []
+   "deleted_sales_invoices": []
   },
   {
    "accurate_db_id": 1203351,
@@ -898,10 +812,10 @@
      "last_update": "2026-11-01T08:02:00+07:00"
     }
    ],
-   "delivery_orders": [
+   "sales_invoices": [
     {
      "id": 2301,
-     "number": "DO-2026-03231",
+     "number": "SI-2026-03231",
      "trans_date": "2026-11-18",
      "customer_id": 2101,
      "customer_no": "C-03001",
@@ -911,6 +825,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": "0.00",
+     "last_payment_date": "2026-11-21",
      "lines": [
       {
        "line_id": 7001,
@@ -943,7 +859,7 @@
     },
     {
      "id": 2302,
-     "number": "DO-2026-03232",
+     "number": "SI-2026-03232",
      "trans_date": "2026-11-19",
      "customer_id": 2102,
      "customer_no": "C-03002",
@@ -953,6 +869,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "50000.00",
+     "prime_owing": "3735000.00",
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 7011,
@@ -998,7 +916,7 @@
     },
     {
      "id": 2303,
-     "number": "DO-2026-03233",
+     "number": "SI-2026-03233",
      "trans_date": "2026-11-20",
      "customer_id": 2103,
      "customer_no": "C-03003",
@@ -1008,6 +926,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": null,
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 7021,
@@ -1040,7 +960,7 @@
     },
     {
      "id": 2304,
-     "number": "DO-2026-03234",
+     "number": "SI-2026-03234",
      "trans_date": "2026-11-21",
      "customer_id": 2104,
      "customer_no": "C-03004",
@@ -1050,6 +970,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": null,
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 7031,
@@ -1081,58 +1003,6 @@
      "last_update": "2026-11-21T09:30:00+07:00"
     }
    ],
-   "sales_invoices": [
-    {
-     "id": 2401,
-     "number": "SI-2026-03001",
-     "trans_date": "2026-11-20",
-     "customer_id": 2101,
-     "status_name": "Lunas",
-     "total_amount": "1785000.00",
-     "prime_owing": "0.00",
-     "last_payment_date": "2026-11-21",
-     "lines": [
-      {
-       "item_id": 2201,
-       "quantity": "10",
-       "amount": "1425000.00",
-       "delivery_order_number": "DO-2026-03231"
-      },
-      {
-       "item_id": 2203,
-       "quantity": "4",
-       "amount": "360000.00",
-       "delivery_order_number": "DO-2026-03231"
-      }
-     ],
-     "last_update": "2026-11-21T11:00:00+07:00"
-    },
-    {
-     "id": 2402,
-     "number": "SI-2026-03002",
-     "trans_date": "2026-11-21",
-     "customer_id": 2102,
-     "status_name": "Belum lunas",
-     "total_amount": "3735000.00",
-     "prime_owing": "3735000.00",
-     "last_payment_date": null,
-     "lines": [
-      {
-       "item_id": 2202,
-       "quantity": "2",
-       "amount": "2400000.00",
-       "delivery_order_number": "DO-2026-03232"
-      },
-      {
-       "item_id": 2201,
-       "quantity": "10",
-       "amount": "1425000.00",
-       "delivery_order_number": "DO-TIDAK-ADA"
-      }
-     ],
-     "last_update": "2026-11-21T11:05:00+07:00"
-    }
-   ],
    "sales_returns": [
     {
      "id": 2501,
@@ -1140,8 +1010,8 @@
      "trans_date": "2026-11-22",
      "customer_id": 2101,
      "return_type": "Dengan faktur",
-     "invoice_number": "SI-2026-03001",
-     "delivery_order_number": "DO-2026-03231",
+     "invoice_number": "SI-2026-03231",
+     "delivery_order_number": "",
      "lines": [
       {
        "item_id": 2201,
@@ -1167,7 +1037,7 @@
      "last_update": "2026-11-22T14:05:00+07:00"
     }
    ],
-   "deleted_delivery_orders": []
+   "deleted_sales_invoices": []
   },
   {
    "accurate_db_id": 1203360,
@@ -1274,10 +1144,10 @@
      "last_update": "2026-11-01T08:02:00+07:00"
     }
    ],
-   "delivery_orders": [
+   "sales_invoices": [
     {
      "id": 3301,
-     "number": "DO-2026-04231",
+     "number": "SI-2026-04231",
      "trans_date": "2026-11-18",
      "customer_id": 3101,
      "customer_no": "C-04001",
@@ -1287,6 +1157,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": "0.00",
+     "last_payment_date": "2026-11-21",
      "lines": [
       {
        "line_id": 8001,
@@ -1319,7 +1191,7 @@
     },
     {
      "id": 3302,
-     "number": "DO-2026-04232",
+     "number": "SI-2026-04232",
      "trans_date": "2026-11-19",
      "customer_id": 3102,
      "customer_no": "C-04002",
@@ -1329,6 +1201,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "50000.00",
+     "prime_owing": "3735000.00",
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 8011,
@@ -1374,7 +1248,7 @@
     },
     {
      "id": 3303,
-     "number": "DO-2026-04233",
+     "number": "SI-2026-04233",
      "trans_date": "2026-11-20",
      "customer_id": 3103,
      "customer_no": "C-04003",
@@ -1384,6 +1258,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": null,
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 8021,
@@ -1416,7 +1292,7 @@
     },
     {
      "id": 3304,
-     "number": "DO-2026-04234",
+     "number": "SI-2026-04234",
      "trans_date": "2026-11-21",
      "customer_id": 3104,
      "customer_no": "C-04004",
@@ -1426,6 +1302,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": null,
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 8031,
@@ -1457,58 +1335,6 @@
      "last_update": "2026-11-21T09:30:00+07:00"
     }
    ],
-   "sales_invoices": [
-    {
-     "id": 3401,
-     "number": "SI-2026-04001",
-     "trans_date": "2026-11-20",
-     "customer_id": 3101,
-     "status_name": "Lunas",
-     "total_amount": "1785000.00",
-     "prime_owing": "0.00",
-     "last_payment_date": "2026-11-21",
-     "lines": [
-      {
-       "item_id": 3201,
-       "quantity": "10",
-       "amount": "1425000.00",
-       "delivery_order_number": "DO-2026-04231"
-      },
-      {
-       "item_id": 3203,
-       "quantity": "4",
-       "amount": "360000.00",
-       "delivery_order_number": "DO-2026-04231"
-      }
-     ],
-     "last_update": "2026-11-21T11:00:00+07:00"
-    },
-    {
-     "id": 3402,
-     "number": "SI-2026-04002",
-     "trans_date": "2026-11-21",
-     "customer_id": 3102,
-     "status_name": "Belum lunas",
-     "total_amount": "3735000.00",
-     "prime_owing": "3735000.00",
-     "last_payment_date": null,
-     "lines": [
-      {
-       "item_id": 3202,
-       "quantity": "2",
-       "amount": "2400000.00",
-       "delivery_order_number": "DO-2026-04232"
-      },
-      {
-       "item_id": 3201,
-       "quantity": "10",
-       "amount": "1425000.00",
-       "delivery_order_number": "DO-TIDAK-ADA"
-      }
-     ],
-     "last_update": "2026-11-21T11:05:00+07:00"
-    }
-   ],
    "sales_returns": [
     {
      "id": 3501,
@@ -1516,8 +1342,8 @@
      "trans_date": "2026-11-22",
      "customer_id": 3101,
      "return_type": "Dengan faktur",
-     "invoice_number": "SI-2026-04001",
-     "delivery_order_number": "DO-2026-04231",
+     "invoice_number": "SI-2026-04231",
+     "delivery_order_number": "",
      "lines": [
       {
        "item_id": 3201,
@@ -1543,7 +1369,7 @@
      "last_update": "2026-11-22T14:05:00+07:00"
     }
    ],
-   "deleted_delivery_orders": []
+   "deleted_sales_invoices": []
   },
   {
    "accurate_db_id": 1203377,
@@ -1650,10 +1476,10 @@
      "last_update": "2026-11-01T08:02:00+07:00"
     }
    ],
-   "delivery_orders": [
+   "sales_invoices": [
     {
      "id": 4301,
-     "number": "DO-2026-05231",
+     "number": "SI-2026-05231",
      "trans_date": "2026-11-18",
      "customer_id": 4101,
      "customer_no": "C-05001",
@@ -1663,6 +1489,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": "0.00",
+     "last_payment_date": "2026-11-21",
      "lines": [
       {
        "line_id": 9001,
@@ -1695,7 +1523,7 @@
     },
     {
      "id": 4302,
-     "number": "DO-2026-05232",
+     "number": "SI-2026-05232",
      "trans_date": "2026-11-19",
      "customer_id": 4102,
      "customer_no": "C-05002",
@@ -1705,6 +1533,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "50000.00",
+     "prime_owing": "3735000.00",
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 9011,
@@ -1750,7 +1580,7 @@
     },
     {
      "id": 4303,
-     "number": "DO-2026-05233",
+     "number": "SI-2026-05233",
      "trans_date": "2026-11-20",
      "customer_id": 4103,
      "customer_no": "C-05003",
@@ -1760,6 +1590,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": null,
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 9021,
@@ -1792,7 +1624,7 @@
     },
     {
      "id": 4304,
-     "number": "DO-2026-05234",
+     "number": "SI-2026-05234",
      "trans_date": "2026-11-21",
      "customer_id": 4104,
      "customer_no": "C-05004",
@@ -1802,6 +1634,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": null,
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 9031,
@@ -1833,58 +1667,6 @@
      "last_update": "2026-11-21T09:30:00+07:00"
     }
    ],
-   "sales_invoices": [
-    {
-     "id": 4401,
-     "number": "SI-2026-05001",
-     "trans_date": "2026-11-20",
-     "customer_id": 4101,
-     "status_name": "Lunas",
-     "total_amount": "1785000.00",
-     "prime_owing": "0.00",
-     "last_payment_date": "2026-11-21",
-     "lines": [
-      {
-       "item_id": 4201,
-       "quantity": "10",
-       "amount": "1425000.00",
-       "delivery_order_number": "DO-2026-05231"
-      },
-      {
-       "item_id": 4203,
-       "quantity": "4",
-       "amount": "360000.00",
-       "delivery_order_number": "DO-2026-05231"
-      }
-     ],
-     "last_update": "2026-11-21T11:00:00+07:00"
-    },
-    {
-     "id": 4402,
-     "number": "SI-2026-05002",
-     "trans_date": "2026-11-21",
-     "customer_id": 4102,
-     "status_name": "Belum lunas",
-     "total_amount": "3735000.00",
-     "prime_owing": "3735000.00",
-     "last_payment_date": null,
-     "lines": [
-      {
-       "item_id": 4202,
-       "quantity": "2",
-       "amount": "2400000.00",
-       "delivery_order_number": "DO-2026-05232"
-      },
-      {
-       "item_id": 4201,
-       "quantity": "10",
-       "amount": "1425000.00",
-       "delivery_order_number": "DO-TIDAK-ADA"
-      }
-     ],
-     "last_update": "2026-11-21T11:05:00+07:00"
-    }
-   ],
    "sales_returns": [
     {
      "id": 4501,
@@ -1892,8 +1674,8 @@
      "trans_date": "2026-11-22",
      "customer_id": 4101,
      "return_type": "Dengan faktur",
-     "invoice_number": "SI-2026-05001",
-     "delivery_order_number": "DO-2026-05231",
+     "invoice_number": "SI-2026-05231",
+     "delivery_order_number": "",
      "lines": [
       {
        "item_id": 4201,
@@ -1919,7 +1701,7 @@
      "last_update": "2026-11-22T14:05:00+07:00"
     }
    ],
-   "deleted_delivery_orders": []
+   "deleted_sales_invoices": []
   },
   {
    "accurate_db_id": 1203402,
@@ -2026,10 +1808,10 @@
      "last_update": "2026-11-01T08:02:00+07:00"
     }
    ],
-   "delivery_orders": [
+   "sales_invoices": [
     {
      "id": 5301,
-     "number": "DO-2026-06231",
+     "number": "SI-2026-06231",
      "trans_date": "2026-11-18",
      "customer_id": 5101,
      "customer_no": "C-06001",
@@ -2039,6 +1821,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": "0.00",
+     "last_payment_date": "2026-11-21",
      "lines": [
       {
        "line_id": 10001,
@@ -2071,7 +1855,7 @@
     },
     {
      "id": 5302,
-     "number": "DO-2026-06232",
+     "number": "SI-2026-06232",
      "trans_date": "2026-11-19",
      "customer_id": 5102,
      "customer_no": "C-06002",
@@ -2081,6 +1865,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "50000.00",
+     "prime_owing": "3735000.00",
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 10011,
@@ -2126,7 +1912,7 @@
     },
     {
      "id": 5303,
-     "number": "DO-2026-06233",
+     "number": "SI-2026-06233",
      "trans_date": "2026-11-20",
      "customer_id": 5103,
      "customer_no": "C-06003",
@@ -2136,6 +1922,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": null,
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 10021,
@@ -2168,7 +1956,7 @@
     },
     {
      "id": 5304,
-     "number": "DO-2026-06234",
+     "number": "SI-2026-06234",
      "trans_date": "2026-11-21",
      "customer_id": 5104,
      "customer_no": "C-06004",
@@ -2178,6 +1966,8 @@
      "inclusive_tax": false,
      "taxable": true,
      "header_cash_discount": "0.00",
+     "prime_owing": null,
+     "last_payment_date": null,
      "lines": [
       {
        "line_id": 10031,
@@ -2209,58 +1999,6 @@
      "last_update": "2026-11-21T09:30:00+07:00"
     }
    ],
-   "sales_invoices": [
-    {
-     "id": 5401,
-     "number": "SI-2026-06001",
-     "trans_date": "2026-11-20",
-     "customer_id": 5101,
-     "status_name": "Lunas",
-     "total_amount": "1785000.00",
-     "prime_owing": "0.00",
-     "last_payment_date": "2026-11-21",
-     "lines": [
-      {
-       "item_id": 5201,
-       "quantity": "10",
-       "amount": "1425000.00",
-       "delivery_order_number": "DO-2026-06231"
-      },
-      {
-       "item_id": 5203,
-       "quantity": "4",
-       "amount": "360000.00",
-       "delivery_order_number": "DO-2026-06231"
-      }
-     ],
-     "last_update": "2026-11-21T11:00:00+07:00"
-    },
-    {
-     "id": 5402,
-     "number": "SI-2026-06002",
-     "trans_date": "2026-11-21",
-     "customer_id": 5102,
-     "status_name": "Belum lunas",
-     "total_amount": "3735000.00",
-     "prime_owing": "3735000.00",
-     "last_payment_date": null,
-     "lines": [
-      {
-       "item_id": 5202,
-       "quantity": "2",
-       "amount": "2400000.00",
-       "delivery_order_number": "DO-2026-06232"
-      },
-      {
-       "item_id": 5201,
-       "quantity": "10",
-       "amount": "1425000.00",
-       "delivery_order_number": "DO-TIDAK-ADA"
-      }
-     ],
-     "last_update": "2026-11-21T11:05:00+07:00"
-    }
-   ],
    "sales_returns": [
     {
      "id": 5501,
@@ -2268,8 +2006,8 @@
      "trans_date": "2026-11-22",
      "customer_id": 5101,
      "return_type": "Dengan faktur",
-     "invoice_number": "SI-2026-06001",
-     "delivery_order_number": "DO-2026-06231",
+     "invoice_number": "SI-2026-06231",
+     "delivery_order_number": "",
      "lines": [
       {
        "item_id": 5201,
@@ -2295,7 +2033,7 @@
      "last_update": "2026-11-22T14:05:00+07:00"
     }
    ],
-   "deleted_delivery_orders": []
+   "deleted_sales_invoices": []
   }
  ]
 }

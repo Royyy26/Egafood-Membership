@@ -5,13 +5,14 @@ import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { isApiError, request, waitText } from "@/lib/client/api";
 
-export function LoginForm({ notice, localDemoAuth }: { notice: string | null; localDemoAuth: boolean }) {
+export function LoginForm({ notice }: { notice: string | null }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [forgot, setForgot] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -22,8 +23,9 @@ export function LoginForm({ notice, localDemoAuth }: { notice: string | null; lo
     setBusy(true);
     setError(null);
     try {
-      const result = await request<{ data: { next_step: string } }>("POST", "/api/auth/login", { email: email.trim(), password });
-      router.push(result.data.next_step === "PASSWORD_ONLY" ? "/" : "/masuk/2fa");
+      await request("POST", "/api/auth/login", { email: email.trim(), password });
+      router.push("/");
+      router.refresh();
     } catch (err) {
       setBusy(false);
       if (!isApiError(err)) return setError("Terjadi kesalahan. Coba lagi.");
@@ -61,11 +63,18 @@ export function LoginForm({ notice, localDemoAuth }: { notice: string | null; lo
         </div>
       </div>
       <button type="submit" className="a-btn pri block" disabled={busy} aria-busy={busy}>
-        {busy ? "Memeriksa…" : "Lanjut"}
+        {busy ? "Memeriksa…" : "Masuk"}
       </button>
-      {localDemoAuth && <p className="a-sm ctr mt16">
-        <a href="/masuk/reset-password">Reset kata sandi demo lokal</a>
-      </p>}
+      <p className="a-sm ctr mt16">
+        <button type="button" className="a-btn gho sm" aria-expanded={forgot} onClick={() => setForgot((v) => !v)}>Lupa kata sandi?</button>
+      </p>
+      {forgot && (
+        <div className="a-note info" role="status">
+          <Icon id="i-info" />
+          <span>Hubungi Super Admin. Super Admin membuat tautan reset kata sandi dari menu Pengguna &amp; role, lalu mengirimkannya
+            kepada Anda. Tautan hanya bisa dipakai sekali.</span>
+        </div>
+      )}
     </form>
   );
 }

@@ -86,7 +86,7 @@ func TestMemberTransactions(t *testing.T) {
 		}
 		steps = append(steps, st["step"].(string))
 	}
-	if len(steps) != 3 || steps[0] != "DO_RECEIVED" || steps[1] != "INVOICE_ISSUED" || steps[2] != "POINTS_AVAILABLE" {
+	if len(steps) != 2 || steps[0] != "INVOICE_ISSUED" || steps[1] != "POINTS_AVAILABLE" {
 		t.Fatalf("timeline: %v", steps)
 	}
 	calc := d["calculation"].(map[string]any)

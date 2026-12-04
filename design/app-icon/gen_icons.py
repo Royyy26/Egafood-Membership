@@ -1,4 +1,4 @@
-"""Ikon aplikasi "Jagung Poin" (dokumen 47 §6e, dipilih 2 Des 2026).
+"""Ikon aplikasi "Koin Poin" (pengganti "Jagung Poin"; tanpa unsur jagung).
 
 Satu sumber bentuk -> SVG induk di design/app-icon/ -> PNG untuk Android, web aplikasi member, dan admin.
 PNG dirender oleh Chrome/Edge headless yang sudah terpasang, lalu diperkecil dengan Pillow.
@@ -16,30 +16,25 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "design", "app-icon")
 
 BG = "#3A160A"      # --br-900
-CORN = "#FFD27A"    # --corn-300
-KERNEL = "#E9A93A"
-LEAF_L = "#6FA84A"  # hijau dari logo korporat
-LEAF_R = "#4E8A3A"
-POINT = "#E77C16"   # --or-500
+GOLD = "#FFD27A"    # --corn-300 (kuning)
+COIN = "#E77C16"    # --or-500
 
 SPARK = "M0 -1C.11 -.3 .3 -.11 1 0C.3 .11 .11 .3 0 1C-.11 .3 -.3 .11 -1 0C-.3 -.11 -.11 -.3 0 -1Z"
-LEAF_L_D = "M262 440C190 428 150 352 170 236C206 304 238 360 262 440Z"
-LEAF_R_D = "M250 440C322 428 362 352 342 236C306 304 274 360 250 440Z"
-KERNELS = [(214, 124), (244, 118), (274, 124), (214, 160), (244, 154), (274, 160), (214, 196), (244, 190),
-           (274, 196), (214, 232), (244, 226), (274, 232), (244, 262)]
+STAR = ("M256 184L274.81 236.11L330.18 237.9L286.43 271.89L301.85 325.1L256 294L210.15 325.1"
+        "L225.57 271.89L181.82 237.9L237.19 236.11Z")
 
 
 def art(mono=None):
-    """Isi ikon pada kanvas 512 (tanpa latar). mono = warna tunggal untuk siluet."""
+    """Isi ikon pada kanvas 512 (tanpa latar): koin poin berbintang + percikan. mono = siluet satu warna."""
     if mono:
-        cob = (f'<g transform="rotate(32 256 266)" fill="{mono}"><rect x="196" y="92" width="120" height="316" rx="60"/>'
-               f'<path d="{LEAF_L_D}"/><path d="{LEAF_R_D}"/></g>')
-        return cob + f'<path d="{SPARK}" transform="translate(140 136) scale(46)" fill="{mono}"/>'
-    kern = "".join(f'<rect x="{x}" y="{y}" width="24" height="28" rx="10"/>' for x, y in KERNELS)
-    cob = (f'<g transform="rotate(32 256 266)"><rect x="196" y="92" width="120" height="316" rx="60" fill="{CORN}"/>'
-           f'<g fill="{KERNEL}">{kern}</g><path d="{LEAF_L_D}" fill="{LEAF_L}"/><path d="{LEAF_R_D}" fill="{LEAF_R}"/></g>')
-    return (cob + f'<path d="{SPARK}" transform="translate(140 136) scale(46)" fill="{POINT}"/>'
-            f'<path d="{SPARK}" transform="translate(196 84) scale(18)" fill="{POINT}" opacity=".8"/>')
+        return (f'<circle cx="256" cy="262" r="136" fill="none" stroke="{mono}" stroke-width="30"/>'
+                f'<path d="{STAR}" fill="{mono}"/>'
+                f'<path d="{SPARK}" transform="translate(398 120) scale(44)" fill="{mono}"/>')
+    return (f'<circle cx="256" cy="262" r="150" fill="{COIN}"/>'
+            f'<circle cx="256" cy="262" r="118" fill="none" stroke="{GOLD}" stroke-width="10" opacity=".9"/>'
+            f'<path d="{STAR}" fill="{GOLD}"/>'
+            f'<path d="{SPARK}" transform="translate(398 120) scale(44)" fill="{GOLD}"/>'
+            f'<path d="{SPARK}" transform="translate(440 190) scale(16)" fill="{GOLD}" opacity=".8"/>')
 
 
 def svg(body):

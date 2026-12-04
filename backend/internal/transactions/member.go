@@ -458,7 +458,7 @@ func (s *Service) memberDetail(ctx context.Context, q db.Q, mid int64, pub uuid.
 	if v.Calculation == nil {
 		// Kontrak mewajibkan blok perhitungan; tanpa evaluasi bernilai, angkanya diambil dari accrual.
 		v.Calculation = &calculation{GrossAmount: "0.00", LineDiscountAmount: "0.00", HeaderDiscAlloc: "0.00",
-			EligibleBefore: "0.00", EligibleAmount: "0.00", Percentage: "0", TargetPoints: t.Points, Rounding: "FLOOR_PER_DO"}
+			EligibleBefore: "0.00", EligibleAmount: "0.00", RupiahPerPoint: "0", TargetPoints: t.Points, Rounding: "SAVINGS"}
 	}
 	if v.Timeline, err = s.timeline(ctx, q, doID, t.TransDate, basis, state, activatedAt, validatedAt); err != nil {
 		return nil, err
@@ -497,8 +497,9 @@ func correctionOf(state string, ev *points.Evaluation, hist []memberLedgerEntry)
 	return &correction{Reason: "DO_REVISED"}
 }
 
-// timeline: langkah menuju "siap ditukar" menurut dasar aktivasi program (OBD-04). Tanggal dokumen Accurate
-// (DO, faktur, pelunasan) dikirim sebagai tengah malam UTC; aplikasi hanya menampilkan tanggalnya.
+// timeline: langkah menuju "siap ditukar" menurut dasar aktivasi program (OBD-04). Sejak V-1 dokumennya faktur:
+// langkah pertama selalu "faktur terbit". Tanggal dokumen Accurate (faktur, pelunasan) dikirim sebagai tengah malam
+// UTC; aplikasi hanya menampilkan tanggalnya.
 func (s *Service) timeline(ctx context.Context, q db.Q, doID int64, doDate, basis, state string,
 	activatedAt, validatedAt *time.Time) ([]timelineStep, error) {
 	day := func(v *string) *time.Time {
@@ -511,28 +512,19 @@ func (s *Service) timeline(ctx context.Context, q db.Q, doID int64, doDate, basi
 		}
 		return &t
 	}
-	out := []timelineStep{{Step: "DO_RECEIVED", Done: true, At: day(&doDate)}}
-	if basis == "INVOICE_ISSUED" || basis == "INVOICE_PAID" {
-		var n, paid int
-		var first, lastPaid *string
-		if err := q.QueryRow(ctx, `SELECT count(*), count(*) FILTER (WHERE i.is_paid IS TRUE),
-			  to_char(min(i.trans_date), 'YYYY-MM-DD'), to_char(max(i.last_payment_date), 'YYYY-MM-DD')
-			FROM sales_invoices i WHERE NOT i.deleted_in_source AND EXISTS (SELECT 1 FROM sales_invoice_lines l
-			  WHERE l.sales_invoice_id = i.id AND l.delivery_order_id = $1)`, doID).Scan(&n, &paid, &first, &lastPaid); err != nil {
+	out := []timelineStep{{Step: "INVOICE_ISSUED", Done: true, At: day(&doDate)}}
+	if basis == "INVOICE_PAID" {
+		var paid *bool
+		var lastPaid *string
+		if err := q.QueryRow(ctx, `SELECT is_paid, to_char(last_payment_date, 'YYYY-MM-DD') FROM delivery_orders
+			WHERE id = $1`, doID).Scan(&paid, &lastPaid); err != nil {
 			return nil, err
 		}
-		inv := timelineStep{Step: "INVOICE_ISSUED", Done: n > 0}
-		if inv.Done {
-			inv.At = day(first)
+		p := timelineStep{Step: "INVOICE_PAID", Done: paid != nil && *paid}
+		if p.Done {
+			p.At = day(lastPaid)
 		}
-		out = append(out, inv)
-		if basis == "INVOICE_PAID" {
-			p := timelineStep{Step: "INVOICE_PAID", Done: n > 0 && paid == n}
-			if p.Done {
-				p.At = day(lastPaid)
-			}
-			out = append(out, p)
-		}
+		out = append(out, p)
 	}
 	if basis == "MANUAL" {
 		out = append(out, timelineStep{Step: "ADMIN_VALIDATED", Done: validatedAt != nil, At: validatedAt})

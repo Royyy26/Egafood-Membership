@@ -461,7 +461,7 @@ function RiskNotes({ d }: { d: RedemptionDetail }) {
     <>
       {d.risk_flags.includes("PENDING_CORRECTION") && (
         <div className="a-note warn"><Icon id="i-alert" /><span>
-          <b>Ada koreksi tertunda {fsigned(-d.member_point_debt)}.</b> Poin koreksi diambil dari poin yang masuk berikutnya (OBD-13).
+          <b>Ada koreksi tertunda {fsigned(-d.member_point_debt)}.</b> Poin koreksi diambil dari poin yang masuk berikutnya.
           {" "}Penukaran ini tidak ikut setujui massal; periksa sebelum menyetujui.
         </span></div>
       )}

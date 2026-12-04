@@ -310,19 +310,26 @@ class RewardCard extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: EgColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(EgRadius.lg), side: const BorderSide(color: EgColors.line)),
-        clipBehavior: Clip.antiAlias,
+        color: Colors.transparent,
+        child: Ink(
+        decoration: egCard(raised: true),
         child: InkWell(
+          borderRadius: BorderRadius.circular(EgRadius.lg),
           onTap: () => context.push('/reward/${r.id}'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SizedBox(
               height: 120,
-              child: Stack(fit: StackFit.expand, children: [
-                RewardImage(r.imageUrl, dim: out),
-                if (out) const Positioned(left: 8, top: 8, child: _Flag('Habis', dark: true))
-                else if (low) const Positioned(left: 8, top: 8, child: _Flag('Stok terbatas', red: true, icon: 'i-flame')),
-              ]),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Stack(fit: StackFit.expand, children: [
+                    RewardImage(r.imageUrl, dim: out),
+                    if (out) const Positioned(left: 6, top: 6, child: _Flag('Habis', dark: true))
+                    else if (low) const Positioned(left: 6, top: 6, child: _Flag('Stok terbatas', red: true, icon: 'i-flame')),
+                  ]),
+                ),
+              ),
             ),
             Expanded(
               child: Padding(
@@ -350,6 +357,7 @@ class RewardCard extends StatelessWidget {
               ),
             ),
           ]),
+        ),
         ),
       ),
     );

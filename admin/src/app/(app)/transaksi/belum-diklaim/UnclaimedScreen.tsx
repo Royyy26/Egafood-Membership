@@ -50,7 +50,8 @@ const days = (from: string, to: string) => Math.round((Date.parse(to + "T00:00:0
 
 function restOf(deadline: string, today: string, warn: number | null): [string, "err" | "wait" | "mu"] {
   const n = days(today, deadline);
-  if (n <= 0) return ["Berakhir hari ini", "err"];
+  if (n < 0) return ["Lewat batas klaim", "err"];
+  if (n === 0) return ["Berakhir hari ini", "err"];
   if (n === 1) return ["Berakhir besok", "err"];
   return [`${fpts(n)} hari lagi`, warn != null && n <= warn ? "wait" : "mu"];
 }
@@ -137,7 +138,7 @@ export function UnclaimedScreen({ canExport, canMappings, canDOs }: { canExport:
       <div className="a-pagehd">
         <div className="t">
           <h1 className="a-h1">Belum diklaim</h1>
-          <p className="a-sm">DO berproduk program dari customer yang belum terhubung ke member, per customer. Poinnya masuk ke member saat mapping disetujui, selama DO masih dalam masa klaim.</p>
+          <p className="a-sm">Faktur berproduk program dari customer yang belum terhubung ke member, per customer. Poinnya masuk ke member saat mapping disetujui, selama faktur masih dalam masa klaim.</p>
         </div>
         {canExport && (
           <div className="a-acts">
@@ -150,14 +151,14 @@ export function UnclaimedScreen({ canExport, canMappings, canDOs }: { canExport:
 
       {sum && (
         <div className="a-card o-kpi">
-          <section><h2>Customer belum terhubung</h2><span className="o-big">{fpts(sum.customers)}</span><span className="o-sub">punya DO yang masih bisa diklaim</span></section>
-          <section><h2>DO belum diklaim</h2><span className="o-big">{fpts(sum.delivery_orders)}</span><span className="o-sub">dalam masa klaim</span></section>
-          <section><h2>Potensi poin</h2><span className="o-big">{fpts(sum.potential_points)}</span><span className="o-sub">dengan aturan umum (MP-5)</span></section>
+          <section><h2>Customer belum terhubung</h2><span className="o-big">{fpts(sum.customers)}</span><span className="o-sub">punya faktur yang masih bisa diklaim</span></section>
+          <section><h2>Faktur belum diklaim</h2><span className="o-big">{fpts(sum.delivery_orders)}</span><span className="o-sub">dalam masa klaim</span></section>
+          <section><h2>Potensi poin</h2><span className="o-big">{fpts(sum.potential_points)}</span><span className="o-sub">dengan aturan umum</span></section>
           {sum.near_deadline_days != null ? (
             <section>
               <h2>Batas klaim ≤ {fpts(sum.near_deadline_days)} hari</h2>
               <span className="o-big">{fpts(sum.near_deadline_customers ?? 0)}</span>
-              <span className="o-sub">customer · {fpts(sum.near_deadline_delivery_orders ?? 0)} DO</span>
+              <span className="o-sub">customer · {fpts(sum.near_deadline_delivery_orders ?? 0)} faktur</span>
             </section>
           ) : (
             <section>
@@ -172,7 +173,7 @@ export function UnclaimedScreen({ canExport, canMappings, canDOs }: { canExport:
       {sum && sum.released_delivery_orders > 0 && (
         <div className="a-note warn mb12">
           <Icon id="i-alert" />
-          <span><b>{fpts(sum.released_delivery_orders)} DO dilepas dari mapping yang dicabut, perlu ditetapkan admin.</b> DO ini tidak diklaim otomatis saat customernya terhubung lagi, dan tidak dihitung di potensi poin. Penetapannya ke member dibangun di tahap terpisah.</span>
+          <span><b>{fpts(sum.released_delivery_orders)} faktur dilepas dari mapping yang dicabut, perlu ditetapkan admin.</b> Faktur ini tidak diklaim otomatis saat customernya terhubung lagi, dan tidak dihitung di potensi poin. Penetapannya ke member dibangun di tahap terpisah.</span>
         </div>
       )}
 
@@ -199,11 +200,11 @@ export function UnclaimedScreen({ canExport, canMappings, canDOs }: { canExport:
             <svg width="120" height="104" aria-hidden="true"><use href="#ill-empty-bell" /></svg>
             {q ? (
               <>
-                <h3>Tidak ada DO belum diklaim untuk &quot;{q}&quot;</h3>
-                <p>Customer ini mungkin sudah terhubung ke member, semua DO-nya sudah lewat batas klaim, atau belum punya DO berproduk program. Cari nomor DO di Monitoring DO untuk melihat statusnya.</p>
+                <h3>Tidak ada faktur belum diklaim untuk &quot;{q}&quot;</h3>
+                <p>Customer ini mungkin sudah terhubung ke member, semua fakturnya sudah lewat batas klaim, atau belum punya faktur berproduk program. Cari nomor faktur di Monitoring faktur untuk melihat statusnya.</p>
                 <div className="a-acts">
                   <button type="button" className="a-btn sec" onClick={clear}>Hapus pencarian</button>
-                  {canDOs && <Link className="a-btn gho" href="/transaksi/do">Buka Monitoring DO</Link>}
+                  {canDOs && <Link className="a-btn gho" href="/transaksi/do">Buka Monitoring faktur</Link>}
                 </div>
               </>
             ) : filtered ? (
@@ -213,8 +214,8 @@ export function UnclaimedScreen({ canExport, canMappings, canDOs }: { canExport:
               </>
             ) : (
               <>
-                <h3>Semua DO sudah punya pemilik</h3>
-                <p>DO dari customer yang belum terhubung ke member akan muncul di sini setelah sinkron.</p>
+                <h3>Semua faktur sudah punya pemilik</h3>
+                <p>Faktur dari customer yang belum terhubung ke member akan muncul di sini setelah sinkron.</p>
               </>
             )}
           </div>
@@ -225,11 +226,11 @@ export function UnclaimedScreen({ canExport, canMappings, canDOs }: { canExport:
             <table className="a-tbl c-tbl m-tbl">
               <thead>
                 {cur ? (
-                  <tr><th>Customer</th><th style={{ width: 96 }}>HP</th><th className="n" style={{ width: 46 }}>DO</th><th className="n" style={{ width: 104 }}>Potensi</th><th style={{ width: 132 }}>Batas terdekat</th></tr>
+                  <tr><th>Customer</th><th style={{ width: 96 }}>HP</th><th className="n" style={{ width: 46 }}>Faktur</th><th className="n" style={{ width: 104 }}>Potensi</th><th style={{ width: 132 }}>Batas terdekat</th></tr>
                 ) : (
                   <tr>
-                    <th>Customer</th><th style={{ width: 130 }}>HP di Accurate</th><th className="n" style={{ width: 56 }}>DO</th>
-                    <th className="n" style={{ width: 120 }}>Potensi poin</th><th style={{ width: 110 }}>DO tertua</th>
+                    <th>Customer</th><th style={{ width: 130 }}>HP di Accurate</th><th className="n" style={{ width: 56 }}>Faktur</th>
+                    <th className="n" style={{ width: 120 }}>Potensi poin</th><th style={{ width: 110 }}>Faktur tertua</th>
                     <th style={{ width: 150 }}>Batas klaim terdekat</th><th style={{ width: 170 }}>Pengajuan mapping</th>
                   </tr>
                 )}
@@ -253,7 +254,7 @@ export function UnclaimedScreen({ canExport, canMappings, canDOs }: { canExport:
                       <td><Phone has={r.has_phone} /></td>
                       <td className="n">
                         {fpts(r.delivery_orders)}
-                        {r.released_delivery_orders > 0 && <small className="u-rel" title="DO dilepas dari mapping yang dicabut, perlu ditetapkan admin">+{fpts(r.released_delivery_orders)} dilepas</small>}
+                        {r.released_delivery_orders > 0 && <small className="u-rel" title="Faktur dilepas dari mapping yang dicabut, perlu ditetapkan admin">+{fpts(r.released_delivery_orders)} dilepas</small>}
                       </td>
                       <td className="n">{fpts(r.potential_points)}</td>
                       {!cur && <td className="nw">{fdate(r.oldest_trans_date)}</td>}
@@ -351,19 +352,19 @@ function CustomerPanel({ c, today, canMappings, canDOs, onAuth, onClose }: {
         {urgent.length > 0 && (
           <div className="a-note err">
             <Icon id="i-clock" />
-            <span><b>{fpts(urgent.length)} DO berakhir {endsToday ? "hari ini" : "hari ini atau besok"}</b> ({fpts(urgentPts)} poin). Setelah lewat batas, DO ini tidak bisa diklaim lagi dan statusnya menjadi Lewat batas klaim di Monitoring DO.</span>
+            <span><b>{fpts(urgent.length)} faktur berakhir {endsToday ? "hari ini" : "hari ini atau besok"}</b> ({fpts(urgentPts)} poin). Setelah lewat batas, faktur ini tidak bisa diklaim lagi dan statusnya menjadi Lewat batas klaim di Monitoring faktur.</span>
           </div>
         )}
 
         <div className="a-sec">
           <span className="a-xs">Ringkasan</span>
-          <div className="u-tot"><span>Potensi poin<small>{fpts(c.delivery_orders)} DO dalam masa klaim</small></span><b>{fpts(c.potential_points)}</b></div>
+          <div className="u-tot"><span>Potensi poin<small>{fpts(c.delivery_orders)} faktur dalam masa klaim</small></span><b>{fpts(c.potential_points)}</b></div>
         </div>
 
         {c.released_delivery_orders > 0 && (
           <div className="a-note warn">
             <Icon id="i-alert" />
-            <span><b>{fpts(c.released_delivery_orders)} DO dilepas dari mapping yang dicabut ({fpts(c.released_points)} poin), perlu ditetapkan admin.</b> DO ini tidak ikut diklaim otomatis walaupun customer ini terhubung lagi.</span>
+            <span><b>{fpts(c.released_delivery_orders)} faktur dilepas dari mapping yang dicabut ({fpts(c.released_points)} poin), perlu ditetapkan admin.</b> Faktur ini tidak ikut diklaim otomatis walaupun customer ini terhubung lagi.</span>
           </div>
         )}
 
@@ -383,7 +384,7 @@ function CustomerPanel({ c, today, canMappings, canDOs, onAuth, onClose }: {
         {m.length > 0 && (
           <div className="a-note info">
             <Icon id="i-info" />
-            <span>Bila pengajuan disetujui sebelum {fdate(c.nearest_claim_deadline)}, semua DO dalam masa klaim ikut diklaim. Klaim di atas ambang di Konfigurasi sistem perlu approver kedua.</span>
+            <span>Bila pengajuan disetujui sebelum {fdate(c.nearest_claim_deadline)}, semua faktur dalam masa klaim ikut diklaim. Klaim di atas ambang di Konfigurasi sistem perlu approver kedua.</span>
           </div>
         )}
 
@@ -406,15 +407,15 @@ function CustomerPanel({ c, today, canMappings, canDOs, onAuth, onClose }: {
 
         {canDOs && (
           <div className="a-sec">
-            <span className="a-xs">DO dalam masa klaim</span>
+            <span className="a-xs">Faktur dalam masa klaim</span>
             {err ? (
               <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{err}</span></div>
             ) : !dos ? (
-              <SkeletonCard card={false} lines={3} label="Memuat DO…" />
+              <SkeletonCard card={false} lines={3} label="Memuat faktur…" />
             ) : (
               <>
                 <table className="u-dos">
-                  <thead><tr><th>No. DO</th><th>Tanggal DO</th><th className="n">Potensi</th><th className="n">Batas klaim</th></tr></thead>
+                  <thead><tr><th>No. Faktur</th><th>Tanggal faktur</th><th className="n">Potensi</th><th className="n">Batas klaim</th></tr></thead>
                   <tbody>
                     {dos.data.map((d) => {
                       const dl = deadlineOf(d);
@@ -430,7 +431,7 @@ function CustomerPanel({ c, today, canMappings, canDOs, onAuth, onClose }: {
                   </tbody>
                 </table>
                 {dos.meta.total > dos.data.length && (
-                  <Link className="u-more" href={doHref(c)}>Lihat {fpts(dos.meta.total)} DO di Monitoring DO</Link>
+                  <Link className="u-more" href={doHref(c)}>Lihat {fpts(dos.meta.total)} faktur di Monitoring faktur</Link>
                 )}
               </>
             )}
@@ -441,10 +442,10 @@ function CustomerPanel({ c, today, canMappings, canDOs, onAuth, onClose }: {
         {m.length > 0 && canMappings ? (
           <>
             <Link className="a-btn pri f1" href={`/mapping/verifikasi/${m[0].id}`}><Icon id="i-link" />Buka pengajuan</Link>
-            {canDOs && <Link className="a-btn sec" href={doHref(c)}>Monitoring DO</Link>}
+            {canDOs && <Link className="a-btn sec" href={doHref(c)}>Monitoring faktur</Link>}
           </>
         ) : canDOs ? (
-          <Link className="a-btn sec f1" href={doHref(c)}><Icon id="i-receipt" />Buka di Monitoring DO</Link>
+          <Link className="a-btn sec f1" href={doHref(c)}><Icon id="i-receipt" />Buka di Monitoring faktur</Link>
         ) : null}
       </div>
     </aside>
@@ -492,8 +493,8 @@ function ExportDialog({ total, filters, companyName, onAuth, setToast, onClose }
             <ul className="u-cols">
               <li>Perusahaan, No. Pelanggan, nama customer</li>
               <li>HP di Accurate (Ada atau Kosong)</li>
-              <li>Jumlah DO, potensi poin, DO tertua, batas klaim terdekat</li>
-              <li>DO dan poin yang dilepas dari mapping, bila ada</li>
+              <li>Jumlah faktur, potensi poin, faktur tertua, batas klaim terdekat</li>
+              <li>Faktur dan poin yang dilepas dari mapping, bila ada</li>
               <li>Status pengajuan mapping, bila ada</li>
             </ul>
           </div>

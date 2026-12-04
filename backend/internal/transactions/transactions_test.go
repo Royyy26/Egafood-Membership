@@ -76,12 +76,12 @@ func TestListDetailAndScope(t *testing.T) {
 	e.expect(d, 200, "")
 	v := d.data()
 	if len(v["lines"].([]any)) != 1 || v["calculation"] == nil || len(v["checks"].([]any)) == 0 || v["accrual"] == nil ||
-		len(v["ledger"].([]any)) == 0 || len(v["related_documents"].([]any)) != 1 || v["adjustment_allowed"] != true ||
+		len(v["ledger"].([]any)) == 0 || len(v["related_documents"].([]any)) != 0 || v["adjustment_allowed"] != true ||
 		v["adjustment_bucket"] != "AVAILABLE" || v["member_available_points"] != float64(10000) {
 		t.Fatalf("detail: %s", d.Raw)
 	}
 	calc := v["calculation"].(map[string]any)
-	if calc["eligible_amount"] != "100000.00" || calc["target_points"] != float64(10000) || calc["rounding"] != "FLOOR_PER_DO" {
+	if calc["eligible_amount"] != "100000.00" || calc["target_points"] != float64(10000) || calc["rounding"] != "SAVINGS" || calc["rupiah_per_point"] != "10.00" {
 		t.Fatalf("perhitungan: %v", calc)
 	}
 	acc := v["accrual"].(map[string]any)
@@ -265,14 +265,12 @@ func TestAdjustmentMakerChecker(t *testing.T) {
 	}
 	e.expect(e.do("POST", "/admin/delivery-orders/"+e.doPub("DO-TANPA")+"/adjustments", maker,
 		body(100, "AVAILABLE", code), idem()...), 409, "STATE_CONFLICT", "NO_MEMBER")
-	// Poin belum siap ditukar (DO belum difakturkan) → MVP hanya bucket AVAILABLE (keputusan 1 dokumen 30).
+	// Poin belum siap ditukar (program menunggu faktur lunas) → MVP hanya bucket AVAILABLE (keputusan 1 dokumen 30).
+	_, err = e.pool.Exec(e.ctx, `UPDATE loyalty_programs SET activation_basis = 'INVOICE_PAID' WHERE id = $1`, e.progID)
+	e.must(err)
 	e.deliveryOrder("A", "DO-TUNDA", "DO-"+uniq(""), 501, "10", "10000")
-	_, err = e.pool.Exec(e.ctx, `DELETE FROM sales_invoice_lines WHERE delivery_order_id = $1`, e.dos["DO-TUNDA"])
-	e.must(err)
-	_, err = e.pool.Exec(e.ctx, `UPDATE delivery_orders SET status = 'SENT' WHERE id = $1`, e.dos["DO-TUNDA"])
-	e.must(err)
 	if r := e.eval("DO-TUNDA"); r.State != "PENDING" {
-		t.Fatalf("DO belum difakturkan %s", r.State)
+		t.Fatalf("faktur belum lunas %s", r.State)
 	}
 	e.expect(e.do("POST", "/admin/delivery-orders/"+e.doPub("DO-TUNDA")+"/adjustments", maker,
 		body(100, "AVAILABLE", code), idem()...), 409, "STATE_CONFLICT", "POINTS_NOT_AVAILABLE")

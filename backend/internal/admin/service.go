@@ -11,7 +11,6 @@ import (
 
 	"egafood-membership/backend/internal/catalog"
 	"egafood-membership/backend/internal/platform/config"
-	"egafood-membership/backend/internal/platform/crypto"
 	"egafood-membership/backend/internal/platform/opaque"
 )
 
@@ -19,10 +18,8 @@ type Service struct {
 	pool      *pgxpool.Pool
 	cfg       *config.Config
 	cat       *catalog.Catalog
-	sealer    *crypto.Sealer
 	auditIDs  *opaque.Codec
 	accessKey []byte
-	chalKey   []byte
 	now       func() time.Time
 
 	executors map[string]Executor
@@ -31,10 +28,6 @@ type Service struct {
 }
 
 func New(pool *pgxpool.Pool, cfg *config.Config, cat *catalog.Catalog) (*Service, error) {
-	sealer, err := crypto.NewSealer(cfg.DataEncryptionKey)
-	if err != nil {
-		return nil, err
-	}
 	ids, err := opaque.New(cfg.DataEncryptionKey, "audit_logs")
 	if err != nil {
 		return nil, err
@@ -43,10 +36,8 @@ func New(pool *pgxpool.Pool, cfg *config.Config, cat *catalog.Catalog) (*Service
 		pool:      pool,
 		cfg:       cfg,
 		cat:       cat,
-		sealer:    sealer,
 		auditIDs:  ids,
 		accessKey: derive(cfg.JWTSigningKey, "admin-access"),
-		chalKey:   derive(cfg.JWTSigningKey, "admin-challenge"),
 		now:       time.Now,
 		executors: map[string]Executor{},
 		resolvers: map[string]EntityResolver{},

@@ -1,8 +1,8 @@
 "use client";
 
-// A-19 Aturan poin (dokumen 28 §A-19, dokumen 32). Satu versi berisi persentase umum (wajib, dipakai DO yang belum
-// diklaim, MP-5) dan persentase per kategori member, berlaku untuk DO mulai tanggal tertentu. Tidak ada aturan per
-// database (PP-3). Persentase dan tanggal selalu dari backend.
+// A-19 Aturan poin (dokumen 28 §A-19, dokumen 32, V1-5 dokumen 48). Satu versi berisi Rupiah per 1 poin umum (wajib,
+// dipakai faktur yang belum diklaim, MP-5) dan per kategori member, berlaku untuk faktur mulai tanggal tertentu. Poin
+// dihitung dengan pola tabungan (V1-6). Tidak ada aturan per database (PP-3). Nilai dan tanggal selalu dari backend.
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -10,16 +10,16 @@ import { request } from "@/lib/client/api";
 import { Card, Drawer, EmptyCard, errText, fdate, fdty, Hint, num, reasonErr, type Toast, useAuthFail, useSubmit, useToast } from "../../accurate/common";
 import { CATEGORY } from "../../transaksi/common";
 import {
-  addDays, approvalHref, lastDay, NoProgram, notifyApprovals, PendingNote, pctText, poinErr, PROG_BASE, type Program,
+  addDays, approvalHref, lastDay, NoProgram, notifyApprovals, PendingNote, rpText, poinErr, PROG_BASE, type Program,
   ProgramPicker, tomorrow, usePrograms, type Version,
 } from "../common";
 import { SkeletonRows, SkeletonCard } from "@/components/ui";
 
 const CATS = Object.keys(CATEGORY);
-const EXAMPLE = 1_000_000; // nilai contoh di teks bantuan, bukan data bisnis
+const EXAMPLE = 12_000_000; // nilai contoh di teks bantuan, bukan data bisnis
 
-const pctOf = (v: Version, c: string | null) => (c ? v.categories[c] ?? null : v.general_percentage);
-const effective = (v: Version, c: string) => v.categories[c] ?? v.general_percentage;
+const pctOf = (v: Version, c: string | null) => (c ? v.categories[c] ?? null : v.general_rupiah_per_point);
+const effective = (v: Version, c: string) => v.categories[c] ?? v.general_rupiah_per_point;
 
 export function RulesScreen({ canEdit, meId, initialProgram, tabs }: { canEdit: boolean; meId: string; initialProgram: string | null; tabs?: React.ReactNode }) {
   const fail = useAuthFail();
@@ -45,8 +45,8 @@ export function RulesScreen({ canEdit, meId, initialProgram, tabs }: { canEdit: 
   const head = (acts?: React.ReactNode) => (
     <><div className="a-pagehd">
       <div className="t">
-        <h1 className="a-h1">Aturan poin</h1>
-        <p className="a-sm">{program ? `${program.name} · ` : ""}persentase poin per kategori member, berversi menurut tanggal DO.</p>
+        <h1 className="a-h1">Program poin</h1>
+        <p className="a-sm">{program ? `${program.name} · ` : ""}Rupiah per 1 poin per kategori member, berversi menurut tanggal faktur.</p>
       </div>
       {acts && <div className="a-acts">{acts}</div>}
     </div>{tabs}</>
@@ -94,7 +94,7 @@ export function RulesScreen({ canEdit, meId, initialProgram, tabs }: { canEdit: 
             <div className="a-tbl-wrap">
               <table className="a-tbl c-tbl">
                 <thead><tr>
-                  <th>Versi</th><th>Berlaku untuk DO bertanggal</th><th className="n">Umum</th>
+                  <th>Versi</th><th>Berlaku untuk faktur bertanggal</th><th className="n">Umum</th>
                   {CATS.map((c) => <th key={c} className="n">{CATEGORY[c]}</th>)}<th>Status</th>
                 </tr></thead>
                 <tbody>
@@ -107,12 +107,12 @@ export function RulesScreen({ canEdit, meId, initialProgram, tabs }: { canEdit: 
                         onClick={() => setSel(v.version_no)} onKeyDown={(e) => e.key === "Enter" && setSel(v.version_no)}>
                         <td><b>Versi {v.version_no}</b></td>
                         <td className="nw"><Period v={v} p={program} pending={pending} /></td>
-                        <td className="n"><Pct v={v.general_percentage} prev={prev?.general_percentage} /></td>
+                        <td className="n"><Rp v={v.general_rupiah_per_point} prev={prev?.general_rupiah_per_point} /></td>
                         {CATS.map((c) => (
                           <td key={c} className="n">
                             {v.categories[c] != null
-                              ? <Pct v={v.categories[c]} prev={prev ? effective(prev, c) : undefined} />
-                              : <Pct v={v.general_percentage} sub="ikut umum" prev={prev ? effective(prev, c) : undefined} />}
+                              ? <Rp v={v.categories[c]} prev={prev ? effective(prev, c) : undefined} />
+                              : <Rp v={v.general_rupiah_per_point} sub="ikut umum" prev={prev ? effective(prev, c) : undefined} />}
                           </td>
                         ))}
                         <td><VersionStatus v={v} draft={draft} /></td>
@@ -126,7 +126,7 @@ export function RulesScreen({ canEdit, meId, initialProgram, tabs }: { canEdit: 
         )}
         {rows.length > 0 && (
           <p className="a-sm m0">
-            &quot;Umum&quot; dipakai untuk DO yang belum diklaim dan untuk kategori tanpa persentase sendiri.
+            &quot;Umum&quot; dipakai untuk faktur yang belum diklaim dan untuk kategori tanpa nilai sendiri.
             {pending && ` Tombol Versi baru aktif lagi setelah versi ${pending.version_no} disetujui, ditolak, atau dibatalkan.`}
           </p>
         )}
@@ -151,12 +151,12 @@ export function RulesScreen({ canEdit, meId, initialProgram, tabs }: { canEdit: 
   );
 }
 
-function Pct({ v, prev, sub }: { v: string | null; prev?: string | null; sub?: string }) {
+function Rp({ v, prev, sub }: { v: string | null; prev?: string | null; sub?: string }) {
   const chg = prev !== undefined && prev !== null && v !== prev;
   return (
     <span className={"p-pct" + (chg ? " chg" : "")}>
-      {pctText(v) ?? "—"}
-      {chg ? <small>dari {pctText(prev)}</small> : sub ? <small>{sub}</small> : null}
+      {rpText(v) ?? "—"}
+      {chg ? <small>dari {rpText(prev)}</small> : sub ? <small>{sub}</small> : null}
     </span>
   );
 }
@@ -195,9 +195,9 @@ function How() {
     </span>}>
       <div className="p-how">
         <p className="c-tip"><b>Nilai:</b> nilai baris produk program setelah diskon baris dan porsi diskon faktur, tanpa pajak.</p>
-        <p className="c-tip"><b>Pembulatan:</b> ke bawah, sekali per DO. Tidak bisa diubah.</p>
-        <p className="c-tip"><b>Versi:</b> dipilih dari tanggal DO dan dicatat saat DO pertama dihitung. Versi baru tidak mengubah DO yang sudah dihitung.</p>
-        <p className="c-tip"><b>Kategori:</b> kategori member saat DO pertama dihitung. DO yang belum diklaim memakai persentase umum, lalu dihitung ulang dengan kategori member saat diklaim.</p>
+        <p className="c-tip"><b>Tabungan:</b> nilai faktur member dijumlahkan berurutan tanggal faktur. Setiap kelipatan Rupiah per poin menjadi 1 poin; sisanya disimpan untuk faktur berikutnya. Tidak bisa diubah.</p>
+        <p className="c-tip"><b>Versi:</b> dipilih dari tanggal faktur dan dicatat saat faktur pertama dihitung. Versi baru tidak mengubah faktur yang sudah dihitung.</p>
+        <p className="c-tip"><b>Kategori:</b> kategori member saat faktur pertama dihitung. Faktur yang belum diklaim memakai nilai umum, lalu dihitung ulang dengan kategori member saat diklaim.</p>
       </div>
     </Card>
   );
@@ -214,10 +214,10 @@ function DetailDrawer({ v, prev, program, meId, onAuth, setToast, onClose, onCha
   const cancel = useSubmit(a ? `/api/bff/approvals/${a.id}/cancel` : "", onAuth, "POST", poinErr);
   const pending = v.status === "PENDING";
   const rows: [string, string | null, string | null][] = [
-    ["Umum · belum diklaim", prev?.general_percentage ?? null, v.general_percentage],
+    ["Umum · belum diklaim", prev?.general_rupiah_per_point ?? null, v.general_rupiah_per_point],
     ...CATS.map((c) => [CATEGORY[c], prev ? prev.categories[c] ?? null : null, v.categories[c] ?? null] as [string, string | null, string | null]),
   ];
-  const label = (x: string | null, general: boolean) => (x == null ? (general ? "—" : "ikut umum") : pctText(x));
+  const label = (x: string | null, general: boolean) => (x == null ? (general ? "—" : "ikut umum") : rpText(x));
 
   async function doCancel() {
     const r = await cancel.send({});
@@ -237,7 +237,7 @@ function DetailDrawer({ v, prev, program, meId, onAuth, setToast, onClose, onCha
       </> : undefined}>
       {cancel.error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{cancel.error}</span></div>}
       <div className="a-sec">
-        <span className="a-xs">{prev ? "Perubahan" : "Persentase"}</span>
+        <span className="a-xs">{prev ? "Perubahan" : "Rupiah per poin"}</span>
         <table className="p-cmp">
           <thead><tr><th>Kategori</th>{prev && <th className="n">Versi {prev.version_no}</th>}<th className="n">Versi {v.version_no}</th></tr></thead>
           <tbody>
@@ -252,9 +252,9 @@ function DetailDrawer({ v, prev, program, meId, onAuth, setToast, onClose, onCha
       <div className="a-sec">
         <span className="a-xs">Berlaku</span>
         <dl className="a-kv">
-          <dt>Untuk DO</dt><dd>bertanggal mulai {fdate(v.effective_from)}{v.effective_to ? ` sampai ${fdate(lastDay(v.effective_to))}` : ""}</dd>
+          <dt>Untuk faktur</dt><dd>bertanggal mulai {fdate(v.effective_from)}{v.effective_to ? ` sampai ${fdate(lastDay(v.effective_to))}` : ""}</dd>
           {prev && pending && <><dt>Versi {prev.version_no}</dt><dd>berakhir {fdate(addDays(v.effective_from, -1))} bila disetujui</dd></>}
-          <dt>DO yang sudah dihitung</dt><dd>tidak berubah</dd>
+          <dt>Faktur yang sudah dihitung</dt><dd>tidak berubah</dd>
         </dl>
       </div>
       <div className="a-sec">
@@ -274,39 +274,46 @@ function DetailDrawer({ v, prev, program, meId, onAuth, setToast, onClose, onCha
 
 // ---------- versi baru (A-19.2) ----------
 
-const PCT_RE = /^[0-9]+([.,][0-9]{1,4})?$/;
-const norm = (s: string) => s.trim().replace(",", ".");
+// Format Indonesia: titik pemisah ribuan boleh, koma desimal maksimal 2 angka (mis. 5.000.000 atau 2500,50).
+const RP_RE = /^([0-9]{1,3}(\.[0-9]{3})+|[0-9]{1,16})(,[0-9]{1,2})?$/;
+const norm = (s: string) => s.trim().replace(/\./g, "").replace(",", ".");
+const toInput = (v: string | null | undefined) =>
+  v == null || v === "" ? "" : new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(Number(v));
 
 function NewVersion({ program, base, next, onAuth, onClose, onDone }: {
   program: Program; base: Version | null; next: number; onAuth: (e: unknown) => boolean; onClose: () => void; onDone: (queued: boolean) => void;
 }) {
   const draft = program.status === "DRAFT";
   const [from, setFrom] = useState(draft ? program.effective_from : "");
-  const [general, setGeneral] = useState(base?.general_percentage ?? "");
-  const [cats, setCats] = useState<Record<string, string>>(() => Object.fromEntries(CATS.map((c) => [c, base?.categories[c] ?? ""])));
+  const [general, setGeneral] = useState(toInput(base?.general_rupiah_per_point));
+  const [cats, setCats] = useState<Record<string, string>>(() => Object.fromEntries(CATS.map((c) => [c, toInput(base?.categories[c])])));
   const [reason, setReason] = useState("");
   const [touched, setTouched] = useState(false);
   const sub = useSubmit(`${PROG_BASE}/${program.id}/rule-versions`, onAuth, "POST", poinErr);
 
   const localPct = (v: string, req: boolean) => (touched ? localPctNow(v, req) : undefined);
-  const ge = sub.fields.general_percentage ?? localPct(general, true);
+  const ge = sub.fields.general_rupiah_per_point ?? localPct(general, true);
   const re = sub.fields.reason ?? reasonErr(reason.trim(), touched);
   const fe = sub.fields.effective_from ?? (touched && !from ? "REQUIRED" : undefined);
 
-  // Contoh dampak dihitung dari persentase yang diisi (A-19.2), pada kategori pertama yang berubah.
+  // Contoh dampak dihitung dari nilai yang diisi (A-19.2), pada kategori pertama yang berubah. Pola tabungan:
+  // total faktur dibagi Rupiah per poin, sisanya ditabung.
   const example = useMemo(() => {
-    const g = PCT_RE.test(general.trim()) ? norm(general) : null;
+    const g = RP_RE.test(general.trim()) && Number(norm(general)) > 0 ? norm(general) : null;
     if (!g) return null;
-    const pts = (p: string) => num.format(Math.floor((EXAMPLE * Number(p)) / 100));
+    const pts = (r: string) => num.format(Math.floor(EXAMPLE / Number(r)));
     const money = `Rp${num.format(EXAMPLE)}`;
-    if (!base) return <>Contoh DO bernilai {money}: <b>{pts(g)} poin</b>.</>;
-    for (const c of CATS) {
-      const nv = cats[c].trim() ? (PCT_RE.test(cats[c].trim()) ? norm(cats[c]) : null) : g;
-      const ov = effective(base, c);
-      if (nv && ov && Number(nv) !== Number(ov)) return <>Contoh DO bernilai {money} dari {CATEGORY[c]}: <b>{pts(ov)} → {pts(nv)} poin</b>.</>;
+    if (!base) {
+      const rest = EXAMPLE - Math.floor(EXAMPLE / Number(g)) * Number(g);
+      return <>Contoh total faktur {money}: <b>{pts(g)} poin</b>{rest > 0 ? <>, sisa {rpText(String(rest))} ditabung untuk faktur berikutnya</> : null}.</>;
     }
-    if (base.general_percentage && Number(g) !== Number(base.general_percentage)) {
-      return <>Contoh DO bernilai {money} yang belum diklaim: <b>{pts(base.general_percentage)} → {pts(g)} poin</b>.</>;
+    for (const c of CATS) {
+      const nv = cats[c].trim() ? (RP_RE.test(cats[c].trim()) && Number(norm(cats[c])) > 0 ? norm(cats[c]) : null) : g;
+      const ov = effective(base, c);
+      if (nv && ov && Number(nv) !== Number(ov)) return <>Contoh total faktur {money} dari {CATEGORY[c]}: <b>{pts(ov)} → {pts(nv)} poin</b>.</>;
+    }
+    if (base.general_rupiah_per_point && Number(g) !== Number(base.general_rupiah_per_point)) {
+      return <>Contoh total faktur {money} yang belum diklaim: <b>{pts(base.general_rupiah_per_point)} → {pts(g)} poin</b>.</>;
     }
     return null;
   }, [general, cats, base]);
@@ -316,7 +323,7 @@ function NewVersion({ program, base, next, onAuth, onClose, onDone }: {
     const bad = !from || !!localPctNow(general, true) || CATS.some((c) => !!localPctNow(cats[c], false)) || reason.trim().length < 5;
     if (bad) return;
     const body = {
-      effective_from: from, general_percentage: norm(general), reason: reason.trim(),
+      effective_from: from, general_rupiah_per_point: norm(general), reason: reason.trim(),
       categories: Object.fromEntries(CATS.map((c) => [c, cats[c].trim() ? norm(cats[c]) : null])),
     };
     const r = await sub.send(body);
@@ -331,25 +338,25 @@ function NewVersion({ program, base, next, onAuth, onClose, onDone }: {
       </>}>
       {sub.error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{sub.error}</span></div>}
       <div className="a-field">
-        <label htmlFor="rv-f">Berlaku untuk DO bertanggal mulai <span className="req">*</span></label>
+        <label htmlFor="rv-f">Berlaku untuk faktur bertanggal mulai <span className="req">*</span></label>
         <div className={"a-in" + (fe ? " err" : "")} style={{ width: 220 }}>
           <Icon id="i-calendar" />
           <input id="rv-f" type="date" value={from} min={draft ? undefined : tomorrow()} disabled={draft} onChange={(e) => setFrom(e.target.value)} />
         </div>
         <Hint code={fe} text={draft
-          ? "Versi pertama selalu berlaku sejak tanggal mulai program, agar tidak ada DO dalam periode program tanpa aturan."
-          : `Paling cepat besok (${fdate(tomorrow())}).${base ? ` DO sebelum tanggal ini tetap memakai versi ${base.version_no}.` : ""}`} />
+          ? "Versi pertama selalu berlaku sejak tanggal mulai program, agar tidak ada faktur dalam periode program tanpa aturan."
+          : `Paling cepat besok (${fdate(tomorrow())}).${base ? ` Faktur sebelum tanggal ini tetap memakai versi ${base.version_no}.` : ""}`} />
       </div>
       <div className="a-sec">
-        <span className="a-xs">Persentase poin</span>
+        <span className="a-xs">Rupiah per 1 poin</span>
         <div className="p-pin">
-          <PctField id="rv-g" label={<>Umum <small>· belum diklaim</small></>} req value={general} onChange={setGeneral} err={ge} />
+          <RpField id="rv-g" label={<>Umum <small>· belum diklaim</small></>} req value={general} onChange={setGeneral} err={ge} />
           {CATS.map((c) => (
-            <PctField key={c} id={`rv-${c}`} label={CATEGORY[c]} value={cats[c]} onChange={(v) => setCats((x) => ({ ...x, [c]: v }))}
+            <RpField key={c} id={`rv-${c}`} label={CATEGORY[c]} value={cats[c]} onChange={(v) => setCats((x) => ({ ...x, [c]: v }))}
               err={sub.fields[`categories.${c}`] ?? localPct(cats[c], false)} />
           ))}
         </div>
-        <p className="a-sm mt8 fs13">Kosongkan untuk memakai persentase umum. Maksimal 4 angka di belakang koma.</p>
+        <p className="a-sm mt8 fs13">Kosongkan untuk memakai nilai umum. Contoh pengisian: 5.000.000.</p>
       </div>
       {example && <div className="a-note info"><Icon id="i-info" /><span>{example}</span></div>}
       <div className="a-field">
@@ -368,22 +375,21 @@ function NewVersion({ program, base, next, onAuth, onClose, onDone }: {
 
 function localPctNow(v: string, req: boolean): string | undefined {
   if (!v.trim()) return req ? "REQUIRED" : undefined;
-  if (!PCT_RE.test(v.trim())) return "INVALID_FORMAT";
-  const n = Number(norm(v));
-  return n <= 0 || n > 100 ? "OUT_OF_RANGE" : undefined;
+  if (!RP_RE.test(v.trim())) return "INVALID_FORMAT";
+  return Number(norm(v)) <= 0 ? "OUT_OF_RANGE" : undefined;
 }
 
-function PctField({ id, label, value, onChange, err, req }: {
+function RpField({ id, label, value, onChange, err, req }: {
   id: string; label: React.ReactNode; value: string; onChange: (v: string) => void; err?: string; req?: boolean;
 }) {
   return (
     <div className="a-field">
       <label htmlFor={id}>{label}{req && <> <span className="req">*</span></>}</label>
-      <div className="p-num">
+      <div className="p-num rp">
+        <span>Rp</span>
         <div className={"a-in" + (err ? " err" : "")}>
           <input id={id} inputMode="decimal" value={value} placeholder={req ? "" : "ikut umum"} onChange={(e) => onChange(e.target.value)} />
         </div>
-        <span>%</span>
       </div>
       <Hint code={err} />
     </div>

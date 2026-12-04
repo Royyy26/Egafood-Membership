@@ -1,7 +1,7 @@
 "use client";
 
-// A-30 Pengguna & role. Pengguna: GET/POST/PATCH /admin/users, buat ulang undangan. Role: GET/POST/PUT /admin/roles,
-// katalog izin GET /admin/permissions. Anti-eskalasi ditegakkan backend: admin tidak bisa memberi izin atau cakupan
+// A-30 Pengguna & role. Pengguna: GET/POST/PATCH /admin/users, buat ulang undangan, tautan reset kata sandi (V-2).
+// Role: dua role tetap (V-2), hanya dilihat lewat GET /admin/roles; katalog izin GET /admin/permissions. Anti-eskalasi ditegakkan backend: admin tidak bisa memberi izin atau cakupan
 // data yang tidak ia miliki, dan tidak bisa mengubah status, role, atau cakupan dirinya sendiri.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -14,7 +14,7 @@ type Status = "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
 type User = {
   id: string; email: string; name: string; status: Status; roles: AdminRef[];
   data_scope: { all_databases: boolean; databases: CompanyRef[] };
-  totp_enabled: boolean; invitation_pending: boolean; last_login_at: string | null;
+  invitation_pending: boolean; last_login_at: string | null;
 };
 type Invitation = { url: string; expires_at: string };
 type Role = { id: string; code: string; name: string; description: string | null; permissions: string[] };
@@ -30,7 +30,6 @@ const FIELD: Record<string, string> = {
 
 function userErr(e: unknown): string {
   if (isApiError(e) && e.code === "FORBIDDEN") return "Ditolak: Anda tidak bisa memberi izin atau cakupan data yang tidak Anda miliki, atau mengelola admin di luar cakupan Anda.";
-  if (isApiError(e) && e.code === "CONFLICT") return "Kode role sudah dipakai. Pilih kode lain.";
   return errText(e);
 }
 const fieldText = (c?: string) => (c ? (c.startsWith("UNKNOWN:") ? "Izin tidak dikenal." : FIELD[c] ?? "Tidak valid.") : undefined);
@@ -143,17 +142,17 @@ function UserDialog({ user, roles, canAll, onClose, onSaved }: {
         </div>
         <RolePick roles={roles} value={roleIds} onChange={setRoleIds} err={f.role_ids} />
         <ScopePick canAll={canAll} all={all} ids={dbIds} onChange={(a, ids) => { setAll(a); setDbIds(ids); }} err={f.data_scope ?? f["data_scope.database_ids"]} />
-        {!user && <p className="a-xs pu-note"><Icon id="i-info" />Admin baru mengatur kata sandi dan 2FA sendiri lewat tautan undangan. Tautan ditampilkan sekali setelah disimpan.</p>}
+        {!user && <p className="a-xs pu-note"><Icon id="i-info" />Admin baru mengatur kata sandi sendiri lewat tautan undangan. Tautan ditampilkan sekali setelah disimpan.</p>}
         {error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span className="tx">{error}</span></div>}
       </form>
     </Frame>
   );
 }
 
-function InviteDialog({ who, inv, onClose }: { who: string; inv: Invitation; onClose: () => void }) {
+function InviteDialog({ who, inv, reset, onClose }: { who: string; inv: Invitation; reset?: boolean; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
-    <Frame title="Tautan undangan siap" onClose={onClose} width={560}
+    <Frame title={reset ? "Tautan reset kata sandi siap" : "Tautan undangan siap"} onClose={onClose} width={560}
       foot={<button type="button" className="a-btn pri" onClick={onClose}>Selesai</button>}>
       <p className="a-sm mt0">Kirim tautan ini ke <b>{who}</b> lewat saluran resmi perusahaan. Tautan hanya ditampilkan sekali dan berlaku sampai {fdt(inv.expires_at)}.</p>
       <div className="pu-link">
@@ -162,7 +161,9 @@ function InviteDialog({ who, inv, onClose }: { who: string; inv: Invitation; onC
           <Icon id={copied ? "i-check" : "i-copy"} />{copied ? "Tersalin" : "Salin"}
         </button>
       </div>
-      <p className="a-xs pu-note"><Icon id="i-lock" />Jangan bagikan di grup. Siapa pun yang membuka tautan ini bisa mengaktifkan akun admin tersebut.</p>
+      <p className="a-xs pu-note"><Icon id="i-lock" />{reset
+        ? "Jangan bagikan di grup. Siapa pun yang membuka tautan ini bisa mengganti kata sandi admin tersebut. Setelah diganti, semua sesi admin itu keluar."
+        : "Jangan bagikan di grup. Siapa pun yang membuka tautan ini bisa mengaktifkan akun admin tersebut."}</p>
     </Frame>
   );
 }
@@ -186,8 +187,9 @@ function StatusDialog({ u, to, onClose, onSaved }: { u: User; to: Status; onClos
   );
 }
 
-function UserDrawer({ u, me, canEdit, onClose, onEdit, onStatus, onReinvite }: {
+function UserDrawer({ u, me, canEdit, onClose, onEdit, onStatus, onReinvite, onReset }: {
   u: User; me: string; canEdit: boolean; onClose: () => void; onEdit: () => void; onStatus: (s: Status) => void; onReinvite: () => void;
+  onReset: () => void;
 }) {
   const self = u.id === me;
   return (
@@ -196,6 +198,7 @@ function UserDrawer({ u, me, canEdit, onClose, onEdit, onStatus, onReinvite }: {
         <div className="pu-dft">
           <button type="button" className="a-btn sec" onClick={onEdit}>Ubah</button>
           {!self && u.status === "ACTIVE" && u.invitation_pending && <button type="button" className="a-btn sec" onClick={onReinvite}>Buat ulang undangan</button>}
+          {!self && u.status === "ACTIVE" && !u.invitation_pending && <button type="button" className="a-btn sec" onClick={onReset}>Reset kata sandi</button>}
           <span className="a-sp" />
           {!self && u.status !== "ACTIVE" && <button type="button" className="a-btn pri" onClick={() => onStatus("ACTIVE")}>Aktifkan</button>}
           {!self && u.status === "ACTIVE" && <button type="button" className="a-btn gho" onClick={() => onStatus("SUSPENDED")}>Tangguhkan</button>}
@@ -206,7 +209,6 @@ function UserDrawer({ u, me, canEdit, onClose, onEdit, onStatus, onReinvite }: {
         <dt>Email</dt><dd>{u.email}</dd>
         <dt>Role</dt><dd>{u.roles.map((r) => r.name).join(", ") || "—"}</dd>
         <dt>Cakupan data</dt><dd>{scopeText(u)}</dd>
-        <dt>2FA</dt><dd>{u.totp_enabled ? "Aktif" : "Belum diatur"}</dd>
         <dt>Terakhir masuk</dt><dd>{u.last_login_at ? fdt(u.last_login_at) : "Belum pernah"}</dd>
       </dl>
       {self && canEdit && <p className="a-xs pu-note"><Icon id="i-info" />Ini akun Anda. Status, role, dan cakupan data akun sendiri hanya bisa diubah admin lain.</p>}
@@ -222,7 +224,7 @@ function UsersTab({ me, canEdit, canAll, roles, toast }: { me: string; canEdit: 
   const [data, setData] = useState<{ items: User[]; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<User | null>(null);
-  const [dialog, setDialog] = useState<null | { kind: "new" } | { kind: "edit"; u: User } | { kind: "status"; u: User; to: Status } | { kind: "invite"; who: string; inv: Invitation }>(null);
+  const [dialog, setDialog] = useState<null | { kind: "new" } | { kind: "edit"; u: User } | { kind: "status"; u: User; to: Status } | { kind: "invite"; who: string; inv: Invitation; reset?: boolean }>(null);
 
   const load = useCallback(() => {
     request<{ data: User[]; meta: { total: number } }>("GET", `/api/bff/users?page=${page}&page_size=${PAGE_SIZE}`)
@@ -243,6 +245,15 @@ function UsersTab({ me, canEdit, canAll, roles, toast }: { me: string; canEdit: 
       if (!fail(e)) toast({ text: isApiError(e) && e.code === "CONFLICT" ? "Admin ini sudah menerima undangan atau tidak aktif." : userErr(e), err: true });
     }
   }
+  // Lupa kata sandi admin (V-2): tautan sekali pakai, dikirim Super Admin lewat saluran resmi.
+  async function resetPassword(u: User) {
+    try {
+      const r = await request<{ data: Invitation }>("POST", `/api/bff/users/${u.id}/password-reset`, {}, { "idempotency-key": crypto.randomUUID() });
+      setDialog({ kind: "invite", who: u.name, inv: r.data, reset: true });
+    } catch (e) {
+      if (!fail(e)) toast({ text: isApiError(e) && e.code === "CONFLICT" ? "Admin ini belum menerima undangan atau tidak aktif." : userErr(e), err: true });
+    }
+  }
   const last = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
 
   return (
@@ -256,7 +267,7 @@ function UsersTab({ me, canEdit, canAll, roles, toast }: { me: string; canEdit: 
       {!data ? (!error && <SkeletonCard label="Memuat pengguna…" />) : (
         <div className="a-card pu-card">
           <div className="a-tbl-wrap"><table className="a-tbl pu-tbl">
-            <thead><tr><th>Nama</th><th>Role</th><th>Cakupan data</th><th>Status</th><th>2FA</th><th>Terakhir masuk</th></tr></thead>
+            <thead><tr><th>Nama</th><th>Role</th><th>Cakupan data</th><th>Status</th><th>Terakhir masuk</th></tr></thead>
             <tbody>{data.items.map((u) => (
               <tr key={u.id} aria-selected={open?.id === u.id} tabIndex={0} onClick={() => setOpen(u)}
                 onKeyDown={(k) => (k.key === "Enter" || k.key === " ") && (k.preventDefault(), setOpen(u))}>
@@ -264,7 +275,6 @@ function UsersTab({ me, canEdit, canAll, roles, toast }: { me: string; canEdit: 
                 <td>{u.roles.map((r) => r.name).join(", ") || <span className="mu">—</span>}</td>
                 <td className="pu-scope">{scopeText(u)}</td>
                 <td><UserStatus u={u} /></td>
-                <td>{u.totp_enabled ? <span className="a-st ok"><Icon id="i-check" />Aktif</span> : <span className="mu">Belum</span>}</td>
                 <td className="pu-t">{u.last_login_at ? fdt(u.last_login_at) : <span className="mu">Belum pernah</span>}</td>
               </tr>
             ))}</tbody>
@@ -283,14 +293,15 @@ function UsersTab({ me, canEdit, canAll, roles, toast }: { me: string; canEdit: 
         </div>
       )}
       {open && <UserDrawer u={open} me={me} canEdit={canEdit} onClose={() => setOpen(null)} onEdit={() => setDialog({ kind: "edit", u: open })}
-        onStatus={(to) => setDialog({ kind: "status", u: open, to })} onReinvite={() => reinvite(open)} />}
+        onStatus={(to) => setDialog({ kind: "status", u: open, to })} onReinvite={() => reinvite(open)}
+        onReset={() => resetPassword(open)} />}
       {dialog?.kind === "new" && <UserDialog user={null} roles={roles} canAll={canAll} onClose={() => setDialog(null)}
         onSaved={(u, inv) => { load(); setDialog(inv ? { kind: "invite", who: u.name, inv } : null); toast({ text: `${u.name} ditambahkan.` }); }} />}
       {dialog?.kind === "edit" && <UserDialog user={dialog.u} roles={roles} canAll={canAll} onClose={() => setDialog(null)}
         onSaved={(u) => { replace(u); setDialog(null); toast({ text: `${u.name} disimpan.` }); }} />}
       {dialog?.kind === "status" && <StatusDialog u={dialog.u} to={dialog.to} onClose={() => setDialog(null)}
         onSaved={(u) => { replace(u); setDialog(null); toast({ text: `${u.name}: ${STATUS[u.status][1].toLowerCase()}.` }); }} />}
-      {dialog?.kind === "invite" && <InviteDialog who={dialog.who} inv={dialog.inv} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "invite" && <InviteDialog who={dialog.who} inv={dialog.inv} reset={dialog.reset} onClose={() => setDialog(null)} />}
     </>
   );
 }
@@ -301,7 +312,7 @@ const groupOf = (code: string) => code.split(/[:.]/)[0];
 // Nama kelompok izin untuk tampilan; kelompok baru yang belum dipetakan tampil dari kodenya.
 const PERM_GROUP: Record<string, string> = {
   accurate: "Accurate", admin_users: "Pengguna admin", approvals: "Persetujuan", audit_logs: "Audit log",
-  dashboard: "Overview", delivery_orders: "Delivery order", eligible_products: "Produk program",
+  dashboard: "Overview", delivery_orders: "Faktur", eligible_products: "Produk program",
   excluded_customers: "Customer dikecualikan", mappings: "Customer mapping", members: "Member",
   point_ledger: "Ledger poin", point_rules: "Program poin", points: "Poin", redemptions: "Penukaran",
   reports: "Laporan", reward_stock: "Stok reward", rewards: "Reward", settings: "Konfigurasi",
@@ -327,97 +338,13 @@ function PermList({ perms, catalog }: { perms: string[]; catalog: Perm[] }) {
   );
 }
 
-function RoleDialog({ role, catalog, mine, onClose, onSaved }: {
-  role: Role | null; catalog: Perm[]; mine: Set<string>; onClose: () => void; onSaved: (r: Role) => void;
-}) {
-  const fail = useAuthFail();
-  const { send, sending, error, fields } = useSubmit(role ? `/api/bff/roles/${role.id}` : "/api/bff/roles", fail, role ? "PUT" : "POST", userErr);
-  const [name, setName] = useState(role?.name ?? "");
-  const [code, setCode] = useState(role?.code ?? "");
-  const [desc, setDesc] = useState(role?.description ?? "");
-  const [perms, setPerms] = useState<string[]>(role?.permissions ?? []);
-  const [q, setQ] = useState("");
-  const groups = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    const m = new Map<string, Perm[]>();
-    for (const p of catalog) {
-      if (t && !p.code.includes(t) && !p.description.toLowerCase().includes(t)) continue;
-      m.set(groupOf(p.code), [...(m.get(groupOf(p.code)) ?? []), p]);
-    }
-    return [...m.entries()].sort((a, b) => groupName(a[0]).localeCompare(groupName(b[0])));
-  }, [catalog, q]);
-  const toggle = (c: string, on: boolean) => setPerms((l) => (on ? [...l, c] : l.filter((x) => x !== c)));
-  const f = fields;
-
-  return (
-    <Frame title={role ? `Ubah role ${role.name}` : "Buat role"} onClose={onClose} width={680}
-      foot={<>
-        <span className="a-sm pu-cnt">{num.format(perms.length)} izin dipilih</span>
-        <span className="a-sp" />
-        <button type="button" className="a-btn gho" onClick={onClose}>Batal</button>
-        <button type="submit" form="pr-form" className="a-btn pri" disabled={sending}>{sending ? "Menyimpan…" : "Simpan"}</button>
-      </>}>
-      <form id="pr-form" className="pu-form" noValidate onSubmit={async (e) => {
-        e.preventDefault();
-        const r = await send<Role>({ code: code.trim().toUpperCase(), name: name.trim(), description: desc.trim() || null, permissions: perms });
-        if (r.ok) onSaved(r.data);
-      }}>
-        <div className="pu-row">
-          <div className="a-field">
-            <label htmlFor="pr-name">Nama role <span className="req">*</span></label>
-            <div className={"a-in" + (f.name ? " err" : "")}><input id="pr-name" autoFocus value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></div>
-            <Err c={f.name} />
-          </div>
-          <div className="a-field">
-            <label htmlFor="pr-code">Kode <span className="req">*</span></label>
-            <div className={"a-in" + (f.code ? " err" : "")}><input id="pr-code" className="a-mono" value={code} maxLength={60}
-              onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z_]/g, "_"))} /></div>
-            {f.code ? <Err c={f.code} /> : <span className="hint">Huruf besar dan garis bawah, mis. ADMIN_GUDANG</span>}
-          </div>
-        </div>
-        <div className="a-field">
-          <label htmlFor="pr-desc">Keterangan</label>
-          <div className={"a-in" + (f.description ? " err" : "")}><input id="pr-desc" value={desc} maxLength={300} onChange={(e) => setDesc(e.target.value)} /></div>
-          <Err c={f.description} />
-        </div>
-        <fieldset className="pu-set">
-          <legend>Izin <span className="req">*</span></legend>
-          <label className="a-in pu-psearch"><Icon id="i-search" /><input type="search" placeholder="Cari izin" aria-label="Cari izin" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-          <div className="pu-pgrid">
-            {groups.map(([g, list]) => (
-              <div key={g} className="pu-pg">
-                <span className="a-xs pu-g">{groupName(g)}</span>
-                {list.map((p) => {
-                  const own = mine.has(p.code);
-                  return (
-                    <label key={p.code} className={"pu-check" + (own ? "" : " off")} title={own ? undefined : "Anda tidak memegang izin ini, jadi tidak bisa memberikannya"}>
-                      <input type="checkbox" disabled={!own && !perms.includes(p.code)} checked={perms.includes(p.code)} onChange={(e) => toggle(p.code, e.target.checked)} />
-                      <span><b>{p.description}</b><small className="a-mono">{p.code}</small></span>
-                    </label>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-          <Err c={f.permissions} />
-        </fieldset>
-        {error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span className="tx">{error}</span></div>}
-      </form>
-    </Frame>
-  );
-}
-
-function RolesTab({ canEdit, mine, roles, catalog, reload, toast }: {
-  canEdit: boolean; mine: Set<string>; roles: Role[]; catalog: Perm[]; reload: () => void; toast: (t: Toast) => void;
-}) {
+// V-2: dua role tetap. Super Admin memegang semua izin; Admin untuk operasional harian. Role tidak bisa dibuat atau diubah.
+function RolesTab({ roles, catalog }: { roles: Role[]; catalog: Perm[] }) {
   const [open, setOpen] = useState<Role | null>(null);
-  const [dialog, setDialog] = useState<null | { role: Role | null }>(null);
   return (
     <>
       <div className="pu-bar">
-        <span className="a-sm">{num.format(roles.length)} role. Izin admin = gabungan izin semua role-nya.</span>
-        <span className="a-sp" />
-        {canEdit && <button type="button" className="a-btn pri" onClick={() => setDialog({ role: null })}><Icon id="i-plus" />Buat role</button>}
+        <span className="a-sm">{num.format(roles.length)} role tetap. Pilih role saat mengundang atau mengubah admin.</span>
       </div>
       <div className="a-card pu-card">
         <div className="a-tbl-wrap"><table className="a-tbl pu-tbl">
@@ -433,31 +360,25 @@ function RolesTab({ canEdit, mine, roles, catalog, reload, toast }: {
         </table></div>
       </div>
       {open && (
-        <Drawer label="Detail role" title={open.name} chip={<span className="a-mono pu-chip">{open.code}</span>} onClose={() => setOpen(null)} wide
-          foot={canEdit ? <button type="button" className="a-btn sec" onClick={() => setDialog({ role: open })}>Ubah role</button> : undefined}>
+        <Drawer label="Detail role" title={open.name} chip={<span className="a-mono pu-chip">{open.code}</span>} onClose={() => setOpen(null)} wide>
           {open.description && <p className="a-sm mt0">{open.description}</p>}
           <div className="a-sec mt8"><span className="a-xs">{num.format(open.permissions.length)} izin</span>
             <PermList perms={open.permissions} catalog={catalog} /></div>
         </Drawer>
       )}
-      {dialog && <RoleDialog role={dialog.role} catalog={catalog} mine={mine} onClose={() => setDialog(null)}
-        onSaved={(r) => { setDialog(null); setOpen((o) => (o ? r : o)); reload(); toast({ text: `Role ${r.name} disimpan.` }); }} />}
     </>
   );
 }
 
 // ---------- halaman ----------
 
-export function PenggunaScreen({ meId, canEdit, allDatabases, permissions }: {
-  meId: string; canEdit: boolean; allDatabases: boolean; permissions: string[];
-}) {
+export function PenggunaScreen({ meId, canEdit, allDatabases }: { meId: string; canEdit: boolean; allDatabases: boolean }) {
   const fail = useAuthFail();
   const [toastEl, toast] = useToast();
   const [tab, setTab] = useState<"USERS" | "ROLES">("USERS");
   const [roles, setRoles] = useState<Role[] | null>(null);
   const [catalog, setCatalog] = useState<Perm[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const mine = useMemo(() => new Set(permissions), [permissions]);
 
   const loadRoles = useCallback(() => {
     request<{ data: Role[] }>("GET", "/api/bff/roles").then((r) => setRoles(r.data)).catch((e) => { if (!fail(e)) setError(errText(e)); });
@@ -483,8 +404,8 @@ export function PenggunaScreen({ meId, canEdit, allDatabases, permissions }: {
       {error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span className="tx">{error}</span></div>}
       {!roles ? (!error && <SkeletonCard label="Memuat…" />)
         : tab === "USERS" ? <UsersTab me={meId} canEdit={canEdit} canAll={allDatabases} roles={roles} toast={toast} />
-          : <RolesTab canEdit={canEdit} mine={mine} roles={roles} catalog={catalog} reload={loadRoles} toast={toast} />}
-      {!canEdit && <p className="a-xs pu-ro">Anda hanya bisa melihat. Mengundang atau mengubah admin dan role butuh izin Kelola pengguna admin.</p>}
+          : <RolesTab roles={roles} catalog={catalog} />}
+      {!canEdit && <p className="a-xs pu-ro">Anda hanya bisa melihat. Mengundang atau mengubah admin butuh izin Kelola pengguna admin.</p>}
     </div>
   );
 }

@@ -11,7 +11,7 @@ import "@/styles/egafood-v2.css"; // design system v2 (dokumen 47) paling akhir:
 import { IconSprite } from "@/components/IconSprite";
 
 export const metadata: Metadata = {
-  title: { default: "Membership · Web admin", template: "%s · Membership" },
+  title: { default: "Program Loyalitas · Web admin", template: "%s · Program Loyalitas" },
   robots: { index: false, follow: false },
 };
 

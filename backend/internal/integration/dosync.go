@@ -13,8 +13,8 @@ import (
 	"egafood-membership/backend/internal/platform/jobs"
 )
 
-// Sinkron ulang satu DO (I3-6, RV-5; dokumen 27 §4.2): ambil ulang DO, faktur yang menunjuknya, dan retur yang
-// tertaut (referensi Accurate atau penautan admin) lewat operasi adapter yang sudah ada, dalam satu run MANUAL.
+// Sinkron ulang satu faktur (I3-6, RV-5; dokumen 27 §4.2; sejak V-1 dokumen poin = faktur): ambil ulang faktur dan
+// retur yang tertaut (referensi Accurate atau penautan admin) lewat operasi adapter yang sudah ada, dalam satu run MANUAL.
 // Retur yang tidak ada lagi di Accurate ditandai deleted_in_source. Evaluasi poin diantrekan seperti sinkron biasa.
 
 type SyncDOArgs struct {
@@ -63,19 +63,14 @@ func (s *Service) SyncDeliveryOrder(ctx context.Context, doID, adminID int64) er
 		Scan(&dbID, &accDO); err != nil {
 		return err
 	}
-	// Kunci faktur dan retur lebih dulu; kunci DO diambil prepare. Semua kunci bersifat coba-sekali (tanpa menunggu),
+	// Kunci retur lebih dulu; kunci faktur diambil prepare. Semua kunci bersifat coba-sekali (tanpa menunggu),
 	// jadi urutan ini tidak bisa saling mengunci dengan run lain.
-	unlockInv, err := s.lockEntity(ctx, dbID, string(accurate.SalesInvoice))
-	if err != nil {
-		return err
-	}
-	defer unlockInv()
 	unlockRet, err := s.lockEntity(ctx, dbID, string(accurate.SalesReturn))
 	if err != nil {
 		return err
 	}
 	defer unlockRet()
-	r, c, unlock, err := s.prepare(ctx, dbID, string(accurate.DeliveryOrder), "MANUAL", &adminID, nil, nil)
+	r, c, unlock, err := s.prepare(ctx, dbID, string(accurate.SalesInvoice), "MANUAL", &adminID, nil, nil)
 	if err != nil {
 		return err
 	}
@@ -89,26 +84,10 @@ func (s *Service) SyncDeliveryOrder(ctx context.Context, doID, adminID int64) er
 
 func (s *Service) syncOneDO(ctx context.Context, r *run, c *accurate.Conn, doID, accDO int64) error {
 	r.counts.fetched++
-	if err := s.fetchOne(ctx, r, c, accurate.DeliveryOrder, accDO); err != nil {
+	if err := s.fetchOne(ctx, r, c, accurate.SalesInvoice, accDO); err != nil {
 		return err
 	}
-	rows, err := s.pool.Query(ctx, `SELECT DISTINCT i.accurate_invoice_id FROM sales_invoices i
-		JOIN sales_invoice_lines l ON l.sales_invoice_id = i.id
-		WHERE l.delivery_order_id = $1 AND NOT i.deleted_in_source ORDER BY 1`, doID)
-	if err != nil {
-		return err
-	}
-	invoices, err := pgx.CollectRows(rows, pgx.RowTo[int64])
-	if err != nil {
-		return err
-	}
-	for _, id := range invoices {
-		r.counts.fetched++
-		if err := s.fetchOne(ctx, r, c, accurate.SalesInvoice, id); err != nil {
-			return err
-		}
-	}
-	rows, err = s.pool.Query(ctx, `SELECT accurate_return_id FROM sales_returns
+	rows, err := s.pool.Query(ctx, `SELECT accurate_return_id FROM sales_returns
 		WHERE (delivery_order_id = $1 OR linked_delivery_order_id = $1) AND NOT deleted_in_source ORDER BY 1`, doID)
 	if err != nil {
 		return err

@@ -117,7 +117,7 @@ class MemberProfileScreen extends ConsumerWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.only(bottom: EgSpace.s3),
-                    child: Text('Poin dihitung otomatis dari Delivery Order milik akun berikut.', style: EgText.cap),
+                    child: Text('Poin dihitung otomatis dari faktur milik akun berikut.', style: EgText.cap),
                   ),
                   links.when(
                     skipLoadingOnRefresh: true,

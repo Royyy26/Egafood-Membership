@@ -130,3 +130,23 @@ Tanpa paket baru; semua gerak berhenti saat "kurangi gerakan" aktif (CSS `prefer
 **R-5 disetujui** 2 Des 2026 ("Approve R-5"): redesign R-1–R-5 selesai. F-1, F-2, F-3, F-7 tetap menunggu keputusan atau akses Egafood.
 
 **R-6 disetujui** 2 Des 2026 ("Approve R-6"): kerangka muat admin dan mobile, angka saldo naik bertahap, transisi pudar, animasi penukaran berhasil, tarik-untuk-muat-ulang berlaku.
+
+## R-7 Soft depth (3D) aplikasi member — disetujui 2 Des 2026 ("Approve R-7")
+
+Permintaan 2 Des 2026: aplikasi member dibuat "3D" dan lebih ramah. Pilihan pengguna: hanya aplikasi member, gaya soft depth, mockup hi-fi dulu. Acuan: `design/hifi-v3-soft-depth.html` (Beranda, Detail transaksi, Katalog reward, Konfirmasi tukar).
+
+- **SD-1** Warna, huruf, ikon, isi, dan alur v2 tetap. Hanya kedalaman yang berubah.
+- **SD-2** Empat tingkat kedalaman dengan bayangan cokelat hangat dan cahaya dari atas: D1 diam, D2 timbul (bisa disentuh), D3 melayang (kartu member dan navigasi bawah), dan cekung (progres, ringkasan angka).
+- **SD-3** Tombol utama punya bibir bawah dan turun 2 px saat ditekan (120 ms). Pintasan berupa ubin timbul.
+- **SD-4** Kartu member mengilap dan miring maks. 6° mengikuti sentuhan. Mati bila "kurangi gerakan" aktif.
+- **SD-5** Navigasi bawah mengambang dengan penanda aktif yang timbul.
+- **SD-6** Kontras teks ≥ 4,5:1, area sentuh ≥ 44 dp, tanpa objek 3D sungguhan atau blur berat (ringan di Android kelas bawah).
+- **SD-7** Di Flutter: token D1–D3 dan cekung menjadi `EgShadow`. Surface, tombol, kartu member, dan navigasi bawah memakai token tersebut.
+
+### Hasil R-7 (2 Des 2026) — disetujui ("Approve R-7")
+
+- Token: `EgShadow` e1–e4 (D1–D4) dan `EgDepth` di `mobile/lib/design/theme.dart`. Kilau atas, bibir tombol, dan cekungan ditiru dengan gradien karena Flutter tidak punya bayangan inset.
+- Komponen: `EgButton` (gradien, bibir, turun 2 dp), `EgPressable`, `Surface(raised:)`/`egCard()`, `EgWell`, `EgDepthBar`, `LeadIcon` cekung, simpul timeline, segmen, chip.
+- Layar: kartu member (gradien, kilau, miring 6°), tabungan poin, pintasan, target reward, navigasi mengambang, detail transaksi, kartu dan detail reward, lembar tukar.
+- Bisnis, data, dan alur tidak berubah. Uji: `flutter analyze` bersih, 14 tes lolos (baru: `test/depth_test.dart`), `gen_design --check` lolos, build web dicek di 360 px.
+- Catatan lingkungan: panel browser uji sering berstatus tersembunyi, sehingga muat ulang saat aplikasi kembali dibuka terpicu berulang dan ketukan kadang tidak diproses. Ketukan diverifikasi lewat widget test.

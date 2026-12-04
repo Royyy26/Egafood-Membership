@@ -45,8 +45,8 @@ export function ApproveDialog({ d, who, shop, onAuth, onClose, toText, onDone }:
       </>}>
       <ErrNote error={error} />
       <div className="a-note info"><Icon id="i-info" />
-        <span><b>+{fpts(imp.claimable_points)} poin</b> dari {fpts(imp.claimable_delivery_orders)} DO dalam masa klaim diklaim untuk {shop}.
-          {imp.outside_claim_window_delivery_orders > 0 && <> {fpts(imp.outside_claim_window_delivery_orders)} DO di luar masa klaim tidak ikut.</>}</span>
+        <span><b>+{fpts(imp.claimable_points)} poin</b> dari {fpts(imp.claimable_delivery_orders)} faktur dalam masa klaim diklaim untuk {shop}.
+          {imp.outside_claim_window_delivery_orders > 0 && <> {fpts(imp.outside_claim_window_delivery_orders)} faktur di luar masa klaim tidak ikut.</>}</span>
       </div>
       {second && (
         <div className="a-note warn"><Icon id="i-shield" />
@@ -92,7 +92,7 @@ export function RejectDialog({ d, onAuth, onClose, toText, onDone }: Common & { 
         <button type="button" className="a-btn dan" onClick={submit} disabled={sending || !reasons?.length}>{sending ? "Mengirim…" : "Tolak pengajuan"}</button>
       </>}>
       <ErrNote error={error} />
-      <p>DO yang belum diklaim tetap belum diklaim dan bisa diklaim lewat pengajuan berikutnya selama masih dalam masa klaim. Menolak tidak menghapus poin apa pun.</p>
+      <p>Faktur yang belum diklaim tetap belum diklaim dan bisa diklaim lewat pengajuan berikutnya selama masih dalam masa klaim. Menolak tidak menghapus poin apa pun.</p>
       <div className="a-field">
         <label id="rj-l">Alasan <span className="req">*</span></label>
         {!reasons ? <p className="a-sm">Memuat alasan…</p> : reasons.length === 0 ? (
@@ -173,7 +173,7 @@ export function UnlinkDialog({ d, who, shop, onAuth, onClose, toText, onDone }: 
       </>}>
       <ErrNote error={error} />
       <div className="a-note warn"><Icon id="i-shield" />
-        <span>Pencabutan diteruskan ke <b>approver kedua</b> dan berlaku sejak disetujui. Poin yang sudah tersedia tetap milik member; poin dari DO yang belum tersedia dilepas dan bisa diklaim lagi lewat pengajuan baru.</span>
+        <span>Pencabutan diteruskan ke <b>approver kedua</b> dan berlaku sejak disetujui. Poin yang sudah tersedia tetap milik member; poin dari faktur yang belum tersedia dilepas dan bisa diklaim lagi lewat pengajuan baru.</span>
       </div>
       <div className="a-field">
         <label htmlFor="ul-r">Alasan <span className="req">*</span></label>

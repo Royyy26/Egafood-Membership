@@ -1,7 +1,7 @@
 // Package fixture adalah adapter Accurate yang membaca data contoh (dokumen 17 §5.2).
 //
 // Data contoh sudah berbentuk struktur internal (paket accurate), jadi tidak meniru nama field Accurate.
-// Skenario gangguan (akun terputus, sesi gagal, lisensi habis, gangguan sementara, batas laju, DO terhapus)
+// Skenario gangguan (akun terputus, sesi gagal, lisensi habis, gangguan sementara, batas laju, faktur terhapus)
 // diatur lewat Dataset. Mode ini ditolak di produksi (config).
 package fixture
 
@@ -48,13 +48,12 @@ type Database struct {
 	TemporaryFailures int `json:"temporary_failures"`
 	RateLimited       int `json:"rate_limited"`
 
-	Customers      []accurate.CustomerDoc      `json:"customers"`
-	Items          []accurate.ItemDoc          `json:"items"`
-	DeliveryOrders []accurate.DeliveryOrderDoc `json:"delivery_orders"`
-	SalesInvoices  []accurate.SalesInvoiceDoc  `json:"sales_invoices"`
-	SalesReturns   []accurate.SalesReturnDoc   `json:"sales_returns"`
-	// DeletedDeliveryOrders: ID DO yang sudah dihapus di sumber (rekonsiliasi, EC-D6).
-	DeletedDeliveryOrders []int64 `json:"deleted_delivery_orders"`
+	Customers     []accurate.CustomerDoc     `json:"customers"`
+	Items         []accurate.ItemDoc         `json:"items"`
+	SalesInvoices []accurate.SalesInvoiceDoc `json:"sales_invoices"`
+	SalesReturns  []accurate.SalesReturnDoc  `json:"sales_returns"`
+	// DeletedSalesInvoices: ID faktur yang sudah dihapus di sumber (rekonsiliasi, EC-D6).
+	DeletedSalesInvoices []int64 `json:"deleted_sales_invoices"`
 }
 
 // Adapter aman dipakai bersamaan. Mutate mengubah data contoh (uji dan demo).
@@ -314,7 +313,7 @@ func sortedByUpdate[T any](in []T, key func(T) (time.Time, int64)) []T {
 }
 
 func deleted(d *Database, id int64) bool {
-	for _, x := range d.DeletedDeliveryOrders {
+	for _, x := range d.DeletedSalesInvoices {
 		if x == id {
 			return true
 		}
@@ -331,15 +330,11 @@ func (a *Adapter) ListChangedSince(_ context.Context, c accurate.Conn, e accurat
 	}
 	var refs []accurate.Ref
 	switch e {
-	case accurate.DeliveryOrder:
-		for _, x := range d.DeliveryOrders {
+	case accurate.SalesInvoice:
+		for _, x := range d.SalesInvoices {
 			if !deleted(d, x.ID) {
 				refs = append(refs, accurate.Ref{ID: x.ID, LastUpdate: x.LastUpdate})
 			}
-		}
-	case accurate.SalesInvoice:
-		for _, x := range d.SalesInvoices {
-			refs = append(refs, accurate.Ref{ID: x.ID, LastUpdate: x.LastUpdate})
 		}
 	case accurate.SalesReturn:
 		for _, x := range d.SalesReturns {
@@ -357,21 +352,6 @@ func (a *Adapter) ListChangedSince(_ context.Context, c accurate.Conn, e accurat
 	return paginate(out, page, a.pageSize), nil
 }
 
-func (a *Adapter) GetDeliveryOrder(_ context.Context, c accurate.Conn, id int64) (accurate.Fetched[accurate.DeliveryOrderDoc], error) {
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	d, err := a.call(c)
-	if err != nil {
-		return accurate.Fetched[accurate.DeliveryOrderDoc]{}, err
-	}
-	for _, x := range d.DeliveryOrders {
-		if x.ID == id && !deleted(d, id) {
-			return accurate.Fetched[accurate.DeliveryOrderDoc]{Value: x, Raw: raw(x)}, nil
-		}
-	}
-	return accurate.Fetched[accurate.DeliveryOrderDoc]{}, accurate.ErrNotFound
-}
-
 func (a *Adapter) GetSalesInvoice(_ context.Context, c accurate.Conn, id int64) (accurate.Fetched[accurate.SalesInvoiceDoc], error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -380,7 +360,7 @@ func (a *Adapter) GetSalesInvoice(_ context.Context, c accurate.Conn, id int64) 
 		return accurate.Fetched[accurate.SalesInvoiceDoc]{}, err
 	}
 	for _, x := range d.SalesInvoices {
-		if x.ID == id {
+		if x.ID == id && !deleted(d, id) {
 			return accurate.Fetched[accurate.SalesInvoiceDoc]{Value: x, Raw: raw(x)}, nil
 		}
 	}
@@ -402,7 +382,7 @@ func (a *Adapter) GetSalesReturn(_ context.Context, c accurate.Conn, id int64) (
 	return accurate.Fetched[accurate.SalesReturnDoc]{}, accurate.ErrNotFound
 }
 
-func (a *Adapter) ListDeliveryOrderIDs(_ context.Context, c accurate.Conn, from, to time.Time, page int) (accurate.Page[int64], error) {
+func (a *Adapter) ListSalesInvoiceIDs(_ context.Context, c accurate.Conn, from, to time.Time, page int) (accurate.Page[int64], error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	d, err := a.call(c)
@@ -411,7 +391,7 @@ func (a *Adapter) ListDeliveryOrderIDs(_ context.Context, c accurate.Conn, from,
 	}
 	f, t := from.Format("2006-01-02"), to.Format("2006-01-02")
 	var ids []int64
-	for _, x := range d.DeliveryOrders {
+	for _, x := range d.SalesInvoices {
 		if x.TransDate >= f && x.TransDate <= t && !deleted(d, x.ID) {
 			ids = append(ids, x.ID)
 		}

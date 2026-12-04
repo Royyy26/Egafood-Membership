@@ -10,5 +10,5 @@ export default async function PenggunaPage() {
   const me = await getMe();
   const p = new Set(me.permissions);
   if (!p.has("admin_users:view")) return <Placeholder title="Pengguna & role" group="Sistem" denied />;
-  return <PenggunaScreen meId={me.id} canEdit={p.has("admin_users:edit")} allDatabases={me.data_scope.all_databases} permissions={me.permissions} />;
+  return <PenggunaScreen meId={me.id} canEdit={p.has("admin_users:edit")} allDatabases={me.data_scope.all_databases} />;
 }

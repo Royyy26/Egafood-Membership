@@ -16,46 +16,46 @@ import (
 	"egafood-membership/backend/internal/platform/httpx"
 )
 
-// categories: kategori member yang punya kolom persentase sendiri (CHECK point_rule_versions.membership_category).
+// categories: kategori member yang boleh punya nilai Rupiah per poin sendiri (CHECK point_rule_versions.membership_category).
 var categories = []string{"DISTRIBUTOR", "AGENT", "CUSTOMER"}
 
-var pctRe = regexp.MustCompile(`^[0-9]+(\.[0-9]{1,4})?$`)
+var rupiahRe = regexp.MustCompile(`^[0-9]{1,16}(\.[0-9]{1,2})?$`)
 
-// pct memvalidasi persentase "0 < p ≤ 100, maksimal 4 angka di belakang koma" (PP-12).
-func pct(field string, v *string, required bool, f httpx.Fields) *string {
+// rupiah memvalidasi Rupiah per 1 poin: lebih dari 0, maksimal 2 angka di belakang koma (V1-5, dokumen 48 §6).
+func rupiah(field string, v *string, required bool, f httpx.Fields) *string {
 	if v == nil || *v == "" {
 		if required {
 			f.Add(field, "REQUIRED")
 		}
 		return nil
 	}
-	if !pctRe.MatchString(*v) {
+	if !rupiahRe.MatchString(*v) {
 		f.Add(field, "INVALID_FORMAT")
 		return nil
 	}
 	n, err := strconv.ParseFloat(*v, 64)
-	if err != nil || n <= 0 || n > 100 {
+	if err != nil || n <= 0 {
 		f.Add(field, "OUT_OF_RANGE")
 		return nil
 	}
 	return v
 }
 
-// rulePayload: POINT_RULE_CHANGE. Persentase dalam string desimal (sama dengan PointCalculation.percentage).
+// rulePayload: POINT_RULE_CHANGE. Rupiah per poin dalam string desimal (sama dengan PointCalculation.rupiah_per_point).
 type rulePayload struct {
-	ProgramID         string             `json:"program_id"`
-	VersionNo         int                `json:"version_no"`
-	EffectiveFrom     string             `json:"effective_from"`
-	GeneralPercentage string             `json:"general_percentage"`
-	Categories        map[string]*string `json:"categories"`
-	Reason            string             `json:"reason"`
+	ProgramID     string             `json:"program_id"`
+	VersionNo     int                `json:"version_no"`
+	EffectiveFrom string             `json:"effective_from"`
+	GeneralRupiah string             `json:"general_rupiah_per_point"`
+	Categories    map[string]*string `json:"categories"`
+	Reason        string             `json:"reason"`
 }
 
 type ruleInput struct {
-	EffectiveFrom     *string            `json:"effective_from"`
-	GeneralPercentage *string            `json:"general_percentage"`
-	Categories        map[string]*string `json:"categories"`
-	Reason            *string            `json:"reason"`
+	EffectiveFrom *string            `json:"effective_from"`
+	GeneralRupiah *string            `json:"general_rupiah_per_point"`
+	Categories    map[string]*string `json:"categories"`
+	Reason        *string            `json:"reason"`
 }
 
 // ruleRow: satu baris point_rule_versions.
@@ -63,7 +63,7 @@ type ruleRow struct {
 	ID          int64
 	VersionNo   int
 	Category    *string
-	Percentage  string
+	Rupiah      string // Rupiah per 1 poin
 	From        time.Time
 	To          *time.Time
 	ApprovalID  *int64
@@ -73,7 +73,7 @@ type ruleRow struct {
 }
 
 func loadRules(ctx context.Context, q db.Q, programID int64) ([]ruleRow, error) {
-	rows, err := q.Query(ctx, `SELECT id, version_no, membership_category, trim_scale(percentage)::text, effective_from,
+	rows, err := q.Query(ctx, `SELECT id, version_no, membership_category, trim_scale(rupiah_per_point)::text, effective_from,
 		effective_to, approval_request_id, created_by_admin_id, change_reason, created_at
 		FROM point_rule_versions WHERE program_id = $1 ORDER BY version_no, membership_category NULLS FIRST`, programID)
 	if err != nil {
@@ -81,24 +81,24 @@ func loadRules(ctx context.Context, q db.Q, programID int64) ([]ruleRow, error) 
 	}
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (ruleRow, error) {
 		var x ruleRow
-		err := r.Scan(&x.ID, &x.VersionNo, &x.Category, &x.Percentage, &x.From, &x.To, &x.ApprovalID, &x.CreatedBy,
+		err := r.Scan(&x.ID, &x.VersionNo, &x.Category, &x.Rupiah, &x.From, &x.To, &x.ApprovalID, &x.CreatedBy,
 			&x.Reason, &x.CreatedAtTs)
 		return x, err
 	})
 }
 
 type versionView struct {
-	VersionNo         int                `json:"version_no"`
-	Status            string             `json:"status"`
-	EffectiveFrom     Date               `json:"effective_from"`
-	EffectiveTo       *Date              `json:"effective_to"`
-	GeneralPercentage *string            `json:"general_percentage"`
-	Categories        map[string]*string `json:"categories"`
-	Reason            *string            `json:"reason"`
-	CreatedBy         *admin.AdminRef    `json:"created_by"`
-	ApprovedBy        *admin.AdminRef    `json:"approved_by"`
-	ApprovedAt        *time.Time         `json:"approved_at"`
-	Approval          any                `json:"approval"`
+	VersionNo     int                `json:"version_no"`
+	Status        string             `json:"status"`
+	EffectiveFrom Date               `json:"effective_from"`
+	EffectiveTo   *Date              `json:"effective_to"`
+	GeneralRupiah *string            `json:"general_rupiah_per_point"`
+	Categories    map[string]*string `json:"categories"`
+	Reason        *string            `json:"reason"`
+	CreatedBy     *admin.AdminRef    `json:"created_by"`
+	ApprovedBy    *admin.AdminRef    `json:"approved_by"`
+	ApprovedAt    *time.Time         `json:"approved_at"`
+	Approval      any                `json:"approval"`
 }
 
 func (s *Service) handleListRules(w http.ResponseWriter, r *http.Request) error {
@@ -144,9 +144,9 @@ func (s *Service) versions(ctx context.Context, q db.Q, pr *admin.Principal, p *
 				approvalIDs = append(approvalIDs, *x.ApprovalID)
 			}
 		}
-		pc := x.Percentage
+		pc := x.Rupiah
 		if x.Category == nil {
-			v.GeneralPercentage = &pc
+			v.GeneralRupiah = &pc
 			v.EffectiveTo = dptr(x.To)
 		} else {
 			v.Categories[*x.Category] = &pc
@@ -199,8 +199,8 @@ func (s *Service) versions(ctx context.Context, q db.Q, pr *admin.Principal, p *
 			return nil, err
 		}
 		from, _ := time.Parse(time.DateOnly, pl.EffectiveFrom)
-		gp := pl.GeneralPercentage
-		v := versionView{VersionNo: pl.VersionNo, Status: "PENDING", EffectiveFrom: Date{from}, GeneralPercentage: &gp,
+		gp := pl.GeneralRupiah
+		v := versionView{VersionNo: pl.VersionNo, Status: "PENDING", EffectiveFrom: Date{from}, GeneralRupiah: &gp,
 			Categories: map[string]*string{}, Reason: &pl.Reason, Approval: pending}
 		for _, c := range categories {
 			v.Categories[c] = pl.Categories[c]
@@ -278,7 +278,7 @@ func (s *Service) handleCreateRule(w http.ResponseWriter, r *http.Request) error
 		return err
 	}
 	f := httpx.Fields{}
-	general := pct("general_percentage", in.GeneralPercentage, true, f)
+	general := rupiah("general_rupiah_per_point", in.GeneralRupiah, true, f)
 	cats := map[string]*string{}
 	for k := range in.Categories {
 		known := false
@@ -290,7 +290,7 @@ func (s *Service) handleCreateRule(w http.ResponseWriter, r *http.Request) error
 		}
 	}
 	for _, c := range categories {
-		cats[c] = pct("categories."+c, in.Categories[c], false, f)
+		cats[c] = rupiah("categories."+c, in.Categories[c], false, f)
 	}
 	reason, code := textCode(in.Reason)
 	if code != "" {
@@ -330,7 +330,7 @@ func (s *Service) handleCreateRule(w http.ResponseWriter, r *http.Request) error
 				return err
 			}
 			if err := audit(ctx, tx, pr.AdminID, "point_rule.draft_set", entityProgram, p.PublicID.String(), nil,
-				rulesSnapshot(before), map[string]any{"general_percentage": *general, "categories": cats}); err != nil {
+				rulesSnapshot(before), map[string]any{"general_rupiah_per_point": *general, "categories": cats}); err != nil {
 				return err
 			}
 			status = 200
@@ -375,7 +375,7 @@ func (s *Service) handleCreateRule(w http.ResponseWriter, r *http.Request) error
 		status = 202
 		row, _, err := s.adm.CreateApproval(ctx, tx, pr, admin.ApprovalInput{ActionType: "POINT_RULE_CHANGE",
 			Payload: rulePayload{ProgramID: p.PublicID.String(), VersionNo: next, EffectiveFrom: from.Format(time.DateOnly),
-				GeneralPercentage: *general, Categories: cats, Reason: reason},
+				GeneralRupiah: *general, Categories: cats, Reason: reason},
 			Summary: "Versi aturan poin " + strconv.Itoa(next) + " " + p.Name, EntityType: entityProgram, EntityID: &p.ID,
 			MakerNote: &reason, IdempotencyKey: key})
 		if err != nil {
@@ -395,7 +395,7 @@ func rulesSnapshot(rows []ruleRow) []map[string]any {
 	out := []map[string]any{}
 	for _, x := range rows {
 		out = append(out, map[string]any{"version_no": x.VersionNo, "membership_category": x.Category,
-			"percentage": x.Percentage, "effective_from": Date{x.From}, "effective_to": dptr(x.To)})
+			"rupiah_per_point": x.Rupiah, "effective_from": Date{x.From}, "effective_to": dptr(x.To)})
 	}
 	return out
 }
@@ -403,7 +403,7 @@ func rulesSnapshot(rows []ruleRow) []map[string]any {
 // insertVersion menulis satu versi: baris umum dan baris kategori yang diisi.
 func insertVersion(ctx context.Context, tx pgx.Tx, programID int64, no int, from time.Time, general string,
 	cats map[string]*string, approvalID *int64, adminID int64, reason string) error {
-	ins := `INSERT INTO point_rule_versions (program_id, version_no, membership_category, percentage, effective_from,
+	ins := `INSERT INTO point_rule_versions (program_id, version_no, membership_category, rupiah_per_point, effective_from,
 		approval_request_id, created_by_admin_id, change_reason) VALUES ($1, $2, $3, $4::numeric, $5, $6, $7, $8)`
 	if _, err := tx.Exec(ctx, ins, programID, no, nil, general, from, approvalID, adminID, reason); err != nil {
 		return err
@@ -472,13 +472,13 @@ func (e ruleExecutor) Execute(ctx context.Context, tx pgx.Tx, req *admin.Approva
 		AND (effective_to IS NULL OR effective_to > $2)`, p.ID, from); err != nil {
 		return err
 	}
-	if err := insertVersion(ctx, tx, p.ID, pl.VersionNo, from, pl.GeneralPercentage, pl.Categories, &req.ID,
+	if err := insertVersion(ctx, tx, p.ID, pl.VersionNo, from, pl.GeneralRupiah, pl.Categories, &req.ID,
 		req.MakerID, pl.Reason); err != nil {
 		return err
 	}
 	return audit(ctx, tx, req.MakerID, "point_rule.version_create", entityProgram, p.PublicID.String(), nil,
 		rulesSnapshot(rows), map[string]any{"version_no": pl.VersionNo, "effective_from": pl.EffectiveFrom,
-			"general_percentage": pl.GeneralPercentage, "categories": pl.Categories, "approval_request_id": req.PublicID})
+			"general_rupiah_per_point": pl.GeneralRupiah, "categories": pl.Categories, "approval_request_id": req.PublicID})
 }
 
 // Diff: semua kategori plus tanggal berlaku. "Sebelum" = versi yang berlaku sehari sebelum tanggal mulai versi baru.
@@ -491,7 +491,7 @@ func (e ruleExecutor) Diff(ctx context.Context, q db.Q, req *admin.ApprovalRow) 
 	if err != nil {
 		return nil, err
 	}
-	cur := map[string]any{"general_percentage": nil}
+	cur := map[string]any{"general_rupiah_per_point": nil}
 	for _, c := range categories {
 		cur[c] = nil
 	}
@@ -501,21 +501,21 @@ func (e ruleExecutor) Diff(ctx context.Context, q db.Q, req *admin.ApprovalRow) 
 		if x.From.Before(from) && x.VersionNo >= curNo {
 			if x.VersionNo > curNo {
 				curNo = x.VersionNo
-				cur = map[string]any{"general_percentage": nil}
+				cur = map[string]any{"general_rupiah_per_point": nil}
 				for _, c := range categories {
 					cur[c] = nil
 				}
 			}
 			if x.Category == nil {
-				cur["general_percentage"] = x.Percentage
+				cur["general_rupiah_per_point"] = x.Rupiah
 				curFrom = Date{x.From}
 			} else {
-				cur[*x.Category] = x.Percentage
+				cur[*x.Category] = x.Rupiah
 			}
 		}
 	}
 	out := []admin.DiffItem{{Field: "effective_from", Before: curFrom, After: pl.EffectiveFrom},
-		{Field: "general_percentage", Before: cur["general_percentage"], After: pl.GeneralPercentage}}
+		{Field: "general_rupiah_per_point", Before: cur["general_rupiah_per_point"], After: pl.GeneralRupiah}}
 	for _, c := range categories {
 		var after any
 		if v := pl.Categories[c]; v != nil {

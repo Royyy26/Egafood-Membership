@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"math"
-	"net"
 	"net/http"
 	"regexp"
 	"strings"
@@ -17,17 +16,10 @@ import (
 	"egafood-membership/backend/internal/platform/crypto"
 	"egafood-membership/backend/internal/platform/db"
 	"egafood-membership/backend/internal/platform/httpx"
-	"egafood-membership/backend/internal/platform/totp"
-)
-
-const (
-	stepVerify = "TOTP_VERIFY"
-	stepSetup  = "TOTP_SETUP"
 )
 
 var (
 	emailPattern = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
-	codePattern  = regexp.MustCompile(`^[0-9]{6}$`)
 )
 
 func newID() uuid.UUID {
@@ -37,14 +29,12 @@ func newID() uuid.UUID {
 	return uuid.New()
 }
 
-func totpAAD(admin uuid.UUID) []byte { return []byte("totp:" + admin.String()) }
-
 // Pesan gagal masuk selalu sama, tidak membedakan email salah, kata sandi salah, atau akun nonaktif (dokumen 19 §4).
 func errLogin() *httpx.Error { return httpx.ErrAuthInvalid("kredensial tidak sah") }
 
 func retryAfter(until, now time.Time) int { return int(math.Ceil(until.Sub(now).Seconds())) }
 
-// ---------- langkah 1: email + kata sandi ----------
+// ---------- masuk: email + kata sandi ----------
 
 func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
@@ -73,13 +63,12 @@ func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) error {
 		pub           uuid.UUID
 		email, status string
 		hash          *string
-		totpOn        bool
 		lockedUntil   *time.Time
 	)
 	err := s.pool.QueryRow(ctx, `
-		SELECT id, public_id, email, password_hash, status, totp_enabled_at IS NOT NULL, locked_until
+		SELECT id, public_id, email, password_hash, status, locked_until
 		FROM admin_users WHERE lower(email) = lower($1)`, in.Email).
-		Scan(&id, &pub, &email, &hash, &status, &totpOn, &lockedUntil)
+		Scan(&id, &pub, &email, &hash, &status, &lockedUntil)
 	if errors.Is(err, pgx.ErrNoRows) {
 		crypto.BurnPasswordCheck(in.Password) // waktu respons sama dengan email terdaftar
 		return errLogin()
@@ -106,132 +95,24 @@ func (s *Service) handleLogin(w http.ResponseWriter, r *http.Request) error {
 		return errLogin()
 	}
 
-	if s.cfg.AdminLocalDemoAuth {
-		var pair tokenPair
-		err := db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
-			if _, err := tx.Exec(ctx, `UPDATE admin_users SET failed_login_count = 0, locked_until = NULL,
-				last_login_at = $2, totp_secret_enc = CASE WHEN totp_enabled_at IS NULL THEN NULL ELSE totp_secret_enc END
-				WHERE id = $1`, id, now); err != nil {
-				return err
-			}
-			var err error
-			pair, err = s.openSession(ctx, tx, id, pub, nil, now.Add(s.cfg.AdminRefreshTTL), now)
-			if err != nil {
-				return err
-			}
-			return Audit(ctx, tx, AuditEntry{ActorType: "ADMIN", ActorID: &id, Action: "admin.login",
-				EntityType: "admin_user", EntityID: pub.String(), After: map[string]any{"auth_mode": "local_demo_password_only"}})
-		})
-		if err != nil {
-			return err
-		}
-		httpx.Data(w, 200, map[string]any{
-			"next_step":               "PASSWORD_ONLY",
-			"access_token":            pair.AccessToken,
-			"access_token_expires_at": pair.AccessTokenExpiresAt,
-			"refresh_token":           pair.RefreshToken,
-		}, nil)
-		return nil
-	}
-
-	out := map[string]any{"next_step": stepVerify, "totp_setup_uri": nil}
-	step := stepVerify
-	if !totpOn {
-		// 2FA belum diaktifkan: buat rahasia baru setiap kali sampai kode pertama berhasil diverifikasi.
-		secret, err := totp.NewSecret()
-		if err != nil {
-			return err
-		}
-		sealed, err := s.sealer.Seal(secret, totpAAD(pub))
-		if err != nil {
-			return err
-		}
-		if _, err := s.pool.Exec(ctx, `UPDATE admin_users SET totp_secret_enc = $2 WHERE id = $1 AND totp_enabled_at IS NULL`,
-			id, sealed); err != nil {
-			return err
-		}
-		step = stepSetup
-		out["next_step"] = stepSetup
-		out["totp_setup_uri"] = totp.URI(secret, s.cfg.TOTPIssuer, email)
-	}
-	tok, err := s.signChallenge(pub, step, now)
-	if err != nil {
-		return err
-	}
-	out["challenge_token"] = tok
-	httpx.Data(w, 200, out, nil)
-	return nil
-}
-
-// handleLocalPasswordReset exists only in explicitly enabled loopback development mode.
-func (s *Service) handleLocalPasswordReset(w http.ResponseWriter, r *http.Request) error {
-	ip := net.ParseIP(httpx.ClientFrom(r.Context()).IP)
-	if !s.cfg.AdminLocalDemoAuth || ip == nil || !ip.IsLoopback() {
-		return httpx.ErrForbidden("reset lokal hanya tersedia di mesin development")
-	}
-	var in struct {
-		Email    string `json:"email"`
-		Password string `json:"password"`
-	}
-	if err := httpx.Decode(r, &in); err != nil {
-		return err
-	}
-	in.Email = strings.TrimSpace(in.Email)
-	f := httpx.Fields{}
-	if !emailPattern.MatchString(in.Email) || len(in.Email) > 254 {
-		f.Add("email", "INVALID")
-	}
-	if err := validateLocalDemoPassword(in.Password); err != nil {
-		f.Add("password", "INVALID")
-	}
-	if err := f.Err(); err != nil {
-		return err
-	}
-	hash, err := crypto.HashPassword(in.Password)
-	if err != nil {
-		return err
-	}
-	ctx := r.Context()
+	// V-2 (dokumen 48 §12): tanpa TOTP. Kata sandi benar → sesi langsung dibuka.
+	var pair tokenPair
 	err = db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
-		var id int64
-		var pub uuid.UUID
-		err := tx.QueryRow(ctx, `SELECT id, public_id FROM admin_users
-			WHERE lower(email) = lower($1) AND status = 'ACTIVE' FOR UPDATE`, in.Email).Scan(&id, &pub)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil
-		}
-		if err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE admin_users SET failed_login_count = 0, locked_until = NULL, last_login_at = $2
+			WHERE id = $1`, id, now); err != nil {
 			return err
 		}
-		now := s.now()
-		if _, err := tx.Exec(ctx, `UPDATE admin_users SET password_hash = $2, failed_login_count = 0,
-			locked_until = NULL, totp_secret_enc = CASE WHEN totp_enabled_at IS NULL THEN NULL ELSE totp_secret_enc END
-			WHERE id = $1`, id, hash); err != nil {
+		var err error
+		if pair, err = s.openSession(ctx, tx, id, pub, nil, now.Add(s.cfg.AdminRefreshTTL), now); err != nil {
 			return err
 		}
-		if err := revokeAllSessions(ctx, tx, id, "LOCAL_PASSWORD_RESET", now); err != nil {
-			return err
-		}
-		return Audit(ctx, tx, AuditEntry{ActorType: "SYSTEM", Action: "admin.password_reset",
-			EntityType: "admin_user", EntityID: pub.String(), After: map[string]any{"auth_mode": "local_demo"}})
+		return Audit(ctx, tx, AuditEntry{ActorType: "ADMIN", ActorID: &id, Action: "admin.login",
+			EntityType: "admin_user", EntityID: pub.String()})
 	})
 	if err != nil {
 		return err
 	}
-	httpx.NoContent(w)
-	return nil
-}
-
-func validateLocalDemoPassword(pw string) error {
-	n := utf8.RuneCountInString(pw)
-	switch {
-	case n < 8:
-		return httpx.Fields{"password": "TOO_SHORT"}.Err()
-	case n > 200:
-		return httpx.Fields{"password": "TOO_LONG"}.Err()
-	case strings.TrimSpace(pw) == "":
-		return httpx.Fields{"password": "INVALID"}.Err()
-	}
+	httpx.Data(w, 200, pair, nil)
 	return nil
 }
 
@@ -257,102 +138,10 @@ func (s *Service) registerFailure(ctx context.Context, id int64, kind string) er
 		EntityType: "admin_user", After: map[string]any{"factor": kind}})
 }
 
-// ---------- langkah 2: TOTP ----------
-
 type tokenPair struct {
 	AccessToken          string    `json:"access_token"`
 	AccessTokenExpiresAt time.Time `json:"access_token_expires_at"`
 	RefreshToken         string    `json:"refresh_token"`
-}
-
-func (s *Service) handleVerify2FA(w http.ResponseWriter, r *http.Request) error {
-	var in struct {
-		ChallengeToken string `json:"challenge_token"`
-		Code           string `json:"code"`
-	}
-	if err := httpx.Decode(r, &in); err != nil {
-		return err
-	}
-	if !codePattern.MatchString(in.Code) {
-		return httpx.Fields{"code": "INVALID_FORMAT"}.Err()
-	}
-	pub, step, err := s.parseChallenge(in.ChallengeToken)
-	if err != nil {
-		return httpx.ErrAuthInvalid("token tantangan tidak sah")
-	}
-	ctx := r.Context()
-	now := s.now()
-	var (
-		id          int64
-		status      string
-		sealed      []byte
-		enabledAt   *time.Time
-		lockedUntil *time.Time
-		lastStep    *int64
-	)
-	err = s.pool.QueryRow(ctx, `
-		SELECT id, status, totp_secret_enc, totp_enabled_at, locked_until, totp_last_used_step
-		FROM admin_users WHERE public_id = $1`, pub).
-		Scan(&id, &status, &sealed, &enabledAt, &lockedUntil, &lastStep)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return errLogin()
-	}
-	if err != nil {
-		return err
-	}
-	if status != "ACTIVE" || sealed == nil {
-		return errLogin()
-	}
-	if lockedUntil != nil && lockedUntil.After(now) {
-		return httpx.RateLimited("RATE_LIMITED", retryAfter(*lockedUntil, now))
-	}
-	// Tantangan lama tidak berlaku lagi bila status 2FA sudah berubah.
-	if (step == stepVerify) != (enabledAt != nil) {
-		return httpx.ErrAuthInvalid("token tantangan kedaluwarsa")
-	}
-	secret, err := s.sealer.Open(sealed, totpAAD(pub))
-	if err != nil {
-		return err
-	}
-	matched, ok := totp.Verify(secret, in.Code, now)
-	if !ok || (lastStep != nil && matched <= *lastStep) {
-		if err := s.registerFailure(ctx, id, "totp"); err != nil {
-			return err
-		}
-		return httpx.ErrAuthInvalid("kode 2FA salah")
-	}
-
-	var pair tokenPair
-	err = db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
-		// Syarat langkah waktu menjaga kode tidak dipakai dua kali, juga saat dua permintaan bersamaan.
-		tag, err := tx.Exec(ctx, `
-			UPDATE admin_users SET totp_last_used_step = $2, totp_enabled_at = COALESCE(totp_enabled_at, $3),
-			       failed_login_count = 0, locked_until = NULL, last_login_at = $3
-			WHERE id = $1 AND (totp_last_used_step IS NULL OR totp_last_used_step < $2)`, id, matched, now)
-		if err != nil {
-			return err
-		}
-		if tag.RowsAffected() == 0 {
-			return httpx.ErrAuthInvalid("kode 2FA sudah dipakai")
-		}
-		if step == stepSetup {
-			if err := Audit(ctx, tx, AuditEntry{ActorType: "ADMIN", ActorID: &id, Action: "admin.totp_enabled",
-				EntityType: "admin_user", EntityID: pub.String()}); err != nil {
-				return err
-			}
-		}
-		pair, err = s.openSession(ctx, tx, id, pub, nil, now.Add(s.cfg.AdminRefreshTTL), now)
-		if err != nil {
-			return err
-		}
-		return Audit(ctx, tx, AuditEntry{ActorType: "ADMIN", ActorID: &id, Action: "admin.login",
-			EntityType: "admin_user", EntityID: pub.String()})
-	})
-	if err != nil {
-		return err
-	}
-	httpx.Data(w, 200, pair, nil)
-	return nil
 }
 
 // openSession membuat baris sesi dan pasangan token. Hanya hash refresh token yang disimpan.
@@ -500,8 +289,8 @@ func (s *Service) handleAcceptInvitation(w http.ResponseWriter, r *http.Request)
 		var adminPub uuid.UUID
 		err := tx.QueryRow(ctx, `
 			SELECT i.id, u.id, u.public_id FROM admin_invitations i JOIN admin_users u ON u.id = i.admin_user_id
-			WHERE i.token_hash = $1 AND i.accepted_at IS NULL AND i.revoked_at IS NULL AND i.expires_at > $2
-			  AND u.status = 'ACTIVE' AND u.password_hash IS NULL
+			WHERE i.token_hash = $1 AND i.purpose = 'INVITE' AND i.accepted_at IS NULL AND i.revoked_at IS NULL
+			  AND i.expires_at > $2 AND u.status = 'ACTIVE' AND u.password_hash IS NULL
 			FOR UPDATE OF i, u`, crypto.TokenHash(in.Token), now).Scan(&invID, &adminID, &adminPub)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return httpx.ErrAuthInvalid("tautan undangan tidak sah atau kedaluwarsa")
@@ -517,6 +306,62 @@ func (s *Service) handleAcceptInvitation(w http.ResponseWriter, r *http.Request)
 			return err
 		}
 		return Audit(ctx, tx, AuditEntry{ActorType: "ADMIN", ActorID: &adminID, Action: "admin_user.invitation_accept",
+			EntityType: "admin_user", EntityID: adminPub.String()})
+	})
+	if err != nil {
+		return err
+	}
+	httpx.NoContent(w)
+	return nil
+}
+
+// ---------- reset kata sandi lewat tautan dari Super Admin (V2-9) ----------
+
+func (s *Service) handleResetPassword(w http.ResponseWriter, r *http.Request) error {
+	var in struct {
+		Token    string `json:"token"`
+		Password string `json:"password"`
+	}
+	if err := httpx.Decode(r, &in); err != nil {
+		return err
+	}
+	if n := len(in.Token); n < 20 || n > 200 {
+		return httpx.ErrAuthInvalid("tautan reset tidak sah")
+	}
+	if err := validatePassword(in.Password); err != nil {
+		return err
+	}
+	hash, err := crypto.HashPassword(in.Password)
+	if err != nil {
+		return err
+	}
+	ctx := r.Context()
+	now := s.now()
+	err = db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
+		var invID, adminID int64
+		var adminPub uuid.UUID
+		err := tx.QueryRow(ctx, `
+			SELECT i.id, u.id, u.public_id FROM admin_invitations i JOIN admin_users u ON u.id = i.admin_user_id
+			WHERE i.token_hash = $1 AND i.purpose = 'PASSWORD_RESET' AND i.accepted_at IS NULL AND i.revoked_at IS NULL
+			  AND i.expires_at > $2 AND u.status = 'ACTIVE' AND u.password_hash IS NOT NULL
+			FOR UPDATE OF i, u`, crypto.TokenHash(in.Token), now).Scan(&invID, &adminID, &adminPub)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return httpx.ErrAuthInvalid("tautan reset tidak sah atau kedaluwarsa")
+		}
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `UPDATE admin_invitations SET accepted_at = $2 WHERE id = $1`, invID, now); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `UPDATE admin_users SET password_hash = $2, failed_login_count = 0, locked_until = NULL
+			WHERE id = $1`, adminID, hash); err != nil {
+			return err
+		}
+		if err := revokeAllSessions(ctx, tx, adminID, "PASSWORD_RESET", now); err != nil {
+			return err
+		}
+		return Audit(ctx, tx, AuditEntry{ActorType: "ADMIN", ActorID: &adminID, Action: "admin.password_reset",
 			EntityType: "admin_user", EntityID: adminPub.String()})
 	})
 	if err != nil {

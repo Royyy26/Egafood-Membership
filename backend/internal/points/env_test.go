@@ -35,8 +35,7 @@ func TestMain(m *testing.M) {
 
 func testConfig() *config.Config {
 	return &config.Config{Env: config.EnvTest, JWTSigningKey: bytes.Repeat([]byte{3}, 32),
-		DataEncryptionKey: bytes.Repeat([]byte{5}, 32), AdminWebBaseURL: "http://admin.uji.local", TOTPIssuer: "Membership Uji",
-		AccurateMode: "fixture"}
+		DataEncryptionKey: bytes.Repeat([]byte{5}, 32), AdminWebBaseURL: "http://admin.uji.local", AccurateMode: "fixture"}
 }
 
 func provision(url string) error {
@@ -125,11 +124,11 @@ func (e *env) program(basis string, holdDays int, expiry *int, percent string) {
 	}
 	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO loyalty_programs (public_id, code, name, status, effective_from, effective_to,
 		  claim_window_days, activation_basis, value_source, expiry_policy, expiry_months, redemption_hold_days)
-		VALUES ($1, $2, 'Program Uji', 'ACTIVE', $3, $4, 90, $5, 'DELIVERY_ORDER', $6, $7, $8) RETURNING id`,
+		VALUES ($1, $2, 'Program Uji', 'ACTIVE', $3, $4, 90, $5, 'SALES_INVOICE', $6, $7, $8) RETURNING id`,
 		uuid.New(), fmt.Sprintf("UJI_%d", rand.Int64N(1<<62)), e.base, e.base.AddDate(0, 0, 2), basis, policy, expiry,
 		holdDays).Scan(&e.progID))
-	_, err := e.pool.Exec(e.ctx, `INSERT INTO point_rule_versions (program_id, version_no, percentage, effective_from, created_by_admin_id)
-		VALUES ($1, 1, $2::numeric, $3, $4)`, e.progID, percent, e.base, e.adminID)
+	_, err := e.pool.Exec(e.ctx, `INSERT INTO point_rule_versions (program_id, version_no, rupiah_per_point, effective_from, created_by_admin_id)
+		VALUES ($1, 1, round(100 / $2::numeric, 2), $3, $4)`, e.progID, percent, e.base, e.adminID)
 	e.must(err)
 }
 
@@ -257,15 +256,11 @@ func (e *env) revise(label string, set string, args []any, ls []doLine) {
 	}
 }
 
-// invoice membuat faktur yang menunjuk DO.
+// invoice mengisi status bayar dokumen poin (sejak V-1 dokumen poin = faktur itu sendiri). Mengembalikan ID dokumen.
 func (e *env) invoice(label string, paid *bool) int64 {
-	var id int64
-	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO sales_invoices (accurate_database_id, accurate_invoice_id, invoice_number, trans_date,
-		is_paid) VALUES ($1, $2, $3, $4, $5) RETURNING id`, e.dbID, rand.Int64N(1<<40), "INV-"+label, e.base, paid).Scan(&id))
-	_, err := e.pool.Exec(e.ctx, `INSERT INTO sales_invoice_lines (sales_invoice_id, line_no, delivery_order_number, delivery_order_id)
-		VALUES ($1, 1, $2, $3)`, id, label, e.dos[label])
+	_, err := e.pool.Exec(e.ctx, `UPDATE delivery_orders SET is_paid = $2 WHERE id = $1`, e.dos[label], paid)
 	e.must(err)
-	return id
+	return e.dos[label]
 }
 
 // salesReturn membuat retur atas DO.

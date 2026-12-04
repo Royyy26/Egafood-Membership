@@ -70,8 +70,11 @@ SELECT pg_temp.expect_error(13, 'I1-2: sesi tanpa public_id ditolak',
   $q$INSERT INTO admin_sessions (admin_user_id, refresh_token_hash, expires_at)
      SELECT id, sha256('refresh-uji-2'), now() + interval '1 hour' FROM admin_users WHERE email = 'undangan@uji.local'$q$, '23502');
 
-UPDATE admin_users SET totp_last_used_step = 12345 WHERE email = 'undangan@uji.local';
-INSERT INTO results VALUES (14, 'I1-2: totp_last_used_step bisa diisi role aplikasi', true, 'ok');
+-- V-2 (0024): kolom TOTP dihapus; undangan punya tujuan INVITE/PASSWORD_RESET.
+INSERT INTO results SELECT 14, 'V-2: kolom TOTP admin sudah dihapus', NOT EXISTS (SELECT 1 FROM information_schema.columns
+  WHERE table_name = 'admin_users' AND column_name LIKE 'totp%'), 'ok';
+SELECT pg_temp.expect_error(15, 'V-2: tujuan undangan di luar daftar ditolak',
+  $q$UPDATE admin_invitations SET purpose = 'LAIN'$q$, '23514');
 
 SELECT no, name, CASE WHEN ok THEN 'lulus' ELSE 'GAGAL' END, detail FROM results ORDER BY no;
 SELECT count(*) FILTER (WHERE ok) || ' dari ' || count(*) || ' lulus' AS ringkasan FROM results;

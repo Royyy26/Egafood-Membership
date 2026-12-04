@@ -19,7 +19,7 @@ const LIMIT = 50;
 
 const ENTITY: Record<string, string> = {
   accurate_account: "Akun Accurate", accurate_database: "Database Accurate", admin: "Admin", admin_user: "Pengguna admin",
-  approval: "Approval", approval_request: "Pengajuan approval", customer_mapping: "Mapping customer", delivery_order: "DO",
+  approval: "Approval", approval_request: "Pengajuan approval", customer_mapping: "Mapping customer", delivery_order: "Faktur",
   mapping_evidence: "Bukti mapping", member: "Member", member_user: "Akun member", member_session: "Sesi member",
   provision: "Penyiapan sistem", redemption: "Penukaran", report: "Laporan", report_export: "Ekspor laporan", reward: "Reward",
   reward_category: "Kategori reward", role: "Role", sales_return: "Retur", setting: "Pengaturan", system_setting: "Pengaturan",
@@ -29,7 +29,7 @@ const ENTITY: Record<string, string> = {
 const VERB: Record<string, string> = {
   create: "dibuat", update: "diubah", change: "diubah", delete: "dihapus", approve: "disetujui", reject: "ditolak",
   cancel: "dibatalkan", submit: "diajukan", unlink: "diputus", execute: "dijalankan", login: "masuk", login_failed: "gagal masuk",
-  login_blocked: "masuk diblokir", logout: "keluar", totp_enabled: "2FA diaktifkan", connect: "dihubungkan",
+  login_blocked: "masuk diblokir", logout: "keluar", password_reset: "kata sandi direset", password_reset_issue: "tautan reset kata sandi dibuat", connect: "dihubungkan",
   reconnect: "dihubungkan ulang", disconnect: "diputus", connect_rejected: "koneksi ditolak", token_refresh: "token diperbarui",
   error: "error", activate: "diaktifkan", deactivate: "dinonaktifkan", discover: "ditemukan", sync: "disinkron",
   sync_all: "semua disinkron", resync_range: "sinkron ulang rentang tanggal", schedule: "jadwal sinkron diubah",
@@ -45,8 +45,15 @@ const VERB: Record<string, string> = {
   deleted_in_source: "dihapus di Accurate",
 };
 
+// Aksi yang tidak pas dirangkai dari ENTITY + VERB (dokumen 49 AU-7).
+const ACTION: Record<string, string> = {
+  "member.account_delete": "Akun member dihapus", "member.category_change": "Kategori member diubah",
+  "member.note_add": "Catatan member ditambah",
+};
+
 const entityLabel = (t: string) => ENTITY[t] ?? t;
 function actionLabel(a: string): string {
+  if (ACTION[a]) return ACTION[a];
   const i = a.indexOf(".");
   if (i < 0) return a;
   const e = ENTITY[a.slice(0, i)], v = VERB[a.slice(i + 1)];

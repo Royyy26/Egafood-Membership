@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -19,6 +20,7 @@ import (
 
 	"egafood-membership/backend/internal/admin"
 	"egafood-membership/backend/internal/members"
+	"egafood-membership/backend/internal/platform/db"
 	"egafood-membership/backend/internal/platform/httpx"
 )
 
@@ -35,6 +37,8 @@ func (s *Service) Mount(r chi.Router) {
 		r.Use(s.adm.Authenticate)
 		r.With(admin.Require("members:view")).Get("/admin/members", w(s.handleMembers))
 		r.With(admin.Require("members:view")).Get("/admin/members/{member_id}", w(s.handleMember))
+		r.With(admin.Require("members:edit")).Post("/admin/members/{member_id}/category", w(s.handleSetCategory))
+		r.With(admin.Require("members:edit")).Post("/admin/members/{member_id}/notes", w(s.handleAddNote))
 		r.With(admin.Require("point_ledger:view")).Get("/admin/point-ledger", w(s.handleLedger))
 		r.With(admin.Require("points.activation:approve")).Get("/admin/points/awaiting-validation", w(s.handleAwaiting))
 		r.With(admin.Require("mappings:view")).Get("/admin/mapping-history", w(s.handleMappingHistory))
@@ -146,11 +150,32 @@ type memberRow struct {
 	Pending       int64      `json:"pending_points"`
 	LinkedCount   int        `json:"linked_customers"`
 	PendingClaims int        `json:"pending_mappings"`
+	// V3-5: sumber kategori dan akun Accurate yang terhubung (dalam data scope).
+	CategorySource string          `json:"category_source"`
+	LinkedAccounts []linkedAccount `json:"linked_accounts"`
+	FirstLinkedAt  *time.Time      `json:"first_linked_at"`
+	NotesCount     int             `json:"notes_count"` // catatan internal admin (dokumen 49 P-2)
+}
+
+type linkedAccount struct {
+	CustomerName string           `json:"customer_name"`
+	Company      admin.CompanyRef `json:"company"`
 }
 
 // memberScope: admin dengan data scope hanya melihat member yang punya mapping di database dalam cakupannya.
 const memberScope = `($1::bigint[] IS NULL OR EXISTS (SELECT 1 FROM membership_customer_mappings sm
 	WHERE sm.membership_id = ms.id AND sm.accurate_database_id = ANY($1)))`
+
+// memberSorts: urutan daftar member (dokumen 49 P-2). Kolom dari daftar tetap, bukan dari masukan pengguna.
+var memberSorts = map[string]string{
+	"joined_desc": `ms.joined_at DESC, ms.id DESC`,
+	"joined_asc":  `ms.joined_at, ms.id`,
+	"name":        `u.name, ms.id`,
+	"category":    `CASE ms.category WHEN 'DISTRIBUTOR' THEN 1 WHEN 'AGENT' THEN 2 ELSE 3 END, u.name, ms.id`,
+	"points_desc": `COALESCE((SELECT b.available FROM point_balances b WHERE b.membership_id = ms.id AND b.point_type = 'REWARD'), 0) DESC, ms.id DESC`,
+}
+
+var memberSortKeys = []string{"joined_desc", "joined_asc", "name", "category", "points_desc"}
 
 func (s *Service) handleMembers(w http.ResponseWriter, r *http.Request) error {
 	ctx := r.Context()
@@ -170,6 +195,18 @@ func (s *Service) handleMembers(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
+	linked, err := oneOf(r, "linked", "true", "false")
+	if err != nil {
+		return err
+	}
+	sortKey, err := oneOf(r, "sort", memberSortKeys...)
+	if err != nil {
+		return err
+	}
+	order := memberSorts["joined_desc"]
+	if sortKey != nil {
+		order = memberSorts[*sortKey]
+	}
 	sc := scopeIDs(ctx)
 	digits := strings.Map(func(c rune) rune {
 		if c >= '0' && c <= '9' {
@@ -182,6 +219,10 @@ func (s *Service) handleMembers(w http.ResponseWriter, r *http.Request) error {
 		  AND ($2 = '' OR u.name ILIKE '%' || $2 || '%' OR ms.membership_number ILIKE '%' || $2 || '%'
 		       OR ms.company_name ILIKE '%' || $2 || '%' OR (length($3) >= 4 AND u.phone_e164 LIKE '%' || $3 || '%'))
 		  AND ($4::text IS NULL OR ms.category = $4)`
+	if linked != nil && *linked == "true" {
+		where += ` AND EXISTS (SELECT 1 FROM membership_customer_mappings lm WHERE lm.membership_id = ms.id
+		  AND lm.status = 'LINKED' AND ($1::bigint[] IS NULL OR lm.accurate_database_id = ANY($1)))`
+	}
 	args := []any{sc, q, digits, category}
 	var total int
 	if err := s.pool.QueryRow(ctx, `SELECT count(*)`+where+` AND ($5::text IS NULL OR u.account_status = $5)`,
@@ -212,9 +253,21 @@ func (s *Service) handleMembers(w http.ResponseWriter, r *http.Request) error {
 		     AND ($1::bigint[] IS NULL OR m.accurate_database_id = ANY($1)))::int,
 		  (SELECT count(*) FROM membership_customer_mappings m WHERE m.membership_id = ms.id
 		     AND m.status IN ('PENDING_VERIFICATION','WAITING_MEMBER_DOCUMENT')
-		     AND ($1::bigint[] IS NULL OR m.accurate_database_id = ANY($1)))::int`+where+`
+		     AND ($1::bigint[] IS NULL OR m.accurate_database_id = ANY($1)))::int,
+		  ms.category_source,
+		  (SELECT coalesce(jsonb_agg(jsonb_build_object('customer_name', c.name,
+		       'company', jsonb_build_object('database_id', d.public_id, 'name', d.alias)) ORDER BY lm.linked_at, lm.id), '[]'::jsonb)
+		     FROM membership_customer_mappings lm
+		     JOIN accurate_customers c ON c.accurate_database_id = lm.accurate_database_id
+		       AND c.accurate_customer_id = lm.accurate_customer_id
+		     JOIN accurate_databases d ON d.id = lm.accurate_database_id
+		     WHERE lm.membership_id = ms.id AND lm.status = 'LINKED'
+		       AND ($1::bigint[] IS NULL OR lm.accurate_database_id = ANY($1))),
+		  (SELECT min(lm.linked_at) FROM membership_customer_mappings lm WHERE lm.membership_id = ms.id
+		     AND lm.status = 'LINKED' AND ($1::bigint[] IS NULL OR lm.accurate_database_id = ANY($1))),
+		  (SELECT count(*) FROM member_notes n WHERE n.membership_id = ms.id)::int`+where+`
 		  AND ($5::text IS NULL OR u.account_status = $5)
-		ORDER BY ms.joined_at DESC, ms.id DESC LIMIT $6 OFFSET $7`, append(args, status, size, (page-1)*size)...)
+		ORDER BY `+order+` LIMIT $6 OFFSET $7`, append(args, status, size, (page-1)*size)...)
 	if err != nil {
 		return err
 	}
@@ -222,7 +275,8 @@ func (s *Service) handleMembers(w http.ResponseWriter, r *http.Request) error {
 		var m memberRow
 		var phone string
 		err := r.Scan(&m.ID, &m.Number, &m.Name, &phone, &m.Category, &m.Status, &m.CompanyName, &m.JoinedAt,
-			&m.VerifiedAt, &m.Available, &m.Pending, &m.LinkedCount, &m.PendingClaims)
+			&m.VerifiedAt, &m.Available, &m.Pending, &m.LinkedCount, &m.PendingClaims, &m.CategorySource, &m.LinkedAccounts,
+			&m.FirstLinkedAt, &m.NotesCount)
 		m.PhoneMasked = members.MaskPhone(phone)
 		return m, err
 	})
@@ -233,6 +287,134 @@ func (s *Service) handleMembers(w http.ResponseWriter, r *http.Request) error {
 		out = []memberRow{}
 	}
 	httpx.Data(w, 200, out, map[string]any{"page": page, "page_size": size, "total": total, "status_counts": counts})
+	return nil
+}
+
+// ---------- V3-4: kategori ditetapkan admin ----------
+
+// handleSetCategory: admin menetapkan kategori member (dokumen 48 §8, Q4). Sumber menjadi ADMIN dan perubahan tercatat
+// di audit log. Kategori baru berlaku untuk faktur yang dihitung sesudahnya; faktur yang sudah punya aturan tetap
+// memakai aturan lamanya (snapshot aturan, §3.4 mesin poin). Member di luar data scope → 404.
+func (s *Service) handleSetCategory(w http.ResponseWriter, r *http.Request) error {
+	ctx := r.Context()
+	pub, err := uuid.Parse(chi.URLParam(r, "member_id"))
+	if err != nil {
+		return httpx.ErrNotFound()
+	}
+	var in struct {
+		Category string `json:"category"`
+		Reason   string `json:"reason"`
+	}
+	if err := httpx.Decode(r, &in); err != nil {
+		return err
+	}
+	f := httpx.Fields{}
+	switch in.Category {
+	case "DISTRIBUTOR", "AGENT", "CUSTOMER":
+	default:
+		f.Add("category", "INVALID")
+	}
+	reason := strings.TrimSpace(in.Reason)
+	if n := utf8.RuneCountInString(reason); n < 3 || n > 500 {
+		f.Add("reason", "LENGTH")
+	}
+	if err := f.Err(); err != nil {
+		return err
+	}
+	aid := admin.PrincipalFrom(ctx).AdminID
+	type result struct {
+		ID       uuid.UUID `json:"id"`
+		Category string    `json:"category"`
+		Source   string    `json:"category_source"`
+	}
+	out := result{ID: pub}
+	err = db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
+		var msID int64
+		var before, beforeSrc string
+		err := tx.QueryRow(ctx, `SELECT ms.id, ms.category, ms.category_source
+			FROM member_users u JOIN memberships ms ON ms.member_user_id = u.id
+			WHERE u.public_id = $2 AND u.anonymized_at IS NULL AND `+memberScope+` FOR UPDATE OF ms`,
+			scopeIDs(ctx), pub).Scan(&msID, &before, &beforeSrc)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return httpx.ErrNotFound()
+		}
+		if err != nil {
+			return err
+		}
+		out.Category, out.Source = in.Category, "ADMIN"
+		if before == in.Category && beforeSrc == "ADMIN" {
+			return nil // tidak ada perubahan
+		}
+		if _, err := tx.Exec(ctx, `UPDATE memberships SET category = $2, category_source = 'ADMIN' WHERE id = $1`,
+			msID, in.Category); err != nil {
+			return err
+		}
+		return admin.Audit(ctx, tx, admin.AuditEntry{ActorType: "ADMIN", ActorID: &aid, Action: "member.category_change",
+			EntityType: "member_user", EntityID: pub.String(),
+			Before: map[string]any{"category": before, "category_source": beforeSrc},
+			After:  map[string]any{"category": in.Category, "category_source": "ADMIN", "reason": reason}})
+	})
+	if err != nil {
+		return err
+	}
+	httpx.Data(w, 200, out, nil)
+	return nil
+}
+
+// ---------- P-2: catatan internal admin ----------
+
+// handleAddNote: catatan baru (1–500 karakter). Catatan tidak bisa diubah atau dihapus (DP-3); koreksi = catatan baru.
+// Member di luar data scope → 404. Isi catatan ikut di audit log.
+func (s *Service) handleAddNote(w http.ResponseWriter, r *http.Request) error {
+	ctx := r.Context()
+	pub, err := uuid.Parse(chi.URLParam(r, "member_id"))
+	if err != nil {
+		return httpx.ErrNotFound()
+	}
+	var in struct {
+		Body string `json:"body"`
+	}
+	if err := httpx.Decode(r, &in); err != nil {
+		return err
+	}
+	body := strings.TrimSpace(in.Body)
+	switch n := utf8.RuneCountInString(body); {
+	case n == 0:
+		return httpx.Fields{"body": "REQUIRED"}.Err()
+	case n > 500:
+		return httpx.Fields{"body": "TOO_LONG"}.Err()
+	}
+	aid := admin.PrincipalFrom(ctx).AdminID
+	var out memberNote
+	err = db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
+		var msID int64
+		err := tx.QueryRow(ctx, `SELECT ms.id FROM member_users u JOIN memberships ms ON ms.member_user_id = u.id
+			WHERE u.public_id = $2 AND u.anonymized_at IS NULL AND `+memberScope, scopeIDs(ctx), pub).Scan(&msID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return httpx.ErrNotFound()
+		}
+		if err != nil {
+			return err
+		}
+		var id int64
+		if err := tx.QueryRow(ctx, `INSERT INTO member_notes (public_id, membership_id, body, created_by_admin_id)
+			VALUES ($1, $2, $3, $4) RETURNING id`, uuid.New(), msID, body, aid).Scan(&id); err != nil {
+			return err
+		}
+		rows, err := tx.Query(ctx, `SELECT `+noteCols+` WHERE n.id = $1`, id)
+		if err != nil {
+			return err
+		}
+		if out, err = pgx.CollectExactlyOneRow(rows, scanNote); err != nil {
+			return err
+		}
+		return admin.Audit(ctx, tx, admin.AuditEntry{ActorType: "ADMIN", ActorID: &aid, Action: "member.note_add",
+			EntityType: "member_user", EntityID: pub.String(), After: map[string]any{"note_id": out.ID, "body": body}})
+	})
+	if err != nil {
+		return err
+	}
+	httpx.Data(w, 201, out, nil)
 	return nil
 }
 
@@ -272,6 +454,24 @@ type memberDetail struct {
 	Mappings       []mappingItem   `json:"mappings"`
 	RecentLedger   []ledgerRow     `json:"recent_ledger"`
 	HiddenByScope  bool            `json:"partially_hidden_by_scope"`
+	Notes          []memberNote    `json:"notes"`
+}
+
+// memberNote: catatan internal admin (dokumen 49 P-2, DP-3). Tidak pernah dikirim ke aplikasi member.
+type memberNote struct {
+	ID        uuid.UUID      `json:"id"`
+	Body      string         `json:"body"`
+	CreatedAt time.Time      `json:"created_at"`
+	CreatedBy admin.AdminRef `json:"created_by"`
+}
+
+const noteCols = `n.public_id, n.body, n.created_at, a.public_id, a.name FROM member_notes n
+	JOIN admin_users a ON a.id = n.created_by_admin_id`
+
+func scanNote(r pgx.CollectableRow) (memberNote, error) {
+	var n memberNote
+	err := r.Scan(&n.ID, &n.Body, &n.CreatedAt, &n.CreatedBy.ID, &n.CreatedBy.Name)
+	return n, err
 }
 
 type balance struct {
@@ -355,6 +555,17 @@ func (s *Service) handleMember(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
+	rows, err = s.pool.Query(ctx, `SELECT `+noteCols+` WHERE n.membership_id = $1 ORDER BY n.created_at DESC, n.id DESC
+		LIMIT 200`, msID)
+	if err != nil {
+		return err
+	}
+	if d.Notes, err = pgx.CollectRows(rows, scanNote); err != nil {
+		return err
+	}
+	if d.Notes == nil {
+		d.Notes = []memberNote{}
+	}
 	httpx.Data(w, 200, d, nil)
 	return nil
 }
@@ -362,8 +573,8 @@ func (s *Service) handleMember(w http.ResponseWriter, r *http.Request) error {
 // ---------- A-17 dan A-18: ledger poin ----------
 
 var entryTypes = []string{"EARNING", "ACTIVATION", "DEACTIVATION", "REDEMPTION", "REDEMPTION_REVERSAL", "BONUS",
-	"ADJUSTMENT", "REVERSAL", "EXPIRATION", "DEBT_RECORDED", "DEBT_OFFSET"}
-var sourceTypes = []string{"ACCRUAL", "REDEMPTION", "MANUAL_ADJUSTMENT", "EXPIRY", "BONUS"}
+	"ADJUSTMENT", "REVERSAL", "EXPIRATION", "DEBT_RECORDED", "DEBT_OFFSET", "FORFEITURE"}
+var sourceTypes = []string{"ACCRUAL", "REDEMPTION", "MANUAL_ADJUSTMENT", "EXPIRY", "BONUS", "ACCOUNT_DELETION"}
 
 type ledgerRow struct {
 	ID         uuid.UUID         `json:"id"`

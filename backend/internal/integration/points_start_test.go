@@ -56,7 +56,7 @@ func TestPointsStart(t *testing.T) {
 	var prog, item int64
 	if err := e.pool.QueryRow(ctx, `INSERT INTO loyalty_programs (public_id, code, name, status, effective_from, effective_to,
 		  claim_window_days, activation_basis, value_source, expiry_policy)
-		VALUES ($1, $2, 'Program Uji', 'ACTIVE', $3, $3, 90, 'INVOICE_ISSUED', 'DELIVERY_ORDER', 'NONE') RETURNING id`,
+		VALUES ($1, $2, 'Program Uji', 'ACTIVE', $3, $3, 90, 'INVOICE_ISSUED', 'SALES_INVOICE', 'NONE') RETURNING id`,
 		uuid.New(), fmt.Sprintf("UJI_%d", rand.Int64N(1<<62)), base).Scan(&prog); err != nil {
 		t.Fatal(err)
 	}

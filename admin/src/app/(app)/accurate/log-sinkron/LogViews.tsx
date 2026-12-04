@@ -24,9 +24,9 @@ type Common = {
 
 type Page<T> = { data: T[]; meta: { next_cursor: string | null; total?: number } };
 
-const ENTITY_OPTS: Option<string>[] = [["", "Semua"], ["CUSTOMER", "Customer"], ["ITEM", "Item"], ["DELIVERY_ORDER", "DO"],
-  ["SALES_INVOICE", "Faktur"], ["SALES_RETURN", "Retur"]];
-const RUN_ENTITY_OPTS: Option<string>[] = [...ENTITY_OPTS, ["RECONCILE_DELIVERY_ORDER", "Rekonsiliasi DO"]];
+const ENTITY_OPTS: Option<string>[] = [["", "Semua"], ["CUSTOMER", "Customer"], ["ITEM", "Item"], ["SALES_INVOICE", "Faktur"],
+  ["SALES_RETURN", "Retur"]];
+const RUN_ENTITY_OPTS: Option<string>[] = [...ENTITY_OPTS, ["RECONCILE_DELIVERY_ORDER", "Rekonsiliasi faktur"]];
 const TRIGGER_OPTS: Option<string>[] = [["", "Semua"], ...Object.entries(TRIGGER_T) as Option<string>[]];
 const RESULT_OPTS: Option<string>[] = [["", "Semua"], ["RUNNING", "Berjalan"], ["SUCCEEDED", "Berhasil"], ["PARTIAL", "Sebagian"],
   ["FAILED", "Gagal"], ["CANCELLED", "Dibatalkan"]];
@@ -201,7 +201,7 @@ export function RunDrawer({ id, fixedDb, onClose, onAuth, onShowErrors }: Common
     <>
       {!fixedDb && <Link className="a-btn sec" href={`/accurate/database/${r.company.database_id}`}>Buka database</Link>}
       {r.failed_count > 0 && onShowErrors && (
-        <button type="button" className="a-btn pri" onClick={() => onShowErrors({ db: r.company.database_id, entity: r.entity === "RECONCILE_DELIVERY_ORDER" ? "DELIVERY_ORDER" : r.entity })}>
+        <button type="button" className="a-btn pri" onClick={() => onShowErrors({ db: r.company.database_id, entity: r.entity === "RECONCILE_DELIVERY_ORDER" ? "SALES_INVOICE" : r.entity })}>
           Lihat {num.format(r.failed_count)} error
         </button>
       )}
@@ -253,7 +253,7 @@ export function RunDrawer({ id, fixedDb, onClose, onAuth, onShowErrors }: Common
               <Icon id="i-info" />
               {/* IL-10 (dokumen 24): rekonsiliasi DO membaca ulang DO dalam rentangnya; faktur dan retur tidak. */}
               <span>Cursor tetap maju setelah run sebagian. Dokumen yang gagal tidak diambil lagi otomatis kecuali diubah di Accurate
-                {r.entity === "DELIVERY_ORDER" || r.entity === "RECONCILE_DELIVERY_ORDER" ? " atau terbaca lagi oleh rekonsiliasi DO" : ""}.
+                {r.entity === "SALES_INVOICE" || r.entity === "RECONCILE_DELIVERY_ORDER" ? " atau terbaca lagi oleh rekonsiliasi faktur" : ""}.
                 {" "}Perbaiki di Accurate, lalu pakai <b>Coba ulang</b> di tab Error.</span>
             </div>
           )}
@@ -387,8 +387,8 @@ export function ErrorsView({ fixedDb, preset, canSync, canViewDO = false, onAuth
                     <td className="nw">{when(e.created_at)}</td>
                     <td>
                       {/* DO yang sudah tersimpan: buka di Monitoring DO (I-3b1). Error sinkron hanya membawa nomor dan
-                          database, jadi tautannya pencarian nomor dalam perusahaan itu, bukan id DO. */}
-                      <b>{canViewDO && e.entity === "DELIVERY_ORDER" && e.document_number
+                          database, jadi tautannya pencarian nomor dalam perusahaan itu, bukan id faktur. */}
+                      <b>{canViewDO && e.entity === "SALES_INVOICE" && e.document_number
                         ? <Link href={`/transaksi/do?q=${encodeURIComponent(e.document_number)}&database_id=${e.company.database_id}`} className="inh">{docLabel(e)}</Link>
                         : docLabel(e)}</b>
                       {sub && <span className="sub">{sub}</span>}
@@ -486,8 +486,8 @@ function IgnoreDialog({ e, onClose, onAuth, onDone }: {
         <ul className="b-imp">
           <li><Icon id="i-info" /><span>Error hilang dari hitungan dan sidebar, tetap bisa dilihat dengan filter Status: Diabaikan.</span></li>
           <li><Icon id="i-receipt" /><span>{e.document_number
-            ? `${ent} sudah tersimpan. Mengabaikan tidak mengubah DO atau poin.`
-            : `${ent} ini belum tersimpan dan tidak akan diambil karena diabaikan. DO dan poin tidak berubah.`}</span></li>
+            ? `${ent} sudah tersimpan. Mengabaikan tidak mengubah faktur atau poin.`
+            : `${ent} ini belum tersimpan dan tidak akan diambil karena diabaikan. Faktur dan poin tidak berubah.`}</span></li>
         </ul>
         <div className="a-field">
           <label htmlFor="f-ig">Alasan <span className="req">*</span></label>

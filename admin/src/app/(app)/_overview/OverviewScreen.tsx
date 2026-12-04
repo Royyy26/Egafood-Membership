@@ -86,7 +86,7 @@ const TODO: Record<TodoKind, { icon: string; label: string; href: string; perm: 
   MEMBER_VERIFICATION: { icon: "i-idcard", label: "Member menunggu verifikasi", href: "/member?status=PENDING_VERIFICATION", perm: "members:view" },
   REDEMPTION_QUEUE: { icon: "i-redeem", label: "Redemption diajukan", href: "/reward/redemption", perm: "redemptions:view" },
   APPROVALS: { icon: "i-shield", label: "Approval menunggu", href: "/sistem/approval", perm: "approvals:view" },
-  NEEDS_REVIEW: { icon: "i-receipt", label: "DO perlu ditinjau", href: "/transaksi/perlu-ditinjau", perm: "delivery_orders:view" },
+  NEEDS_REVIEW: { icon: "i-receipt", label: "Faktur perlu ditinjau", href: "/transaksi/perlu-ditinjau", perm: "delivery_orders:view" },
   SYNC_ERRORS: { icon: "i-server", label: "Error sinkron terbuka", href: "/accurate/log-sinkron", perm: "sync_logs:view" },
 };
 
@@ -106,8 +106,8 @@ export type ChartDef = {
 const CHARTS: Record<ChartKey, ChartDef> = {
   MEMBER_GROWTH: { title: "Pertumbuhan member", sub: "Member baru per bulan, per kategori", menu: "Member baru per bulan, per kategori",
     icon: "i-user", stacked: true, names: { DISTRIBUTOR: "Distributor", AGENT: "Agen", CUSTOMER: "Pelanggan" } },
-  MONTHLY_TRANSACTIONS: { title: "Transaksi bulanan", sub: "Jumlah DO dari member terhubung, 6 bulan terakhir",
-    menu: "Jumlah DO dari member terhubung", icon: "i-receipt", names: { DELIVERY_ORDERS: "DO" } },
+  MONTHLY_TRANSACTIONS: { title: "Transaksi bulanan", sub: "Jumlah faktur dari member terhubung, 6 bulan terakhir",
+    menu: "Jumlah faktur dari member terhubung", icon: "i-receipt", names: { DELIVERY_ORDERS: "Faktur" } },
   COUNTED_SALES: { title: "Penjualan dihitung", sub: "Nilai pembelian produk program, 6 bulan terakhir · Rupiah",
     menu: "Nilai pembelian produk program", icon: "i-wallet", money: true, names: { COUNTED_AMOUNT: "Nilai dihitung" } },
   POINT_DISTRIBUTION: { title: "Distribusi poin", sub: "Per bulan, 6 bulan terakhir · poin", menu: "Diterbitkan, ditukar, dibatalkan",
@@ -218,7 +218,7 @@ export function Bars({ c, d }: { c: ChartDef; d: ChartData }) {
           <div className="o-tip" style={flip ? { right: W - left + gw / 2, top: 0 } : { left: left + gw / 2, top: 0 }} aria-hidden="true">
             {k === 1 ? (
               <>
-                <b>{fval(c, d.series[0].values[hi])}{c.money ? "" : c.names?.DELIVERY_ORDERS ? " DO" : ""}</b>
+                <b>{fval(c, d.series[0].values[hi])}{c.money ? "" : c.names?.DELIVERY_ORDERS ? " faktur" : ""}</b>
                 <span>{monthLong.format(dateOf(m.month + "-01"))}{m.partial && m.through_date ? ` · s.d. ${fdate(m.through_date)}` : ""}
                   {delta != null && delta !== 0 ? ` · ${delta > 0 ? "naik" : "turun"} ${Math.abs(delta)}% dari bulan sebelumnya` : ""}</span>
               </>
@@ -315,7 +315,7 @@ function ChartCard({ dbID, company, reload, onFail }: {
   const empty = cur && (cur.series.length === 0 || cur.series.every((s) => s.values.every((v) => val(v) === 0)));
   const last = cur?.months.at(-1);
   const note = key === "REDEMPTION_TREND" && company ? "Lintas perusahaan; penukaran tidak dibagi per perusahaan"
-    : company && key === "POINT_DISTRIBUTION" ? `Hanya poin dari DO ${company}`
+    : company && key === "POINT_DISTRIBUTION" ? `Hanya poin dari faktur ${company}`
     : last?.partial && last.through_date ? `${monthShort.format(dateOf(last.month + "-01"))} dihitung sampai ${fdate(last.through_date)}` : "";
   const pick = (k: ChartKey) => { setKey(k); localStorage.setItem(CHART_KEY, k); setMenu(false); };
   const flip = () => { setTable((t) => { localStorage.setItem(VIEW_KEY, t ? "0" : "1"); return !t; }); };
@@ -464,8 +464,8 @@ export function OverviewScreen({ perms, allDatabases }: { perms: string[]; allDa
       body: <><b>{inactive.length} database belum aktif:</b> {inactive.map((c) => c.company.name).join(", ")}. Belum diproses sampai diaktifkan.</> });
   }
   if (m.total === 0 && tr.unclaimed_delivery_orders > 0) {
-    alerts.push({ tone: "info", icon: "i-info", link: can.has("unclaimed:view") ? ["/transaksi/belum-diklaim", "Lihat DO belum diklaim"] : null,
-      body: <><b>{fpts(tr.unclaimed_delivery_orders)} DO menunggu member.</b> Poin dari DO ini masuk ke member setelah customer-nya mendaftar dan terhubung, selama masih dalam masa klaim.</> });
+    alerts.push({ tone: "info", icon: "i-info", link: can.has("unclaimed:view") ? ["/transaksi/belum-diklaim", "Lihat faktur belum diklaim"] : null,
+      body: <><b>{fpts(tr.unclaimed_delivery_orders)} faktur menunggu member.</b> Poin dari faktur ini masuk ke member setelah customer-nya mendaftar dan terhubung, selama masih dalam masa klaim.</> });
   }
 
   const cats = [["Distributor", m.by_category.DISTRIBUTOR], ["Agen", m.by_category.AGENT], ["Pelanggan", m.by_category.CUSTOMER]] as const;
@@ -477,7 +477,7 @@ export function OverviewScreen({ perms, allDatabases }: { perms: string[]; allDa
         <div className="t">
           <h1 className="a-h1">Overview</h1>
           <p className="a-sm" style={{ margin: "4px 0 0" }}>
-            {one ? company : allDatabases ? "Semua perusahaan" : "Semua perusahaan dalam cakupan Anda"} · poin dan transaksi dihitung dari Delivery Order Accurate
+            {one ? company : allDatabases ? "Semua perusahaan" : "Semua perusahaan dalam cakupan Anda"} · poin dan transaksi dihitung dari faktur penjualan Accurate
           </p>
         </div>
         <span className="o-fresh">Data sampai {fdty(o.data_as_of)} · <button type="button" className="o-link" onClick={refresh} disabled={loading}>{loading ? "Memuat…" : "Muat ulang"}</button></span>
@@ -545,10 +545,10 @@ export function OverviewScreen({ perms, allDatabases }: { perms: string[]; allDa
         </section>
         <section aria-label={`Transaksi, ${tag}`}>
           <h2>Transaksi · {tag}</h2>
-          <span className="o-lbl">Delivery Order</span>
+          <span className="o-lbl">Faktur</span>
           <span className="o-big">{fpts(tr.delivery_orders)}</span>
-          <span className="o-sub">DO dari member terhubung</span>
-          <Rows items={[["Nilai dihitung", "Rp" + fmoneyShort(tr.counted_amount)], ["DO belum diklaim", fpts(tr.unclaimed_delivery_orders)]]} />
+          <span className="o-sub">Faktur dari member terhubung</span>
+          <Rows items={[["Nilai dihitung", "Rp" + fmoneyShort(tr.counted_amount)], ["Faktur belum diklaim", fpts(tr.unclaimed_delivery_orders)]]} />
         </section>
         <section aria-label={`Poin, ${tag}`}>
           <h2>Poin · {tag}</h2>
@@ -575,7 +575,6 @@ export function OverviewScreen({ perms, allDatabases }: { perms: string[]; allDa
             <span className="o-lbl">Redemption</span>
             <span className="o-big">{fpts(o.redemptions.count)}</span>
             <span className="o-sub">pengajuan{allDatabases ? "" : ", lintas perusahaan"}</span>
-            <Rows items={[["Database aktif", `${fpts(o.databases.active)} dari ${fpts(o.databases.total)}`], ["Bermasalah", fpts(o.databases.problem)]]} />
           </section>
         )}
       </div>
@@ -607,11 +606,11 @@ export function OverviewScreen({ perms, allDatabases }: { perms: string[]; allDa
 
       {!one && pcs.length > 0 && (
         <section className="a-card o-comp" aria-labelledby="comp-h">
-          <div className="o-comp-hd"><h2 id="comp-h">Per perusahaan</h2><span className="a-xs">DO, nilai, dan poin terbit: {tag}. Pilih baris untuk melihat Overview satu perusahaan</span></div>
+          <div className="o-comp-hd"><h2 id="comp-h">Per perusahaan</h2><span className="a-xs">Faktur, nilai, dan poin terbit: {tag}. Pilih baris untuk melihat Overview satu perusahaan</span></div>
           <div className="a-tbl-wrap"><table className="a-tbl o-tbl">
             <thead><tr>
               <th>Perusahaan</th><th>Koneksi</th><th>Data sampai</th>
-              <th className="n">DO</th><th className="n">Nilai dihitung</th><th className="n">Poin terbit</th><th className="n">Poin tertunda</th>
+              <th className="n">Faktur</th><th className="n">Nilai dihitung</th><th className="n">Poin terbit</th><th className="n">Poin tertunda</th>
             </tr></thead>
             <tbody>
               {pcs.map((c) => {
@@ -633,7 +632,7 @@ export function OverviewScreen({ perms, allDatabases }: { perms: string[]; allDa
               })}
             </tbody>
           </table></div>
-          <div className="a-tbl-ft"><span>{fpts(pcs.length)} perusahaan dari akun Accurate{allDatabases ? "" : " dalam cakupan Anda"}. Nilai dihitung: nilai produk program setelah diskon, tanpa pajak.</span></div>
+          <div className="a-tbl-ft"><span>{fpts(pcs.length)} perusahaan dari akun Accurate{allDatabases ? "" : " dalam cakupan Anda"}: database aktif {fpts(o.databases.active)} dari {fpts(o.databases.total)}, bermasalah {fpts(o.databases.problem)}. Nilai dihitung: nilai produk program setelah diskon, tanpa pajak.</span></div>
         </section>
       )}
     </div>

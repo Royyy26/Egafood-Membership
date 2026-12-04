@@ -2,6 +2,7 @@ package admin
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -45,22 +46,31 @@ func (s *Service) Provision(ctx context.Context, email, name string) (*Provision
 		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('membership.provision'))`); err != nil {
 			return err
 		}
-		var roles int
-		if err := tx.QueryRow(ctx, `SELECT count(*) FROM roles`).Scan(&roles); err != nil {
-			return err
-		}
-		if roles == 0 {
-			for _, code := range s.cat.TemplateCodes() {
-				var id int64
+		// Template role dibuat per kode yang belum ada. Di database baru migrasi 0023 sudah membuat role ADMIN sebelum
+		// katalog izin tersinkron, sehingga role itu belum punya izin: izin template diisi bila masih kosong. Role yang
+		// sudah punya izin tidak diubah (bisa sudah diatur Super Admin).
+		for _, code := range s.cat.TemplateCodes() {
+			var id int64
+			var perms int
+			err := tx.QueryRow(ctx, `SELECT r.id, (SELECT count(*) FROM role_permissions p WHERE p.role_id = r.id)
+				FROM roles r WHERE r.code = $1`, code).Scan(&id, &perms)
+			switch {
+			case errors.Is(err, pgx.ErrNoRows):
 				if err := tx.QueryRow(ctx, `INSERT INTO roles (public_id, code, name) VALUES ($1, $2, $3) RETURNING id`,
 					newID(), code, s.cat.RoleTemplateNames[code]).Scan(&id); err != nil {
 					return err
 				}
-				if err := setRolePermissions(ctx, tx, id, s.cat.RoleTemplates[code]); err != nil {
-					return err
-				}
-				res.RolesCreated = append(res.RolesCreated, code)
+			case err != nil:
+				return err
+			case perms > 0:
+				continue
 			}
+			if err := setRolePermissions(ctx, tx, id, s.cat.RoleTemplates[code]); err != nil {
+				return err
+			}
+			res.RolesCreated = append(res.RolesCreated, code)
+		}
+		if len(res.RolesCreated) > 0 {
 			if err := Audit(ctx, tx, AuditEntry{ActorType: "SYSTEM", Action: "provision.roles", EntityType: "role",
 				After: map[string]any{"roles": res.RolesCreated}}); err != nil {
 				return err
@@ -91,7 +101,7 @@ func (s *Service) Provision(ctx context.Context, email, name string) (*Provision
 		if err := setGrant(ctx, tx, id, resolvedGrant{roleIDs: []int64{superRole}, all: true}); err != nil {
 			return err
 		}
-		inv, err := s.issueInvitation(ctx, tx, id, nil)
+		inv, err := s.issueInvitation(ctx, tx, id, nil, purposeInvite)
 		if err != nil {
 			return err
 		}

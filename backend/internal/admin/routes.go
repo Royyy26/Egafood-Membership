@@ -14,10 +14,9 @@ func (s *Service) Mount(r chi.Router) {
 	r.Group(func(r chi.Router) {
 		r.Use(limiter.Middleware)
 		r.Post("/admin/auth/login", w(s.handleLogin))
-		r.Post("/admin/auth/2fa/verify", w(s.handleVerify2FA))
 		r.Post("/admin/auth/refresh", w(s.handleRefresh))
 		r.Post("/admin/auth/invitations/accept", w(s.handleAcceptInvitation))
-		r.Post("/admin/auth/local-password-reset", w(s.handleLocalPasswordReset))
+		r.Post("/admin/auth/password-reset", w(s.handleResetPassword))
 	})
 
 	r.Group(func(r chi.Router) {
@@ -42,10 +41,9 @@ func (s *Service) Mount(r chi.Router) {
 		r.With(Require("admin_users:view")).Get("/admin/users", w(s.handleListUsers))
 		r.With(Require("admin_users:edit")).Post("/admin/users", w(s.handleCreateUser))
 		r.With(Require("admin_users:edit")).Post("/admin/users/{admin_user_id}/invitation", w(s.handleReissueInvitation))
+		r.With(Require("admin_users:edit")).Post("/admin/users/{admin_user_id}/password-reset", w(s.handleIssuePasswordReset))
 		r.With(Require("admin_users:edit")).Patch("/admin/users/{admin_user_id}", w(s.handleUpdateUser))
 		r.With(Require("admin_users:view")).Get("/admin/roles", w(s.handleListRoles))
-		r.With(Require("admin_users:edit")).Post("/admin/roles", w(s.handleCreateRole))
-		r.With(Require("admin_users:edit")).Put("/admin/roles/{role_id}", w(s.handleUpdateRole))
 		r.With(Require("admin_users:view")).Get("/admin/permissions", w(s.handleListPermissions))
 	})
 }

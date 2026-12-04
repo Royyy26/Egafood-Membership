@@ -79,11 +79,11 @@ var contoh2 = []doLine{
 	{item: "PRODUK_X", qty: "100", price: "20000"},
 }
 
-// Contoh 2 dan 3 lewat Evaluate: DO campuran, faktur terbit → siap ditukar; retur → ADJUSTED dan nomor retur
-// tercatat di ledger.
+// Contoh 2 dan 3 lewat Evaluate: faktur campuran, belum lunas → tertunda, lunas → siap ditukar; retur → ADJUSTED
+// dan nomor retur tercatat di ledger.
 func TestEvaluateInvoiceIssuedAndReturn(t *testing.T) {
 	e := newEnv(t)
-	e.program("INVOICE_ISSUED", 0, nil, "10")
+	e.program("INVOICE_PAID", 0, nil, "10")
 	e.link("M2", 501, e.clock)
 	e.deliveryOrder(doSpec{label: "DO-231", customer: 501, status: "SENT", header: ptr("300000"), lines: contoh2})
 	r := e.eval("DO-231")
@@ -94,9 +94,8 @@ func TestEvaluateInvoiceIssuedAndReturn(t *testing.T) {
 	if a := e.accrual("DO-231"); a.eligible != "4538888.89" || a.eligibleSince != nil {
 		t.Fatalf("accrual %+v", a)
 	}
-	// Faktur terbit: status INVOICED dan faktur terkait ada.
-	e.revise("DO-231", "status = 'INVOICED'", nil, nil)
-	e.invoice("DO-231", nil)
+	// Faktur lunas.
+	e.invoice("DO-231", ptr(true))
 	r = e.eval("DO-231")
 	if r.State != "AVAILABLE" {
 		t.Fatalf("harap AVAILABLE, dapat %s", r.State)
@@ -136,7 +135,7 @@ func TestEvaluateInvoiceIssuedAndReturn(t *testing.T) {
 	var isElig bool
 	e.must(e.pool.QueryRow(e.ctx, `SELECT l.gross_amount::text, l.eligible_amount::text, l.is_eligible FROM delivery_order_lines l
 		JOIN delivery_order_revisions r ON r.id = l.revision_id
-		WHERE r.delivery_order_id = $1 AND r.revision_no = 2 AND l.line_no = 1`, e.dos["DO-231"]).Scan(&gross, &eligible, &isElig))
+		WHERE r.delivery_order_id = $1 AND r.revision_no = 1 AND l.line_no = 1`, e.dos["DO-231"]).Scan(&gross, &eligible, &isElig))
 	if gross != "5000000.00" || eligible != "4538888.89" || !isElig {
 		t.Fatalf("baris %s %s %v", gross, eligible, isElig)
 	}
@@ -170,21 +169,21 @@ func TestEvaluateNeedsReviewFreezes(t *testing.T) {
 	// Diperbaiki di Accurate → status kembali OK dan selisih diposting.
 	e.revise("DO-1", "currency_code = 'IDR'", nil, nil)
 	r = e.eval("DO-1")
-	sameRows(t, "setelah diperbaiki", rowsOf(e, r), []any{"M1", "ADJUSTMENT", "PENDING", int64(10000)})
+	sameRows(t, "setelah diperbaiki", rowsOf(e, r), []any{"M1", "ADJUSTMENT", "AVAILABLE", int64(10000)})
 	if st, reason, _ := e.doStatus("DO-1"); st != "OK" || reason != nil {
 		t.Fatalf("status DO %s %v", st, reason)
 	}
 	// DO terhapus dengan data rusak: tetap dibatalkan (target 0 mendahului NEEDS_REVIEW).
 	e.revise("DO-1", "deleted_in_source = true", nil, []doLine{{item: "MZ100", eligible: true, qty: "20"}})
 	r = e.eval("DO-1")
-	sameRows(t, "dihapus", rowsOf(e, r), []any{"M1", "REVERSAL", "PENDING", int64(-20000)})
+	sameRows(t, "dihapus", rowsOf(e, r), []any{"M1", "REVERSAL", "AVAILABLE", int64(-20000)})
 	if r.State != "REVERSED" {
 		t.Fatalf("state %s", r.State)
 	}
 	e.noInvariantBreak()
 }
 
-// V3, V5, V7 dan DO tanpa accrual (MP-2); SALES_INVOICE belum didukung (I3-3); dua program (I3-4).
+// V3, V5, V7 dan dokumen tanpa accrual (MP-2); DELIVERY_ORDER tidak lagi didukung (V1-1); dua program (I3-4).
 func TestEvaluateZeroAndUnsupported(t *testing.T) {
 	e := newEnv(t)
 	e.program("INVOICE_ISSUED", 0, nil, "10")
@@ -207,13 +206,13 @@ func TestEvaluateZeroAndUnsupported(t *testing.T) {
 			t.Fatalf("%s: harap 10 pemeriksaan, dapat %d", label, len(r.Eval.Checks))
 		}
 	}
-	_, err = e.pool.Exec(e.ctx, `UPDATE loyalty_programs SET value_source = 'SALES_INVOICE' WHERE id = $1`, e.progID)
+	_, err = e.pool.Exec(e.ctx, `UPDATE loyalty_programs SET value_source = 'DELIVERY_ORDER' WHERE id = $1`, e.progID)
 	e.must(err)
 	e.deliveryOrder(doSpec{label: "SI", customer: 1, lines: line})
 	if r := e.eval("SI"); r.Outcome != OutcomeNeedsReview || r.Eval.Issues[0].Code != IssueValueSource {
-		t.Fatalf("SALES_INVOICE: %s %v", r.Outcome, r.Eval.Issues)
+		t.Fatalf("DELIVERY_ORDER: %s %v", r.Outcome, r.Eval.Issues)
 	}
-	_, err = e.pool.Exec(e.ctx, `UPDATE loyalty_programs SET value_source = 'DELIVERY_ORDER' WHERE id = $1`, e.progID)
+	_, err = e.pool.Exec(e.ctx, `UPDATE loyalty_programs SET value_source = 'SALES_INVOICE' WHERE id = $1`, e.progID)
 	e.must(err)
 	first := e.progID
 	e.program("INVOICE_ISSUED", 0, nil, "10")
@@ -263,7 +262,7 @@ func TestEvaluateInvoicePaidWithHold(t *testing.T) {
 	if r := e.eval("DO-9"); r.State != "PENDING" || e.accrual("DO-9").eligibleSince != nil {
 		t.Fatalf("belum lunas: %s", r.State)
 	}
-	_, err := e.pool.Exec(e.ctx, `UPDATE sales_invoices SET is_paid = true WHERE id = $1`, inv)
+	_, err := e.pool.Exec(e.ctx, `UPDATE delivery_orders SET is_paid = true WHERE id = $1`, inv)
 	e.must(err)
 	start := e.clock
 	if r := e.eval("DO-9"); r.State != "PENDING" || e.accrual("DO-9").eligibleSince == nil {
@@ -283,7 +282,7 @@ func TestEvaluateInvoicePaidWithHold(t *testing.T) {
 	r := e.eval("DO-9")
 	sameRows(t, "aktivasi", rowsOf(e, r), []any{"M1", "ACTIVATION", "PENDING", int64(-10000)},
 		[]any{"M1", "ACTIVATION", "AVAILABLE", int64(10000)})
-	_, err = e.pool.Exec(e.ctx, `UPDATE sales_invoices SET is_paid = NULL WHERE id = $1`, inv) // P-12: kosong = belum lunas
+	_, err = e.pool.Exec(e.ctx, `UPDATE delivery_orders SET is_paid = NULL WHERE id = $1`, inv) // P-12: kosong = belum lunas
 	e.must(err)
 	r = e.eval("DO-9")
 	sameRows(t, "deaktivasi", rowsOf(e, r), []any{"M1", "DEACTIVATION", "AVAILABLE", int64(-10000)},
@@ -330,12 +329,12 @@ func TestEvaluateCustomerChanged(t *testing.T) {
 	e.eval("DO-1")
 	e.revise("DO-1", "accurate_customer_id = 902", nil, nil)
 	r := e.eval("DO-1")
-	sameRows(t, "ganti customer", rowsOf(e, r), []any{"MA", "REVERSAL", "PENDING", int64(-30000)},
-		[]any{"MB", "EARNING", "PENDING", int64(30000)})
+	sameRows(t, "ganti customer", rowsOf(e, r), []any{"MA", "REVERSAL", "AVAILABLE", int64(-30000)},
+		[]any{"MB", "EARNING", "AVAILABLE", int64(30000)})
 	// Diganti lagi ke customer tanpa mapping → UNCLAIMED.
 	e.revise("DO-1", "accurate_customer_id = 903", nil, nil)
 	r = e.eval("DO-1")
-	sameRows(t, "tanpa mapping", rowsOf(e, r), []any{"MB", "REVERSAL", "PENDING", int64(-30000)})
+	sameRows(t, "tanpa mapping", rowsOf(e, r), []any{"MB", "REVERSAL", "AVAILABLE", int64(-30000)})
 	if a := e.accrual("DO-1"); a.state != "UNCLAIMED" || a.member != nil || a.deadline == nil {
 		t.Fatalf("accrual %+v", a)
 	}
@@ -345,7 +344,7 @@ func TestEvaluateCustomerChanged(t *testing.T) {
 // V1 dan TD-25: database dijeda tidak dievaluasi; database nonaktif menahan poin tertunda (RDB-5).
 func TestEvaluatePausedAndDeactivated(t *testing.T) {
 	e := newEnv(t)
-	e.program("INVOICE_ISSUED", 0, nil, "10")
+	e.program("INVOICE_PAID", 0, nil, "10")
 	e.link("M1", 1001, e.clock)
 	e.deliveryOrder(doSpec{label: "DO-1", customer: 1001, lines: []doLine{{item: "MZ100", eligible: true, qty: "1", price: "10000"}}})
 	_, err := e.pool.Exec(e.ctx, `UPDATE accurate_databases SET point_processing_status = 'PAUSED',

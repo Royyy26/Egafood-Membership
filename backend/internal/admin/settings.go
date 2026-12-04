@@ -17,6 +17,7 @@ import (
 
 	"egafood-membership/backend/internal/platform/db"
 	"egafood-membership/backend/internal/platform/httpx"
+	"egafood-membership/backend/internal/platform/phone"
 )
 
 // SettingDef: definisi satu kunci system_settings. Daftar kunci adalah kemampuan sistem (kode); NILAI-nya data
@@ -81,6 +82,19 @@ func text(maxLen int) valueRule {
 	}}
 }
 
+// phoneID: nomor HP Indonesia, disimpan dalam bentuk E.164 (+62…).
+var phoneID = valueRule{kind: "string", maxLength: 20, check: func(raw json.RawMessage) (any, string) {
+	var s string
+	if err := json.Unmarshal(raw, &s); err != nil {
+		return nil, "MUST_BE_STRING"
+	}
+	p := phone.NormalizeID(s)
+	if p == "" {
+		return nil, "INVALID_FORMAT"
+	}
+	return p, ""
+}}
+
 const maxPoints = 1_000_000_000_000
 
 func settingCatalog() map[string]SettingDef {
@@ -119,6 +133,9 @@ func settingCatalog() map[string]SettingDef {
 		// dokumen 44 I7-4, I7-5
 		"reports.export_retention_days": {"Lama file ekspor laporan disimpan sebelum dihapus, dalam hari (I7-4)", true, intRange(1, 365)},
 		"reports.export_max_rows":       {"Batas baris per file ekspor laporan (I7-5)", true, intRange(1, 1_000_000)},
+		// dokumen 48 §10 V4-4
+		"support.cs_phone": {"Nomor HP/WhatsApp layanan member, tampil di Bantuan aplikasi (V4-4)", false, phoneID},
+		"support.cs_hours": {"Jam layanan member, mis. Senin–Jumat 08.00–17.00 (V4-4)", false, text(120)},
 	}
 }
 

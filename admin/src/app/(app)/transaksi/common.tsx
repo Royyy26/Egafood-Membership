@@ -49,7 +49,7 @@ export type Calculation = {
   eligible_before_returns: string;
   returned_amount: string | null;
   eligible_amount: string;
-  percentage: string;
+  rupiah_per_point: string;
   target_points: number;
   rounding: string;
 };
@@ -271,20 +271,20 @@ export const BASIS_WAIT: Record<string, string> = {
 };
 const HOLD: Record<string, string> = { DATABASE_DEACTIVATED: "database dinonaktifkan", MAPPING_CONFLICT: "mapping bermasalah" };
 const ZERO: Record<string, string> = {
-  DELETED_IN_SOURCE: "dihapus di Accurate", DO_STATUS: "status DO tidak berpoin", DO_APPROVAL: "DO belum disetujui",
+  DELETED_IN_SOURCE: "dihapus di Accurate", DO_STATUS: "status faktur tidak berpoin", DO_APPROVAL: "Faktur belum disetujui",
   NO_PROGRAM: "di luar periode program", CUSTOMER_EXCLUDED: "customer dikecualikan", NO_PROGRAM_PRODUCT: "tanpa produk program",
 };
 
 /** Alasan singkat dari mesin (A-13 baris kedua status, A-15 kolom Masalah). */
 export const REVIEW_REASON: Record<string, string> = {
-  INCOMPLETE_DATA: "Data DO tidak lengkap",
+  INCOMPLETE_DATA: "Data faktur tidak lengkap",
   CURRENCY_NOT_IDR: "Mata uang bukan IDR",
-  RETURN_EXCEEDS_DO: "Retur melebihi qty DO",
-  RETURN_WITHOUT_DO: "Retur tanpa DO",
+  RETURN_EXCEEDS_DO: "Retur melebihi qty faktur",
+  RETURN_WITHOUT_DO: "Retur tanpa faktur",
   MULTIPLE_PROGRAMS: "Lebih dari satu program",
   VALUE_SOURCE_UNSUPPORTED: "Sumber nilai belum didukung",
   RULE_MISSING: "Aturan poin belum ada",
-  PROGRAM_CHANGED: "Program DO berubah",
+  PROGRAM_CHANGED: "Program faktur berubah",
   EVALUATION_FAILED: "Gagal diproses",
 };
 
@@ -296,7 +296,7 @@ export function issueText(code: string, detail: string | null | undefined, line?
     const f = FIELD[detail] ?? detail;
     return line ? `${f} baris ${line} kosong` : `${f} kosong`;
   }
-  if (code === "RETURN_WITHOUT_DO") return "belum terhubung ke DO";
+  if (code === "RETURN_WITHOUT_DO") return "belum terhubung ke faktur";
   return detail ?? "";
 }
 
@@ -321,9 +321,18 @@ export function noteText(n: StatusNote): string | null {
   return null;
 }
 
-/** Status poin dua baris (hi-fi m-st). */
-export function PointStatusCell({ status, note }: { status: PointStatus; note?: StatusNote }) {
+/** Status poin dua baris (hi-fi m-st). Faktur siap ditukar dengan 0 poin: nilainya masuk tabungan dan dihitung
+ * bersama faktur berikutnya (dokumen 49 AU-6). */
+export function PointStatusCell({ status, note, points }: { status: PointStatus; note?: StatusNote; points?: number | null }) {
   const sub = noteText(note ?? null);
+  if (status === "AVAILABLE" && points === 0) {
+    return (
+      <span className="m-st">
+        <span className="a-st neu">Masuk tabungan</span>
+        <span className="sub c-zero">dihitung bersama faktur berikutnya</span>
+      </span>
+    );
+  }
   if (status === "NO_POINTS") {
     return (
       <span className="m-st">
@@ -347,7 +356,14 @@ export function StatusChip({ status }: { status: PointStatus }) {
   return <span className={"a-st " + cls}><Icon id={icon} />{label}</span>;
 }
 
-export const CATEGORY: Record<string, string> = { DISTRIBUTOR: "Distributor", AGENT: "Agen", CUSTOMER: "Customer" };
+// Status faktur dan approval di Accurate (enum terdokumentasi, dokumen 01). Nilai lain tampil apa adanya.
+const ACC_STATUS: Record<string, string> = {
+  DRAFT: "Draf", INVOICED: "Terfaktur", PARTIAL_INVOICED: "Terfaktur sebagian", REJECTED: "Ditolak", SENT: "Terkirim",
+  UNAPPROVED: "Belum disetujui", APPROVED: "Disetujui", NEXTUSER_TOAPPROVED: "Menunggu penyetuju berikutnya",
+};
+export const accStatus = (v: string | null | undefined) => (v ? ACC_STATUS[v] ?? v : "—");
+
+export const CATEGORY: Record<string, string> = { DISTRIBUTOR: "Distributor", AGENT: "Agen", CUSTOMER: "Pelanggan" };
 
 // ---------- error ----------
 
@@ -355,8 +371,8 @@ export const CATEGORY: Record<string, string> = { DISTRIBUTOR: "Distributor", AG
 export function trxErr(e: unknown): string {
   if (!isApiError(e)) return errText(e);
   switch (e.code) {
-    case "DO_NEEDS_REVIEW": return "DO ini sedang Perlu ditinjau. Adjustment baru bisa diajukan setelah kasusnya selesai.";
-    case "DO_NOT_IN_REVIEW": return "DO ini tidak sedang Perlu ditinjau. Muat ulang untuk melihat statusnya.";
+    case "DO_NEEDS_REVIEW": return "Faktur ini sedang Perlu ditinjau. Adjustment baru bisa diajukan setelah kasusnya selesai.";
+    case "DO_NOT_IN_REVIEW": return "Faktur ini tidak sedang Perlu ditinjau. Muat ulang untuk melihat statusnya.";
     case "INSUFFICIENT_BALANCE": {
       const a = Number(e.details?.available_points);
       return Number.isFinite(a)
@@ -365,13 +381,13 @@ export function trxErr(e: unknown): string {
     }
     case "STATE_CONFLICT":
       switch (e.reason) {
-        case "DO_IGNORED": return "DO ini diabaikan. Kembalikan dulu bila perlu dihitung lagi.";
-        case "POINTS_PAUSED": return "Perhitungan poin database ini sedang dijeda, jadi DO belum bisa diproses ulang.";
-        case "SYNC_FAILING": return "Sinkron perusahaan ini sedang gagal. Sinkron ulang DO tersedia lagi setelah koneksi pulih.";
-        case "DATABASE_NOT_ACTIVE": return "Database ini tidak aktif, jadi DO tidak bisa disinkron ulang.";
-        case "NO_MEMBER": return "DO ini belum diklaim member, jadi belum ada poin yang bisa dikoreksi.";
+        case "DO_IGNORED": return "Faktur ini diabaikan. Kembalikan dulu bila perlu dihitung lagi.";
+        case "POINTS_PAUSED": return "Perhitungan poin database ini sedang dijeda, jadi faktur belum bisa diproses ulang.";
+        case "SYNC_FAILING": return "Sinkron perusahaan ini sedang gagal. Sinkron ulang faktur tersedia lagi setelah koneksi pulih.";
+        case "DATABASE_NOT_ACTIVE": return "Database ini tidak aktif, jadi faktur tidak bisa disinkron ulang.";
+        case "NO_MEMBER": return "Faktur ini belum diklaim member, jadi belum ada poin yang bisa dikoreksi.";
         case "POINTS_NOT_AVAILABLE": return "Adjustment hanya untuk poin yang sudah siap ditukar.";
-        case "DO_NOT_IGNORED": return "DO ini tidak sedang diabaikan.";
+        case "DO_NOT_IGNORED": return "Faktur ini tidak sedang diabaikan.";
         case "RETURN_NOT_IN_REVIEW": return "Retur ini sudah tidak menunggu tinjauan. Muat ulang untuk melihat statusnya.";
       }
   }
@@ -380,10 +396,10 @@ export function trxErr(e: unknown): string {
 
 /** Alasan tombol Ajukan adjustment dinonaktifkan (A-04.9, RD-4). */
 export const ADJUST_BLOCKED: Record<string, string> = {
-  DO_NEEDS_REVIEW: "Selesaikan tinjauan DO dulu (RD-4)",
-  DO_IGNORED: "DO ini diabaikan",
+  DO_NEEDS_REVIEW: "Selesaikan tinjauan faktur dulu",
+  DO_IGNORED: "Faktur ini diabaikan",
   APPROVAL_ALREADY_PENDING: "Sudah ada adjustment yang menunggu persetujuan",
-  NO_MEMBER: "DO belum diklaim member",
+  NO_MEMBER: "Faktur belum diklaim member",
   POINTS_NOT_AVAILABLE: "Hanya untuk poin yang sudah siap ditukar",
 };
 

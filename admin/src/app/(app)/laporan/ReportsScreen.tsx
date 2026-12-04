@@ -13,6 +13,7 @@ import {
   Bars, type ChartData, type ChartDef, dateOf, dm, HBars, monthLong, presetRange, PRESETS, type Preset, SERIES,
 } from "../_overview/OverviewScreen";
 import { SkeletonCard } from "@/components/ui";
+import { PeriodPicker } from "../_lengkap/period";
 
 type Kind = "TEXT" | "INT" | "NUMBER" | "MONEY" | "DATE" | "MONTH" | "STATUS";
 type Column = { key: string; label: string; kind: Kind; total: boolean; options?: Record<string, string> };
@@ -84,58 +85,6 @@ function exportError(e: unknown): string {
 }
 
 // ---------- periode ----------
-
-function PeriodPicker({ preset, from, to, onPreset, onRange }: {
-  preset: Preset; from: string; to: string; onPreset: (p: Preset) => void; onRange: (r: [string, string]) => void;
-}) {
-  const [open, setOpen] = useState<"" | "list" | "range">("");
-  const [draft, setDraft] = useState<[string, string]>([from, to]);
-  const t = today();
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: Event) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !(e.target as HTMLElement).closest("[data-rp-per]")) setOpen("");
-    };
-    document.addEventListener("keydown", close);
-    document.addEventListener("mousedown", close);
-    return () => { document.removeEventListener("keydown", close); document.removeEventListener("mousedown", close); };
-  }, [open]);
-  const label = preset === "CUSTOM" ? "Rentang tanggal" : PRESETS.find(([p]) => p === preset)![1];
-  return (
-    <div className="o-pop" data-rp-per>
-      <button type="button" className="o-per" aria-haspopup="menu" aria-expanded={!!open} onClick={() => setOpen(open ? "" : "list")}>
-        <Icon id="i-calendar" />{label} <small>{from === to ? fday(from) : `${dm.format(dateOf(from))} – ${fday(to)}`}</small><Icon id="i-chev-d" />
-      </button>
-      {open === "list" && (
-        <div className="a-menu" role="menu" aria-label="Periode" style={{ left: 0, top: 42, width: 260 }}>
-          {PRESETS.map(([p, l]) => (
-            <button key={p} type="button" className="mi" role="menuitemradio" aria-checked={preset === p} onClick={() => { onPreset(p); setOpen(""); }}>
-              {preset === p ? <Icon id="i-check" className="ck" /> : <span style={{ width: 16 }} />}
-              <span className="tx">{l}{p === "PREV" && <small>{monthLong.format(dateOf(presetRange(p, t)[0]))}</small>}</span>
-            </button>
-          ))}
-          <hr />
-          <button type="button" className="mi" role="menuitem" onClick={() => { setDraft([from, to]); setOpen("range"); }}>
-            <Icon id="i-calendar" /><span className="tx">Rentang tanggal…<small>Paling panjang 366 hari</small></span>
-          </button>
-        </div>
-      )}
-      {open === "range" && (
-        <form className="a-menu o-range" aria-label="Rentang tanggal" style={{ left: 0, top: 42, width: 280 }}
-          onSubmit={(e) => { e.preventDefault(); onRange(draft); setOpen(""); }}>
-          <div className="a-field"><label htmlFor="rp-from">Dari</label>
-            <div className="a-in"><input id="rp-from" type="date" required max={draft[1] || t} value={draft[0]} autoFocus onChange={(e) => setDraft([e.target.value, draft[1]])} /></div></div>
-          <div className="a-field"><label htmlFor="rp-to">Sampai</label>
-            <div className="a-in"><input id="rp-to" type="date" required min={draft[0] || undefined} max={t} value={draft[1]} onChange={(e) => setDraft([draft[0], e.target.value])} /></div></div>
-          <div className="o-range-act">
-            <button type="button" className="a-btn gho" onClick={() => setOpen("list")}>Batal</button>
-            <button type="submit" className="a-btn pri" disabled={!draft[0] || !draft[1] || draft[0] > draft[1]}>Terapkan</button>
-          </div>
-        </form>
-      )}
-    </div>
-  );
-}
 
 // ---------- grafik ----------
 
@@ -404,7 +353,7 @@ export function ReportsScreen({ canExport, allDatabases }: { canExport: boolean;
               <div className="t"><h2 id="rp-h">{def.label}</h2><p className="a-xs">{def.description}</p></div>
             </div>
             <div className="a-filters r-fbar">
-              {def.period ? <PeriodPicker preset={preset} from={from} to={to} onPreset={(p) => setPreset(p)}
+              {def.period ? <PeriodPicker preset={preset} from={from} to={to} onPreset={(p) => p !== "ALL" && setPreset(p)}
                 onRange={(r) => { setCustom(r); setPreset("CUSTOM"); }} /> : <span className="a-fchip"><Icon id="i-clock" />Posisi saat ini</span>}
               {def.filters.map((f) => (
                 <FilterSelect key={f.key} label={f.label} value={filters[f.key] ?? ""}

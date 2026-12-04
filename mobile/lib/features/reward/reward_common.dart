@@ -33,7 +33,7 @@ String newIdempotencyKey() {
   return List.generate(16, (_) => r.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
 }
 
-/// .coin — lingkaran oranye berikon jagung.
+/// .coin — lingkaran oranye berikon koin poin.
 class Coin extends StatelessWidget {
   const Coin({super.key, this.small = false});
   final bool small;
@@ -45,7 +45,7 @@ class Coin extends StatelessWidget {
       height: d,
       decoration: const BoxDecoration(color: EgColors.point, shape: BoxShape.circle),
       alignment: Alignment.center,
-      child: EgIcon('i-corn', size: small ? 13 : 15, stroke: small ? 2.4 : 2.2, color: EgColors.onAccent),
+      child: EgIcon('i-coin', size: small ? 13 : 15, stroke: small ? 2.4 : 2.2, color: EgColors.onAccent),
     );
   }
 }
@@ -108,7 +108,13 @@ class RewardImage extends StatelessWidget {
         : Image.network(AppConfig.mediaUrl(url!), fit: fit, width: double.infinity, height: double.infinity,
             errorBuilder: (_, _, _) => fallback,
             loadingBuilder: (_, child, p) => p == null ? child : fallback);
-    return ColoredBox(color: EgColors.bg, child: dim ? Opacity(opacity: .5, child: img) : img);
+    return DecoratedBox(
+      // R-7: latar krem bercahaya dari kiri atas (.rw .img / .thumb).
+      decoration: const BoxDecoration(
+        gradient: RadialGradient(center: Alignment(-.4, -.6), radius: 1.2, colors: [Color(0xFFFFF9F1), Color(0xFFF3DFC4)]),
+      ),
+      child: dim ? Opacity(opacity: .5, child: img) : img,
+    );
   }
 }
 
@@ -144,9 +150,25 @@ class NeedBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = need <= 0 ? 0.0 : (have / need).clamp(0.0, 1.0);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(height),
-      child: LinearProgressIndicator(value: v, minHeight: height, color: color, backgroundColor: EgColors.surfaceTint),
+    // R-7: lintasan cekung, isian bergradien.
+    return Container(
+      height: height,
+      decoration: BoxDecoration(gradient: EgDepth.well, borderRadius: BorderRadius.circular(height)),
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: v,
+        heightFactor: 1,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color.lerp(color, Colors.white, .35)!, color],
+            ),
+            borderRadius: BorderRadius.circular(height),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -175,6 +197,7 @@ class SegTabs extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 color: on ? EgColors.surface : Colors.transparent,
+                gradient: on ? EgDepth.tile : null,
                 borderRadius: BorderRadius.circular(EgRadius.md),
                 boxShadow: on ? EgShadow.e1 : null,
               ),
@@ -202,7 +225,11 @@ class SegTabs extends StatelessWidget {
     return Container(
       height: 48,
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: EgColors.surfaceTint, borderRadius: BorderRadius.circular(EgRadius.lg)),
+      decoration: BoxDecoration(
+        gradient: EgDepth.well,
+        borderRadius: BorderRadius.circular(EgRadius.lg),
+        border: Border.all(color: EgDepth.ring),
+      ),
       child: Row(children: [tab(0, labels.$1), tab(1, labels.$2)]),
     );
   }

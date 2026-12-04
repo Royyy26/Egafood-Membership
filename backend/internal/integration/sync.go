@@ -565,16 +565,12 @@ func (s *Service) syncDocuments(ctx context.Context, r *run, c *accurate.Conn, e
 }
 
 // fetchOne mengambil detail satu dokumen lalu memprosesnya. Dokumen yang hilang di antara daftar dan detail
-// dilewati; untuk DO, penghapusannya ditangani rekonsiliasi (§5.4).
+// dilewati; untuk faktur, penghapusannya ditangani rekonsiliasi (§5.4).
 func (s *Service) fetchOne(ctx context.Context, r *run, c *accurate.Conn, e accurate.Entity, id int64) error {
 	var fn func(tx pgx.Tx) (outcome, error)
 	var raw json.RawMessage
 	err := s.call(ctx, r.db, c, func(c accurate.Conn) error {
 		switch e {
-		case accurate.DeliveryOrder:
-			f, err := s.ad.GetDeliveryOrder(ctx, c, id)
-			fn, raw = func(tx pgx.Tx) (outcome, error) { return s.processDO(ctx, tx, r.db.ID, f) }, f.Raw
-			return err
 		case accurate.SalesInvoice:
 			f, err := s.ad.GetSalesInvoice(ctx, c, id)
 			fn, raw = func(tx pgx.Tx) (outcome, error) { return s.processInvoice(ctx, tx, r.db.ID, f) }, f.Raw
@@ -596,15 +592,22 @@ func (s *Service) fetchOne(ctx context.Context, r *run, c *accurate.Conn, e accu
 	return s.doc(ctx, r, e, id, raw, fn)
 }
 
-func validateDO(v accurate.DeliveryOrderDoc) error {
+func validateInvoice(v accurate.SalesInvoiceDoc) error {
 	if strings.TrimSpace(v.Number) == "" {
-		return dataErr("MISSING_FIELD", "DO %d tanpa nomor", v.ID)
+		return dataErr("MISSING_FIELD", "faktur %d tanpa nomor", v.ID)
 	}
 	if err := checkDate("trans_date", v.TransDate); err != nil {
 		return err
 	}
-	if err := checkDecimal("header_cash_discount", v.HeaderCashDiscount); err != nil {
-		return err
+	if v.LastPaymentDate != nil && *v.LastPaymentDate != "" {
+		if err := checkDate("last_payment_date", *v.LastPaymentDate); err != nil {
+			return err
+		}
+	}
+	for name, p := range map[string]*string{"header_cash_discount": v.HeaderCashDiscount, "prime_owing": v.PrimeOwing} {
+		if err := checkDecimal(name, p); err != nil {
+			return err
+		}
 	}
 	for i, l := range v.Lines {
 		q := l.Quantity
@@ -621,14 +624,15 @@ func validateDO(v accurate.DeliveryOrderDoc) error {
 	return nil
 }
 
-// processDO: revisi baru bila hash berbeda (L2). Kolom hasil hitung baris dan evaluasi DO diisi mesin poin (I-3);
-// last_evaluated_at = NULL menandai DO yang perlu dievaluasi.
-func (s *Service) processDO(ctx context.Context, tx pgx.Tx, dbID int64, f accurate.Fetched[accurate.DeliveryOrderDoc]) (outcome, error) {
+// processInvoice: faktur = dokumen poin (V-1, dokumen 48 §6), disimpan di tabel delivery_orders*. Revisi baru bila
+// hash berbeda (L2). Kolom hasil hitung baris dan evaluasi diisi mesin poin (I-3); last_evaluated_at = NULL menandai
+// faktur yang perlu dievaluasi. is_paid tetap NULL sampai definisi lunas dipastikan POC (P-12).
+func (s *Service) processInvoice(ctx context.Context, tx pgx.Tx, dbID int64, f accurate.Fetched[accurate.SalesInvoiceDoc]) (outcome, error) {
 	v := f.Value
-	if err := validateDO(v); err != nil {
+	if err := validateInvoice(v); err != nil {
 		return 0, err
 	}
-	rawID, hash, err := s.storeRaw(ctx, tx, dbID, accurate.DeliveryOrder, v.ID, f.Raw)
+	rawID, hash, err := s.storeRaw(ctx, tx, dbID, accurate.SalesInvoice, v.ID, f.Raw)
 	if err != nil {
 		return 0, err
 	}
@@ -650,7 +654,7 @@ func (s *Service) processDO(ctx context.Context, tx pgx.Tx, dbID int64, f accura
 		}
 		if same {
 			if deleted {
-				return 0, dataErr("DO_REAPPEARED", "DO %s muncul lagi dengan isi revisi lama", v.Number)
+				return 0, dataErr("DO_REAPPEARED", "faktur %s muncul lagi dengan isi revisi lama", v.Number)
 			}
 			return unchanged, nil
 		}
@@ -663,19 +667,22 @@ func (s *Service) processDO(ctx context.Context, tx pgx.Tx, dbID int64, f accura
 		err = tx.QueryRow(ctx, `
 			INSERT INTO delivery_orders (public_id, accurate_database_id, accurate_do_id, do_number, trans_date, trans_date_raw,
 			  accurate_customer_id, customer_no, status, approval_status, currency_code, inclusive_tax, taxable,
-			  header_cash_discount, accurate_last_update, current_revision_no, first_seen_at)
+			  header_cash_discount, accurate_last_update, current_revision_no, first_seen_at, prime_owing, last_payment_date)
 			VALUES ($1, $2, $3, $4, $5::date, $16, $6, NULLIF($7, ''), NULLIF($8, ''), NULLIF($9, ''), NULLIF($10, ''), $11, $12,
-			  $13::numeric, $14, 1, $15) RETURNING id`,
+			  $13::numeric, $14, 1, $15, $17::numeric, NULLIF($18, '')::date) RETURNING id`,
 			uuid.New(), dbID, v.ID, v.Number, v.TransDate, nullID(v.CustomerID), v.CustomerNo, v.Status, v.ApprovalStatus,
-			v.Currency, v.InclusiveTax, v.Taxable, v.HeaderCashDiscount, nullTime(v.LastUpdate), now, v.TransDate).Scan(&doID)
+			v.Currency, v.InclusiveTax, v.Taxable, v.HeaderCashDiscount, nullTime(v.LastUpdate), now, v.TransDate,
+			v.PrimeOwing, deref(v.LastPaymentDate)).Scan(&doID)
 	} else {
 		_, err = tx.Exec(ctx, `
 			UPDATE delivery_orders SET do_number = $2, trans_date = $3::date, trans_date_raw = $14, accurate_customer_id = $4,
 			  customer_no = NULLIF($5, ''), status = NULLIF($6, ''), approval_status = NULLIF($7, ''),
 			  currency_code = NULLIF($8, ''), inclusive_tax = $9, taxable = $10, header_cash_discount = $11::numeric,
-			  accurate_last_update = $12, current_revision_no = $13, deleted_in_source = false, last_evaluated_at = NULL
+			  accurate_last_update = $12, current_revision_no = $13, deleted_in_source = false, last_evaluated_at = NULL,
+			  prime_owing = $15::numeric, last_payment_date = NULLIF($16, '')::date
 			WHERE id = $1`, doID, v.Number, v.TransDate, nullID(v.CustomerID), v.CustomerNo, v.Status, v.ApprovalStatus,
-			v.Currency, v.InclusiveTax, v.Taxable, v.HeaderCashDiscount, nullTime(v.LastUpdate), rev+1, v.TransDate)
+			v.Currency, v.InclusiveTax, v.Taxable, v.HeaderCashDiscount, nullTime(v.LastUpdate), rev+1, v.TransDate,
+			v.PrimeOwing, deref(v.LastPaymentDate))
 	}
 	if err != nil {
 		return 0, err
@@ -728,7 +735,7 @@ func (s *Service) queueEvaluation(ctx context.Context, tx pgx.Tx, dbID int64, re
 	return s.eval.Enqueue(ctx, tx, reason, ids...)
 }
 
-func insertDOLines(ctx context.Context, tx pgx.Tx, revID int64, lines []accurate.DOLine) error {
+func insertDOLines(ctx context.Context, tx pgx.Tx, revID int64, lines []accurate.InvoiceLine) error {
 	for i, l := range lines {
 		if _, err := tx.Exec(ctx, `INSERT INTO delivery_order_lines (revision_id, line_no, accurate_line_id, accurate_item_id,
 			item_no, item_name, quantity, unit_name, unit_price, disc_percent, cash_discount, tax_amount, tax_base_amount)
@@ -742,15 +749,17 @@ func insertDOLines(ctx context.Context, tx pgx.Tx, revID int64, lines []accurate
 	return nil
 }
 
-// changeType: STATUS bila hanya status/persetujuan yang berubah; selain itu UPDATED.
-func changeType(ctx context.Context, tx pgx.Tx, doID int64, rev int, v accurate.DeliveryOrderDoc) (string, error) {
+// changeType: STATUS bila hanya status, persetujuan, atau status bayar faktur yang berubah; selain itu UPDATED.
+func changeType(ctx context.Context, tx pgx.Tx, doID int64, rev int, v accurate.SalesInvoiceDoc) (string, error) {
 	var headerSame, statusSame bool
 	err := tx.QueryRow(ctx, `SELECT
 		  (do_number, trans_date, accurate_customer_id, customer_no, currency_code, inclusive_tax, taxable, header_cash_discount)
 		    IS NOT DISTINCT FROM ($2, $3::date, $4::bigint, NULLIF($5, ''), NULLIF($6, ''), $7::boolean, $8::boolean, $9::numeric),
-		  (status, approval_status) IS NOT DISTINCT FROM (NULLIF($10, ''), NULLIF($11, ''))
+		  (status, approval_status, prime_owing, last_payment_date)
+		    IS NOT DISTINCT FROM (NULLIF($10, ''), NULLIF($11, ''), $12::numeric, NULLIF($13, '')::date)
 		FROM delivery_orders WHERE id = $1`, doID, v.Number, v.TransDate, nullID(v.CustomerID), v.CustomerNo, v.Currency,
-		v.InclusiveTax, v.Taxable, v.HeaderCashDiscount, v.Status, v.ApprovalStatus).Scan(&headerSame, &statusSame)
+		v.InclusiveTax, v.Taxable, v.HeaderCashDiscount, v.Status, v.ApprovalStatus, v.PrimeOwing,
+		deref(v.LastPaymentDate)).Scan(&headerSame, &statusSame)
 	if err != nil || !headerSame || statusSame {
 		return "UPDATED", err
 	}
@@ -790,7 +799,7 @@ func nullID(id int64) *int64 {
 	return &id
 }
 
-// resolveDO mencocokkan nomor DO di database yang sama (dokumen 20 §5.3, EC-R9). ambiguous = cocok lebih dari satu.
+// resolveDO mencocokkan nomor faktur di database yang sama (dokumen 20 §5.3, EC-R9). ambiguous = cocok lebih dari satu.
 func resolveDO(ctx context.Context, tx pgx.Tx, dbID int64, number string) (id *int64, ambiguous bool, err error) {
 	if strings.TrimSpace(number) == "" {
 		return nil, false, nil
@@ -812,122 +821,17 @@ func resolveDO(ctx context.Context, tx pgx.Tx, dbID int64, number string) (id *i
 	return nil, true, nil
 }
 
-// resolveLate: faktur atau retur yang tersinkron lebih dulu dari DO-nya dihubungkan saat DO datang (urutan
-// entitas tidak saling menunggu, §5.1).
+// resolveLate: retur yang tersinkron lebih dulu dari fakturnya dihubungkan saat faktur datang (urutan entitas
+// tidak saling menunggu, §5.1).
 func (s *Service) resolveLate(ctx context.Context, tx pgx.Tx, dbID int64, number string) error {
 	id, amb, err := resolveDO(ctx, tx, dbID, number)
 	if err != nil || id == nil || amb {
 		return err
 	}
-	if _, err := tx.Exec(ctx, `UPDATE sales_invoice_lines l SET delivery_order_id = $3 FROM sales_invoices i
-		WHERE l.sales_invoice_id = i.id AND i.accurate_database_id = $1 AND l.delivery_order_number = $2
-		  AND l.delivery_order_id IS NULL`, dbID, number, *id); err != nil {
-		return err
-	}
 	_, err = tx.Exec(ctx, `UPDATE sales_returns SET delivery_order_id = $3,
 		  review_status = CASE WHEN review_status = 'PENDING_REVIEW' THEN 'NOT_REQUIRED' ELSE review_status END
-		WHERE accurate_database_id = $1 AND delivery_order_number = $2 AND delivery_order_id IS NULL`, dbID, number, *id)
+		WHERE accurate_database_id = $1 AND invoice_number = $2 AND delivery_order_id IS NULL`, dbID, number, *id)
 	return err
-}
-
-func (s *Service) processInvoice(ctx context.Context, tx pgx.Tx, dbID int64, f accurate.Fetched[accurate.SalesInvoiceDoc]) (outcome, error) {
-	v := f.Value
-	if strings.TrimSpace(v.Number) == "" {
-		return 0, dataErr("MISSING_FIELD", "faktur %d tanpa nomor", v.ID)
-	}
-	if err := checkDate("trans_date", v.TransDate); err != nil {
-		return 0, err
-	}
-	if v.LastPaymentDate != nil && *v.LastPaymentDate != "" {
-		if err := checkDate("last_payment_date", *v.LastPaymentDate); err != nil {
-			return 0, err
-		}
-	}
-	for _, x := range []struct {
-		n string
-		v *string
-	}{{"total_amount", v.TotalAmount}, {"prime_owing", v.PrimeOwing}} {
-		if err := checkDecimal(x.n, x.v); err != nil {
-			return 0, err
-		}
-	}
-	for i, l := range v.Lines {
-		if err := checkDecimal(fmt.Sprintf("lines[%d].quantity", i), l.Quantity); err != nil {
-			return 0, err
-		}
-		if err := checkDecimal(fmt.Sprintf("lines[%d].amount", i), l.Amount); err != nil {
-			return 0, err
-		}
-	}
-	rawID, _, err := s.storeRaw(ctx, tx, dbID, accurate.SalesInvoice, v.ID, f.Raw)
-	if err != nil {
-		return 0, err
-	}
-	var id int64
-	var inserted bool
-	err = tx.QueryRow(ctx, `
-		INSERT INTO sales_invoices (accurate_database_id, accurate_invoice_id, invoice_number, trans_date, accurate_customer_id,
-		  status_name, total_amount, prime_owing, last_payment_date, accurate_last_update, raw_document_id, synced_at)
-		VALUES ($1, $2, $3, $4::date, $5, NULLIF($6, ''), $7::numeric, $8::numeric, NULLIF($9, '')::date, $10, $11, $12)
-		ON CONFLICT (accurate_database_id, accurate_invoice_id) DO UPDATE SET
-		  invoice_number = EXCLUDED.invoice_number, trans_date = EXCLUDED.trans_date,
-		  accurate_customer_id = EXCLUDED.accurate_customer_id, status_name = EXCLUDED.status_name,
-		  total_amount = EXCLUDED.total_amount, prime_owing = EXCLUDED.prime_owing,
-		  last_payment_date = EXCLUDED.last_payment_date, accurate_last_update = EXCLUDED.accurate_last_update,
-		  deleted_in_source = false, raw_document_id = EXCLUDED.raw_document_id, synced_at = EXCLUDED.synced_at
-		WHERE sales_invoices.raw_document_id IS DISTINCT FROM EXCLUDED.raw_document_id
-		RETURNING id, xmax = 0`, dbID, v.ID, v.Number, v.TransDate, nullID(v.CustomerID), v.StatusName, v.TotalAmount,
-		v.PrimeOwing, deref(v.LastPaymentDate), nullTime(v.LastUpdate), rawID, s.now()).Scan(&id, &inserted)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return unchanged, nil
-	}
-	if err != nil {
-		return 0, err
-	}
-	rows, err := tx.Query(ctx, `SELECT DISTINCT delivery_order_id FROM sales_invoice_lines WHERE sales_invoice_id = $1
-		AND delivery_order_id IS NOT NULL`, id)
-	if err != nil {
-		return 0, err
-	}
-	affected, err := pgx.CollectRows(rows, pgx.RowTo[int64]) // DO yang dulu ditunjuk faktur ini ikut dievaluasi
-	if err != nil {
-		return 0, err
-	}
-	if _, err := tx.Exec(ctx, `DELETE FROM sales_invoice_lines WHERE sales_invoice_id = $1`, id); err != nil {
-		return 0, err
-	}
-	var ambiguous []string
-	for i, l := range v.Lines {
-		doID, amb, err := resolveDO(ctx, tx, dbID, l.DONumber)
-		if err != nil {
-			return 0, err
-		}
-		if amb {
-			ambiguous = append(ambiguous, l.DONumber)
-		}
-		if doID != nil {
-			affected = append(affected, *doID)
-		}
-		if _, err := tx.Exec(ctx, `INSERT INTO sales_invoice_lines (sales_invoice_id, line_no, accurate_item_id, quantity, amount,
-			delivery_order_number, delivery_order_id) VALUES ($1, $2, $3, $4::numeric, $5::numeric, NULLIF($6, ''), $7)`,
-			id, i+1, l.ItemID, l.Quantity, l.Amount, l.DONumber, doID); err != nil {
-			return 0, err
-		}
-	}
-	if len(ambiguous) > 0 {
-		// Faktur tetap tersimpan; baris dengan nomor DO ganda menunggu tinjauan Finance (dokumen 20 §5.3).
-		if err := s.noteDocError(ctx, tx, dbID, accurate.SalesInvoice, v.ID, rawID, "DO_REFERENCE_AMBIGUOUS",
-			"nomor DO cocok dengan lebih dari satu DO: "+strings.Join(ambiguous, ", ")); err != nil {
-			return 0, err
-		}
-	}
-	if err := s.queueEvaluation(ctx, tx, dbID, "INVOICE", affected...); err != nil {
-		return 0, err
-	}
-	if inserted {
-		return created, nil
-	}
-	return updated, nil
 }
 
 func deref(p *string) string {
@@ -1090,32 +994,11 @@ func returnReview(ctx context.Context, tx pgx.Tx, dbID int64, v accurate.SalesRe
 	return "PENDING_REVIEW", nil // retur tanpa referensi atau referensi ganda (EC-R4, EC-R5)
 }
 
-// returnDO: nomor DO pada retur; bila kosong, lewat faktur di database yang sama, hanya jika item retur
-// menunjuk tepat satu DO pada faktur itu (dokumen 20 §5.3).
+// returnDO: faktur yang ditunjuk retur lewat nomor faktur di database yang sama (V1-4, dokumen 48 §6). Retur tanpa
+// nomor faktur, atau yang nomornya tidak cocok atau cocok ganda, masuk tinjauan (EC-R4, EC-R5).
 func returnDO(ctx context.Context, tx pgx.Tx, dbID int64, v accurate.SalesReturnDoc) (*int64, error) {
-	if strings.TrimSpace(v.DONumber) != "" {
-		id, _, err := resolveDO(ctx, tx, dbID, v.DONumber)
-		return id, err
-	}
-	if strings.TrimSpace(v.InvoiceNumber) == "" {
-		return nil, nil
-	}
-	items := make([]int64, 0, len(v.Lines))
-	for _, l := range v.Lines {
-		items = append(items, l.ItemID)
-	}
-	rows, err := tx.Query(ctx, `SELECT DISTINCT l.delivery_order_id FROM sales_invoices i
-		JOIN sales_invoice_lines l ON l.sales_invoice_id = i.id
-		WHERE i.accurate_database_id = $1 AND i.invoice_number = $2 AND l.accurate_item_id = ANY($3)
-		  AND l.delivery_order_id IS NOT NULL LIMIT 2`, dbID, v.InvoiceNumber, items)
-	if err != nil {
-		return nil, err
-	}
-	ids, err := pgx.CollectRows(rows, pgx.RowTo[int64])
-	if err != nil || len(ids) != 1 {
-		return nil, err
-	}
-	return &ids[0], nil
+	id, _, err := resolveDO(ctx, tx, dbID, v.InvoiceNumber)
+	return id, err
 }
 
 // ---- rentang (backfill, sinkron ulang) dan rekonsiliasi ----
@@ -1125,7 +1008,7 @@ func (s *Service) collectIDs(ctx context.Context, r *run, c *accurate.Conn, from
 	for page := 1; page > 0; {
 		var p accurate.Page[int64]
 		err := s.call(ctx, r.db, c, func(c accurate.Conn) (e error) {
-			p, e = s.ad.ListDeliveryOrderIDs(ctx, c, from, to, page)
+			p, e = s.ad.ListSalesInvoiceIDs(ctx, c, from, to, page)
 			return
 		})
 		if err != nil {
@@ -1137,9 +1020,9 @@ func (s *Service) collectIDs(ctx context.Context, r *run, c *accurate.Conn, from
 	return ids, nil
 }
 
-// SyncRange: DO dengan transDate dalam rentang (dokumen 20 §5.5). Watermark tidak diubah.
+// SyncRange: faktur dengan transDate dalam rentang (dokumen 20 §5.5). Watermark tidak diubah.
 func (s *Service) SyncRange(ctx context.Context, dbID int64, from, to time.Time, trigger string, adminID *int64) error {
-	r, c, unlock, err := s.prepare(ctx, dbID, string(accurate.DeliveryOrder), trigger, adminID, &from, &to)
+	r, c, unlock, err := s.prepare(ctx, dbID, string(accurate.SalesInvoice), trigger, adminID, &from, &to)
 	if err != nil {
 		return err
 	}
@@ -1147,7 +1030,7 @@ func (s *Service) SyncRange(ctx context.Context, dbID int64, from, to time.Time,
 	ids, err := s.collectIDs(ctx, r, &c, from, to)
 	for _, id := range ids {
 		r.counts.fetched++
-		if err = s.fetchOne(ctx, r, &c, accurate.DeliveryOrder, id); err != nil {
+		if err = s.fetchOne(ctx, r, &c, accurate.SalesInvoice, id); err != nil {
 			break
 		}
 	}
@@ -1157,8 +1040,8 @@ func (s *Service) SyncRange(ctx context.Context, dbID int64, from, to time.Time,
 	return err
 }
 
-// Reconcile membandingkan ID DO di Accurate dan lokal untuk jendela transDate (dokumen 20 §5.4). DO lokal yang
-// tidak ada di daftar dicek sekali lagi; hanya bila Accurate menyatakan tidak ada, DO ditandai terhapus.
+// Reconcile membandingkan ID faktur di Accurate dan lokal untuk jendela transDate (dokumen 20 §5.4). Faktur lokal
+// yang tidak ada di daftar dicek sekali lagi; hanya bila Accurate menyatakan tidak ada, faktur ditandai terhapus.
 func (s *Service) Reconcile(ctx context.Context, dbID int64, windowDays int) error {
 	to := s.today()
 	from := to.AddDate(0, 0, -(windowDays - 1))
@@ -1169,8 +1052,8 @@ func (s *Service) Reconcile(ctx context.Context, dbID int64, windowDays int) err
 	if d.Integration != "ACTIVE" {
 		return errSkip
 	}
-	// Kunci entitas DO juga: rekonsiliasi tidak boleh berjalan bersamaan dengan sinkron DO database yang sama.
-	unlockDO, err := s.lockEntity(ctx, dbID, string(accurate.DeliveryOrder))
+	// Kunci entitas faktur juga: rekonsiliasi tidak boleh berjalan bersamaan dengan sinkron faktur database yang sama.
+	unlockDO, err := s.lockEntity(ctx, dbID, string(accurate.SalesInvoice))
 	if err != nil {
 		return err
 	}
@@ -1212,25 +1095,25 @@ func (s *Service) reconcile(ctx context.Context, r *run, c *accurate.Conn, from,
 			continue
 		}
 		r.counts.fetched++
-		var f accurate.Fetched[accurate.DeliveryOrderDoc]
+		var f accurate.Fetched[accurate.SalesInvoiceDoc]
 		err := s.call(ctx, r.db, c, func(c accurate.Conn) (e error) {
-			f, e = s.ad.GetDeliveryOrder(ctx, c, id)
+			f, e = s.ad.GetSalesInvoice(ctx, c, id)
 			return
 		})
 		switch {
 		case errors.Is(err, accurate.ErrNotFound):
-			if err := s.doc(ctx, r, accurate.DeliveryOrder, id, nil, func(tx pgx.Tx) (outcome, error) { return s.markDeleted(ctx, tx, r.db.ID, id) }); err != nil {
+			if err := s.doc(ctx, r, accurate.SalesInvoice, id, nil, func(tx pgx.Tx) (outcome, error) { return s.markDeleted(ctx, tx, r.db.ID, id) }); err != nil {
 				return err
 			}
 		case err != nil:
 			return err
 		default:
-			if err := s.doc(ctx, r, accurate.DeliveryOrder, id, f.Raw, func(tx pgx.Tx) (outcome, error) { return s.processDO(ctx, tx, r.db.ID, f) }); err != nil {
+			if err := s.doc(ctx, r, accurate.SalesInvoice, id, f.Raw, func(tx pgx.Tx) (outcome, error) { return s.processInvoice(ctx, tx, r.db.ID, f) }); err != nil {
 				return err
 			}
 		}
 	}
-	// DO di Accurate yang belum ada di lokal (terlewat sinkron) diambil sekarang.
+	// Faktur di Accurate yang belum ada di lokal (terlewat sinkron) diambil sekarang.
 	for _, id := range remote {
 		if inLocal[id] {
 			continue
@@ -1244,7 +1127,7 @@ func (s *Service) reconcile(ctx context.Context, r *run, c *accurate.Conn, from,
 			continue
 		}
 		r.counts.fetched++
-		if err := s.fetchOne(ctx, r, c, accurate.DeliveryOrder, id); err != nil {
+		if err := s.fetchOne(ctx, r, c, accurate.SalesInvoice, id); err != nil {
 			return err
 		}
 	}

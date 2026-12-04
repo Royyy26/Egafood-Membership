@@ -346,9 +346,9 @@ func (s *Service) apply(p Program, in programInput, f httpx.Fields) Program {
 	}
 	if v, ok := in.str("value_source", f); ok {
 		switch {
-		case v == nil, *v == "DELIVERY_ORDER":
-		case *v == "SALES_INVOICE":
-			f.Add("value_source", "NOT_SUPPORTED") // P-11 belum terverifikasi
+		case v == nil, *v == "SALES_INVOICE": // V-1: nilai dari baris faktur (dokumen 48 §6)
+		case *v == "DELIVERY_ORDER":
+			f.Add("value_source", "NOT_SUPPORTED") // DO tidak disinkron lagi sejak V-1
 		default:
 			f.Add("value_source", "INVALID")
 		}

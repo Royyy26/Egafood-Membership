@@ -1,0 +1,49 @@
+# 50 — Rencana deploy staging online (Vercel + Supabase)
+
+**Status:** disetujui 4 Des 2026 ("Setujui semua", DV-1–DV-4); dikerjakan berurutan mulai DS-1.
+**Dasar:** permintaan 4 Des 2026: deploy ke Vercel supaya bisa dilihat online, database sementara pakai Firebase atau Supabase. Lingkungan tetap staging/demo sesuai DP-1 (data contoh Accurate, dummy data, OTP demo).
+
+## 1. Temuan
+
+| Bagian | Bisa di Vercel? | Alasan |
+|---|---|---|
+| Web admin (Next.js) | Ya | Next.js didukung penuh. |
+| Web member (Flutter web) | Ya | Hasil build berupa file statis. |
+| Backend Go (`api` + `worker`) | **Tidak** | Backend berjalan terus-menerus, memakai antrean tugas di PostgreSQL, dan menyimpan gambar di disk (`BLOB_DIR`). Fungsi Vercel berhenti setelah tiap permintaan dan tidak punya disk tetap. |
+
+| Database | Bisa? | Alasan |
+|---|---|---|
+| **Supabase** | **Ya** | Supabase adalah PostgreSQL biasa, jadi migrasi dan kode tidak berubah. Sambungan memakai *session pooler* (port 5432), bukan *transaction pooler* (6543), karena antrean tugas butuh sesi tetap. Paket gratis: 500 MB dan proyek dijeda setelah 7 hari tanpa aktivitas. Cukup untuk demo. |
+| Firebase | Tidak | Firestore bukan PostgreSQL, jadi backend harus ditulis ulang. Firebase tetap dipakai nanti untuk notifikasi push. |
+
+## 2. Usulan susunan
+
+```
+Browser admin ──> Vercel: web admin (BFF) ──┐
+HP / web member ─────────────────────────────┼──> Backend Go (api + worker) ──> Supabase PostgreSQL
+                                             │      di Railway, disk gambar
+Vercel: web member (statis) ─────────────────┘
+```
+
+| # | Pekerjaan |
+|---|---|
+| DS-1 | Commit pekerjaan yang ada, lalu push ke GitHub (branch `i-1/fondasi`). |
+| DS-2 | Buat proyek Supabase di region Singapura. Migrasi dan `seed-demo` dijalankan sekali. |
+| DS-3 | Tambah Dockerfile backend. Backend jalan di Railway: `api` dan `worker` dalam satu layanan, ditambah volume untuk gambar, region Singapura, `APP_ENV=staging`, `ACCURATE_MODE=fixture`. |
+| DS-4 | Dua proyek Vercel: web admin (folder `admin/`) dan web member (hasil build Flutter web), masing-masing diarahkan ke alamat backend. |
+| DS-5 | Uji alur online: login admin, login member demo, faktur, poin, penukaran, notifikasi. Hasilnya dicatat di dokumen ini. |
+
+Keamanan: semua rahasia (URL database, kunci sesi, kata sandi demo) hanya disimpan di pengaturan env Railway dan Vercel, tidak di repo. Kata sandi demo tidak ditulis di chat.
+
+## 3. Keputusan yang dibutuhkan
+
+| Kode | Pertanyaan | Usulan |
+|---|---|---|
+| DV-1 | Tempat backend Go | **Railway**: punya volume, region Singapura, sekitar US$5 per bulan. Alternatif: Fly.io (bayar sesuai pakai) atau Render (paket gratis tidak punya disk dan tidur saat sepi, jadi kurang cocok). |
+| DV-2 | Database | Supabase gratis, region Singapura. Diganti ke server Egafood saat produksi. |
+| DV-3 | Akun | Anda yang membuat atau login akun Supabase, Railway, dan Vercel. Saya yang mengatur proyek dan env lewat konektor atau CLI. |
+| DV-4 | Commit dan push | Commit semua perubahan sekarang (tanpa `.env`, `dev-local/`, dan file rahasia), lalu push ke GitHub. |
+
+## 4. Persetujuan
+
+**Disetujui** Product Owner pada 4 Desember 2026 ("Setujui semua"): DS-1 sampai DS-5 dan DV-1 sampai DV-4 sesuai usulan.

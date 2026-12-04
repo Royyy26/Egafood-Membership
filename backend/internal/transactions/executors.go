@@ -50,10 +50,10 @@ func (e adjustmentExecutor) Execute(ctx context.Context, tx pgx.Tx, req *admin.A
 		return err
 	}
 	if blocked != "" {
-		return httpx.ErrConflict("DO tidak lagi bisa di-adjust: " + blocked)
+		return httpx.ErrConflict("Faktur tidak lagi bisa di-adjust: " + blocked)
 	}
 	if bucket != pl.Bucket {
-		return httpx.ErrConflict("status poin DO berubah sejak pengajuan")
+		return httpx.ErrConflict("status poin faktur berubah sejak pengajuan")
 	}
 	posted, err := points.AccrualOf(ctx, tx, ref.ID)
 	if err != nil {
@@ -64,7 +64,7 @@ func (e adjustmentExecutor) Execute(ctx context.Context, tx pgx.Tx, req *admin.A
 		return err
 	}
 	if member.String() != pl.MembershipID {
-		return httpx.ErrConflict("pemilik poin DO berubah sejak pengajuan")
+		return httpx.ErrConflict("pemilik poin faktur berubah sejak pengajuan")
 	}
 	err = e.s.pts.PostManualAdjustment(ctx, tx, points.ManualAdjustment{ApprovalID: req.ID, MakerID: req.MakerID,
 		MembershipID: *posted.MembershipID, DOID: ref.ID, DBID: ref.DBID, ProgramID: posted.ProgramID, Points: pl.Points,
@@ -128,7 +128,7 @@ func (e ignoreExecutor) Execute(ctx context.Context, tx pgx.Tx, req *admin.Appro
 		return err
 	}
 	if ref.Processing != "NEEDS_REVIEW" {
-		return httpx.ErrConflict("DO tidak lagi berstatus Perlu ditinjau")
+		return httpx.ErrConflict("Faktur tidak lagi berstatus Perlu ditinjau")
 	}
 	return e.s.ignoreDO(ctx, tx, ref.ID, req.MakerID, pl.Reason, ref.PublicID.String(), ref.DBID, &req.ID)
 }
@@ -192,7 +192,7 @@ func (e linkExecutor) Execute(ctx context.Context, tx pgx.Tx, req *admin.Approva
 	}
 	doID, err := e.s.candidateDO(ctx, tx, ret, doPub)
 	if err != nil {
-		return httpx.ErrConflict("DO tidak lagi menjadi kandidat retur ini")
+		return httpx.ErrConflict("Faktur tidak lagi menjadi kandidat retur ini")
 	}
 	if _, err := lockDORow(ctx, tx, doID); err != nil {
 		return err

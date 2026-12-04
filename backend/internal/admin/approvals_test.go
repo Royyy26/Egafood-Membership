@@ -178,8 +178,8 @@ func TestSettings(t *testing.T) {
 
 	r := e.do("GET", "/admin/settings", tok, nil)
 	e.expect(r, 200, "")
-	if len(r.list()) != 27 {
-		t.Fatalf("harap 27 kunci (dokumen 18 §6 + dokumen 20 §7 + RAL-3 dokumen 23 + I4a-1 dokumen 34 + HD-7 dokumen 35 + I5-6 dokumen 37 + I7-4/I7-5 dokumen 44), dapat %d", len(r.list()))
+	if len(r.list()) != 29 {
+		t.Fatalf("harap 29 kunci (dokumen 18 §6 + dokumen 20 §7 + RAL-3 dokumen 23 + I4a-1 dokumen 34 + HD-7 dokumen 35 + I5-6 dokumen 37 + I7-4/I7-5 dokumen 44 + V4-4 dokumen 48), dapat %d", len(r.list()))
 	}
 	e.expect(e.do("PUT", "/admin/settings/tidak.ada", tok, map[string]any{"value": 1}), 404, "NOT_FOUND")
 	e.expect(e.do("PUT", "/admin/settings/otp.max_attempts", tok, map[string]any{"value": "lima"}), 422, "VALIDATION_FAILED")

@@ -36,6 +36,7 @@ const (
 // Points: kemampuan mesin poin yang dipakai modul ini.
 type Points interface {
 	QueueReassign(ctx context.Context, tx pgx.Tx, mappingID int64, mode string, on time.Time) error
+	ForfeitAll(ctx context.Context, tx pgx.Tx, membershipID, memberUserID int64) (int64, error)
 }
 
 type Service struct {
@@ -108,14 +109,13 @@ func (s *Service) Mount(r chi.Router) {
 	r.Group(func(r chi.Router) {
 		r.Use(s.mem.Authenticate)
 		r.Get("/membership/customer-mapping", w(s.handleMemberList))
-		r.Get("/membership/companies", w(s.handleCompanies))
 		r.Get("/membership/customer-mapping/{link_id}", w(s.handleMemberGet))
 		r.Post("/membership/link-customer/phone-candidates", w(s.handlePhoneCandidates))
 		r.Post("/membership/link-customer/phone", w(s.handleLinkByPhone))
-		r.Post("/membership/link-customer", w(s.handleLinkByCustomerNo))
-		r.Post("/membership/customer-mapping/manual-request", w(s.handleManualRequest))
 		r.Post("/membership/customer-mapping/{link_id}/documents", w(s.handleSubmitDocuments))
 		r.Post("/uploads/mapping-evidence", w(s.handleCreateUpload))
+		r.Get("/account/deactivation-preview", w(s.handleDeactivationPreview))
+		r.Post("/account/deactivate", w(s.handleDeactivate))
 	})
 	r.Group(func(r chi.Router) {
 		r.Use(s.adm.Authenticate)

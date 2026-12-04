@@ -78,9 +78,9 @@ class TransactionDetailScreen extends ConsumerWidget {
       final pendingOnly = d.pointHistory.every((e) => e.bucket != MemberLedgerEntryBucket.available);
       out.add(AlertBox(
         pendingOnly
-            ? 'Poin dari Delivery Order ini ikut dibatalkan. Poin ini belum siap ditukar, jadi saldo poin siap ditukar Anda tidak berkurang.'
-            : 'Poin dari Delivery Order ini ikut dibatalkan dan dikurangi dari saldo Anda.',
-        title: 'DO dibatalkan oleh ${d.company.name}',
+            ? 'Poin dari faktur ini ikut dibatalkan. Poin ini belum siap ditukar, jadi saldo poin siap ditukar Anda tidak berkurang.'
+            : 'Poin dari faktur ini ikut dibatalkan dan dikurangi dari saldo Anda.',
+        title: 'Faktur dibatalkan oleh ${d.company.name}',
       ));
     } else if (d.status == MemberTransactionStatus.corrected && c != null) {
       final orig = d.originalPoints;
@@ -89,7 +89,7 @@ class TransactionDetailScreen extends ConsumerWidget {
         MemberTransactionDetailCorrectionReason.doRevised when c.documentNo != null =>
           'Poin dikoreksi$change karena ada retur ${noBreak(c.documentNo!)}. Poin dihitung ulang dari barang yang tidak diretur.',
         MemberTransactionDetailCorrectionReason.manual => 'Poin disesuaikan$change oleh pengelola program.',
-        _ => 'Delivery Order ini direvisi oleh ${d.company.name}, sehingga poin dihitung ulang$change.',
+        _ => 'Faktur ini direvisi oleh ${d.company.name}, sehingga poin dihitung ulang$change.',
       }));
     }
     if (d.status == MemberTransactionStatus.onHold || d.holdReason != null) {
@@ -108,7 +108,6 @@ class TransactionDetailScreen extends ConsumerWidget {
   }
 
   static (String, String) _stepLabel(MemberTransactionDetailTimelineItemStep s) => switch (s) {
-        MemberTransactionDetailTimelineItemStep.doReceived => ('Delivery Order tercatat', 'i-truck'),
         MemberTransactionDetailTimelineItemStep.invoiceIssued => ('Faktur terbit', 'i-doc'),
         MemberTransactionDetailTimelineItemStep.invoicePaid => ('Faktur lunas', 'i-wallet'),
         MemberTransactionDetailTimelineItemStep.adminValidated => ('Divalidasi admin', 'i-shield'),
@@ -156,6 +155,7 @@ class _Summary extends StatelessWidget {
           ]),
         );
     return Surface(
+      raised: true,
       padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s4, EgSpace.s4, EgSpace.s2),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Wrap(spacing: EgSpace.s2, runSpacing: EgSpace.s2, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -170,8 +170,9 @@ class _Summary extends StatelessWidget {
           excludeSemantics: true,
           child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
             Text('+${fmtPts(shown)}',
-                style: inter(700, 34, 40, color: cancelled ? EgColors.text2 : EgColors.title).copyWith(
+                style: inter(700, 34, 40, color: cancelled ? EgColors.text2 : EgColors.point).copyWith(
                   fontFeatures: tabular,
+                  shadows: cancelled ? null : const [Shadow(color: Colors.white, offset: Offset(0, 1))],
                   decoration: cancelled ? TextDecoration.lineThrough : null,
                   decorationColor: EgColors.text2,
                 )),
@@ -181,12 +182,12 @@ class _Summary extends StatelessWidget {
         ),
         const SizedBox(height: EgSpace.s3),
         kv(
-          'No. Delivery Order',
+          'No. Faktur',
           Row(mainAxisSize: MainAxisSize.min, children: [
             Text(noBreak(d.doNumber), style: inter(600, 14, 20, color: EgColors.text).copyWith(fontFeatures: tabular)),
-            EgIconButton('i-copy', label: 'Salin nomor DO', onPressed: () {
+            EgIconButton('i-copy', label: 'Salin nomor faktur', onPressed: () {
               Clipboard.setData(ClipboardData(text: d.doNumber));
-              showEgSnack(context, 'Nomor DO disalin', icon: 'i-check');
+              showEgSnack(context, 'Nomor faktur disalin', icon: 'i-check');
             }),
           ]),
         ),
@@ -265,7 +266,7 @@ class _Receipt extends StatelessWidget {
             if (d.lines.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: EgSpace.s2),
-                child: Text('Tidak ada produk program di Delivery Order ini.', style: inter(400, 13, 18, color: EgColors.text2)),
+                child: Text('Tidak ada produk program di faktur ini.', style: inter(400, 13, 18, color: EgColors.text2)),
               ),
             for (final l in d.lines)
               Padding(
@@ -294,17 +295,18 @@ class _Receipt extends StatelessWidget {
               calc(returnNo == null ? 'Retur' : 'Retur ${noBreak(returnNo)}', fmtRp(c.returnedAmount!, negative: true)),
             calc('Nilai yang dihitung', fmtRp(c.eligibleAmount), strong: true),
             const SizedBox(height: EgSpace.s3),
-            Container(
-              padding: const EdgeInsets.all(EgSpace.s3),
-              decoration: BoxDecoration(color: EgColors.surfaceTint, borderRadius: BorderRadius.circular(EgRadius.md)),
+            EgWell(
+              soft: true,
+              padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s3, EgSpace.s4, EgSpace.s3),
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('× ${fmtPercent(c.percentage)}% · dibulatkan ke bawah', style: EgText.cap),
+                    Text(_zero(c.rupiahPerPoint) ? 'Tabungan poin' : 'Tabungan · setiap ${fmtRp(c.rupiahPerPoint)} = 1 poin',
+                        style: EgText.cap),
                     Text('Poin', style: inter(600, 14, 20, color: EgColors.text)),
                   ]),
                 ),
-                Text(fmtPts(c.targetPoints), style: inter(650, 20, 28, color: EgColors.title).copyWith(fontFeatures: tabular)),
+                Text(fmtPts(c.targetPoints), style: inter(650, 20, 28, color: EgColors.point).copyWith(fontFeatures: tabular)),
               ]),
             ),
           ]),

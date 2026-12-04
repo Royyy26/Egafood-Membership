@@ -22,12 +22,12 @@ type Page = { data: ReviewItem[]; meta: Meta };
 
 const PAGE_SIZE = 50;
 const TABS: [ReviewGroup | "", string, string][] = [
-  ["", "Semua", "ALL"], ["DO_DATA", "Data DO", "DO_DATA"], ["RETURN", "Retur", "RETURN"],
+  ["", "Semua", "ALL"], ["DO_DATA", "Data faktur", "DO_DATA"], ["RETURN", "Retur", "RETURN"],
   ["PROGRAM", "Program & aturan", "PROGRAM"], ["FAILED", "Gagal diproses", "FAILED"],
 ];
 const STATUS: Option<Status>[] = [["OPEN", "Terbuka"], ["RESOLVED", "Selesai"], ["IGNORED", "Diabaikan"]];
 const CHECK_LABEL: Record<string, string> = {
-  V1: "Database aktif", V2: "Ada di Accurate", V3: "DO disetujui", V4: "Dalam periode program", V5: "Customer tidak dikecualikan",
+  V1: "Database aktif", V2: "Ada di Accurate", V3: "Faktur disetujui", V4: "Dalam periode program", V5: "Customer tidak dikecualikan",
   V6: "Mata uang IDR", V7: "Ada produk program", V8: "Data nilai lengkap", V9: "Customer terhubung ke member", V10: "Mapping aktif",
 };
 const key = (r: { kind: string; id: string }) => `${r.kind}:${r.id}`;
@@ -82,7 +82,7 @@ export function ReviewScreen({ canAct }: { canAct: boolean }) {
       <div className="a-pagehd">
         <div className="t">
           <h1 className="a-h1">Perlu ditinjau</h1>
-          <p className="a-sm">Kasus yang tidak boleh diputuskan sistem sendiri. Poin DO di sini dibekukan sampai kasusnya selesai.</p>
+          <p className="a-sm">Kasus yang tidak boleh diputuskan sistem sendiri. Poin faktur di sini dibekukan sampai kasusnya selesai.</p>
         </div>
       </div>
       <div className="a-tabs" role="tablist" aria-label="Kelompok masalah">
@@ -110,7 +110,7 @@ export function ReviewScreen({ canAct }: { canAct: boolean }) {
             {filtered ? (
               <><h3>Tidak ada kasus dengan filter ini</h3><p>Ubah status, kelompok, atau perusahaan untuk melihat kasus lain.</p></>
             ) : (
-              <><h3>Tidak ada yang perlu ditinjau</h3><p>Semua DO dan retur terbaru bisa diproses otomatis. Kasus yang sudah selesai atau diabaikan bisa dilihat dengan filter Status.</p></>
+              <><h3>Tidak ada yang perlu ditinjau</h3><p>Semua faktur dan retur terbaru bisa diproses otomatis. Kasus yang sudah selesai atau diabaikan bisa dilihat dengan filter Status.</p></>
             )}
           </div>
         </div>
@@ -167,7 +167,7 @@ export function ReviewScreen({ canAct }: { canAct: boolean }) {
 }
 
 function rowDetail(r: ReviewItem) {
-  if (r.reason_code === "RETURN_WITHOUT_DO") return "tidak menyebut DO atau faktur";
+  if (r.reason_code === "RETURN_WITHOUT_DO") return "tidak menyebut faktur atau faktur";
   return issueText(r.reason_code, r.reason_detail, r.reason_line);
 }
 
@@ -251,10 +251,10 @@ function useDetail<T>(url: string, onAuth: (e: unknown) => boolean, tick: number
 
 function steps(reason: string, detail: string): React.ReactNode[] {
   switch (reason) {
-    case "INCOMPLETE_DATA": return [`Lengkapi ${detail.replace(/ kosong$/, "") || "data"} di DO ini di Accurate.`, <>Klik <b>Sinkron ulang DO</b>. DO dihitung ulang dan keluar dari antrean bila datanya lengkap.</>];
-    case "CURRENCY_NOT_IDR": return ["Ubah mata uang DO ini ke IDR di Accurate, atau abaikan DO bila memang bukan penjualan program.", <>Klik <b>Sinkron ulang DO</b>.</>];
-    case "RETURN_EXCEEDS_DO": return ["Perbaiki atau hapus retur yang salah di Accurate.", <>Klik <b>Sinkron ulang DO</b>. DO, faktur, dan returnya diambil ulang, termasuk retur yang sudah dihapus.</>];
-    case "EVALUATION_FAILED": return [<>Klik <b>Proses ulang</b> di menu lain.</>, "Bila gagal lagi, hubungi tim teknis dengan nomor DO dan perusahaannya."];
+    case "INCOMPLETE_DATA": return [`Lengkapi ${detail.replace(/ kosong$/, "") || "data"} di faktur ini di Accurate.`, <>Klik <b>Sinkron ulang faktur</b>. Faktur dihitung ulang dan keluar dari antrean bila datanya lengkap.</>];
+    case "CURRENCY_NOT_IDR": return ["Ubah mata uang faktur ini ke IDR di Accurate, atau abaikan faktur bila memang bukan penjualan program.", <>Klik <b>Sinkron ulang faktur</b>.</>];
+    case "RETURN_EXCEEDS_DO": return ["Perbaiki atau hapus retur yang salah di Accurate.", <>Klik <b>Sinkron ulang faktur</b>. Faktur dan returnya diambil ulang, termasuk retur yang sudah dihapus.</>];
+    case "EVALUATION_FAILED": return [<>Klik <b>Proses ulang</b> di menu lain.</>, "Bila gagal lagi, hubungi tim teknis dengan nomor faktur dan perusahaannya."];
     default: return ["Periksa program dan aturan poin perusahaan ini.", <>Setelah diperbaiki, klik <b>Proses ulang</b> di menu lain.</>];
   }
 }
@@ -278,9 +278,9 @@ function DOPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: PanelPr
     try {
       const r = await request<{ data: { already_queued?: boolean } }>("POST", `${DO_BASE}/${item.id}/${path}`);
       setToast({
-        text: path === "reprocess" ? "Proses ulang dijadwalkan. DO keluar dari antrean bila hasilnya tidak perlu ditinjau lagi."
-          : r.data?.already_queued ? "Sinkron ulang DO ini sudah antre."
-            : "Sinkron ulang dimulai. DO, faktur, dan retur yang terhubung diambil ulang dari Accurate.",
+        text: path === "reprocess" ? "Proses ulang dijadwalkan. Faktur keluar dari antrean bila hasilnya tidak perlu ditinjau lagi."
+          : r.data?.already_queued ? "Sinkron ulang faktur ini sudah antre."
+            : "Sinkron ulang dimulai. Faktur dan retur yang terhubung diambil ulang dari Accurate.",
       });
       onChanged();
       setTick((n) => n + 1);
@@ -298,7 +298,7 @@ function DOPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: PanelPr
       </button>
       <hr />
       <button type="button" className="mi" role="menuitem" onClick={() => { close(); setIgnoring(true); }}>
-        <Icon id="i-x" /><span className="tx">Abaikan DO…<small>{d.ledger.length ? `Ada ${fpts(frozen)} poin · perlu persetujuan kedua` : "Wajib alasan · DO tidak dihitung lagi"}</small></span>
+        <Icon id="i-x" /><span className="tx">Abaikan faktur…<small>{d.ledger.length ? `Ada ${fpts(frozen)} poin · perlu persetujuan kedua` : "Wajib alasan · Faktur tidak dihitung lagi"}</small></span>
       </button>
     </>
   ) : undefined;
@@ -308,11 +308,11 @@ function DOPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: PanelPr
   return (
     <Panel id={d.do_number} chip={<Chip item={item} />} menu={menu} onClose={onClose}
       foot={<>
-        <Link className="a-btn sec" href={`/transaksi/do/${d.id}?dari=tinjau`}>Buka detail DO</Link>
+        <Link className="a-btn sec" href={`/transaksi/do/${d.id}?dari=tinjau`}>Buka detail faktur</Link>
         {canAct && isOpen && (
           <button type="button" className="a-btn pri" disabled={busy || !!blocked} onClick={() => act("sync")}
             title={blocked ? "Sinkron ulang tidak tersedia sampai koneksi perusahaan pulih" : undefined}>
-            <Icon id="i-refresh" />Sinkron ulang DO
+            <Icon id="i-refresh" />Sinkron ulang faktur
           </button>
         )}
       </>}>
@@ -320,16 +320,16 @@ function DOPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: PanelPr
       {item.status === "OPEN" && (
         <div className="a-note warn"><Icon id="i-alert" /><span>
           <b>{REVIEW_REASON[item.reason_code] ?? "Perlu ditinjau"}{detail ? `: ${detail}` : ""}.</b>{" "}
-          {item.reason_code === "INCOMPLETE_DATA" ? "Sistem tidak menebak data yang tidak ada, jadi poin DO ini belum dihitung." : "Poin DO ini tidak dihitung ulang selama kasusnya terbuka."}
+          {item.reason_code === "INCOMPLETE_DATA" ? "Sistem tidak menebak data yang tidak ada, jadi poin faktur ini belum dihitung." : "Poin faktur ini tidak dihitung ulang selama kasusnya terbuka."}
         </span></div>
       )}
       {blocked && isOpen && (
-        <div className="a-note err"><Icon id="i-wifi-off" /><span>Sinkron {d.company.name} sedang tidak tersedia. Sinkron ulang DO bisa dijalankan lagi setelah koneksi pulih.</span></div>
+        <div className="a-note err"><Icon id="i-wifi-off" /><span>Sinkron {d.company.name} sedang tidak tersedia. Sinkron ulang faktur bisa dijalankan lagi setelah koneksi pulih.</span></div>
       )}
       <Sec t="Dokumen">
         <dl className="a-kv">
           <dt>Perusahaan</dt><dd>{d.company.name}</dd>
-          <dt>Tanggal DO</dt><dd>{fdate(d.trans_date)}</dd>
+          <dt>Tanggal faktur</dt><dd>{fdate(d.trans_date)}</dd>
           {(d.customer_name || d.customer_no) && <><dt>Customer</dt><dd>{d.customer_name}{d.customer_no && <> · <span className="a-mono">{d.customer_no}</span></>}</dd></>}
           <dt>Member</dt><dd>{d.member ? <>{d.member.name} · <span className="a-mono">{d.member.membership_number}</span></> : <span className="c-zero">Belum terhubung</span>}</dd>
           {failed && <><dt>Pemeriksaan</dt><dd>{failed.id} {CHECK_LABEL[failed.id] ?? ""}</dd></>}
@@ -337,7 +337,7 @@ function DOPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: PanelPr
         </dl>
       </Sec>
       {item.reason_code === "RETURN_EXCEEDS_DO" && returns.length > 0 && (
-        <Sec t="Retur atas DO ini">
+        <Sec t="Retur atas faktur ini">
           <table className="m-mini"><tbody>
             {returns.map((x) => <tr key={x.number}><td><span className="a-mono">{x.number}</span>{x.trans_date && ` · ${fday(x.trans_date)}`}</td><td className="n">{x.linked_by_admin ? "ditautkan admin" : ""}</td></tr>)}
           </tbody></table>
@@ -350,9 +350,9 @@ function DOPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: PanelPr
               <span className="a-pnum">{fpts(frozen)}</span>
               {a.posted_available > 0 ? <span className="a-st ok"><Icon id="i-check" />Siap ditukar</span> : <span className="a-st wait"><Icon id="i-hourglass" />Tertunda</span>}
             </div>
-            <p className="a-sm" style={{ margin: "6px 0 0" }}>Dibekukan: tidak dikurangi dan tidak ditambah selama DO ditinjau.{d.member ? ` ${d.member.name} tetap melihat ${fpts(frozen)}.` : ""}</p>
+            <p className="a-sm" style={{ margin: "6px 0 0" }}>Dibekukan: tidak dikurangi dan tidak ditambah selama faktur ditinjau.{d.member ? ` ${d.member.name} tetap melihat ${fpts(frozen)}.` : ""}</p>
           </>
-        ) : <p className="a-sm m0">Belum ada poin untuk DO ini. Tidak ada yang dibekukan.</p>}
+        ) : <p className="a-sm m0">Belum ada poin untuk faktur ini. Tidak ada yang dibekukan.</p>}
       </Sec>
       {isOpen && (
         <Sec t="Cara menyelesaikan">
@@ -364,7 +364,7 @@ function DOPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: PanelPr
           frozen={d.ledger.length ? frozen : null} onAuth={onAuth} onClose={() => setIgnoring(false)}
           onDone={(r) => {
             setIgnoring(false);
-            setToast({ text: r.approval ? "Pengajuan abaikan DO dikirim ke approver kedua." : "DO diabaikan dan keluar dari antrean." });
+            setToast({ text: r.approval ? "Pengajuan abaikan faktur dikirim ke approver kedua." : "Faktur diabaikan dan keluar dari antrean." });
             onChanged();
             setTick((n) => n + 1);
           }} />
@@ -427,7 +427,7 @@ function ReturnPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: Pan
       </> : undefined}>
       <Closed item={item} />
       {pending && !waiting && (
-        <div className="a-note warn"><Icon id="i-alert" /><span>Retur ini tidak menyebut DO atau faktur, jadi sistem tidak tahu poin DO mana yang dikoreksi.</span></div>
+        <div className="a-note warn"><Icon id="i-alert" /><span>Retur ini tidak menyebut faktur atau faktur, jadi sistem tidak tahu poin faktur mana yang dikoreksi.</span></div>
       )}
       {d.pending_approvals.map((p) => (
         <div key={p.id} className="a-note info"><Icon id="i-shield" /><span><b>Menunggu persetujuan:</b> {p.summary ?? "penautan retur"} · diajukan {p.maker.name}, {fdty(p.created_at)}.</span></div>
@@ -444,14 +444,14 @@ function ReturnPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: Pan
       </Sec>
       {act && (
         <>
-          <Sec t="Pilih DO asal">
+          <Sec t="Pilih faktur asal">
             {candErr ? <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{candErr}</span></div>
-              : !cands ? <p className="a-sm m0">Mencari DO…</p>
+              : !cands ? <p className="a-sm m0">Mencari faktur…</p>
                 : cands.length === 0 ? (
-                  <p className="a-sm m0">Tidak ada DO {customer ?? "customer ini"} di perusahaan ini yang memuat barang retur dengan sisa qty, sampai tanggal retur. Bila memang tidak ada DO asalnya, abaikan retur ini.</p>
+                  <p className="a-sm m0">Tidak ada faktur {customer ?? "customer ini"} di perusahaan ini yang memuat barang retur dengan sisa qty, sampai tanggal retur. Bila memang tidak ada faktur asalnya, abaikan retur ini.</p>
                 ) : (
                   <>
-                    <div className="v-rad" role="radiogroup" aria-label="DO asal">
+                    <div className="v-rad" role="radiogroup" aria-label="Faktur asal">
                       {cands.map((c) => {
                         const on = c.delivery_order.id === pick;
                         const it = c.items[0];
@@ -476,12 +476,12 @@ function ReturnPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: Pan
                         );
                       })}
                     </div>
-                    <p className="a-sm mt8 fs13">DO {customer ?? "customer ini"} di perusahaan ini dengan barang yang sama, paling baru dulu.</p>
+                    <p className="a-sm mt8 fs13">Faktur {customer ?? "customer ini"} di perusahaan ini dengan barang yang sama, paling baru dulu.</p>
                   </>
                 )}
           </Sec>
           {chosen && <Impact c={chosen} member={d.member?.name ?? null} />}
-          {fields.delivery_order_id && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>DO itu bukan kandidat lagi. Pilih DO lain.</span></div>}
+          {fields.delivery_order_id && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>Faktur itu bukan kandidat lagi. Pilih faktur lain.</span></div>}
           {error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{error}</span></div>}
           {!!cands?.length && (
             <Sec>
@@ -509,7 +509,7 @@ function ReturnPanel({ item, canAct, onAuth, setToast, onChanged, onClose }: Pan
 function Impact({ c, member }: { c: Candidate; member: string | null }) {
   const i = c.impact;
   if (i.outcome === "NEEDS_REVIEW") {
-    return <Sec><div className="a-note warn"><Icon id="i-alert" /><span>Setelah ditautkan, <span className="a-mono">{c.delivery_order.do_number}</span> akan masuk Perlu ditinjau (misalnya retur melebihi qty DO), jadi poinnya dibekukan.</span></div></Sec>;
+    return <Sec><div className="a-note warn"><Icon id="i-alert" /><span>Setelah ditautkan, <span className="a-mono">{c.delivery_order.do_number}</span> akan masuk Perlu ditinjau (misalnya retur melebihi qty faktur), jadi poinnya dibekukan.</span></div></Sec>;
   }
   const before = c.delivery_order.target_points;
   const bal = i.member_available_before != null && i.member_available_after != null
@@ -517,10 +517,10 @@ function Impact({ c, member }: { c: Candidate; member: string | null }) {
   return (
     <Sec>
       <div className="a-note info"><Icon id="i-info" /><span>
-        Target <span className="a-mono">{c.delivery_order.do_number}</span>{before != null && <> {fpts(before)}</>} → {fpts(i.target_points_after)} poin, dinilai dengan harga neto DO itu (OBD-31).{" "}
+        Target <span className="a-mono">{c.delivery_order.do_number}</span>{before != null && <> {fpts(before)}</>} → {fpts(i.target_points_after)} poin, dinilai dengan harga neto faktur itu.{" "}
         {i.point_delta !== 0
           ? <>Poin {i.bucket ? BUCKET[i.bucket] : ""} berubah <b>{fsigned(i.point_delta)}</b>.{bal}</>
-          : <>Belum ada poin yang berubah karena poin DO ini belum diposting ke member.</>}
+          : <>Belum ada poin yang berubah karena poin faktur ini belum diposting ke member.</>}
       </span></div>
     </Sec>
   );

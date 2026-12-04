@@ -58,7 +58,7 @@ func TestReturnLinkSurvivesResync(t *testing.T) {
 	if st, doID, _, _ := e.returnRow(id, retNoRef); st != "PENDING_REVIEW" || doID != nil {
 		t.Fatalf("retur tanpa referensi: %s %v", st, doID)
 	}
-	target := e.one(`SELECT id FROM delivery_orders WHERE accurate_database_id = $1 AND do_number = 'DO-2026-01233'`, id)
+	target := e.one(`SELECT id FROM delivery_orders WHERE accurate_database_id = $1 AND do_number = 'SI-2026-01233'`, id)
 	// Penautan oleh admin (yang dilakukan executor RETURN_LINK).
 	if _, err := e.pool.Exec(ctx, `UPDATE sales_returns SET linked_delivery_order_id = $3, review_status = 'REVIEWED',
 		reviewed_at = now(), review_note = 'DO asal dari Finance', review_since = NULL
@@ -79,12 +79,12 @@ func TestReturnLinkSurvivesResync(t *testing.T) {
 		t.Fatal("baris retur tidak diperbarui")
 	}
 	// Accurate kini menyebut DO sendiri: referensi Accurate dipakai, penautan dicatat tidak berlaku.
-	e.mutateReturn(retNoRef, func(r *accurate.SalesReturnDoc) { r.DONumber = "DO-2026-01234" })
+	e.mutateReturn(retNoRef, func(r *accurate.SalesReturnDoc) { r.InvoiceNumber = "SI-2026-01234" })
 	if err := e.s.SyncEntity(ctx, id, accurate.SalesReturn, "MANUAL", nil); err != nil {
 		t.Fatal(err)
 	}
 	_, doID, linked, _ = e.returnRow(id, retNoRef)
-	other := e.one(`SELECT id FROM delivery_orders WHERE accurate_database_id = $1 AND do_number = 'DO-2026-01234'`, id)
+	other := e.one(`SELECT id FROM delivery_orders WHERE accurate_database_id = $1 AND do_number = 'SI-2026-01234'`, id)
 	if doID == nil || *doID != other || linked == nil {
 		t.Fatalf("referensi Accurate: %v, tautan %v", doID, linked)
 	}
@@ -113,7 +113,7 @@ func TestReturnWithoutProgramItemAutoCloses(t *testing.T) {
 	var prog int64
 	if err := e.pool.QueryRow(ctx, `INSERT INTO loyalty_programs (public_id, code, name, status, effective_from, effective_to,
 		  claim_window_days, activation_basis, value_source, expiry_policy)
-		VALUES ($1, $2, 'Program Uji Retur', 'ACTIVE', '2026-01-01', '2026-12-31', 90, 'INVOICE_ISSUED', 'DELIVERY_ORDER', 'NONE') RETURNING id`,
+		VALUES ($1, $2, 'Program Uji Retur', 'ACTIVE', '2026-01-01', '2026-12-31', 90, 'INVOICE_ISSUED', 'SALES_INVOICE', 'NONE') RETURNING id`,
 		uuid.New(), "UJI_RETUR_"+strings.ToUpper(uuid.NewString()[:8])).Scan(&prog); err != nil {
 		t.Fatal(err)
 	}
@@ -154,7 +154,7 @@ func TestDOSyncMarksDeletedReturn(t *testing.T) {
 	e.connect(tok)
 	id := e.activate(aCipta)
 	e.syncAll(id)
-	doID := e.one(`SELECT id FROM delivery_orders WHERE accurate_database_id = $1 AND do_number = 'DO-2026-00231'`, id)
+	doID := e.one(`SELECT id FROM delivery_orders WHERE accurate_database_id = $1 AND do_number = 'SI-2026-00231'`, id)
 	if _, doRef, _, deleted := e.returnRow(id, 501); doRef == nil || *doRef != doID || deleted {
 		t.Fatal("retur SR-2026-01001 harus menunjuk DO-2026-00231")
 	}
@@ -174,7 +174,7 @@ func TestDOSyncMarksDeletedReturn(t *testing.T) {
 		t.Fatalf("audit retur terhapus %d", n)
 	}
 	if n := e.one(`SELECT count(*) FROM sync_runs WHERE accurate_database_id = $1 AND trigger_type = 'MANUAL'
-		AND triggered_by_admin_id = $2 AND entity = 'DELIVERY_ORDER' AND status = 'SUCCEEDED'`, id, adminID); n != 1 {
+		AND triggered_by_admin_id = $2 AND entity = 'SALES_INVOICE' AND status = 'SUCCEEDED'`, id, adminID); n != 1 {
 		t.Fatalf("run sinkron ulang DO %d", n)
 	}
 	// DO ditandai belum dievaluasi agar mesin menghitung ulang tanpa retur itu.

@@ -73,12 +73,12 @@ func TestClaimWithinWindowOnly(t *testing.T) {
 // member berikutnya (MP-6). Poin yang sudah siap ditukar tetap milik member lama.
 func TestReleaseAfterUnmapping(t *testing.T) {
 	e := newEnv(t)
-	e.program("INVOICE_ISSUED", 0, nil, "10")
+	e.program("INVOICE_PAID", 0, nil, "10")
 	line := []doLine{{item: "MZ100", eligible: true, qty: "5", price: "10000"}}
 	mapID := e.link("M1", 1301, e.clock)
-	e.deliveryOrder(doSpec{label: "DO-T", customer: 1301, lines: line}) // belum difakturkan → tertunda
-	e.deliveryOrder(doSpec{label: "DO-S", customer: 1301, status: "INVOICED", lines: line})
-	e.invoice("DO-S", nil)
+	e.deliveryOrder(doSpec{label: "DO-T", customer: 1301, lines: line}) // belum lunas → tertunda
+	e.deliveryOrder(doSpec{label: "DO-S", customer: 1301, lines: line})
+	e.invoice("DO-S", ptr(true))
 	e.eval("DO-T")
 	e.eval("DO-S")
 	if b := e.balances("M1"); b != [3]int64{5000, 5000, 0} {

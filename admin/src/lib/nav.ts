@@ -26,8 +26,13 @@ export type NavGroup = {
 
 export const NAV: NavGroup[] = [
   { label: "Overview", icon: "i-grid", href: "/", anyOf: ["dashboard:view"], stage: "I-6" },
-  // Verifikasi member digabung ke tab Daftar member (F-5, dokumen 47), jadi Member menjadi menu langsung.
-  { label: "Member", section: "Operasional", icon: "i-user", href: "/member", anyOf: ["members:view"], stage: "I-4" },
+  // Verifikasi member digabung ke tab Daftar member (F-5, dokumen 47). Member terhubung + kategori oleh admin (V3-5, dokumen 48).
+  {
+    label: "Member", section: "Operasional", icon: "i-user", items: [
+      { label: "Daftar member", href: "/member", anyOf: ["members:view"], stage: "I-4", match: ["/member/verifikasi"] },
+      { label: "Member terhubung", href: "/member/terhubung", anyOf: ["members:view"], stage: "V-3" },
+    ],
+  },
   {
     label: "Customer mapping", section: "Operasional", icon: "i-link", items: [
       { label: "Verifikasi mapping", href: "/mapping/verifikasi", anyOf: ["mappings:view"], stage: "I-4", badge: "mappings_pending" },
@@ -38,7 +43,7 @@ export const NAV: NavGroup[] = [
   },
   {
     label: "Transaksi", section: "Operasional", icon: "i-receipt", items: [
-      { label: "Monitoring DO", href: "/transaksi/do", anyOf: ["delivery_orders:view"], stage: "I-3" },
+      { label: "Monitoring faktur", href: "/transaksi/do", anyOf: ["delivery_orders:view"], stage: "I-3" },
       { label: "Belum diklaim", href: "/transaksi/belum-diklaim", anyOf: ["unclaimed:view"], stage: "I-3" },
       { label: "Perlu ditinjau", href: "/transaksi/perlu-ditinjau", anyOf: ["delivery_orders:view"], stage: "I-3", badge: "review_open" },
       { label: "Validasi poin", href: "/transaksi/validasi-poin", anyOf: ["points.activation:approve"], stage: "I-3" },
@@ -66,8 +71,8 @@ export const NAV: NavGroup[] = [
       },
     ],
   },
-  // "Campaign & banner" ada di fondasi, tetapi di luar MVP (Phase 2) dan belum punya izin di katalog,
-  // jadi tidak ditampilkan (dokumen 21 §5).
+  // Info & Promosi: banner karusel dan kartu info Beranda aplikasi member (V-4, dokumen 48 §10).
+  { label: "Info & Promosi", section: "Program", icon: "i-megaphone", href: "/promosi", anyOf: ["promotions:view"], stage: "V-4" },
   { label: "Laporan", section: "Program", icon: "i-chart", href: "/laporan", anyOf: ["reports:view"], stage: "I-7" },
   {
     label: "Integrasi Accurate", section: "Pengaturan", icon: "i-server", items: [

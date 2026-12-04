@@ -64,7 +64,7 @@ export function CustomerScreen({ canMembers }: { canMembers: boolean }) {
         <FilterSelect label="Perusahaan" value={db} options={dbOpts} onChange={setDb} />
         <SearchBox value={typed} onChange={setTyped} placeholder="Cari nama customer atau No. Pelanggan" />
       </div>
-      <PendingAction>Menghubungkan customer ke member langsung dari layar ini (mapping oleh admin) menunggu keputusan aturannya (dokumen 46 keputusan L-8). Saat ini mapping diajukan member dari aplikasi dan diverifikasi di Verifikasi mapping.</PendingAction>
+      <PendingAction>Menghubungkan customer ke member langsung dari layar ini (mapping oleh admin) menunggu keputusan aturannya. Saat ini mapping diajukan member dari aplikasi dan diverifikasi di Verifikasi mapping.</PendingAction>
 
       {!db ? <div className="a-card"><Empty icon="i-building" title="Belum ada perusahaan dalam cakupan Anda" /></div>
         : error ? <ErrorCard title="Customer tidak bisa dimuat" text={error} onRetry={() => setReload((n) => n + 1)} /> : (

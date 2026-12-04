@@ -82,22 +82,28 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
     return Scaffold(
       backgroundColor: EgColors.bg,
       body: shell,
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: EgColors.surface,
-          boxShadow: [
-            BoxShadow(color: EgColors.line, offset: Offset(0, -1)),
-            BoxShadow(color: Color(0x592A0F05), offset: Offset(0, -8), blurRadius: 16, spreadRadius: -14),
-          ],
-        ),
+      // R-7: navigasi mengambang (kartu D3 radius 24) di atas latar krem; isi tidak tertutup karena tetap di slot bawah.
+      bottomNavigationBar: ColoredBox(
+        color: EgColors.bg,
         child: SafeArea(
           top: false,
-          child: SizedBox(
-            height: 80,
-            child: Row(children: [
-              for (var i = 0; i < MainShell._tabs.length; i++)
-                Expanded(child: _item(context, ref, i, i == MainShell._notif ? unread : 0)),
-            ]),
+          minimum: const EdgeInsets.only(bottom: 14),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+            child: Container(
+              height: 70,
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              decoration: BoxDecoration(
+                gradient: EgDepth.raised,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: EgDepth.ring),
+                boxShadow: EgShadow.e3,
+              ),
+              child: Row(children: [
+                for (var i = 0; i < MainShell._tabs.length; i++)
+                  Expanded(child: _item(context, ref, i, i == MainShell._notif ? unread : 0)),
+              ]),
+            ),
           ),
         ),
       ),
@@ -113,20 +119,29 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
       label: badge > 0 ? '$label, $badge belum dibaca' : label,
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: BorderRadius.circular(EgRadius.lg),
+        borderRadius: BorderRadius.circular(18),
         onTap: () {
           ref.invalidate(unreadCountProvider);
           widget.shell.goBranch(i, initialLocation: i == widget.shell.currentIndex);
         },
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: 64,
+            duration: egReduceMotion(context) ? Duration.zero : EgDepth.liftDur,
+            curve: EgDepth.curve,
+            width: 52,
             height: 32,
-            decoration: BoxDecoration(color: on ? EgColors.surfaceTint : Colors.transparent, borderRadius: BorderRadius.circular(16)),
+            transform: Matrix4.translationValues(0, on ? -1 : 0, 0),
+            decoration: BoxDecoration(
+              gradient: on ? EgDepth.pill : null,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: on ? EgDepth.pillRing : Colors.transparent),
+              boxShadow: on
+                  ? const [BoxShadow(color: Color(0x73B54A0A), offset: Offset(0, 4), blurRadius: 10, spreadRadius: -4)]
+                  : const [BoxShadow(color: Color(0x00B54A0A), offset: Offset(0, 4), blurRadius: 10, spreadRadius: -4)],
+            ),
             alignment: Alignment.center,
             child: Stack(clipBehavior: Clip.none, children: [
-              EgIcon(icon, color: on ? EgColors.title : EgColors.text2, tint: on ? EgColors.corn300 : null),
+              EgIcon(icon, color: on ? EgColors.primary : EgColors.text2, tint: on ? EgColors.corn300 : null),
               if (badge > 0)
                 Positioned(
                   left: 14,
@@ -146,8 +161,9 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
                 ),
             ]),
           ),
-          const SizedBox(height: EgSpace.s1),
-          Text(label, style: inter(on ? 700 : 500, 12, 16, color: on ? EgColors.title : EgColors.text2)),
+          const SizedBox(height: 2),
+          Text(label, maxLines: 1, overflow: TextOverflow.fade, softWrap: false,
+              style: inter(on ? 650 : 500, 12, 16, color: on ? EgColors.primary : EgColors.text2)),
         ]),
       ),
     );

@@ -73,6 +73,7 @@ func (s *Service) Mount(r chi.Router) {
 		r.Post("/auth/verify-otp", w(s.handleVerifyOTP))
 		r.Post("/auth/register", w(s.handleRegister))
 		r.Post("/auth/login", w(s.handleLogin))
+		r.Post("/auth/reset-password", w(s.handleResetPassword))
 		r.Post("/auth/refresh", w(s.handleRefresh))
 	})
 	r.Group(func(r chi.Router) {

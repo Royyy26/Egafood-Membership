@@ -1,6 +1,8 @@
 // M-10 Beranda (hi-fi design/hifi-cokelat.html M-10b dan hifi-beranda.html, dokumen 08 dan 41 §1): kartu member
 // dengan saldo, pintasan, target reward berikutnya, kartu aksi akun pelanggan (bila perlu tindakan), dan transaksi
-// terbaru. Banner promo dan tombol bantuan di hi-fi tidak dibangun (di luar I-6a). Daftar akun pelanggan ada di Profil.
+// terbaru, serta Info & Promosi (banner dan kartu info, V4-6 dokumen 48 §10). Daftar akun pelanggan ada di Profil.
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +16,7 @@ import '../../design/widgets.dart';
 import '../link/link_screens.dart';
 import '../points/points_common.dart';
 import '../reward/reward_common.dart';
+import 'promotions.dart';
 
 /// Reward terdekat yang belum terjangkau: kekurangan poin paling kecil (null bila tidak ada).
 final goalRewardProvider = FutureProvider.autoDispose<MemberReward?>((ref) async {
@@ -51,6 +54,7 @@ class HomeScreen extends ConsumerWidget {
       ref.invalidate(pointsProvider);
       ref.invalidate(recentTransactionsProvider);
       ref.invalidate(goalRewardProvider);
+      ref.invalidate(promotionsProvider);
       return ref.refresh(customerLinksProvider.future).then((_) {}, onError: (_) {});
     }
 
@@ -74,6 +78,7 @@ class HomeScreen extends ConsumerWidget {
                   height: 44,
                   decoration: const BoxDecoration(
                     color: EgColors.primary,
+                    gradient: RadialGradient(center: Alignment(-.4, -.6), radius: 1.2, colors: [EgColors.br600, EgColors.br900]),
                     shape: BoxShape.circle,
                     boxShadow: [BoxShadow(color: EgColors.accent, spreadRadius: 3.5), BoxShadow(color: EgColors.bg, spreadRadius: 2)],
                   ),
@@ -100,6 +105,8 @@ class HomeScreen extends ConsumerWidget {
                 children: [
                   links.maybeWhen(data: (l) => _LinkSection(links: l), orElse: () => const SizedBox.shrink()),
                   _MemberCard(member: m),
+                  const _SavingsCard(),
+                  const HomePromotions(),
                   const SizedBox(height: EgSpace.s4),
                   Surface(
                     padding: const EdgeInsets.symmetric(horizontal: EgSpace.s4, vertical: EgSpace.s3),
@@ -138,7 +145,7 @@ class HomeScreen extends ConsumerWidget {
                               const LeadIcon('i-receipt'),
                               const SizedBox(width: EgSpace.s3),
                               Expanded(
-                                child: Text('Belum ada transaksi. Poin muncul setelah Delivery Order dari akun pelanggan Anda tercatat.',
+                                child: Text('Belum ada transaksi. Poin muncul setelah faktur dari akun pelanggan Anda tercatat.',
                                     style: EgText.lede),
                               ),
                             ]),
@@ -170,10 +177,54 @@ class _MemberCard extends ConsumerWidget {
     return Semantics(
       container: true,
       label: 'Kartu member',
-      child: Container(
+      child: _Tilt(
+        builder: (context, sheen) => Container(
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: EgColors.primary, borderRadius: BorderRadius.circular(EgRadius.xl)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        decoration: BoxDecoration(
+          color: EgColors.primary,
+          gradient: const LinearGradient(
+            begin: Alignment(-.45, -1),
+            end: Alignment(.45, 1),
+            colors: [EgColors.br600, EgColors.br800, EgColors.br950],
+            stops: [0, .48, 1],
+          ),
+          borderRadius: BorderRadius.circular(EgRadius.xl),
+          boxShadow: EgShadow.e3,
+        ),
+        child: Stack(children: [
+          const Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment(-.7, -1.2),
+                    radius: 1.1,
+                    colors: [Color(0x33FFD27A), Color(0x00FFD27A)],
+                    stops: [0, .55],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const Positioned(right: -22, top: -14, child: EgIcon('i-coin', size: 140, stroke: 1.2, color: Color(0x21FFD27A))),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: FractionalTranslation(
+                translation: Offset(sheen * .35, 0),
+                child: const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment(-1, -.5),
+                      end: Alignment(1, .5),
+                      colors: [Color(0x00FFF1D2), Color(0x1AFFF1D2), Color(0x00FFF1D2)],
+                      stops: [.3, .45, .6],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.all(EgSpace.s4),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -182,11 +233,15 @@ class _MemberCard extends ConsumerWidget {
                   width: 28,
                   height: 28,
                   padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    boxShadow: const [BoxShadow(color: Color(0x40000000), offset: Offset(0, 2), blurRadius: 6)],
+                  ),
                   child: Image.asset('assets/images/egafood-logo.webp', fit: BoxFit.contain),
                 ),
                 const SizedBox(width: EgSpace.s2),
-                Expanded(child: Text('Membership', style: inter(600, 14, 20, color: Colors.white))),
+                Expanded(child: Text('Program Loyalitas', style: inter(600, 14, 20, color: Colors.white))),
                 if (verified)
                   Container(
                     height: 28,
@@ -217,7 +272,10 @@ class _MemberCard extends ConsumerWidget {
                   excludeSemantics: true,
                   child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
                     CountUpText(id: 'saldo', value: v?.available, format: n,
-                        style: EgText.display.copyWith(color: Colors.white, fontFeatures: tabular)),
+                        style: EgText.display.copyWith(color: Colors.white, fontFeatures: tabular, shadows: const [
+                          Shadow(color: Color(0x40FFF1D2), offset: Offset(0, 1)),
+                          Shadow(color: Color(0x59000000), offset: Offset(0, 3), blurRadius: 10),
+                        ])),
                     const SizedBox(width: EgSpace.s2),
                     Text('poin', style: inter(600, 14, 20, color: EgColors.corn300)),
                   ]),
@@ -228,10 +286,17 @@ class _MemberCard extends ConsumerWidget {
                 label: 'Lihat saldo poin. Tertunda ${n(v?.pending)}, akan kedaluwarsa ${fmtPts(expiring)}',
                 excludeSemantics: true,
                 child: Material(
-                  color: Colors.white.withValues(alpha: .06),
-                  shape: RoundedRectangleBorder(
+                  color: Colors.transparent,
+                  child: Ink(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x52000000), Color(0x2E000000), Color(0x2E000000)],
+                      stops: [0, .3, 1],
+                    ),
                     borderRadius: BorderRadius.circular(EgRadius.md),
-                    side: BorderSide(color: Colors.white.withValues(alpha: .08)),
+                    border: Border.all(color: const Color(0x0FFFF1D2)),
                   ),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(EgRadius.md),
@@ -249,13 +314,14 @@ class _MemberCard extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  ),
                 ),
               ),
             ]),
           ),
           Container(
-            height: 36,
-            color: EgColors.accent,
+            height: 38,
+            decoration: const BoxDecoration(gradient: EgDepth.band),
             padding: const EdgeInsets.symmetric(horizontal: EgSpace.s4),
             child: Row(children: [
               Expanded(
@@ -266,7 +332,59 @@ class _MemberCard extends ConsumerWidget {
                   style: inter(600, 13, 18, color: EgColors.onAccent, ls: .5).copyWith(fontFeatures: tabular)),
             ]),
           ),
+          ]),
         ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kemiringan kartu member (SD-4): miring sampai 6° mengikuti sentuhan, kembali datar saat dilepas. Mati bila
+/// "kurangi gerakan" aktif. [builder] menerima posisi kilau (-1..1).
+class _Tilt extends StatefulWidget {
+  const _Tilt({required this.builder});
+  final Widget Function(BuildContext context, double sheen) builder;
+  @override
+  State<_Tilt> createState() => _TiltState();
+}
+
+class _TiltState extends State<_Tilt> {
+  static const _max = 6 * math.pi / 180;
+  Offset _t = Offset.zero;
+
+  void _move(PointerEvent e) {
+    final s = context.size;
+    if (s == null || s.isEmpty) return;
+    final x = ((e.localPosition.dx / s.width) - .5) * 2;
+    final y = ((e.localPosition.dy / s.height) - .5) * 2;
+    setState(() => _t = Offset(x.clamp(-1.0, 1.0), y.clamp(-1.0, 1.0)));
+  }
+
+  void _reset([PointerEvent? _]) {
+    if (_t != Offset.zero) setState(() => _t = Offset.zero);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (egReduceMotion(context)) return widget.builder(context, 0);
+    return Listener(
+      onPointerDown: _move,
+      onPointerMove: _move,
+      onPointerUp: _reset,
+      onPointerCancel: _reset,
+      child: TweenAnimationBuilder<Offset>(
+        tween: Tween(end: _t),
+        duration: EgDepth.liftDur,
+        curve: EgDepth.curve,
+        builder: (context, o, _) => Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, .0011)
+            ..rotateX(o.dy * _max)
+            ..rotateY(-o.dx * _max),
+          child: widget.builder(context, o.dx),
+        ),
       ),
     );
   }
@@ -311,20 +429,26 @@ class _QuickActions extends StatelessWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(EgRadius.lg),
               onTap: onTap,
+              splashColor: Colors.transparent,
+              highlightColor: Colors.transparent,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(0, EgSpace.s1, 0, EgSpace.s2),
                 child: Column(children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: EgColors.surface,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: EgColors.line),
-                      boxShadow: EgShadow.e1,
+                  EgPressable(
+                    depth: 2,
+                    builder: (context, down) => AnimatedContainer(
+                      duration: EgDepth.pressDur,
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        gradient: EgDepth.tile,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: EgDepth.ring),
+                        boxShadow: down ? EgShadow.e1 : EgShadow.e2,
+                      ),
+                      alignment: Alignment.center,
+                      child: EgIcon(icon, size: 24, color: EgColors.primary, tint: EgColors.or100),
                     ),
-                    alignment: Alignment.center,
-                    child: EgIcon(icon, size: 24, color: EgColors.primary, tint: EgColors.or100),
                   ),
                   const SizedBox(height: EgSpace.s2),
                   Text(label, textAlign: TextAlign.center, style: inter(500, 12, 16, color: EgColors.text)),
@@ -334,6 +458,82 @@ class _QuickActions extends StatelessWidget {
           ),
         ),
     ]);
+  }
+}
+
+/// Tabungan poin (V1-8 dokumen 48): nilai faktur yang sudah terkumpul menuju 1 poin berikutnya. Tidak tampil bila
+/// belum ada program atau aturan aktif.
+class _SavingsCard extends ConsumerWidget {
+  const _SavingsCard();
+
+  static int _cents(String s) => ((double.tryParse(s) ?? 0) * 100).round();
+  static String _rp(int cents) => fmtRp('${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(pointsProvider).value?.savings;
+    if (s == null) return const SizedBox.shrink();
+    final rate = _cents(s.rupiahPerPoint);
+    if (rate <= 0) return const SizedBox.shrink();
+    final have = _cents(s.towardNext).clamp(0, rate);
+    final left = rate - have;
+    return Padding(
+      padding: const EdgeInsets.only(top: EgSpace.s4),
+      child: Semantics(
+        container: true,
+        label: 'Tabungan poin: ${_rp(have)} dari ${_rp(rate)}. Kurang ${_rp(left)} lagi untuk 1 poin berikutnya.',
+        excludeSemantics: true,
+        child: Surface(
+          raised: true,
+          padding: const EdgeInsets.all(EgSpace.s4),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  gradient: const RadialGradient(
+                      center: Alignment(-.4, -.6), radius: 1.1, colors: [Color(0xFFFFF6EC), Color(0xFFFDE0BE)]),
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: const [BoxShadow(color: Color(0x73B54A0A), offset: Offset(0, 4), blurRadius: 10, spreadRadius: -4)],
+                ),
+                alignment: Alignment.center,
+                child: const EgIcon('i-wallet', size: 22, color: EgColors.point),
+              ),
+              const SizedBox(width: EgSpace.s3),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Tabungan poin', style: EgText.title),
+                  Text('Setiap ${_rp(rate)} belanja = 1 poin', style: EgText.cap),
+                ]),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: EgColors.or50,
+                  borderRadius: BorderRadius.circular(EgRadius.full),
+                  border: Border.all(color: EgDepth.pillRing),
+                ),
+                child: Text('${(have * 100 ~/ rate)}%', style: inter(600, 12, 16, color: EgColors.point).copyWith(fontFeatures: tabular)),
+              ),
+            ]),
+            const SizedBox(height: EgSpace.s3),
+            EgDepthBar(value: have / rate),
+            const SizedBox(height: EgSpace.s2),
+            // Dua bagian berjarak; di layar sempit "Kurang …" turun ke baris sendiri (dokumen 49 AU-9).
+            Wrap(alignment: WrapAlignment.spaceBetween, spacing: EgSpace.s3, runSpacing: 2, children: [
+              Text.rich(
+                TextSpan(style: inter(400, 13, 18, color: EgColors.text2), children: [
+                  TextSpan(text: _rp(have), style: inter(600, 13, 18, color: EgColors.text).copyWith(fontFeatures: tabular)),
+                  TextSpan(text: ' dari ${_rp(rate)}'),
+                ]),
+              ),
+              Text('Kurang ${_rp(left)}', style: inter(400, 13, 18, color: EgColors.text2).copyWith(fontFeatures: tabular)),
+            ]),
+          ]),
+        ),
+      ),
+    );
   }
 }
 
@@ -353,10 +553,11 @@ class _GoalCard extends ConsumerWidget {
         label: 'Target berikutnya: ${r.name}, kurang ${fmtPts(short)} poin',
         excludeSemantics: true,
         child: Material(
-          color: EgColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(EgRadius.lg), side: const BorderSide(color: EgColors.line)),
-          clipBehavior: Clip.antiAlias,
+          color: Colors.transparent,
+          child: Ink(
+          decoration: egCard(),
           child: InkWell(
+            borderRadius: BorderRadius.circular(EgRadius.lg),
             onTap: () => context.push('/reward/${r.id}'),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(EgSpace.s3, EgSpace.s3, EgSpace.s2, EgSpace.s3),
@@ -372,15 +573,7 @@ class _GoalCard extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: inter(600, 15, 22, color: EgColors.title)),
                     const SizedBox(height: EgSpace.s2),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 8,
-                        color: EgColors.or600,
-                        backgroundColor: EgColors.surfaceTint,
-                      ),
-                    ),
+                    EgDepthBar(value: progress, height: 10),
                     const SizedBox(height: 6),
                     Row(children: [
                       Expanded(
@@ -399,6 +592,7 @@ class _GoalCard extends ConsumerWidget {
                 const EgIcon('i-chev-r', size: 20, color: EgColors.iconMuted),
               ]),
             ),
+          ),
           ),
         ),
       ),

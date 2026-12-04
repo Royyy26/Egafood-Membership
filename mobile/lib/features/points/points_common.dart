@@ -170,7 +170,7 @@ bool ledgerMirror(MemberLedgerEntry e) =>
     MemberLedgerEntryEntryType.expiration => ('Kedaluwarsa', 'i-calendar'),
     MemberLedgerEntryEntryType.debtRecorded => ('Koreksi tertunda', 'i-alert'),
     MemberLedgerEntryEntryType.debtOffset => ('Pelunasan koreksi tertunda', 'i-refresh'),
-    MemberLedgerEntryEntryType.unknown => ('Perubahan poin', 'i-corn'),
+    MemberLedgerEntryEntryType.unknown => ('Perubahan poin', 'i-coin'),
   };
 }
 
@@ -271,9 +271,9 @@ Future<void> showHowPointsWork(BuildContext context) => showEgDialog<void>(
       context,
       icon: 'i-info',
       title: 'Cara poin dihitung',
-      body: 'Poin dihitung dari nilai pembelian produk program setelah diskon, dari Delivery Order atas nama akun '
-          'pelanggan Anda yang terhubung. Persentasenya mengikuti program poin dan tercantum di rincian setiap transaksi. '
-          'Poin tertunda menjadi siap ditukar setelah syarat program terpenuhi, misalnya faktur terkait lunas.',
+      body: 'Poin dihitung dari nilai pembelian produk program setelah diskon, dari faktur atas nama akun '
+          'pelanggan Anda yang terhubung. Nilai faktur dikumpulkan seperti tabungan: setiap kelipatan nilai yang '
+          'ditentukan program menjadi 1 poin, sisanya disimpan untuk faktur berikutnya.',
       actions: const [('Mengerti', null)],
     );
 

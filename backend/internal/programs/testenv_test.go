@@ -47,9 +47,8 @@ func TestMain(m *testing.M) {
 
 func testConfig() *config.Config {
 	return &config.Config{Env: config.EnvTest, JWTSigningKey: bytes.Repeat([]byte{3}, 32),
-		DataEncryptionKey: bytes.Repeat([]byte{5}, 32), AdminWebBaseURL: "http://admin.uji.local", TOTPIssuer: "Membership Uji",
-		AccurateMode: "fixture", AdminAccessTTL: 10 * time.Minute, AdminRefreshTTL: 12 * time.Hour,
-		AdminChallengeTTL: 5 * time.Minute, AdminInvitationTTL: 72 * time.Hour, AdminLoginMaxFailure: 5,
+		DataEncryptionKey: bytes.Repeat([]byte{5}, 32), AdminWebBaseURL: "http://admin.uji.local", AccurateMode: "fixture", AdminAccessTTL: 10 * time.Minute, AdminRefreshTTL: 12 * time.Hour,
+		AdminInvitationTTL: 72 * time.Hour, AdminPasswordResetTTL: 24 * time.Hour, AdminLoginMaxFailure: 5,
 		AdminLockDuration: 15 * time.Minute, AuthRateLimitPerMin: 100000}
 }
 
@@ -144,7 +143,7 @@ func newEnv(t *testing.T) *env {
 	e.setToday(e.base.AddDate(0, 0, 2))
 	// Satu draf pada satu waktu: draf sisa uji sebelumnya di database bersama ditutup (hanya kode uji, awalan UJI).
 	_, err = pool.Exec(ctx, `UPDATE loyalty_programs SET status = 'ENDED', activation_basis = COALESCE(activation_basis, 'MANUAL'),
-		value_source = COALESCE(value_source, 'DELIVERY_ORDER'), claim_window_days = COALESCE(claim_window_days, 0),
+		value_source = COALESCE(value_source, 'SALES_INVOICE'), claim_window_days = COALESCE(claim_window_days, 0),
 		expiry_policy = 'NONE', expiry_months = NULL, effective_to = effective_from
 		WHERE status = 'DRAFT' AND code LIKE 'UJI%'`)
 	e.must(err)
@@ -233,8 +232,8 @@ func (e *env) seedAdmin(perms []string, dbAliases ...string) (int64, string) {
 	pub, sess := uuid.New(), uuid.New()
 	var id, roleID int64
 	all := len(dbAliases) == 0
-	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO admin_users (public_id, email, name, password_hash, totp_enabled_at, all_databases)
-		VALUES ($1, $2, 'Admin Uji', 'x', now(), $3) RETURNING id`, pub, uniq("admin")+"@uji.local", all).Scan(&id))
+	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO admin_users (public_id, email, name, password_hash, all_databases)
+		VALUES ($1, $2, 'Admin Uji', 'x', $3) RETURNING id`, pub, uniq("admin")+"@uji.local", all).Scan(&id))
 	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO roles (public_id, code, name) VALUES ($1, $2, 'Role Uji') RETURNING id`,
 		uuid.New(), strings.ToUpper(uniq("UJI_"))).Scan(&roleID))
 	_, err := e.pool.Exec(e.ctx, `INSERT INTO role_permissions (role_id, permission_code) SELECT $1, unnest($2::text[])`, roleID, perms)
@@ -342,10 +341,10 @@ func (e *env) activeProgram(maker, checker string) string {
 	e.t.Helper()
 	r := e.do("POST", "/admin/programs", maker, map[string]any{"code": fmt.Sprintf("%s%d", codePrefix, rand.Int64N(1<<40)),
 		"name": "Program Uji", "effective_from": e.day(0), "effective_to": e.day(30), "activation_basis": "INVOICE_ISSUED",
-		"value_source": "DELIVERY_ORDER", "claim_window_days": 30, "expiry_policy": "NONE"})
+		"value_source": "SALES_INVOICE", "claim_window_days": 30, "expiry_policy": "NONE"})
 	e.expect(r, 201, "")
 	id := r.data()["id"].(string)
-	e.expect(e.do("POST", "/admin/programs/"+id+"/rule-versions", maker, map[string]any{"general_percentage": "10",
+	e.expect(e.do("POST", "/admin/programs/"+id+"/rule-versions", maker, map[string]any{"general_rupiah_per_point": "10",
 		"reason": "versi pertama"}), 200, "")
 	a := e.do("POST", "/admin/programs/"+id+"/activate", maker, map[string]any{"reason": "mulai program"}, idem()...)
 	e.expect(a, 202, "")

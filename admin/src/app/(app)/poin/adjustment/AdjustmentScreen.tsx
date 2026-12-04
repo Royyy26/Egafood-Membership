@@ -18,7 +18,7 @@ type Approval = {
 const APPROVAL_ST: Record<string, [string, string]> = {
   PENDING: ["wait", "Menunggu"], EXECUTED: ["ok", "Disetujui"], REJECTED: ["err", "Ditolak"], CANCELLED: ["neu", "Dibatalkan"],
 };
-const TYPE: Record<string, string> = { DO_POINT_ADJUSTMENT: "Adjustment DO", POINT_ADJUSTMENT: "Adjustment umum" };
+const TYPE: Record<string, string> = { DO_POINT_ADJUSTMENT: "Adjustment faktur", POINT_ADJUSTMENT: "Adjustment umum" };
 const PAGE_SIZE = 25;
 
 function Approvals() {
@@ -101,7 +101,7 @@ export function AdjustmentScreen({ canLedger, canApprovals, canDOs }: { canLedge
         </div>
       </div>
       <PendingAction>
-        Adjustment yang terikat DO sudah bisa diajukan dari detail DO di <Link href="/transaksi/do">Monitoring DO</Link>. Adjustment umum (tanpa DO) dan bonus menunggu keputusan ambang dan aturannya (dokumen 46 keputusan L-5).
+        Adjustment yang terikat faktur sudah bisa diajukan dari detail faktur di <Link href="/transaksi/do">Monitoring faktur</Link>. Adjustment umum (tanpa faktur) dan bonus menunggu keputusan ambang dan aturannya.
       </PendingAction>
       {tabs.length > 1 && (
         <div className="a-tabs lk-tabs" role="tablist" aria-label="Tampilan">

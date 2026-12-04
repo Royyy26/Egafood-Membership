@@ -23,7 +23,6 @@ type adminUser struct {
 	Status            string     `json:"status"`
 	Roles             []AdminRef `json:"roles"`
 	DataScope         DataScope  `json:"data_scope"`
-	TOTPEnabled       bool       `json:"totp_enabled"`
 	InvitationPending bool       `json:"invitation_pending"`
 	LastLoginAt       *time.Time `json:"last_login_at"`
 
@@ -39,7 +38,7 @@ type invitation struct {
 // loadUsers memuat admin beserta role dan data scope. where/args menyaring admin_users (alias u).
 func loadUsers(ctx context.Context, q db.Q, where string, args ...any) ([]*adminUser, error) {
 	rows, err := q.Query(ctx, `
-		SELECT u.id, u.public_id, u.email, u.name, u.status, u.all_databases, u.totp_enabled_at IS NOT NULL,
+		SELECT u.id, u.public_id, u.email, u.name, u.status, u.all_databases,
 		       u.password_hash IS NULL, u.last_login_at
 		FROM admin_users u `+where, args...)
 	if err != nil {
@@ -50,7 +49,7 @@ func loadUsers(ctx context.Context, q db.Q, where string, args ...any) ([]*admin
 	for rows.Next() {
 		u := &adminUser{Roles: []AdminRef{}}
 		if err := rows.Scan(&u.internalID, &u.ID, &u.Email, &u.Name, &u.Status, &u.DataScope.AllDatabases,
-			&u.TOTPEnabled, &u.InvitationPending, &u.LastLoginAt); err != nil {
+			&u.InvitationPending, &u.LastLoginAt); err != nil {
 			return nil, err
 		}
 		u.DataScope.Databases = []CompanyRef{}
@@ -310,7 +309,7 @@ func (s *Service) handleCreateUser(w http.ResponseWriter, r *http.Request) error
 		if err := setGrant(ctx, tx, id, resolvedGrant{roleIDs, all, dbIDs}); err != nil {
 			return err
 		}
-		if inv, err = s.issueInvitation(ctx, tx, id, &p.AdminID); err != nil {
+		if inv, err = s.issueInvitation(ctx, tx, id, &p.AdminID, purposeInvite); err != nil {
 			return err
 		}
 		if created, err = loadUser(ctx, tx, pub); err != nil {
@@ -354,8 +353,13 @@ func setGrant(ctx context.Context, tx pgx.Tx, adminID int64, g resolvedGrant) er
 	return nil
 }
 
-// issueInvitation mencabut undangan terbuka dan membuat yang baru. Token hanya dikembalikan sekali.
-func (s *Service) issueInvitation(ctx context.Context, tx pgx.Tx, adminID int64, by *int64) (invitation, error) {
+const (
+	purposeInvite = "INVITE"
+	purposeReset  = "PASSWORD_RESET" // V2-9: tautan reset kata sandi dibuat Super Admin (belum ada layanan email)
+)
+
+// issueInvitation mencabut tautan terbuka (undangan atau reset) dan membuat yang baru. Token hanya dikembalikan sekali.
+func (s *Service) issueInvitation(ctx context.Context, tx pgx.Tx, adminID int64, by *int64, purpose string) (invitation, error) {
 	now := s.now()
 	if _, err := tx.Exec(ctx, `UPDATE admin_invitations SET revoked_at = $2
 		WHERE admin_user_id = $1 AND accepted_at IS NULL AND revoked_at IS NULL`, adminID, now); err != nil {
@@ -365,13 +369,51 @@ func (s *Service) issueInvitation(ctx context.Context, tx pgx.Tx, adminID int64,
 	if err != nil {
 		return invitation{}, err
 	}
-	exp := now.Add(s.cfg.AdminInvitationTTL)
-	if _, err := tx.Exec(ctx, `INSERT INTO admin_invitations (admin_user_id, token_hash, created_by_admin_id, created_at, expires_at)
-		VALUES ($1, $2, $3, $4, $5)`, adminID, crypto.TokenHash(token), by, now, exp); err != nil {
+	ttl, page := s.cfg.AdminInvitationTTL, "/undangan"
+	if purpose == purposeReset {
+		ttl, page = s.cfg.AdminPasswordResetTTL, "/reset-kata-sandi"
+	}
+	exp := now.Add(ttl)
+	if _, err := tx.Exec(ctx, `INSERT INTO admin_invitations (admin_user_id, token_hash, created_by_admin_id, created_at, expires_at, purpose)
+		VALUES ($1, $2, $3, $4, $5, $6)`, adminID, crypto.TokenHash(token), by, now, exp, purpose); err != nil {
 		return invitation{}, err
 	}
 	// Token di fragmen (#), sehingga tidak terkirim ke server web maupun tercatat di log akses.
-	return invitation{URL: s.cfg.AdminWebBaseURL + "/undangan#token=" + token, ExpiresAt: exp.UTC()}, nil
+	return invitation{URL: s.cfg.AdminWebBaseURL + page + "#token=" + token, ExpiresAt: exp.UTC()}, nil
+}
+
+// handleIssuePasswordReset: Super Admin membuat tautan reset kata sandi untuk admin lain yang sudah aktif (V2-9).
+func (s *Service) handleIssuePasswordReset(w http.ResponseWriter, r *http.Request) error {
+	pub, err := uuid.Parse(chi.URLParam(r, "admin_user_id"))
+	if err != nil {
+		return httpx.ErrNotFound()
+	}
+	p := PrincipalFrom(r.Context())
+	ctx := r.Context()
+	var inv invitation
+	err = db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
+		target, err := loadUser(ctx, tx, pub)
+		if err != nil {
+			return err
+		}
+		if err := canManage(ctx, tx, p, target); err != nil {
+			return err
+		}
+		if target.InvitationPending || target.Status != "ACTIVE" {
+			return httpx.ErrConflict("admin belum menerima undangan atau tidak aktif")
+		}
+		if inv, err = s.issueInvitation(ctx, tx, target.internalID, &p.AdminID, purposeReset); err != nil {
+			return err
+		}
+		t, actor := adminActor(p)
+		return Audit(ctx, tx, AuditEntry{ActorType: t, ActorID: actor, Action: "admin_user.password_reset_issue",
+			EntityType: "admin_user", EntityID: pub.String(), After: map[string]any{"expires_at": inv.ExpiresAt}})
+	})
+	if err != nil {
+		return err
+	}
+	httpx.Data(w, 201, inv, nil)
+	return nil
 }
 
 func (s *Service) handleReissueInvitation(w http.ResponseWriter, r *http.Request) error {
@@ -393,7 +435,7 @@ func (s *Service) handleReissueInvitation(w http.ResponseWriter, r *http.Request
 		if !target.InvitationPending || target.Status != "ACTIVE" {
 			return httpx.ErrConflict("admin sudah menerima undangan atau tidak aktif")
 		}
-		if inv, err = s.issueInvitation(ctx, tx, target.internalID, &p.AdminID); err != nil {
+		if inv, err = s.issueInvitation(ctx, tx, target.internalID, &p.AdminID, purposeInvite); err != nil {
 			return err
 		}
 		t, actor := adminActor(p)

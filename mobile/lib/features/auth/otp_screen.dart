@@ -15,6 +15,7 @@ import '../../core/session.dart';
 import '../../design/theme.dart';
 import '../../design/widgets.dart';
 import 'auth_flow.dart';
+import 'password_screens.dart';
 
 const _codeLength = 6;
 
@@ -73,14 +74,24 @@ class _OtpState extends ConsumerState<OtpScreen> {
     try {
       final r = await ref.read(publicApiProvider).verifyOtp(VerifyOtpRequest(otpRequestId: flow.otp!.otpRequestId, code: code));
       final d = r.data;
+      final n = ref.read(authFlowProvider.notifier);
       switch (d.accountState) {
         case VerifyOtpResponseDataAccountState.blocked:
-          await _blocked();
+          if (mounted) await showBlockedDialog(context, ref);
         case VerifyOtpResponseDataAccountState.newValue:
-          ref.read(authFlowProvider.notifier).verified(d.otpToken);
-          if (mounted) context.go('/daftar/kategori');
+          if (flow.reset) {
+            await _notRegistered();
+          } else {
+            n.verified(d.otpToken);
+            if (mounted) context.go('/daftar/profil');
+          }
         default:
-          await _login(d.otpToken);
+          n.verified(d.otpToken);
+          if (flow.reset) {
+            if (mounted) context.go('/lupa-sandi/baru');
+          } else {
+            await _alreadyRegistered();
+          }
       }
     } catch (x) {
       final a = ApiException.from(x);
@@ -103,31 +114,30 @@ class _OtpState extends ConsumerState<OtpScreen> {
     }
   }
 
-  Future<void> _login(String otpToken) async {
-    final s = ref.read(sessionProvider.notifier);
-    try {
-      final r = await ref.read(publicApiProvider).login(LoginRequest(otpToken: otpToken, device: await s.device()));
-      await s.signIn(r.data);
-      ref.read(authFlowProvider.notifier).reset();
-      if (mounted) context.go('/beranda');
-    } catch (x) {
-      final a = ApiException.from(x);
-      if (a.code == ErrorCode.accountBlocked) return _blocked();
-      if (mounted) showEgSnack(context, a.userMessage, icon: 'i-alert', error: true);
+  /// Daftar dengan nomor yang sudah punya akun: masuk, atau buat kata sandi baru (OTP sudah membuktikan nomor).
+  Future<void> _alreadyRegistered() async {
+    final pick = await showEgDialog<bool>(context,
+        icon: 'i-user',
+        title: 'Nomor sudah terdaftar',
+        body: 'Nomor HP ini sudah punya akun. Masuk dengan kata sandi Anda, atau buat kata sandi baru bila lupa.',
+        actions: [('Masuk', false), ('Buat kata sandi baru', true)]);
+    if (!mounted) return;
+    if (pick ?? false) {
+      ref.read(authFlowProvider.notifier).switchToReset();
+      context.go('/lupa-sandi/baru');
+    } else {
+      context.go('/masuk');
     }
   }
 
-  Future<void> _blocked() async {
-    ref.read(authFlowProvider.notifier).reset();
-    if (!mounted) return;
+  Future<void> _notRegistered() async {
     await showEgDialog<void>(context,
-        icon: 'i-lock',
-        center: true,
-        dismissible: false,
-        title: 'Akun tidak dapat digunakan',
-        body: 'Akun dengan nomor ini sedang dinonaktifkan oleh Egafood. Hubungi tim kami untuk informasi lebih lanjut.',
-        actions: [('Tutup', null)]);
-    if (mounted) context.go('/masuk');
+        icon: 'i-user',
+        title: 'Nomor belum terdaftar',
+        body: 'Belum ada akun dengan nomor HP ini. Daftar dulu untuk mulai mengumpulkan poin.',
+        actions: [('Daftar', null)]);
+    ref.read(authFlowProvider.notifier).reset();
+    if (mounted) context.go('/daftar');
   }
 
   Future<void> _resend({required bool sms}) async {
@@ -166,6 +176,7 @@ class _OtpState extends ConsumerState<OtpScreen> {
   @override
   Widget build(BuildContext context) {
     final flow = ref.watch(authFlowProvider);
+    final back = flow.reset ? '/lupa-sandi' : '/daftar';
     if (flow.otp == null || flow.phoneE164 == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => context.go('/masuk'));
       return const Scaffold(backgroundColor: EgColors.bg);
@@ -174,7 +185,7 @@ class _OtpState extends ConsumerState<OtpScreen> {
     final wait = _resendIn;
     final canResend = wait.inSeconds <= 0;
     return EgPage(
-      top: EgTopBar(onBack: () => context.go('/masuk')),
+      top: EgTopBar(onBack: () => context.go(back)),
       children: [
         const SizedBox(height: EgSpace.s2),
         Semantics(header: true, child: Text('Masukkan kode', style: EgText.head)),
@@ -187,7 +198,7 @@ class _OtpState extends ConsumerState<OtpScreen> {
           alignment: Alignment.centerLeft,
           child: Transform.translate(
             offset: const Offset(-EgSpace.s3, 0),
-            child: SizedBox(height: 40, child: EgButton.text('Ubah nomor', onPressed: () => context.go('/masuk'))),
+            child: SizedBox(height: 40, child: EgButton.text('Ubah nomor', onPressed: () => context.go(back))),
           ),
         ),
         const SizedBox(height: EgSpace.s4),

@@ -57,7 +57,7 @@ export function ProductsScreen({ initialDb, initialProgram, initialTab, can, pag
   const head = (acts?: React.ReactNode) => (
     <><div className="a-pagehd">
       <div className="t">
-        <h1 className="a-h1">Produk program</h1>
+        <h1 className="a-h1">Program poin</h1>
         <p className="a-sm">Item Accurate yang menghasilkan poin, diatur per database karena kode item berbeda di setiap database.</p>
       </div>
       {acts && <div className="a-acts">{acts}</div>}
@@ -148,7 +148,7 @@ function ProductsTab({ db, dbName, can, progs, onAuth, setToast, onCount }: {
           : <div className="a-note warn"><Icon id="i-hourglass" /><span><b>Belum ada produk program di {dbName}.</b> Poin database ini dijeda sampai produk programnya disetujui dan perhitungan poin dinyalakan di Database.</span></div>
       )}
       {!picking && !data.first_configuration && (
-        <div className="a-note info"><Icon id="i-info" /><span>Perubahan berlaku untuk DO mulai tanggal yang dipilih. DO sebelumnya tetap dihitung dengan produk program pada tanggal DO-nya.</span></div>
+        <div className="a-note info"><Icon id="i-info" /><span>Perubahan berlaku untuk faktur mulai tanggal yang dipilih. Faktur sebelumnya tetap dihitung dengan produk program pada tanggal fakturnya.</span></div>
       )}
       {picking ? (
         <Picker db={db} dbName={dbName} data={data} open={open} programId={program.id} onAuth={onAuth}
@@ -169,7 +169,7 @@ function ProductsTab({ db, dbName, can, progs, onAuth, setToast, onCount }: {
           ) : (
             <div className="a-tbl-wrap">
               <table className="a-tbl c-tbl">
-                <thead><tr><th>Kode item</th><th>Nama item di Accurate</th><th>Berlaku untuk DO bertanggal</th><th>Status</th></tr></thead>
+                <thead><tr><th>Kode item</th><th>Nama item di Accurate</th><th>Berlaku untuk faktur bertanggal</th><th>Status</th></tr></thead>
                 <tbody>{rows.map((r) => <ProductLine key={`${r.id}:${r.effective_from}`} r={r} />)}</tbody>
               </table>
             </div>
@@ -377,16 +377,16 @@ function ConfirmDialog({ db, dbName, data, programId, add, remove, names, onAuth
         {listErr && <Hint code={listErr} />}
         {sub.error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{sub.error}</span></div>}
         <div className="a-field">
-          <label htmlFor="pp-f">Berlaku untuk DO bertanggal mulai <span className="req">*</span></label>
+          <label htmlFor="pp-f">Berlaku untuk faktur bertanggal mulai <span className="req">*</span></label>
           <div className={"a-in" + (fe ? " err" : "")} style={{ width: 220 }}>
             <Icon id="i-calendar" /><input id="pp-f" type="date" value={from} min={min} onChange={(e) => setFrom(e.target.value)} />
           </div>
           <Hint code={fe} text={first
             ? `Pertama kali untuk database ini, jadi boleh mundur sampai tanggal mulai program (${fdate(data.earliest_effective_from)}).`
-            : `Paling cepat besok (${fdate(tomorrow())}). DO sebelum tanggal ini tetap memakai produk program sebelumnya.`} />
+            : `Paling cepat besok (${fdate(tomorrow())}). Faktur sebelum tanggal ini tetap memakai produk program sebelumnya.`} />
         </div>
         <ul className="b-imp">
-          {first && <li><Icon id="i-receipt" /><span>Setelah disetujui, langkah terakhir adalah <b>Aktifkan perhitungan poin</b> di Database. Saat itu DO yang sudah masuk dihitung sekali.</span></li>}
+          {first && <li><Icon id="i-receipt" /><span>Setelah disetujui, langkah terakhir adalah <b>Aktifkan perhitungan poin</b> di Database. Saat itu faktur yang sudah masuk dihitung sekali.</span></li>}
           <li><Icon id="i-info" /><span>Item lain tidak menghasilkan poin. Item baru di Accurate tidak ikut otomatis.</span></li>
         </ul>
         <div className="a-field">
@@ -428,7 +428,7 @@ function ExcludedTab({ db, dbName, canEdit, adding, onAdding, onAuth, setToast, 
 
   return (
     <>
-      <p className="a-sm" style={{ margin: "0 0 12px" }}>Customer yang DO-nya tidak menghasilkan poin di {dbName}. Berlaku langsung dengan alasan dan audit, tanpa persetujuan kedua.</p>
+      <p className="a-sm" style={{ margin: "0 0 12px" }}>Customer yang fakturnya tidak menghasilkan poin di {dbName}. Berlaku langsung dengan alasan dan audit, tanpa persetujuan kedua.</p>
       {err ? <EmptyCard icon="i-alert" title="Customer dikecualikan tidak bisa dimuat" text={err} /> : (
         <section className="a-card" style={{ overflow: "hidden" }}>
           {rows && rows.length === 0 ? (
@@ -440,7 +440,7 @@ function ExcludedTab({ db, dbName, canEdit, adding, onAdding, onAuth, setToast, 
           ) : (
             <div className="a-tbl-wrap">
               <table className="a-tbl c-tbl">
-                <thead><tr><th>Customer</th><th>Berlaku untuk DO</th><th>Alasan</th><th>Oleh</th><th>Status</th>{canEdit && <th />}</tr></thead>
+                <thead><tr><th>Customer</th><th>Berlaku untuk faktur</th><th>Alasan</th><th>Oleh</th><th>Status</th>{canEdit && <th />}</tr></thead>
                 <tbody>
                   {!rows && <SkeletonRows cols={6} label="Memuat…" />}
                   {rows?.map((r) => {
@@ -556,16 +556,16 @@ function ExcludeDrawer({ db, dbName, onAuth, onClose, onDone }: {
         )}
       </div>
       <div className="a-field">
-        <label htmlFor="ex-f">Berlaku untuk DO bertanggal mulai <span className="req">*</span></label>
+        <label htmlFor="ex-f">Berlaku untuk faktur bertanggal mulai <span className="req">*</span></label>
         <div className={"a-in" + (sub.fields.effective_from ? " err" : "")} style={{ width: 220 }}>
           <Icon id="i-calendar" /><input id="ex-f" type="date" value={from} min={tomorrow()} onChange={(e) => setFrom(e.target.value)} />
         </div>
-        <Hint code={sub.fields.effective_from} text="Paling cepat besok. DO sebelum tanggal ini tetap menghasilkan poin." />
+        <Hint code={sub.fields.effective_from} text="Paling cepat besok. Faktur sebelum tanggal ini tetap menghasilkan poin." />
       </div>
       {pick && (
         <ul className="b-imp">
-          <li><Icon id="i-receipt" /><span>DO {pick.name} di {dbName} mulai {fdate(from)} <b>tidak menghasilkan poin</b>.</span></li>
-          <li><Icon id="i-wallet" /><span>Poin dari DO sebelum tanggal itu tidak berubah.</span></li>
+          <li><Icon id="i-receipt" /><span>Faktur {pick.name} di {dbName} mulai {fdate(from)} <b>tidak menghasilkan poin</b>.</span></li>
+          <li><Icon id="i-wallet" /><span>Poin dari faktur sebelum tanggal itu tidak berubah.</span></li>
         </ul>
       )}
       <div className="a-field">
@@ -603,11 +603,11 @@ function EndDialog({ r, onAuth, onClose, onDone }: { r: Excluded; onAuth: (e: un
       </>}>
         {sub.error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{sub.error}</span></div>}
         <div className="a-field">
-          <label htmlFor="ee-t">DO menghasilkan poin lagi mulai tanggal <span className="req">*</span></label>
+          <label htmlFor="ee-t">Faktur menghasilkan poin lagi mulai tanggal <span className="req">*</span></label>
           <div className={"a-in" + (sub.fields.effective_to ? " err" : "")} style={{ width: 220 }}>
             <Icon id="i-calendar" /><input id="ee-t" type="date" value={to} min={min} onChange={(e) => setTo(e.target.value)} />
           </div>
-          <Hint code={sub.fields.effective_to} text={min === tomorrow() ? "Paling cepat besok. DO sebelum tanggal ini tetap tidak menghasilkan poin." : "Paling cepat sehari setelah pengecualian mulai. DO sebelum tanggal ini tetap tidak menghasilkan poin."} />
+          <Hint code={sub.fields.effective_to} text={min === tomorrow() ? "Paling cepat besok. Faktur sebelum tanggal ini tetap tidak menghasilkan poin." : "Paling cepat sehari setelah pengecualian mulai. Faktur sebelum tanggal ini tetap tidak menghasilkan poin."} />
         </div>
         <div className="a-field">
           <label htmlFor="ee-r">Alasan <span className="req">*</span></label>
@@ -643,7 +643,7 @@ function CancelExclusionDialog({ r, onAuth, onClose, onDone }: { r: Excluded; on
         <button type="submit" className="a-btn dan" disabled={sub.sending}>{sub.sending ? "Menyimpan…" : "Batalkan pengecualian"}</button>
       </>}>
         {sub.error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{sub.error}</span></div>}
-        <p className="a-sm m0">Pengecualian yang dijadwalkan mulai {fdate(r.effective_from)} tidak akan pernah berlaku. DO customer ini tetap menghasilkan poin seperti biasa. Pembatalan tercatat di audit log dan tidak bisa diurungkan; bila perlu, kecualikan lagi customer ini.</p>
+        <p className="a-sm m0">Pengecualian yang dijadwalkan mulai {fdate(r.effective_from)} tidak akan pernah berlaku. Faktur customer ini tetap menghasilkan poin seperti biasa. Pembatalan tercatat di audit log dan tidak bisa diurungkan; bila perlu, kecualikan lagi customer ini.</p>
         <div className="a-field">
           <label htmlFor="ce-r">Alasan pembatalan <span className="req">*</span></label>
           <div className={"a-in area" + (re ? " err" : "")}>

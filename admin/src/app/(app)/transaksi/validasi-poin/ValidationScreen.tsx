@@ -29,7 +29,7 @@ export function ValidationScreen({ canPrograms }: { canPrograms: boolean }) {
       <div className="a-pagehd">
         <div className="t">
           <h1 className="a-h1">Validasi poin</h1>
-          <p className="a-sm">DO dari program dengan basis aktivasi Manual. Poinnya tetap pending sampai admin memvalidasi transaksinya.</p>
+          <p className="a-sm">Faktur dari program dengan basis aktivasi Manual. Poinnya tetap pending sampai admin memvalidasi transaksinya.</p>
         </div>
       </div>
       {error ? <ErrorCard title="Daftar validasi tidak bisa dimuat" text={error} onRetry={() => setReload((n) => n + 1)} />
@@ -41,13 +41,13 @@ export function ValidationScreen({ canPrograms }: { canPrograms: boolean }) {
           </div>
         ) : (
           <>
-            <PendingAction>Tombol Validasi dan validasi massal menunggu keputusan alur validasinya (dokumen 46 keputusan L-6).</PendingAction>
+            <PendingAction>Tombol Validasi dan validasi massal menunggu keputusan alur validasinya.</PendingAction>
             <div className="a-card lk-card">
               <div className="a-tbl-wrap">
                 <table className="a-tbl lk-tbl">
-                  <thead><tr><th>DO</th><th>Member</th><th>Program</th><th className="n">Nilai eligible</th><th className="n">Poin</th><th>Menunggu sejak</th><th /></tr></thead>
+                  <thead><tr><th>Faktur</th><th>Member</th><th>Program</th><th className="n">Nilai eligible</th><th className="n">Poin</th><th>Menunggu sejak</th><th /></tr></thead>
                   <tbody>
-                    {!data && <SkeletonRows cols={7} label="Memuat DO…" />}
+                    {!data && <SkeletonRows cols={7} label="Memuat faktur…" />}
                     {rows.map((r) => (
                       <tr key={r.delivery_order.id}>
                         <td><Link href={`/transaksi/do/${r.delivery_order.id}`} className="a-mono">{r.delivery_order.number}</Link>
@@ -62,9 +62,9 @@ export function ValidationScreen({ canPrograms }: { canPrograms: boolean }) {
                     ))}
                   </tbody>
                 </table>
-                {data && rows.length === 0 && <Empty title="Tidak ada DO yang menunggu validasi" />}
+                {data && rows.length === 0 && <Empty title="Tidak ada faktur yang menunggu validasi" />}
               </div>
-              <TableFoot meta={data?.meta ?? null} shown={rows.length} busy={busy} onPage={setPage} unit="DO" />
+              <TableFoot meta={data?.meta ?? null} shown={rows.length} busy={busy} onPage={setPage} unit="Faktur" />
             </div>
           </>
         )}

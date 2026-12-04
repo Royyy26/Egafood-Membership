@@ -42,6 +42,8 @@ tags:
   - name: admin-approvals
   - name: admin-programs
   - name: admin-system
+  - name: admin-promotions
+    description: Info & Promosi Beranda aplikasi member (V-4, dokumen 48 §10)
   - name: admin-members
     description: Daftar dan detail member, ledger poin (dokumen 46)
 
@@ -137,27 +139,25 @@ paths:
       tags: [member-auth]
       operationId: memberRegister
       summary: Daftar member baru (M-05, M-06)
+      description: >-
+        V3-1 (dokumen 48 §8): member tidak memilih kategori. Akun baru berkategori CUSTOMER dengan category_source DEFAULT
+        sampai admin menetapkannya (POST /admin/members/{member_id}/category). V-2 (dokumen 48 §12): OTP membuktikan
+        nomor HP; kata sandi dibuat saat daftar dan dipakai untuk masuk berikutnya.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [otp_token, device, name, category, consents]
+              required: [otp_token, device, name, password, consents]
               additionalProperties: false
               properties:
                 otp_token: { type: string }
                 device: { $ref: '#/components/schemas/DeviceInfo' }
                 name: { type: string, minLength: 2, maxLength: 120 }
-                category: { $ref: '#/components/schemas/MembershipCategory' }
-                company_name: { type: [string, 'null'], maxLength: 200 }
-                pic_name: { type: [string, 'null'], maxLength: 120 }
-                address: { type: [string, 'null'], maxLength: 500 }
-                distribution_area: { type: [string, 'null'], maxLength: 200 }
-                distributor_name_text:
-                  type: [string, 'null']
-                  maxLength: 200
-                  description: Untuk Agen; diisi bebas lalu direview admin (OBD-07)
+                password: { type: string, minLength: 8, maxLength: 200 }
+                company_name: { type: [string, 'null'], maxLength: 200, description: Nama usaha/toko (opsional) }
+                address: { type: [string, 'null'], maxLength: 500, description: Wajib di aplikasi; server menerima null untuk klien lama }
                 consents:
                   type: object
                   required: [tnc_version, privacy_version]
@@ -183,17 +183,22 @@ paths:
     post:
       tags: [member-auth]
       operationId: memberLogin
-      summary: Masuk dengan otp_token
+      summary: Masuk dengan nomor HP dan kata sandi (V-2)
+      description: >-
+        Tanpa OTP. Sesi tersimpan di perangkat sampai member keluar (refresh token diperpanjang setiap dipakai).
+        Nomor tidak terdaftar, kata sandi salah, dan akun tanpa kata sandi memberi 401 dengan pesan yang sama.
+        Gagal MEMBER_LOGIN_MAX_FAILURES kali berturut-turut mengunci selama MEMBER_LOCK_DURATION (429).
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [otp_token, device]
+              required: [phone_e164, password, device]
               additionalProperties: false
               properties:
-                otp_token: { type: string }
+                phone_e164: { type: string }
+                password: { type: string, minLength: 1, maxLength: 200 }
                 device: { $ref: '#/components/schemas/DeviceInfo' }
       responses:
         '200':
@@ -205,8 +210,45 @@ paths:
                 required: [data]
                 properties:
                   data: { $ref: '#/components/schemas/MemberSession' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /auth/reset-password:
+    post:
+      tags: [member-auth]
+      operationId: memberResetPassword
+      summary: Lupa kata sandi member (V-2)
+      description: >-
+        otp_token dari verify-otp (purpose AUTH) membuktikan nomor milik member. Kata sandi baru disimpan, semua sesi
+        lain dicabut, lalu perangkat ini langsung masuk. Juga untuk member lama yang belum punya kata sandi.
+        Nomor belum terdaftar → 400 OTP_TOKEN_INVALID.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [otp_token, password, device]
+              additionalProperties: false
+              properties:
+                otp_token: { type: string }
+                password: { type: string, minLength: 8, maxLength: 200 }
+                device: { $ref: '#/components/schemas/DeviceInfo' }
+      responses:
+        '200':
+          description: Kata sandi diganti dan masuk
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/MemberSession' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /auth/refresh:
     post:
@@ -342,7 +384,10 @@ paths:
       tags: [member-account]
       operationId: memberDeactivate
       summary: Hapus akun (anonimisasi, TD-15)
-      description: Butuh otp_token dengan purpose DELETE_ACCOUNT (RN-3). Poin hangus (OBD-38). Mapping dilepas.
+      description: |
+        Butuh otp_token dengan purpose DELETE_ACCOUNT untuk nomor akun ini (RN-3). Poin siap ditukar hangus sebagai
+        ledger FORFEITURE (OBD-38, HA-2). Mapping dilepas; poin tertunda kembali Belum diklaim (HA-3). Data pribadi
+        dianonimkan (HA-4). 409 STATE_CONFLICT reason ACTIVE_REDEMPTION bila ada penukaran berjalan.
       security: [{ memberBearer: [] }]
       requestBody:
         required: true
@@ -357,7 +402,9 @@ paths:
                 acknowledged: { type: boolean, const: true }
       responses:
         '204': { description: Akun dihapus; semua sesi dicabut }
+        '400': { description: OTP_TOKEN_INVALID }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
         '409': { $ref: '#/components/responses/Conflict' }
 
   # =====================================================================
@@ -617,25 +664,6 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/MemberCustomerLink' } }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
-  /membership/companies:
-    get:
-      tags: [member-links]
-      operationId: memberListCompanies
-      summary: Perusahaan aktif untuk pilihan verifikasi manual (M-07c, I4b-2)
-      description: Database Accurate berstatus ACTIVE, urut nama. Hanya ID publik dan alias (tidak hardcode).
-      security: [{ memberBearer: [] }]
-      responses:
-        '200':
-          description: Daftar perusahaan
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [data]
-                properties:
-                  data: { type: array, items: { $ref: '#/components/schemas/CompanyRef' } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-
   /membership/customer-mapping/{link_id}:
     get:
       tags: [member-links]
@@ -713,71 +741,6 @@ paths:
                 required: [data]
                 properties:
                   data: { type: array, items: { $ref: '#/components/schemas/LinkResult' } }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '422': { $ref: '#/components/responses/ValidationFailed' }
-
-  /membership/link-customer:
-    post:
-      tags: [member-links]
-      operationId: memberLinkByCustomerNo
-      summary: Hubungkan dengan No. Pelanggan (M-07b)
-      description: |
-        Jika No. Pelanggan ada di lebih dari satu perusahaan dan `database_id` kosong, hasil NEEDS_DATABASE_CHOICE
-        dengan daftar perusahaan. Customer yang sudah diklaim akun lain tetap tampil sebagai PENDING (RG-7).
-      security: [{ memberBearer: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [customer_no]
-              additionalProperties: false
-              properties:
-                customer_no: { type: string, minLength: 1, maxLength: 60 }
-                database_id: { oneOf: [ { $ref: '#/components/schemas/Uuid' }, { type: 'null' } ] }
-      responses:
-        '200':
-          description: Hasil
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [data]
-                properties:
-                  data: { $ref: '#/components/schemas/LinkResult' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '429': { $ref: '#/components/responses/RateLimited' }
-
-  /membership/customer-mapping/manual-request:
-    post:
-      tags: [member-links]
-      operationId: memberManualLinkRequest
-      summary: Ajukan verifikasi manual dengan bukti foto (M-07c)
-      security: [{ memberBearer: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [database_id, upload_ids]
-              additionalProperties: false
-              properties:
-                database_id: { $ref: '#/components/schemas/Uuid' }
-                customer_no: { type: [string, 'null'], maxLength: 60 }
-                note: { type: [string, 'null'], maxLength: 500 }
-                upload_ids: { type: array, minItems: 1, maxItems: 3, items: { $ref: '#/components/schemas/Uuid' } }
-      responses:
-        '201':
-          description: Pengajuan dibuat (status PENDING_VERIFICATION)
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [data]
-                properties:
-                  data: { $ref: '#/components/schemas/MemberCustomerLink' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
@@ -1205,7 +1168,7 @@ paths:
     post:
       tags: [admin-auth]
       operationId: adminLogin
-      summary: Langkah 1 masuk admin (A-06)
+      summary: Masuk admin dengan email dan kata sandi (A-06, V-2 tanpa 2FA)
       requestBody:
         required: true
         content:
@@ -1219,69 +1182,6 @@ paths:
                 password: { type: string, minLength: 1, maxLength: 200 }
       responses:
         '200':
-          description: Kata sandi benar; lanjut 2FA. Pada ADMIN_LOCAL_DEMO_AUTH development, sesi demo lokal diterbitkan langsung.
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [data]
-                properties:
-                  data:
-                    type: object
-                    oneOf:
-                      - required: [challenge_token, next_step]
-                        properties:
-                          challenge_token: { type: string }
-                          next_step: { type: string, enum: [TOTP_VERIFY, TOTP_SETUP] }
-                          totp_setup_uri: { type: [string, 'null'], description: Hanya saat TOTP_SETUP }
-                      - required: [next_step, access_token, access_token_expires_at, refresh_token]
-                        properties:
-                          next_step: { type: string, enum: [PASSWORD_ONLY] }
-                          access_token: { type: string }
-                          access_token_expires_at: { type: string, format: date-time }
-                          refresh_token: { type: string }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '429': { $ref: '#/components/responses/RateLimited' }
-
-  /admin/auth/local-password-reset:
-    post:
-      tags: [admin-auth]
-      operationId: adminLocalPasswordReset
-      summary: Reset kata sandi demo lokal (hanya development loopback)
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [email, password]
-              additionalProperties: false
-              properties:
-                email: { type: string, format: email }
-                password: { type: string, minLength: 8, maxLength: 200 }
-      responses:
-        '204': { description: Kata sandi diperbarui, atau akun tidak ditemukan }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '422': { $ref: '#/components/responses/ValidationFailed' }
-
-  /admin/auth/2fa/verify:
-    post:
-      tags: [admin-auth]
-      operationId: adminVerify2fa
-      summary: Langkah 2 masuk admin (TOTP)
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [challenge_token, code]
-              additionalProperties: false
-              properties:
-                challenge_token: { type: string }
-                code: { type: string, pattern: '^[0-9]{6}$' }
-      responses:
-        '200':
           description: Token admin (disimpan BFF, tidak pernah dikirim ke browser)
           content:
             application/json:
@@ -1291,6 +1191,31 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/TokenPair' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /admin/auth/password-reset:
+    post:
+      tags: [admin-auth]
+      operationId: adminResetPassword
+      summary: Atur kata sandi baru dari tautan reset (V-2)
+      description: >-
+        Token dari tautan yang dibuat Super Admin (POST /admin/users/{admin_user_id}/password-reset), sekali pakai.
+        Semua sesi admin itu dicabut.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              additionalProperties: false
+              properties:
+                token: { type: string, minLength: 20, maxLength: 200 }
+                password: { type: string, minLength: 12, maxLength: 200 }
+      responses:
+        '204': { description: Kata sandi diganti; lanjut masuk }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
   /admin/auth/refresh:
@@ -1334,7 +1259,7 @@ paths:
     post:
       tags: [admin-auth]
       operationId: adminAcceptInvitation
-      summary: Terima undangan admin dan atur kata sandi (tahap I-1, I1-1). 2FA diatur saat masuk pertama (TOTP_SETUP)
+      summary: Terima undangan admin dan atur kata sandi (tahap I-1, I1-1)
       requestBody:
         required: true
         content:
@@ -3099,6 +3024,82 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
 
+  /membership/promotions:
+    get:
+      tags: [member-membership]
+      operationId: memberListPromotions
+      summary: Info & Promosi untuk Beranda (V4-3)
+      description: >-
+        Hanya item ACTIVE dalam periode tayang, urut jenis lalu sort_order. BANNER untuk karusel, INFO untuk kartu info.
+        Daftar kosong berarti bagian Info & Promosi disembunyikan.
+      security: [{ memberBearer: [] }]
+      responses:
+        '200':
+          description: Item yang sedang tayang
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/MemberPromotion' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /membership/support:
+    get:
+      tags: [member-membership]
+      operationId: memberGetSupport
+      summary: Kontak layanan member dari Konfigurasi sistem (V4-4)
+      description: support.cs_phone (E.164) dan support.cs_hours; null bila belum diisi admin.
+      security: [{ memberBearer: [] }]
+      responses:
+        '200':
+          description: Kontak
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/MemberSupport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /public/support:
+    get:
+      tags: [member-membership]
+      operationId: publicGetSupport
+      summary: Kontak layanan member untuk halaman web publik "Hapus akun" (dokumen 49 HA-7)
+      description: Sama dengan /membership/support tetapi tanpa login; dibatasi laju per IP.
+      security: []
+      responses:
+        '200':
+          description: Kontak
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/MemberSupport' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /promotion-images/{name}:
+    get:
+      tags: [member-membership]
+      operationId: getPromotionImage
+      summary: Gambar Info & Promosi (V4-3). Publik, hanya untuk item ACTIVE
+      security: []
+      parameters:
+        - { name: name, in: path, required: true, schema: { type: string, pattern: '^[a-f0-9]{32}$' } }
+      responses:
+        '200':
+          description: Gambar
+          content:
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /reward-images/{name}:
     get:
       tags: [member-rewards]
@@ -3118,6 +3119,138 @@ paths:
             image/png: { schema: { type: string, format: binary } }
             image/webp: { schema: { type: string, format: binary } }
         '404': { $ref: '#/components/responses/NotFound' }
+
+  # =====================================================================
+  # ADMIN: INFO & PROMOSI (V-4, dokumen 48 §10)
+  # =====================================================================
+  /admin/promotions:
+    get:
+      tags: [admin-promotions]
+      operationId: adminListPromotions
+      summary: Daftar Info & Promosi
+      security: [{ adminBearer: [] }]
+      x-permission: promotions:view
+      parameters:
+        - { name: kind, in: query, schema: { type: string, enum: [BANNER, INFO] } }
+        - { name: status, in: query, schema: { type: string, enum: [DRAFT, ACTIVE, INACTIVE] } }
+      responses:
+        '200':
+          description: Semua item, urut jenis lalu sort_order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/AdminPromotion' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    post:
+      tags: [admin-promotions]
+      operationId: adminCreatePromotion
+      summary: Buat item. BANNER baru belum bergambar sehingga belum bisa langsung ACTIVE (status IMAGE_REQUIRED)
+      security: [{ adminBearer: [] }]
+      x-permission: promotions:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/PromotionInput'
+                - type: object
+                  required: [kind]
+                  properties:
+                    kind: { type: string, enum: [BANNER, INFO] }
+      responses:
+        '201': { $ref: '#/components/responses/AdminPromotionOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/promotions/{promotion_id}:
+    parameters:
+      - { name: promotion_id, in: path, required: true, schema: { $ref: '#/components/schemas/Uuid' } }
+    get:
+      tags: [admin-promotions]
+      operationId: adminGetPromotion
+      summary: Detail item
+      security: [{ adminBearer: [] }]
+      x-permission: promotions:view
+      responses:
+        '200': { $ref: '#/components/responses/AdminPromotionOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [admin-promotions]
+      operationId: adminUpdatePromotion
+      summary: Ubah item. Kirim semua kolom yang bisa diubah; jenis tidak bisa diubah (kind → NOT_ALLOWED)
+      description: Aktifkan, nonaktifkan, dan atur periode lewat endpoint ini. Banner tanpa gambar tidak bisa ACTIVE.
+      security: [{ adminBearer: [] }]
+      x-permission: promotions:edit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PromotionInput' }
+      responses:
+        '200': { $ref: '#/components/responses/AdminPromotionOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/promotions/{promotion_id}/image:
+    parameters:
+      - { name: promotion_id, in: path, required: true, schema: { $ref: '#/components/schemas/Uuid' } }
+    get:
+      tags: [admin-promotions]
+      operationId: adminGetPromotionImage
+      summary: Berkas gambar untuk layar admin (termasuk draf)
+      security: [{ adminBearer: [] }]
+      x-permission: promotions:view
+      responses:
+        '200':
+          description: Gambar
+          content:
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [admin-promotions]
+      operationId: adminPutPromotionImage
+      summary: Ganti gambar. Body berkas JPG, PNG, atau WebP sampai 5 MB; jenis diperiksa dari isi berkas
+      security: [{ adminBearer: [] }]
+      x-permission: promotions:edit
+      requestBody:
+        required: true
+        content:
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/png: { schema: { type: string, format: binary } }
+          image/webp: { schema: { type: string, format: binary } }
+      responses:
+        '200': { $ref: '#/components/responses/AdminPromotionOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [admin-promotions]
+      operationId: adminDeletePromotionImage
+      summary: Hapus gambar. Banner ACTIVE → 409 STATE_CONFLICT (reason ACTIVE_BANNER)
+      security: [{ adminBearer: [] }]
+      x-permission: promotions:edit
+      responses:
+        '200': { $ref: '#/components/responses/AdminPromotionOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
 
   # =====================================================================
   # ADMIN: KATALOG REWARD (A-22, A-23; I-5b, dokumen 39)
@@ -3734,16 +3867,16 @@ paths:
           application/json:
             schema:
               type: object
-              required: [general_percentage, reason]
+              required: [general_rupiah_per_point, reason]
               additionalProperties: false
               properties:
                 effective_from: { type: string, format: date, description: Wajib untuk program berlaku; untuk draf harus sama dengan tanggal mulai program }
-                general_percentage: { $ref: '#/components/schemas/Percentage' }
+                general_rupiah_per_point: { $ref: '#/components/schemas/RupiahPerPoint' }
                 categories:
                   type: object
-                  description: Kunci kategori member; null = ikut persentase umum
+                  description: Kunci kategori member; null = ikut nilai umum
                   propertyNames: { $ref: '#/components/schemas/MembershipCategory' }
-                  additionalProperties: { oneOf: [ { $ref: '#/components/schemas/Percentage' }, { type: 'null' } ] }
+                  additionalProperties: { oneOf: [ { $ref: '#/components/schemas/RupiahPerPoint' }, { type: 'null' } ] }
                 reason: { type: string, minLength: 5, maxLength: 500 }
       responses:
         '200':
@@ -4170,6 +4303,9 @@ paths:
       summary: Daftar member A-07/A-09 (dokumen 46)
       description: >-
         Admin dengan data scope hanya melihat member yang punya mapping (status apa pun) di database dalam cakupannya. HP tersamar (phone_masked).
+        Tiap baris juga memuat category_source (SELF_DECLARED | ADMIN | DEFAULT), linked_accounts [{customer_name, company}]
+        dan first_linked_at, keduanya hanya dari mapping LINKED dalam cakupan (V3-5), serta notes_count (jumlah catatan
+        internal admin, dokumen 49 P-2).
       security: [{ adminBearer: [] }]
       x-permission: members:view
       x-data-scope: true
@@ -4179,6 +4315,16 @@ paths:
         - { name: q, in: query, schema: { type: string, maxLength: 100 } }
         - { name: status, in: query, schema: { type: string, enum: [INVITED, REGISTERED, PENDING_VERIFICATION, VERIFIED, REJECTED, SUSPENDED, INACTIVE] } }
         - { name: category, in: query, schema: { type: string, enum: [DISTRIBUTOR, AGENT, CUSTOMER] } }
+        - name: linked
+          in: query
+          description: true = hanya member yang punya akun Accurate LINKED dalam cakupan (layar Member terhubung, V3-5)
+          schema: { type: string, enum: ['true', 'false'] }
+        - name: sort
+          in: query
+          description: >-
+            Urutan (dokumen 49 P-2). joined_desc (bawaan) = terbaru bergabung; joined_asc; name = nama A–Z;
+            category = Distributor, Agen, Customer lalu nama; points_desc = poin tersedia terbanyak.
+          schema: { type: string, enum: [joined_desc, joined_asc, name, category, points_desc], default: joined_desc }
       responses:
         '200':
           description: Halaman member. meta.status_counts = jumlah per status tanpa saringan status
@@ -4201,6 +4347,8 @@ paths:
       summary: Detail member A-07 (profil, saldo, mapping, 10 mutasi terakhir)
       description: >-
         Mapping dan ledger dibatasi data scope; partially_hidden_by_scope = ada data di luar cakupan.
+        notes = catatan internal admin terbaru dulu (maks. 200) [{id, body, created_at, created_by {id, name}}]; tidak
+        pernah dikirim ke aplikasi member (dokumen 49 P-2).
       security: [{ adminBearer: [] }]
       x-permission: members:view
       x-data-scope: true
@@ -4220,6 +4368,102 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /admin/members/{member_id}/notes:
+    post:
+      tags: [admin-members]
+      operationId: adminAddMemberNote
+      summary: Tambah catatan internal admin untuk member (dokumen 49 P-2, DP-3)
+      description: >-
+        Hanya terlihat admin. Catatan tidak bisa diubah atau dihapus; koreksi ditulis sebagai catatan baru. Spasi di
+        awal/akhir dibuang; 1–500 karakter. Tercatat di audit log (member.note_add). Member di luar data scope = 404.
+      security: [{ adminBearer: [] }]
+      x-permission: members:edit
+      x-data-scope: true
+      parameters:
+        - { name: member_id, in: path, required: true, schema: { $ref: '#/components/schemas/Uuid' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              additionalProperties: false
+              properties:
+                body: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        '201':
+          description: Catatan tersimpan
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [id, body, created_at, created_by]
+                    properties:
+                      id: { $ref: '#/components/schemas/Uuid' }
+                      body: { type: string }
+                      created_at: { type: string, format: date-time }
+                      created_by:
+                        type: object
+                        required: [id, name]
+                        properties:
+                          id: { $ref: '#/components/schemas/Uuid' }
+                          name: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/members/{member_id}/category:
+    post:
+      tags: [admin-members]
+      operationId: adminSetMemberCategory
+      summary: Tetapkan kategori member (V3-4, Q4)
+      description: >-
+        category_source menjadi ADMIN dan perubahan tercatat di audit log (member.category_change, beserta alasan).
+        Kategori baru berlaku untuk faktur yang dihitung sesudahnya; faktur yang sudah punya aturan tetap memakai aturannya.
+        Kategori dan sumber yang sama dijawab 200 tanpa menulis apa pun. Member di luar data scope = 404.
+      security: [{ adminBearer: [] }]
+      x-permission: members:edit
+      x-data-scope: true
+      parameters:
+        - { name: member_id, in: path, required: true, schema: { $ref: '#/components/schemas/Uuid' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category, reason]
+              additionalProperties: false
+              properties:
+                category: { $ref: '#/components/schemas/MembershipCategory' }
+                reason: { type: string, minLength: 3, maxLength: 500 }
+      responses:
+        '200':
+          description: Kategori tersimpan
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [id, category, category_source]
+                    properties:
+                      id: { $ref: '#/components/schemas/Uuid' }
+                      category: { $ref: '#/components/schemas/MembershipCategory' }
+                      category_source: { type: string, enum: [ADMIN] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
   /admin/point-ledger:
     get:
       tags: [admin-members]
@@ -4236,8 +4480,8 @@ paths:
         - { name: q, in: query, schema: { type: string, maxLength: 100 } }
         - { name: database_id, in: query, schema: { $ref: '#/components/schemas/Uuid' }, description: Di luar data scope → 404 }
         - { name: member_id, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
-        - { name: entry_type, in: query, schema: { type: string, enum: [EARNING, ACTIVATION, DEACTIVATION, REDEMPTION, REDEMPTION_REVERSAL, BONUS, ADJUSTMENT, REVERSAL, EXPIRATION, DEBT_RECORDED, DEBT_OFFSET] } }
-        - { name: source_type, in: query, schema: { type: string }, description: 'Dipisah koma: ACCRUAL, REDEMPTION, MANUAL_ADJUSTMENT, EXPIRY, BONUS' }
+        - { name: entry_type, in: query, schema: { type: string, enum: [EARNING, ACTIVATION, DEACTIVATION, REDEMPTION, REDEMPTION_REVERSAL, BONUS, ADJUSTMENT, REVERSAL, EXPIRATION, DEBT_RECORDED, DEBT_OFFSET, FORFEITURE] } }
+        - { name: source_type, in: query, schema: { type: string }, description: 'Dipisah koma: ACCRUAL, REDEMPTION, MANUAL_ADJUSTMENT, EXPIRY, BONUS, ACCOUNT_DELETION' }
         - { name: from, in: query, schema: { type: string, format: date } }
         - { name: to, in: query, schema: { type: string, format: date } }
       responses:
@@ -4397,7 +4641,7 @@ paths:
     post:
       tags: [admin-system]
       operationId: adminCreateUser
-      summary: Undang admin baru (kata sandi dan 2FA diatur sendiri lewat tautan undangan)
+      summary: Undang admin baru (kata sandi diatur sendiri lewat tautan undangan)
       security: [{ adminBearer: [] }]
       x-permission: admin_users:edit
       requestBody:
@@ -4452,6 +4696,30 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
 
+  /admin/users/{admin_user_id}/password-reset:
+    post:
+      tags: [admin-system]
+      operationId: adminIssuePasswordReset
+      summary: Buat tautan reset kata sandi untuk admin aktif (V-2). Tautan lama dicabut; ditampilkan sekali
+      security: [{ adminBearer: [] }]
+      x-permission: admin_users:edit
+      parameters:
+        - { name: admin_user_id, in: path, required: true, schema: { $ref: '#/components/schemas/Uuid' } }
+      responses:
+        '201':
+          description: Tautan reset
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/AdminInvitation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
   /admin/users/{admin_user_id}:
     patch:
       tags: [admin-system]
@@ -4493,7 +4761,7 @@ paths:
     get:
       tags: [admin-system]
       operationId: adminListRoles
-      summary: Role dan izinnya
+      summary: Role dan izinnya. V-2 — dua role tetap (SUPER_ADMIN, ADMIN), tidak bisa dibuat atau diubah
       security: [{ adminBearer: [] }]
       x-permission: admin_users:view
       responses:
@@ -4508,59 +4776,6 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/Role' } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-    post:
-      tags: [admin-system]
-      operationId: adminCreateRole
-      summary: Buat role kustom (PRD 13.7)
-      security: [{ adminBearer: [] }]
-      x-permission: admin_users:edit
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/RoleInput' }
-      responses:
-        '201':
-          description: Dibuat
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [data]
-                properties:
-                  data: { $ref: '#/components/schemas/Role' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '409': { $ref: '#/components/responses/Conflict' }
-
-  /admin/roles/{role_id}:
-    put:
-      tags: [admin-system]
-      operationId: adminUpdateRole
-      summary: Ubah nama dan izin role
-      security: [{ adminBearer: [] }]
-      x-permission: admin_users:edit
-      parameters:
-        - { name: role_id, in: path, required: true, schema: { $ref: '#/components/schemas/Uuid' } }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/RoleInput' }
-      responses:
-        '200':
-          description: Tersimpan
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [data]
-                properties:
-                  data: { $ref: '#/components/schemas/Role' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-
   /admin/permissions:
     get:
       tags: [admin-system]
@@ -4646,6 +4861,15 @@ components:
       description: Boleh berulang atau dipisah koma. Kosong = semua database dalam data scope; database di luar scope tidak menghasilkan baris.
 
   responses:
+    AdminPromotionOk:
+      description: Item terbaru
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: '#/components/schemas/AdminPromotion' }
     AdminRewardOk:
       description: Reward
       content:
@@ -4724,6 +4948,50 @@ components:
               data: { $ref: '#/components/schemas/AdminRedemptionDetail' }
 
   schemas:
+    MemberPromotion:
+      type: object
+      required: [id, kind, title, body, image_url, start_at, end_at]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        kind: { type: string, enum: [BANNER, INFO] }
+        title: { type: string }
+        body: { type: [string, 'null'] }
+        image_url: { type: [string, 'null'], description: 'Alamat publik /promotion-images/{name}' }
+        start_at: { type: [string, 'null'], format: date-time }
+        end_at: { type: [string, 'null'], format: date-time }
+    MemberSupport:
+      type: object
+      required: [cs_phone, cs_hours]
+      properties:
+        cs_phone: { type: [string, 'null'], description: 'E.164, mis. +6281211112222' }
+        cs_hours: { type: [string, 'null'] }
+    PromotionInput:
+      type: object
+      required: [title]
+      additionalProperties: false
+      properties:
+        kind: { type: string, enum: [BANNER, INFO], description: Hanya saat membuat }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        body: { type: [string, 'null'], maxLength: 2000 }
+        start_at: { type: [string, 'null'], format: date-time }
+        end_at: { type: [string, 'null'], format: date-time, description: Harus setelah start_at (BEFORE_START) }
+        sort_order: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+        status: { type: string, enum: [DRAFT, ACTIVE, INACTIVE], default: DRAFT }
+    AdminPromotion:
+      type: object
+      required: [id, kind, title, body, has_image, start_at, end_at, sort_order, status, live, updated_at]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        kind: { type: string, enum: [BANNER, INFO] }
+        title: { type: string }
+        body: { type: [string, 'null'] }
+        has_image: { type: boolean }
+        start_at: { type: [string, 'null'], format: date-time }
+        end_at: { type: [string, 'null'], format: date-time }
+        sort_order: { type: integer }
+        status: { type: string, enum: [DRAFT, ACTIVE, INACTIVE] }
+        live: { type: boolean, description: ACTIVE dan dalam periode tayang (yang dilihat member sekarang) }
+        updated_at: { type: string, format: date-time }
     # ---------- dasar ----------
     Uuid: { type: string, format: uuid }
     Points: { type: integer, format: int64, minimum: 0 }
@@ -4946,6 +5214,13 @@ components:
         lifetime_redeemed: { $ref: '#/components/schemas/Points' }
         can_redeem: { type: boolean }
         redeem_blocked_reason: { type: [string, 'null'], enum: [ACCOUNT_NOT_VERIFIED, PENDING_CORRECTION, null] }
+        savings:
+          type: [object, 'null']
+          description: Tabungan menuju poin berikutnya (V1-8, dokumen 48). null bila belum ada program atau aturan aktif.
+          required: [toward_next, rupiah_per_point]
+          properties:
+            toward_next: { $ref: '#/components/schemas/Money', description: Rupiah yang sudah terkumpul menuju poin berikutnya }
+            rupiah_per_point: { $ref: '#/components/schemas/Money', description: Rupiah per 1 poin yang berlaku hari ini }
         data_as_of: { type: string, format: date-time, description: '"Diperbarui 10.42" saat offline (CL-1)' }
     MemberLedgerEntry:
       type: object
@@ -4954,7 +5229,7 @@ components:
         id: { $ref: '#/components/schemas/Uuid' }
         entry_type:
           type: string
-          enum: [EARNING, ACTIVATION, DEACTIVATION, REDEMPTION, REDEMPTION_REVERSAL, BONUS, ADJUSTMENT, REVERSAL, EXPIRATION, DEBT_RECORDED, DEBT_OFFSET]
+          enum: [EARNING, ACTIVATION, DEACTIVATION, REDEMPTION, REDEMPTION_REVERSAL, BONUS, ADJUSTMENT, REVERSAL, EXPIRATION, DEBT_RECORDED, DEBT_OFFSET, FORFEITURE]
         bucket: { type: string, enum: [PENDING, AVAILABLE, DEBT] }
         points: { $ref: '#/components/schemas/SignedPoints' }
         balance_after: { $ref: '#/components/schemas/SignedPoints', description: Saldo berjalan bucket ini (M-14) }
@@ -5038,7 +5313,7 @@ components:
                 type: object
                 required: [step, done]
                 properties:
-                  step: { type: string, enum: [DO_RECEIVED, INVOICE_ISSUED, INVOICE_PAID, ADMIN_VALIDATED, POINTS_AVAILABLE] }
+                  step: { type: string, enum: [INVOICE_ISSUED, INVOICE_PAID, ADMIN_VALIDATED, POINTS_AVAILABLE], description: 'Sejak V-1 langkah pertama selalu INVOICE_ISSUED (dokumen poin = faktur)' }
                   done: { type: boolean }
                   at: { type: [string, 'null'], format: date-time }
             correction:
@@ -5051,7 +5326,7 @@ components:
     PointCalculation:
       type: object
       description: Rincian Phase 1 §B7 / A-04 "Perhitungan poin"
-      required: [gross_amount, line_discount_amount, header_discount_alloc, eligible_amount, percentage, target_points, rounding]
+      required: [gross_amount, line_discount_amount, header_discount_alloc, eligible_amount, rupiah_per_point, target_points, rounding]
       properties:
         gross_amount: { $ref: '#/components/schemas/Money' }
         line_discount_amount: { $ref: '#/components/schemas/Money' }
@@ -5060,9 +5335,9 @@ components:
         eligible_before_returns: { $ref: '#/components/schemas/Money', description: Nilai dihitung sebelum retur }
         returned_amount: { oneOf: [ { $ref: '#/components/schemas/Money' }, { type: 'null' } ] }
         eligible_amount: { $ref: '#/components/schemas/Money', description: '"Nilai dihitung"' }
-        percentage: { type: string, pattern: '^[0-9]+(\.[0-9]{1,4})?$', description: 'Persen, mis. "10"' }
+        rupiah_per_point: { type: string, pattern: '^[0-9]+(\.[0-9]{1,2})?$', description: 'Rupiah per 1 poin, mis. "5000000.00"; "0" bila belum dihitung' }
         target_points: { $ref: '#/components/schemas/Points' }
-        rounding: { type: string, enum: [FLOOR_PER_DO] }
+        rounding: { type: string, enum: [SAVINGS], description: 'Tabungan member (V1-6): target_points = bagian faktur ini dari floor(jumlah nilai / Rupiah per poin)' }
     RewardStatus:
       type: string
       enum: [DRAFT, ACTIVE, INACTIVE]
@@ -6055,10 +6330,10 @@ components:
         cancel_reason: { type: [string, 'null'] }
     # ---- Program poin (I-3b2, dokumen 28 §4.1 dan 32) ----
     ProgramStatus: { type: string, enum: [DRAFT, ACTIVE, ENDED] }
-    Percentage:
+    RupiahPerPoint:
       type: string
-      pattern: '^[0-9]+(\.[0-9]{1,4})?$'
-      description: Persen desimal, lebih dari 0 dan paling besar 100, maksimal 4 angka di belakang koma
+      pattern: '^[0-9]{1,16}(\.[0-9]{1,2})?$'
+      description: Rupiah per 1 poin (pola tabungan, V1-5 dokumen 48), lebih dari 0, maksimal 2 angka di belakang koma
     AccurateItemId: { type: integer, format: int64, description: ID item dari Accurate (sistem sumber), bukan ID internal }
     AccurateCustomerId: { type: integer, format: int64, description: ID customer dari Accurate (sistem sumber), bukan ID internal }
     ProgramSummary:
@@ -6088,7 +6363,7 @@ components:
             activation_basis: { type: [string, 'null'], enum: [INVOICE_ISSUED, INVOICE_PAID, MANUAL, null] }
             redemption_hold_days: { type: integer, minimum: 0, maximum: 365 }
             claim_window_days: { type: [integer, 'null'], minimum: 0, maximum: 3650 }
-            value_source: { type: [string, 'null'], enum: [DELIVERY_ORDER, SALES_INVOICE, null], description: SALES_INVOICE ditolak NOT_SUPPORTED sampai P-11 }
+            value_source: { type: [string, 'null'], enum: [DELIVERY_ORDER, SALES_INVOICE, null], description: DELIVERY_ORDER ditolak NOT_SUPPORTED sejak V-1 (dokumen 48) }
             expiry_policy: { type: [string, 'null'], enum: [NONE, MONTHS_FROM_ACTIVATION, null] }
             expiry_months: { type: [integer, 'null'], minimum: 1, maximum: 120 }
             created_at: { type: string, format: date-time }
@@ -6140,11 +6415,11 @@ components:
         status: { type: string, enum: [PENDING, SCHEDULED, ACTIVE, ENDED] }
         effective_from: { type: string, format: date }
         effective_to: { type: [string, 'null'], format: date }
-        general_percentage: { oneOf: [ { $ref: '#/components/schemas/Percentage' }, { type: 'null' } ] }
+        general_rupiah_per_point: { oneOf: [ { $ref: '#/components/schemas/RupiahPerPoint' }, { type: 'null' } ] }
         categories:
           type: object
           propertyNames: { $ref: '#/components/schemas/MembershipCategory' }
-          additionalProperties: { oneOf: [ { $ref: '#/components/schemas/Percentage' }, { type: 'null' } ] }
+          additionalProperties: { oneOf: [ { $ref: '#/components/schemas/RupiahPerPoint' }, { type: 'null' } ] }
         reason: { type: [string, 'null'] }
         created_by: { oneOf: [ { $ref: '#/components/schemas/AdminRef' }, { type: 'null' } ] }
         approved_by: { oneOf: [ { $ref: '#/components/schemas/AdminRef' }, { type: 'null' } ] }
@@ -6252,7 +6527,7 @@ components:
         request_id: { type: [string, 'null'] }
     AdminUser:
       type: object
-      required: [id, email, name, status, roles, data_scope, totp_enabled]
+      required: [id, email, name, status, roles, data_scope]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         email: { type: string }
@@ -6260,7 +6535,6 @@ components:
         status: { type: string, enum: [ACTIVE, SUSPENDED, DEACTIVATED] }
         roles: { type: array, items: { $ref: '#/components/schemas/AdminRef' } }
         data_scope: { $ref: '#/components/schemas/DataScope' }
-        totp_enabled: { type: boolean }
         invitation_pending: { type: boolean, description: Undangan belum diterima (kata sandi belum diatur) }
         last_login_at: { type: [string, 'null'], format: date-time }
     AdminInvitation:
@@ -6285,13 +6559,4 @@ components:
         code: { type: string }
         name: { type: string }
         description: { type: [string, 'null'] }
-        permissions: { type: array, items: { $ref: '#/components/schemas/PermissionCode' } }
-    RoleInput:
-      type: object
-      required: [code, name, permissions]
-      additionalProperties: false
-      properties:
-        code: { type: string, pattern: '^[A-Z_]+$' }
-        name: { type: string, minLength: 2, maxLength: 80 }
-        description: { type: [string, 'null'], maxLength: 300 }
         permissions: { type: array, items: { $ref: '#/components/schemas/PermissionCode' } }

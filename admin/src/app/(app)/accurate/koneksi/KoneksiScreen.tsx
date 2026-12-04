@@ -315,7 +315,7 @@ function DisconnectDialog({ acc, onClose, onAuth, onDone }: {
       </>}>
         <ul className="b-imp">
           <li><Icon id="i-refresh" /><span>{active > 0
-            ? <><b>{active} database aktif berhenti sinkron.</b> DO baru tidak masuk sampai akun dihubungkan lagi.</>
+            ? <><b>{active} database aktif berhenti sinkron.</b> Faktur baru tidak masuk sampai akun dihubungkan lagi.</>
             : "Tidak ada database aktif yang terdampak."}</span></li>
           <li><Icon id="i-lock" /><span>Token dihapus dari sistem ini. Izin aplikasi di sisi Accurate dicabut sendiri oleh pemilik akun di Accurate.</span></li>
           <li><Icon id="i-wallet" /><span>Poin member dan data yang sudah tersimpan tidak berubah.</span></li>

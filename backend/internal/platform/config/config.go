@@ -9,9 +9,15 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
+)
+
+var (
+	demoPhone = regexp.MustCompile(`^\+62[0-9]{8,13}$`)
+	demoCode  = regexp.MustCompile(`^[0-9]{6}$`)
 )
 
 type Env string
@@ -40,23 +46,28 @@ type Config struct {
 	JWTSigningKey     []byte // HS256, ≥ 32 byte
 	DataEncryptionKey []byte // AES-256-GCM, tepat 32 byte (rahasia TOTP)
 
-	AdminWebBaseURL      string // dipakai untuk tautan undangan
-	TOTPIssuer           string // nama yang tampil di aplikasi authenticator
-	AdminAccessTTL       time.Duration
-	AdminRefreshTTL      time.Duration
-	AdminChallengeTTL    time.Duration
-	AdminInvitationTTL   time.Duration
-	AdminLoginMaxFailure int
-	AdminLockDuration    time.Duration
-	AuthRateLimitPerMin  int  // per IP untuk endpoint masuk, 2FA, refresh, terima undangan
-	AdminLocalDemoAuth   bool // password-only login/reset, hanya untuk demo development di loopback
+	AdminWebBaseURL       string // dipakai untuk tautan undangan
+	AdminAccessTTL        time.Duration
+	AdminRefreshTTL       time.Duration
+	AdminInvitationTTL    time.Duration
+	AdminPasswordResetTTL time.Duration // tautan reset kata sandi admin (V2-9)
+	AdminLoginMaxFailure  int
+	AdminLockDuration     time.Duration
+	AuthRateLimitPerMin   int // per IP untuk endpoint masuk, 2FA, refresh, terima undangan
 
 	// Member (I-4a, dokumen 34). OTPSender: hanya "log" sampai OBD-20; ditolak di produksi (I4-2).
-	OTPSender          string
-	MemberAccessTTL    time.Duration
-	MemberRefreshTTL   time.Duration
-	MemberOTPTokenTTL  time.Duration
-	MemberCandidateTTL time.Duration
+	OTPSender string
+	// MemberDemoPhone/MemberDemoOTP: kode OTP tetap untuk satu nomor demo (presentasi lokal). Hanya development,
+	// OTP_SENDER=log, dan HTTP loopback; nomor lain tetap memakai kode acak.
+	MemberDemoPhone  string
+	MemberDemoOTP    string
+	MemberAccessTTL  time.Duration
+	MemberRefreshTTL time.Duration
+	// V-2 (dokumen 48 §12): kunci kata sandi member setelah gagal berulang.
+	MemberLoginMaxFailure int
+	MemberLockDuration    time.Duration
+	MemberOTPTokenTTL     time.Duration
+	MemberCandidateTTL    time.Duration
 
 	// Push notifikasi member (I-6a, I6-2): "log" (dicatat saja, ditolak di produksi) atau "fcm" (FCM HTTP v1).
 	// Kredensial akun layanan Firebase dibaca dari berkas di luar repositori.
@@ -85,7 +96,6 @@ func Load() (*Config, error) {
 		AccurateMode:        get("ACCURATE_MODE", "fixture"),
 		AccurateFixtureFile: os.Getenv("ACCURATE_FIXTURE_FILE"),
 		AdminWebBaseURL:     strings.TrimRight(os.Getenv("ADMIN_WEB_BASE_URL"), "/"),
-		TOTPIssuer:          os.Getenv("TOTP_ISSUER"),
 		OTPSender:           get("OTP_SENDER", "log"),
 		PushSender:          get("PUSH_SENDER", "log"),
 		FCMCredentialsFile:  os.Getenv("FCM_CREDENTIALS_FILE"),
@@ -112,18 +122,14 @@ func Load() (*Config, error) {
 	if c.Env == EnvProduction && c.AccurateMode == "fixture" {
 		errs = append(errs, errors.New("ACCURATE_MODE=fixture ditolak di produksi"))
 	}
-	switch get("ADMIN_LOCAL_DEMO_AUTH", "false") {
-	case "true":
-		c.AdminLocalDemoAuth = true
-		if c.Env != EnvDevelopment {
-			errs = append(errs, errors.New("ADMIN_LOCAL_DEMO_AUTH=true hanya diizinkan di development"))
+	c.MemberDemoPhone, c.MemberDemoOTP = os.Getenv("MEMBER_DEMO_PHONE"), os.Getenv("MEMBER_DEMO_OTP")
+	if c.MemberDemoPhone != "" || c.MemberDemoOTP != "" {
+		switch {
+		case c.Env != EnvDevelopment || !isLoopbackAddr(c.HTTPAddr):
+			errs = append(errs, errors.New("MEMBER_DEMO_PHONE/MEMBER_DEMO_OTP hanya diizinkan di development dengan HTTP_ADDR loopback"))
+		case !demoPhone.MatchString(c.MemberDemoPhone) || !demoCode.MatchString(c.MemberDemoOTP):
+			errs = append(errs, errors.New("MEMBER_DEMO_PHONE harus E.164 (+62…) dan MEMBER_DEMO_OTP harus 6 digit"))
 		}
-		if !isLoopbackAddr(c.HTTPAddr) {
-			errs = append(errs, errors.New("ADMIN_LOCAL_DEMO_AUTH=true mewajibkan HTTP_ADDR loopback, mis. 127.0.0.1:18080"))
-		}
-	case "false":
-	default:
-		errs = append(errs, errors.New("ADMIN_LOCAL_DEMO_AUTH harus true atau false"))
 	}
 	// I4-2: kode OTP di log hanya untuk dev/staging. Pengirim nyata dipasang setelah OBD-20.
 	switch c.OTPSender {
@@ -173,23 +179,16 @@ func Load() (*Config, error) {
 	} else if c.Env == EnvProduction && u.Scheme != "https" {
 		errs = append(errs, errors.New("ADMIN_WEB_BASE_URL wajib https di produksi"))
 	}
-	if c.AdminLocalDemoAuth {
-		u, err := url.Parse(c.AdminWebBaseURL)
-		if err != nil || u == nil || !isLoopbackHost(u.Hostname()) {
-			errs = append(errs, errors.New("ADMIN_LOCAL_DEMO_AUTH=true mewajibkan ADMIN_WEB_BASE_URL loopback"))
-		}
-	}
-	if strings.TrimSpace(c.TOTPIssuer) == "" {
-		errs = append(errs, errors.New("TOTP_ISSUER wajib diisi (nama yang tampil di aplikasi authenticator)"))
-	}
 	c.AdminAccessTTL = dur("ADMIN_ACCESS_TOKEN_TTL", 10*time.Minute, &errs)
 	c.AdminRefreshTTL = dur("ADMIN_REFRESH_TOKEN_TTL", 12*time.Hour, &errs)
-	c.AdminChallengeTTL = dur("ADMIN_CHALLENGE_TTL", 5*time.Minute, &errs)
 	c.AdminInvitationTTL = dur("ADMIN_INVITATION_TTL", 72*time.Hour, &errs)
+	c.AdminPasswordResetTTL = dur("ADMIN_PASSWORD_RESET_TTL", 24*time.Hour, &errs)
 	c.AdminLockDuration = dur("ADMIN_LOCK_DURATION", 15*time.Minute, &errs)
 	c.AdminLoginMaxFailure = num("ADMIN_LOGIN_MAX_FAILURES", 5, &errs)
 	c.MemberAccessTTL = dur("MEMBER_ACCESS_TOKEN_TTL", 15*time.Minute, &errs)
 	c.MemberRefreshTTL = dur("MEMBER_REFRESH_TOKEN_TTL", 30*24*time.Hour, &errs)
+	c.MemberLoginMaxFailure = num("MEMBER_LOGIN_MAX_FAILURES", 5, &errs)
+	c.MemberLockDuration = dur("MEMBER_LOCK_DURATION", 15*time.Minute, &errs)
 	c.MemberOTPTokenTTL = dur("MEMBER_OTP_TOKEN_TTL", 10*time.Minute, &errs)
 	c.MemberCandidateTTL = dur("MEMBER_CANDIDATE_TTL", 15*time.Minute, &errs)
 	c.BlobURLTTL = dur("BLOB_URL_TTL", 10*time.Minute, &errs)
@@ -201,9 +200,6 @@ func Load() (*Config, error) {
 	case "false":
 	default:
 		errs = append(errs, fmt.Errorf("TRUST_PROXY harus true atau false, dapat %q", v))
-	}
-	if c.AdminLocalDemoAuth && c.TrustProxy {
-		errs = append(errs, errors.New("ADMIN_LOCAL_DEMO_AUTH=true tidak boleh digabung dengan TRUST_PROXY=true"))
 	}
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)

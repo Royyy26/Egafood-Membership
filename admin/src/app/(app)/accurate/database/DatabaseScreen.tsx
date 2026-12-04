@@ -196,7 +196,7 @@ export function DatabaseScreen({ can }: { can: Can }) {
     setBusy("points:" + d.id);
     try {
       await request("POST", `${BASE}/databases/${d.id}/points/start`, undefined, { "idempotency-key": crypto.randomUUID() });
-      setToast({ text: `Perhitungan poin ${d.name} dinyalakan. DO yang menunggu dihitung di latar belakang.` });
+      setToast({ text: `Perhitungan poin ${d.name} dinyalakan. Faktur yang menunggu dihitung di latar belakang.` });
       await load();
     } catch (e) {
       if (!fail(e)) setToast({ text: pointsErr(e), err: true });
@@ -386,7 +386,7 @@ export function DatabaseScreen({ can }: { can: Can }) {
             <thead>
               <tr>
                 <th>Database</th><th>Koneksi</th><th>Status</th><th>Sinkron terakhir</th>
-                <th className="n">Customer</th><th className="n">DO</th><th><span className="sr-only">Aksi</span></th>
+                <th className="n">Customer</th><th className="n">Faktur</th><th><span className="sr-only">Aksi</span></th>
               </tr>
             </thead>
             <tbody>
@@ -628,7 +628,7 @@ function DetailPanel({ id, version, can, accountOk, busy, onClose, onAuth, onSyn
                   </ul>
                   {rd.unevaluated_delivery_orders > 0 && (
                     <p className="a-sm mt8 fs13">
-                      {num.format(rd.unevaluated_delivery_orders)} DO yang sudah masuk menunggu dihitung. Semuanya dihitung sekali saat perhitungan poin dinyalakan.
+                      {num.format(rd.unevaluated_delivery_orders)} faktur yang sudah masuk menunggu dihitung. Semuanya dihitung sekali saat perhitungan poin dinyalakan.
                     </p>
                   )}
                 </div>
@@ -643,7 +643,7 @@ function DetailPanel({ id, version, can, accountOk, busy, onClose, onAuth, onSyn
                   {d.backfill_from_date && <><dt>Dokumen sejak</dt><dd>{fdate(d.backfill_from_date)}</dd></>}
                   {d.license_end && <><dt>Lisensi sampai</dt><dd>{fdate(d.license_end)}</dd></>}
                   <dt>Customer</dt><dd>{num.format(d.customer_count)}</dd>
-                  <dt>DO</dt><dd>{num.format(d.delivery_order_count)}</dd>
+                  <dt>Faktur</dt><dd>{num.format(d.delivery_order_count)}</dd>
                   {d.pending_points > 0 && <><dt>Poin tertunda</dt><dd>{num.format(d.pending_points)}</dd></>}
                 </dl>
               </div>

@@ -26,20 +26,21 @@ import (
 const entitySyncError = "sync_record_error"
 
 var (
-	runEntities  = map[string]bool{"CUSTOMER": true, "ITEM": true, "DELIVERY_ORDER": true, "SALES_INVOICE": true, "SALES_RETURN": true, entityReconcile: true}
-	runTriggers  = map[string]bool{"SCHEDULED": true, "MANUAL": true, "WEBHOOK": true, "RECONCILE": true, "BACKFILL": true, "RESYNC_RANGE": true}
-	runStatuses  = map[string]bool{"RUNNING": true, "SUCCEEDED": true, "PARTIAL": true, "FAILED": true, "CANCELLED": true}
-	errStatuses  = map[string]bool{"OPEN": true, "RETRIED": true, "IGNORED": true, "RESOLVED": true}
-	errEntities  = map[string]bool{"CUSTOMER": true, "ITEM": true, "DELIVERY_ORDER": true, "SALES_INVOICE": true, "SALES_RETURN": true}
-	retryEntity  = map[string]accurate.Entity{"DELIVERY_ORDER": accurate.DeliveryOrder, entityReconcile: accurate.DeliveryOrder, "SALES_INVOICE": accurate.SalesInvoice, "SALES_RETURN": accurate.SalesReturn}
+	runEntities = map[string]bool{"CUSTOMER": true, "ITEM": true, "DELIVERY_ORDER": true, "SALES_INVOICE": true, "SALES_RETURN": true, entityReconcile: true}
+	runTriggers = map[string]bool{"SCHEDULED": true, "MANUAL": true, "WEBHOOK": true, "RECONCILE": true, "BACKFILL": true, "RESYNC_RANGE": true}
+	runStatuses = map[string]bool{"RUNNING": true, "SUCCEEDED": true, "PARTIAL": true, "FAILED": true, "CANCELLED": true}
+	errStatuses = map[string]bool{"OPEN": true, "RETRIED": true, "IGNORED": true, "RESOLVED": true}
+	errEntities = map[string]bool{"CUSTOMER": true, "ITEM": true, "DELIVERY_ORDER": true, "SALES_INVOICE": true, "SALES_RETURN": true}
+	// DELIVERY_ORDER tidak bisa dicoba ulang sejak V-1 (dokumen 48): DO tidak disinkron lagi.
+	retryEntity  = map[string]accurate.Entity{entityReconcile: accurate.SalesInvoice, "SALES_INVOICE": accurate.SalesInvoice, "SALES_RETURN": accurate.SalesReturn}
 	errReasonMin = 5
 	errReasonMax = 500
 )
 
-// docEntity: error lama dari run rekonsiliasi dicatat dengan entitas run; tampil sebagai DO.
+// docEntity: error dari run rekonsiliasi dicatat dengan entitas run; tampil sebagai faktur (dokumen poin, V-1).
 func docEntity(e string) string {
 	if e == entityReconcile {
-		return "DELIVERY_ORDER"
+		return "SALES_INVOICE"
 	}
 	return e
 }
@@ -298,8 +299,8 @@ const errorSelect = `
 	              WHERE o.accurate_database_id = e.accurate_database_id AND o.accurate_do_id = e.accurate_id)
 	         WHEN 'RECONCILE_DELIVERY_ORDER' THEN (SELECT o.do_number FROM delivery_orders o
 	              WHERE o.accurate_database_id = e.accurate_database_id AND o.accurate_do_id = e.accurate_id)
-	         WHEN 'SALES_INVOICE' THEN (SELECT i.invoice_number FROM sales_invoices i
-	              WHERE i.accurate_database_id = e.accurate_database_id AND i.accurate_invoice_id = e.accurate_id)
+	         WHEN 'SALES_INVOICE' THEN (SELECT o.do_number FROM delivery_orders o
+	              WHERE o.accurate_database_id = e.accurate_database_id AND o.accurate_do_id = e.accurate_id)
 	         WHEN 'SALES_RETURN' THEN (SELECT x.return_number FROM sales_returns x
 	              WHERE x.accurate_database_id = e.accurate_database_id AND x.accurate_return_id = e.accurate_id)
 	         WHEN 'CUSTOMER' THEN (SELECT c.customer_no FROM accurate_customers c
@@ -318,7 +319,7 @@ const errorWhere = `
 	  AND ($2::bigint IS NULL OR e.sync_run_id = $2)
 	  AND ($3::bigint IS NULL OR e.id = $3)
 	  AND ($4::text IS NULL OR e.status = $4)
-	  AND ($5::text IS NULL OR e.entity = $5 OR ($5 = 'DELIVERY_ORDER' AND e.entity = 'RECONCILE_DELIVERY_ORDER'))
+	  AND ($5::text IS NULL OR e.entity = $5 OR ($5 = 'SALES_INVOICE' AND e.entity = 'RECONCILE_DELIVERY_ORDER'))
 	  AND ($6::text IS NULL OR e.error_code = $6)
 	  AND ($7::uuid[] IS NULL OR d.public_id = ANY($7))`
 

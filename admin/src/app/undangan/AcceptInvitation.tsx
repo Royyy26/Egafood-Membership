@@ -7,7 +7,8 @@ import { isApiError, request, waitText } from "@/lib/client/api";
 
 const MIN = 12;
 
-export function AcceptInvitation({ localDemoAuth = false }: { localDemoAuth?: boolean }) {
+// Undangan admin (/undangan) dan reset kata sandi (/reset-kata-sandi, V-2) memakai form yang sama.
+export function AcceptInvitation({ reset = false }: { reset?: boolean }) {
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
@@ -35,7 +36,7 @@ export function AcceptInvitation({ localDemoAuth = false }: { localDemoAuth?: bo
     setBusy(true);
     setError(null);
     try {
-      await request("POST", "/api/auth/accept-invitation", { token, password: pw });
+      await request("POST", reset ? "/api/auth/password-reset" : "/api/auth/accept-invitation", { token, password: pw });
       setDone(true);
     } catch (err) {
       setBusy(false);
@@ -55,9 +56,9 @@ export function AcceptInvitation({ localDemoAuth = false }: { localDemoAuth?: bo
       <div className="a-empty" style={{ padding: "8px 0 4px" }}>
         <Icon id="i-check-circle" />
         <h3>Kata sandi tersimpan</h3>
-        <p>{localDemoAuth
-          ? "Masuk dengan email dan kata sandi baru Anda untuk membuka dashboard demo lokal."
-          : "Masuk dengan email dan kata sandi baru Anda. Setelah itu Anda diminta mengaktifkan verifikasi dua langkah."}</p>
+        <p>{reset
+          ? "Semua sesi lama sudah keluar. Masuk dengan email dan kata sandi baru Anda."
+          : "Masuk dengan email dan kata sandi baru Anda."}</p>
         <div className="a-acts">
           <Link className="a-btn pri" href="/masuk">Masuk sekarang</Link>
         </div>
@@ -69,16 +70,20 @@ export function AcceptInvitation({ localDemoAuth = false }: { localDemoAuth?: bo
     return (
       <div className="a-empty" style={{ padding: "8px 0 4px" }}>
         <Icon id="i-alert" />
-        <h3>Tautan undangan tidak berlaku</h3>
-        <p>Tautan sudah dipakai, sudah kedaluwarsa, atau tidak lengkap. Minta admin yang mengundang Anda untuk membuat tautan baru.</p>
+        <h3>{reset ? "Tautan reset tidak berlaku" : "Tautan undangan tidak berlaku"}</h3>
+        <p>Tautan sudah dipakai, sudah kedaluwarsa, atau tidak lengkap. {reset
+          ? "Minta Super Admin membuat tautan reset baru."
+          : "Minta admin yang mengundang Anda untuk membuat tautan baru."}</p>
       </div>
     );
   }
 
   return (
     <>
-      <h1 className="a-h2">Atur kata sandi</h1>
-      <p className="a-sm" style={{ margin: "4px 0 0" }}>Anda diundang sebagai admin. Buat kata sandi untuk akun Anda.</p>
+      <h1 className="a-h2">{reset ? "Buat kata sandi baru" : "Atur kata sandi"}</h1>
+      <p className="a-sm" style={{ margin: "4px 0 0" }}>{reset
+        ? "Kata sandi lama tidak berlaku lagi setelah Anda menyimpan kata sandi baru."
+        : "Anda diundang sebagai admin. Buat kata sandi untuk akun Anda."}</p>
       <form onSubmit={submit} noValidate>
         {error && (
           <div className="a-note err" role="alert">

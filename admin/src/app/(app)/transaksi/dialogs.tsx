@@ -27,20 +27,20 @@ export function IgnoreDODialog({ id, number, company, frozen, onAuth, onClose, o
   }
 
   return (
-    <Frame title={`Abaikan DO ${number}?`} onClose={onClose}
+    <Frame title={`Abaikan faktur ${number}?`} onClose={onClose}
       foot={<>
         <button type="button" className="a-btn gho" onClick={onClose}>Batal</button>
         <button type="button" className="a-btn pri" onClick={submit} disabled={sending}>
-          {sending ? "Mengirim…" : withPoints ? "Ajukan abaikan" : "Abaikan DO"}
+          {sending ? "Mengirim…" : withPoints ? "Ajukan abaikan" : "Abaikan faktur"}
         </button>
       </>}>
       <p>{company}</p>
       <ul className="b-imp">
-        <li><Icon id="i-x" /><span>DO keluar dari antrean dan tidak dihitung lagi sampai dikembalikan. Tetap bisa dilihat dengan filter Status: Diabaikan.</span></li>
+        <li><Icon id="i-x" /><span>Faktur keluar dari antrean dan tidak dihitung lagi sampai dikembalikan. Tetap bisa dilihat dengan filter Status: Diabaikan.</span></li>
         {withPoints ? (
-          <li><Icon id="i-shield" /><span>Ada <b>{fpts(frozen)} poin</b> dari DO ini yang menjadi tetap, jadi perlu <b>persetujuan kedua</b>. Anda tidak bisa menyetujui pengajuan sendiri.</span></li>
+          <li><Icon id="i-shield" /><span>Ada <b>{fpts(frozen)} poin</b> dari faktur ini yang menjadi tetap, jadi perlu <b>persetujuan kedua</b>. Anda tidak bisa menyetujui pengajuan sendiri.</span></li>
         ) : (
-          <li><Icon id="i-wallet" /><span>Belum ada poin dari DO ini, jadi poin siapa pun tidak berubah.</span></li>
+          <li><Icon id="i-wallet" /><span>Belum ada poin dari faktur ini, jadi poin siapa pun tidak berubah.</span></li>
         )}
       </ul>
       {error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{error}</span></div>}
@@ -81,7 +81,7 @@ export function IgnoreReturnDialog({ id, number, summary, noCandidate, customer,
       </>}>
       <p>{summary}</p>
       <ul className="b-imp">
-        {noCandidate && <li><Icon id="i-search" /><span>Tidak ada DO {customer ?? "customer ini"} di perusahaan ini yang memuat barang retur dengan sisa qty.</span></li>}
+        {noCandidate && <li><Icon id="i-search" /><span>Tidak ada faktur {customer ?? "customer ini"} di perusahaan ini yang memuat barang retur dengan sisa qty.</span></li>}
         <li><Icon id="i-wallet" /><span>Poin tidak berubah. Retur keluar dari antrean dan tetap bisa dilihat dengan filter Status: Diabaikan.</span></li>
       </ul>
       {error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{error}</span></div>}

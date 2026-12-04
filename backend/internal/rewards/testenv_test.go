@@ -87,11 +87,10 @@ func prepare(url string) error {
 
 func testConfig() *config.Config {
 	return &config.Config{Env: config.EnvTest, JWTSigningKey: bytes.Repeat([]byte{3}, 32),
-		DataEncryptionKey: bytes.Repeat([]byte{5}, 32), AdminWebBaseURL: "http://admin.uji.local", TOTPIssuer: "Membership Uji",
-		AccurateMode: "fixture", AdminAccessTTL: 10 * time.Minute, AdminRefreshTTL: 12 * time.Hour,
-		AdminChallengeTTL: 5 * time.Minute, AdminInvitationTTL: 72 * time.Hour, AdminLoginMaxFailure: 5,
+		DataEncryptionKey: bytes.Repeat([]byte{5}, 32), AdminWebBaseURL: "http://admin.uji.local", AccurateMode: "fixture", AdminAccessTTL: 10 * time.Minute, AdminRefreshTTL: 12 * time.Hour,
+		AdminInvitationTTL: 72 * time.Hour, AdminPasswordResetTTL: 24 * time.Hour, AdminLoginMaxFailure: 5,
 		AdminLockDuration: 15 * time.Minute, AuthRateLimitPerMin: 100000, OTPSender: "log",
-		MemberAccessTTL: 15 * time.Minute, MemberRefreshTTL: 720 * time.Hour, MemberOTPTokenTTL: 10 * time.Minute,
+		MemberAccessTTL: 15 * time.Minute, MemberRefreshTTL: 720 * time.Hour, MemberOTPTokenTTL: 10 * time.Minute, MemberLoginMaxFailure: 5, MemberLockDuration: 15 * time.Minute,
 		MemberCandidateTTL: 15 * time.Minute, BlobURLTTL: 10 * time.Minute}
 }
 
@@ -314,13 +313,15 @@ func (e *env) member(category string, verified bool) member {
 	e.expect(r, 200, "")
 	r = e.do("POST", "/auth/register", "", map[string]any{"otp_token": r.data()["otp_token"],
 		"device": map[string]any{"device_id": uniq("perangkat-"), "platform": "ANDROID"}, "name": "Budi Santoso",
-		"category": category, "company_name": "Toko Makmur Jaya",
-		"consents": map[string]any{"tnc_version": "v1", "privacy_version": "v1", "marketing_opt_in": false}})
+		"password":     "kata sandi uji 1",
+		"company_name": "Toko Makmur Jaya",
+		"consents":     map[string]any{"tnc_version": "v1", "privacy_version": "v1", "marketing_opt_in": false}})
 	e.expect(r, 201, "")
 	m := member{phone: p, token: r.data()["access_token"].(string)}
 	m.userID = e.one(`SELECT id FROM member_users WHERE phone_e164 = $1`, p)
 	m.ms = e.one(`SELECT id FROM memberships WHERE member_user_id = $1`, m.userID)
-	e.exec(`UPDATE memberships SET address = 'Jl. Melati No. 5, Bandung' WHERE id = $1`, m.ms)
+	e.exec(`UPDATE memberships SET address = 'Jl. Melati No. 5, Bandung', category = $2, category_source = 'ADMIN' WHERE id = $1`,
+		m.ms, category)
 	if verified {
 		e.exec(`UPDATE member_users SET account_status = 'VERIFIED' WHERE id = $1`, m.userID)
 	}
@@ -409,8 +410,8 @@ func (e *env) seedAdmin(name string, perms []string) (int64, string) {
 	e.t.Helper()
 	pub, sess := uuid.New(), uuid.New()
 	var id, roleID int64
-	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO admin_users (public_id, email, name, password_hash, totp_enabled_at, all_databases)
-		VALUES ($1, $2, $3, 'x', now(), true) RETURNING id`, pub, uniq("admin")+"@uji.local", name).Scan(&id))
+	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO admin_users (public_id, email, name, password_hash, all_databases)
+		VALUES ($1, $2, $3, 'x', true) RETURNING id`, pub, uniq("admin")+"@uji.local", name).Scan(&id))
 	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO roles (public_id, code, name) VALUES ($1, $2, 'Role Uji') RETURNING id`,
 		uuid.New(), strings.ToUpper(uniq("UJI_"))).Scan(&roleID))
 	e.exec(`INSERT INTO role_permissions (role_id, permission_code) SELECT $1, unnest($2::text[])`, roleID, perms)

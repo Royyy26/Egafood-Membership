@@ -10,7 +10,7 @@ import { Icon } from "@/components/Icon";
 import { useScope, useScopeDatabases } from "@/components/Shell";
 import { request } from "@/lib/client/api";
 import { EmptyCard, errText, FilterSelect, type Option, PopMenu, useAuthFail } from "../../accurate/common";
-import { CATEGORY, DO_BASE, type DOSummary, fday, fmoney, fpts, type PointStatus, PointStatusCell } from "../common";
+import { accStatus, CATEGORY, DO_BASE, type DOSummary, fday, fmoney, fpts, type PointStatus, PointStatusCell } from "../common";
 import { SkeletonRows } from "@/components/ui";
 
 type Meta = { page: number; page_size: number; total: number; counts: Record<string, number>; all: number; search_all_dates: boolean };
@@ -139,8 +139,8 @@ export function DoListScreen() {
     <div className="m-page">
       <div className="a-pagehd">
         <div className="t">
-          <h1 className="a-h1">Monitoring DO</h1>
-          <p className="a-sm">Delivery order dari semua database aktif dan status poinnya. Hanya baca; perubahan transaksi dilakukan di Accurate.</p>
+          <h1 className="a-h1">Monitoring faktur</h1>
+          <p className="a-sm">Faktur penjualan dari semua database aktif dan status poinnya. Hanya baca; perubahan transaksi dilakukan di Accurate.</p>
         </div>
         <div className="a-acts">
           <button type="button" className="a-btn sec" disabled title="Ekspor dibangun bersama laporan (I-6)"><Icon id="i-download" />Ekspor</button>
@@ -162,8 +162,8 @@ export function DoListScreen() {
       <div className="a-filters mb12">
         <label className="a-in m-q">
           <Icon id="i-search" />
-          <span className="sr-only">Cari no. DO atau customer</span>
-          <input ref={search} type="search" value={typed} maxLength={100} placeholder="Cari no. DO atau customer"
+          <span className="sr-only">Cari no. faktur atau customer</span>
+          <input ref={search} type="search" value={typed} maxLength={100} placeholder="Cari no. faktur atau customer"
             onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => e.key === "Escape" && clear()} />
           {typed ? (
             <button type="button" className="a-btn gho ico sm" aria-label="Hapus pencarian" onClick={clear}><Icon id="i-x" /></button>
@@ -179,10 +179,10 @@ export function DoListScreen() {
         <button type="button" className={"a-fchip" + (q ? "" : " on")} aria-haspopup="menu" aria-expanded={!!rangeAt} disabled={!!q}
           title={q ? "Kata kunci mencari di semua tanggal" : undefined}
           onClick={(e) => setRangeAt(rangeAt ? null : (e.currentTarget as HTMLElement).getBoundingClientRect())}>
-          <Icon id="i-calendar" />{q ? "Tanggal: semua" : `Tanggal DO: ${rangeLabel}`}<Icon id="i-chev-d" />
+          <Icon id="i-calendar" />{q ? "Tanggal: semua" : `Tanggal faktur: ${rangeLabel}`}<Icon id="i-chev-d" />
         </button>
         {rangeAt && (
-          <PopMenu at={rangeAt} label="Tanggal DO" align="left" width={240} onClose={() => setRangeAt(null)}>
+          <PopMenu at={rangeAt} label="Tanggal faktur" align="left" width={240} onClose={() => setRangeAt(null)}>
             {RANGE.map(([v, t]) => (
               <button key={v} type="button" className="mi" role="menuitemradio" aria-checked={v === range}
                 onClick={() => { setRangeAt(null); setRange(v); }}>
@@ -199,7 +199,7 @@ export function DoListScreen() {
       {q && shared > 1 && (
         <div className="a-note info mb12">
           <Icon id="i-info" />
-          <span><b>Nomor ini ada di {shared} perusahaan.</b> {shared === 2 ? "Keduanya" : "Semuanya"} DO berbeda dengan customer dan poin masing-masing. Pastikan perusahaannya sebelum membuka detail.</span>
+          <span><b>Nomor ini ada di {shared} perusahaan.</b> {shared === 2 ? "Keduanya" : "Semuanya"} faktur berbeda dengan customer dan poin masing-masing. Pastikan perusahaannya sebelum membuka detail.</span>
         </div>
       )}
       {status === "NOT_EVALUATED" && paused.any && (
@@ -207,17 +207,17 @@ export function DoListScreen() {
           <Icon id="i-hourglass" />
           {paused.only ? (
             <>
-              <span className="f1"><b>{fpts(meta?.total ?? 0)} DO dari {paused.only[1]} belum dihitung.</b> Perhitungan poin database ini dijeda sampai produk program dan tanggal mulai diisi. Saat dijalankan, semua DO ini dihitung bertahap.</span>
+              <span className="f1"><b>{fpts(meta?.total ?? 0)} faktur dari {paused.only[1]} belum dihitung.</b> Perhitungan poin database ini dijeda sampai produk program dan tanggal mulai diisi. Saat dijalankan, semua faktur ini dihitung bertahap.</span>
               <Link href={`/accurate/database/${paused.only[0]}`} className="nlink nw ml12">Buka database</Link>
             </>
           ) : (
-            <span><b>Sebagian DO belum dihitung karena perhitungan poin databasenya dijeda.</b> DO itu dihitung bertahap setelah produk program dan tanggal mulai diisi.</span>
+            <span><b>Sebagian faktur belum dihitung karena perhitungan poin databasenya dijeda.</b> Faktur itu dihitung bertahap setelah produk program dan tanggal mulai diisi.</span>
           )}
         </div>
       )}
 
       {error ? (
-        <EmptyCard icon="i-alert" title="Daftar DO tidak bisa dimuat" text={error}>
+        <EmptyCard icon="i-alert" title="Daftar faktur tidak bisa dimuat" text={error}>
           <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => setReload((n) => n + 1)}>Coba lagi</button></div>
         </EmptyCard>
       ) : data && rows.length === 0 ? (
@@ -226,14 +226,14 @@ export function DoListScreen() {
             <svg width="120" height="104" aria-hidden="true"><use href="#ill-empty-receipt" /></svg>
             {q ? (
               <>
-                <h3>Tidak ada DO yang cocok</h3>
-                <p>Tidak ada DO dengan nomor atau customer &quot;{q}&quot; di perusahaan yang bisa Anda lihat. Periksa nomornya, atau hapus kata kunci untuk melihat semua DO.</p>
+                <h3>Tidak ada faktur yang cocok</h3>
+                <p>Tidak ada faktur dengan nomor atau customer &quot;{q}&quot; di perusahaan yang bisa Anda lihat. Periksa nomornya, atau hapus kata kunci untuk melihat semua faktur.</p>
                 <div className="a-acts"><button type="button" className="a-btn sec" onClick={clear}>Hapus pencarian</button></div>
               </>
             ) : (
               <>
-                <h3>Belum ada DO</h3>
-                <p>Tidak ada DO dengan filter ini. Ubah rentang tanggal atau filter lain.</p>
+                <h3>Belum ada faktur</h3>
+                <p>Tidak ada faktur dengan filter ini. Ubah rentang tanggal atau filter lain.</p>
               </>
             )}
           </div>
@@ -244,12 +244,12 @@ export function DoListScreen() {
             <table className="a-tbl c-tbl m-tbl">
               <thead>
                 <tr>
-                  <th>Tanggal</th><th>No. DO · perusahaan</th><th>Customer · member</th><th>Status Accurate</th>
+                  <th>Tanggal</th><th>No. Faktur · perusahaan</th><th>Customer · member</th><th>Status Accurate</th>
                   <th className="n">Nilai dihitung (Rp)</th><th className="n">Poin</th><th>Status poin</th>
                 </tr>
               </thead>
               <tbody>
-                {!data && <SkeletonRows cols={7} label="Memuat DO…" />}
+                {!data && <SkeletonRows cols={7} label="Memuat faktur…" />}
                 {rows.map((r) => (
                   <tr key={r.id} onClick={() => router.push(`/transaksi/do/${r.id}`)}>
                     <td className="nw">{fday(r.trans_date)}</td>
@@ -265,10 +265,10 @@ export function DoListScreen() {
                         {r.member ? r.member.name : <span className="c-zero">Belum terhubung</span>}
                       </span>
                     </td>
-                    <td><span className="m-mono">{r.accurate_status ?? "—"}</span></td>
+                    <td>{accStatus(r.accurate_status)}</td>
                     <td className="n">{r.eligible_amount != null && r.point_status !== "NEEDS_REVIEW" ? fmoney(r.eligible_amount) : <span className="c-zero">—</span>}</td>
                     <td className="n">{r.target_points != null && r.point_status !== "NO_POINTS" ? <b>{fpts(r.target_points)}</b> : <span className="c-zero">—</span>}</td>
-                    <td><PointStatusCell status={r.point_status} note={r.point_status_note} /></td>
+                    <td><PointStatusCell status={r.point_status} note={r.point_status_note} points={r.target_points} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -276,8 +276,8 @@ export function DoListScreen() {
           </div>
           <div className="a-tbl-ft">
             <span>{!meta ? "" : q
-              ? `${fpts(meta.total)} DO cocok dengan "${q}"`
-              : `Menampilkan ${fpts(first)}–${fpts(last)} dari ${fpts(meta.total)} DO · urut tanggal DO terbaru`}</span>
+              ? `${fpts(meta.total)} faktur cocok dengan "${q}"`
+              : `Menampilkan ${fpts(first)}–${fpts(last)} dari ${fpts(meta.total)} faktur · urut tanggal faktur terbaru`}</span>
             <span className="a-sp" />
             {meta && meta.total > meta.page_size && (
               <div className="a-pg">

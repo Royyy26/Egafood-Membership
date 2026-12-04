@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hi-fi v3 · Soft depth (3D) · Aplikasi member</title>
+<!-- Usulan redesign aplikasi member: "soft depth" di atas design system v2 (dokumen 47, RD-1–RD-5).
+     Warna, tipografi, ikon, dan struktur layar tetap; yang berubah hanya kedalaman: satu sumber cahaya dari atas,
+     empat tingkat elevasi berwarna hangat, keadaan timbul/ditekan, dan kartu member yang sedikit miring saat disentuh.
+     Angka di layar contoh adalah data contoh mockup, bukan data bisnis. -->
+<style>
+:root{
+  /* palet v2 (tokens.g.dart) */
+  --br-950:#2A0F05; --br-900:#3A160A; --br-800:#4A1D0D; --br-700:#5A2410; --br-600:#6E3118;
+  --or-700:#B54A0A; --or-600:#C9650C; --or-500:#E77C16; --or-100:#FDE6CC; --or-50:#FFF6EC;
+  --corn-400:#FEB453; --corn-300:#FFD27A; --corn-100:#FFF1D2;
+  --n-0:#FFFFFF; --n-25:#FCFBF9; --n-50:#F6F4F1; --n-100:#EEEBE6; --n-200:#E2DDD5; --n-300:#CEC6BB;
+  --n-500:#73695E; --n-600:#665D54; --n-900:#1E1915;
+  --ok:#1A733B; --ok-bg:#E6F2EA; --wait:#8A5300; --wait-bg:#FFF1D9;
+  --on-card-2:#E8C4A0;
+
+  /* ===== D. KEDALAMAN (usulan v3) =====
+     Cahaya datang dari atas. Bayangan berwarna cokelat hangat (bukan abu-abu) agar menyatu dengan krem. */
+  --d1:0 1px 1px rgba(74,29,13,.05),0 2px 6px -2px rgba(74,29,13,.10);
+  --d2:0 1px 2px rgba(74,29,13,.06),0 10px 22px -10px rgba(74,29,13,.24);
+  --d3:0 6px 12px -6px rgba(42,15,5,.30),0 26px 44px -20px rgba(42,15,5,.50);
+  --d4:0 -2px 10px rgba(42,15,5,.06),0 -18px 40px -12px rgba(42,15,5,.28);
+  --hi:inset 0 1px 0 rgba(255,255,255,.95);              /* tepi atas permukaan terang */
+  --hi-dark:inset 0 1px 0 rgba(255,241,210,.20);         /* tepi atas permukaan gelap */
+  --lip:inset 0 -2px 0 rgba(42,15,5,.28);                /* bibir bawah tombol utama */
+  --well:inset 0 2px 4px rgba(74,29,13,.14),inset 0 0 0 1px rgba(74,29,13,.06); /* cekung */
+  --press:120ms cubic-bezier(.2,.8,.2,1);
+  --lift:220ms cubic-bezier(.2,.8,.2,1);
+  --r-sm:12px; --r-md:16px; --r-lg:20px; --r-xl:24px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#E9E4DD;color:var(--n-900);font:400 14px/21px Inter,"Segoe UI",system-ui,sans-serif;font-feature-settings:"cv11"}
+.tab{font-variant-numeric:tabular-nums}
+.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.i.s20{width:20px;height:20px}.i.s16{width:16px;height:16px}
+header.doc{max-width:1240px;margin:0 auto;padding:40px 24px 8px}
+header.doc h1{font:650 28px/36px Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+header.doc p{margin:0;color:var(--n-600);max-width:760px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px 24px 64px}
+h2.sec{font:600 18px/26px Inter,sans-serif;margin:40px 0 4px}
+p.sec{margin:0 0 20px;color:var(--n-600);max-width:820px}
+
+/* ---------- ponsel ---------- */
+.phones{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start}
+.ph-l{font:600 13px/18px Inter,sans-serif;color:var(--n-600);margin:0 0 10px 6px}
+.phone{width:360px;height:760px;border-radius:44px;background:#16100C;padding:10px;
+  box-shadow:0 40px 80px -30px rgba(42,15,5,.55),0 0 0 1px rgba(0,0,0,.4),inset 0 0 0 2px #3a2c22}
+.screen{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;
+  background:linear-gradient(180deg,#FBF8F4 0%,var(--n-50) 38%,#F2EEE8 100%)}
+.sb{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 26px;font:600 13px/1 Inter,sans-serif}
+.sb span{display:flex;gap:4px}.sb .i{width:16px;height:16px}
+.scroll{position:absolute;top:36px;bottom:0;left:0;right:0;overflow-y:auto;padding:0 16px 112px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ---------- permukaan ---------- */
+.card{background:var(--n-0);border-radius:var(--r-lg);box-shadow:var(--hi),var(--d1),0 0 0 1px rgba(74,29,13,.05)}
+.raised{background:linear-gradient(180deg,#FFFFFF 0%,#FCFAF7 100%);border-radius:var(--r-lg);
+  box-shadow:var(--hi),var(--d2),0 0 0 1px rgba(74,29,13,.05)}
+.press{cursor:pointer;transition:transform var(--press),box-shadow var(--press);-webkit-tap-highlight-color:transparent}
+.press:active{transform:translateY(1px) scale(.985);box-shadow:var(--hi),var(--d1),0 0 0 1px rgba(74,29,13,.06)}
+.press:focus-visible{outline:3px solid var(--or-500);outline-offset:3px}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:12px;height:64px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:650 15px/1 Inter,sans-serif;color:var(--corn-300);
+  background:radial-gradient(120% 120% at 30% 20%,var(--br-600),var(--br-900));box-shadow:var(--hi-dark),var(--d2),0 0 0 3px var(--n-0),0 0 0 4.5px var(--or-500)}
+.top .t{flex:1;min-width:0}
+.top small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--n-600)}
+.top b{display:block;font:600 17px/24px Inter,sans-serif;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--br-700);position:relative}
+.icon-btn .dot{position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:var(--or-500);box-shadow:0 0 0 2px var(--n-0)}
+
+/* ---------- kartu member 3D ---------- */
+.stage{perspective:900px;margin:4px 0 0}
+.mcard{position:relative;border-radius:var(--r-xl);color:#fff;overflow:hidden;transform-style:preserve-3d;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform var(--lift);
+  background:
+    radial-gradient(140% 90% at 15% -10%,rgba(255,210,122,.20),transparent 55%),
+    linear-gradient(155deg,var(--br-600) 0%,var(--br-800) 48%,var(--br-950) 100%);
+  box-shadow:var(--hi-dark),var(--d3)}
+.mcard::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,241,210,.10) 45%,transparent 60%);
+  transform:translateX(var(--sheen,0%));transition:transform var(--lift)}
+.mcard .corn{position:absolute;right:-22px;top:-14px;width:140px;height:140px;color:rgba(255,210,122,.13);fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;--tint:transparent}
+.mcard .body{position:relative;padding:18px 18px 16px}
+.mc-hd{display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:9px;background:#fff;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.logo img{width:24px;height:24px;object-fit:contain}
+.mc-hd b{flex:1;font:600 14px/20px Inter,sans-serif}
+.verified{display:flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 8px;border-radius:999px;font:600 12px/16px Inter,sans-serif;color:var(--corn-300);
+  background:rgba(255,210,122,.12);box-shadow:inset 0 0 0 1px rgba(255,210,122,.30),inset 0 1px 0 rgba(255,241,210,.18)}
+.mc-lbl{margin:20px 0 2px;font:600 11px/16px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--on-card-2)}
+.mc-num{display:flex;align-items:baseline;gap:8px}
+.mc-num strong{font:700 44px/52px Inter,sans-serif;letter-spacing:-.03em;
+  text-shadow:0 1px 0 rgba(255,241,210,.25),0 3px 10px rgba(0,0,0,.35)}
+.mc-num span{font:600 14px/20px Inter,sans-serif;color:var(--corn-300)}
+.mc-stats{margin-top:14px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-md);
+  background:rgba(0,0,0,.18);box-shadow:inset 0 2px 6px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,241,210,.06)}
+.mc-stats .st{display:flex;gap:8px;align-items:center;flex:1;min-width:0}
+.mc-stats .st .i{color:var(--corn-300);width:20px;height:20px}
+.mc-stats small{display:block;font:500 12px/16px Inter,sans-serif;color:var(--on-card-2);white-space:nowrap}
+.mc-stats b{display:block;font:600 14px/20px Inter,sans-serif}
+.mc-stats .sep{width:1px;height:30px;background:rgba(255,241,210,.14)}
+.mc-band{position:relative;display:flex;justify-content:space-between;align-items:center;height:38px;padding:0 18px;
+  background:linear-gradient(180deg,#F08A26,var(--or-500) 40%,#D96E0F);color:var(--br-950);
+  box-shadow:inset 0 1px 0 rgba(255,241,210,.45)}
+.mc-band span{font:650 12px/16px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.mc-band b{font:650 13px/18px Inter,sans-serif;letter-spacing:.06em}
+
+/* ---------- tabungan poin ---------- */
+.save{margin-top:14px;padding:16px}
+.save .hd{display:flex;align-items:center;gap:12px}
+.coin{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--or-700);
+  background:radial-gradient(100% 100% at 30% 20%,#FFF6EC,#FDE0BE);box-shadow:var(--hi),0 4px 10px -4px rgba(181,74,10,.45),inset 0 -2px 0 rgba(181,74,10,.15)}
+.save h3{margin:0;font:600 15px/22px Inter,sans-serif}
+.save .sub{font:400 12px/16px Inter,sans-serif;color:var(--n-600)}
+.save .badge{margin-left:auto;font:600 12px/16px Inter,sans-serif;color:var(--or-700);background:var(--or-50);border-radius:999px;padding:4px 10px;box-shadow:inset 0 0 0 1px #F7D5B0}
+.track{margin-top:14px;height:14px;border-radius:999px;background:var(--n-100);box-shadow:var(--well);padding:2px}
+.fill{height:100%;width:var(--p);border-radius:999px;position:relative;
+  background:linear-gradient(180deg,#F59A3C,var(--or-500) 55%,var(--or-600));
+  box-shadow:inset 0 1px 0 rgba(255,241,210,.55),0 2px 6px -1px rgba(181,74,10,.45);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.fill::after{content:"";position:absolute;right:-1px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--corn-300) 45%,var(--or-500));box-shadow:0 2px 5px rgba(181,74,10,.5)}
+.save .foot{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font:400 12.5px/18px Inter,sans-serif;color:var(--n-600);white-space:nowrap}
+.save .foot b{color:var(--n-900);font-weight:600}
+
+/* ---------- pintasan ---------- */
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0 4px}
+.qa a{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--n-900);font:500 12px/16px Inter,sans-serif;text-align:center}
+.qa .tile{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;color:var(--br-700);
+  background:linear-gradient(180deg,#FFFFFF,#F9F5F0);box-shadow:var(--hi),var(--d2),0 0 0 1px rgba(74,29,13,.05),inset 0 -3px 0 rgba(74,29,13,.04)}
+.qa .tile .i{--tint:var(--or-100)}
+.qa a:active .tile{transform:translateY(2px);box-shadow:var(--hi),var(--d1),0 0 0 1px rgba(74,29,13,.06)}
+.qa .tile{transition:transform var(--press),box-shadow var(--press)}
+
+/* ---------- target reward ---------- */
+.goal{margin-top:16px;display:flex;align-items:center;gap:12px;padding:12px}
+.thumb{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;background:radial-gradient(100% 100% at 30% 25%,#FFF8EE,#F5E3CB);box-shadow:var(--hi),inset 0 -3px 0 rgba(74,29,13,.06)}
+.thumb svg{width:44px;height:44px;filter:drop-shadow(0 4px 4px rgba(74,29,13,.22))}
+.goal .t{flex:1;min-width:0}
+.over{font:600 11px/16px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--n-600)}
+.goal b{display:block;font:600 15px/22px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goal .track{height:10px;margin-top:6px}
+.goal .meta{display:flex;justify-content:space-between;margin-top:4px;font:400 12px/16px Inter,sans-serif;color:var(--n-600)}
+
+/* ---------- daftar ---------- */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;height:48px;margin-top:12px}
+.sec-hd h3{margin:0;font:600 16px/24px Inter,sans-serif}
+.sec-hd a{font:600 14px/20px Inter,sans-serif;color:var(--br-700);text-decoration:none;padding:12px 4px}
+.list{padding:4px 0}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px}
+.row+.row{box-shadow:inset 0 1px 0 var(--n-100)}
+.lead{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--br-700);background:var(--n-50);box-shadow:var(--well)}
+.row .t{flex:1;min-width:0}
+.row b{display:block;font:600 14px/20px Inter,sans-serif}
+.row small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--n-600)}
+.pts{font:650 15px/20px Inter,sans-serif;color:var(--or-700);text-align:right}
+.pts small{text-align:right}
+.chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:999px;font:600 12px/16px Inter,sans-serif}
+.chip.ok{color:var(--ok);background:var(--ok-bg)}.chip.wait{color:var(--wait);background:var(--wait-bg)}
+.chip .i{width:14px;height:14px}
+
+/* ---------- navigasi bawah mengambang ---------- */
+.nav{position:absolute;left:12px;right:12px;bottom:14px;height:70px;border-radius:24px;display:flex;align-items:center;justify-content:space-around;padding:0 6px;
+  background:rgba(255,255,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:var(--hi),var(--d3),0 0 0 1px rgba(74,29,13,.06)}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;color:var(--n-500);text-decoration:none;font:500 11px/14px Inter,sans-serif;border-radius:18px}
+.nav a .pill{width:52px;height:32px;border-radius:999px;display:grid;place-items:center;transition:background var(--lift),box-shadow var(--lift),transform var(--lift)}
+.nav a[aria-current="page"]{color:var(--br-700);font-weight:600}
+.nav a[aria-current="page"] .pill{background:linear-gradient(180deg,#FFF2E2,var(--or-100));transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 #fff,0 4px 10px -4px rgba(181,74,10,.45),inset 0 0 0 1px #F7D5B0}
+.nav a[aria-current="page"] .i{--tint:var(--corn-300)}
+
+/* ---------- tombol ---------- */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:16px;border:0;width:100%;
+  font:600 15px/1 Inter,sans-serif;cursor:pointer;transition:transform var(--press),box-shadow var(--press),filter var(--press)}
+.btn.pri{color:#fff;background:linear-gradient(180deg,var(--br-600),var(--br-700) 55%,var(--br-800));
+  box-shadow:var(--hi-dark),var(--lip),0 8px 18px -8px rgba(42,15,5,.6)}
+.btn.pri:active{transform:translateY(2px);box-shadow:var(--hi-dark),inset 0 -1px 0 rgba(42,15,5,.28),0 3px 8px -4px rgba(42,15,5,.5)}
+.btn.sec{color:var(--br-700);background:linear-gradient(180deg,#fff,#FAF6F1);box-shadow:var(--hi),var(--d1),0 0 0 1px var(--n-200)}
+.btn.sec:active{transform:translateY(1px);box-shadow:var(--hi),0 0 0 1px var(--n-300)}
+.btn:focus-visible{outline:3px solid var(--or-500);outline-offset:3px}
+
+/* ---------- detail transaksi ---------- */
+.bar{display:flex;align-items:center;gap:8px;height:56px}
+.bar h1{margin:0;font:600 17px/24px Inter,sans-serif;flex:1}
+.hero{padding:18px;text-align:center}
+.hero .big{font:700 36px/44px Inter,sans-serif;color:var(--or-700);letter-spacing:-.02em;text-shadow:0 1px 0 #fff}
+.hero small{display:block;color:var(--n-600);font:400 13px/18px Inter,sans-serif}
+.tl{list-style:none;margin:0;padding:6px 16px 10px}
+.tl li{display:flex;gap:12px;position:relative;padding:8px 0}
+.tl li:not(:last-child)::before{content:"";position:absolute;left:15px;top:40px;bottom:-8px;width:2px;background:linear-gradient(var(--ok),#9CCBAA)}
+.tl .dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#3D9A5C,var(--ok));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 8px -2px rgba(26,115,59,.5)}
+.tl .dot .i{width:16px;height:16px;stroke-width:2.2}
+.tl b{display:block;font:600 14px/20px Inter,sans-serif}.tl small{color:var(--n-600);font:400 12px/16px Inter,sans-serif}
+.receipt{position:relative;padding:16px 16px 18px;margin-top:14px}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:10px;
+  background:radial-gradient(circle at 6px 0,transparent 6px,#fff 6.5px) 0 0/12px 10px repeat-x;filter:drop-shadow(0 3px 2px rgba(74,29,13,.08))}
+.ln{display:flex;justify-content:space-between;padding:6px 0;font:400 14px/20px Inter,sans-serif;color:var(--n-600)}
+.ln b{color:var(--n-900);font-weight:600}
+.ln.neg b{color:var(--n-600)}
+.dash{border-top:1.5px dashed var(--n-200);margin:8px 0}
+.calc{margin-top:12px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r-md);background:var(--n-50);box-shadow:var(--well)}
+.calc .t{flex:1}
+.calc small{display:block;font:400 12px/16px Inter,sans-serif;color:var(--n-600)}
+.calc b{font:600 14px/20px Inter,sans-serif}
+.calc strong{font:700 22px/28px Inter,sans-serif;color:var(--br-800)}
+
+/* ---------- reward ---------- */
+.seg{display:flex;gap:6px;padding:4px;border-radius:16px;background:var(--n-100);box-shadow:var(--well);margin:4px 0 14px}
+.seg a{flex:1;height:40px;border-radius:12px;display:grid;place-items:center;font:600 13px/1 Inter,sans-serif;color:var(--n-600);text-decoration:none}
+.seg a[aria-current="true"]{color:var(--br-700);background:#fff;box-shadow:var(--hi),var(--d1)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rw{padding:10px;display:flex;flex-direction:column;gap:8px}
+.rw .img{height:112px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(110% 100% at 30% 20%,#FFF9F1,#F3DFC4);box-shadow:inset 0 -4px 0 rgba(74,29,13,.05),var(--well)}
+.rw .img svg{width:76px;height:76px;filter:drop-shadow(0 8px 6px rgba(74,29,13,.25));transition:transform var(--lift)}
+.rw:hover .img svg{transform:translateY(-3px) scale(1.03)}
+.rw b{font:600 14px/20px Inter,sans-serif;min-height:40px}
+.rw .p{display:flex;align-items:center;justify-content:space-between}
+.rw .p span{font:650 14px/20px Inter,sans-serif;color:var(--or-700)}
+.rw .p small{font:500 12px/16px Inter,sans-serif;color:var(--n-600)}
+.rw.lock{opacity:1}
+.rw.lock .p small{color:var(--wait)}
+
+/* ---------- lembar bawah ---------- */
+.scrim{position:absolute;inset:0;background:rgba(36,23,15,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;padding:10px 18px 22px;
+  background:linear-gradient(180deg,#FFFFFF,#FCFAF7);box-shadow:var(--hi),var(--d4)}
+.grab{width:40px;height:5px;border-radius:99px;background:var(--n-300);margin:0 auto 14px;box-shadow:inset 0 1px 1px rgba(0,0,0,.12)}
+.sheet h2{margin:0 0 12px;font:600 18px/26px Inter,sans-serif}
+.sum{display:flex;gap:12px;align-items:center;padding:12px;border-radius:var(--r-md);background:var(--n-50);box-shadow:var(--well)}
+.sum .thumb{width:64px;height:64px}
+.bal{margin:14px 0;padding:12px 14px;border-radius:var(--r-md);box-shadow:inset 0 0 0 1px var(--n-200)}
+.bal .ln{padding:4px 0}
+.note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--or-50);color:var(--br-800);font:400 13px/18px Inter,sans-serif;box-shadow:inset 0 0 0 1px #F7D5B0;margin-bottom:14px}
+.note .i{width:20px;height:20px;color:var(--or-700)}
+.two{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+
+/* ---------- spesifikasi kedalaman ---------- */
+.spec{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:8px}
+.lv{padding:20px 16px 16px;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;background:#fff;border-radius:var(--r-lg)}
+.lv b{font:600 15px/22px Inter,sans-serif}.lv code{font:500 12px/18px ui-monospace,Consolas,monospace;color:var(--n-600)}
+.lv small{color:var(--n-600);font:400 12px/16px Inter,sans-serif}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.rules .card{padding:16px 18px}
+.rules h4{margin:0 0 6px;font:600 15px/22px Inter,sans-serif}
+.rules ul{margin:0;padding-left:18px;color:var(--n-600)}
+.rules li{margin:4px 0}
+.cmp{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.cmp figure{margin:0}
+.cmp figcaption{font:600 13px/18px Inter,sans-serif;color:var(--n-600);margin-bottom:8px}
+
+@media (prefers-reduced-motion:reduce){
+  .mcard,.mcard::before,.press,.btn,.qa .tile,.fill,.rw .img svg,.nav a .pill{transition:none!important}
+}
+@media (max-width:900px){.spec{grid-template-columns:1fr 1fr}.rules{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script src="egafood-icons.js"></script>
+
+<header class="doc">
+  <h1>Hi-fi v3 · Soft depth (3D) untuk aplikasi member</h1>
+  <p>Usulan di atas design system v2. Warna, huruf, ikon, isi, dan alur layar <b>tidak berubah</b>. Yang berubah hanya
+    kedalaman: permukaan timbul dengan satu sumber cahaya dari atas, tombol yang terasa ditekan, area cekung untuk
+    progres, dan kartu member yang sedikit miring saat disentuh. Arahkan kursor ke kartu member atau tekan tombol untuk mencoba.</p>
+</header>
+
+<div class="wrap">
+  <h2 class="sec">1. Empat layar utama</h2>
+  <p class="sec">Beranda (dengan Tabungan poin dari V-1), Detail transaksi, Katalog reward, dan Konfirmasi tukar. Angka adalah data contoh mockup.</p>
+
+  <div class="phones">
+    <!-- ================= BERANDA ================= -->
+    <div>
+      <p class="ph-l">M-05 Beranda</p>
+      <div class="phone"><div class="screen">
+        <div class="sb"><span class="tab">09.41</span><span><svg class="i"><use href="#sb-cell"/></svg><svg class="i"><use href="#sb-wifi"/></svg><svg class="i"><use href="#sb-batt"/></svg></span></div>
+        <div class="scroll">
+          <div class="top">
+            <div class="av" aria-hidden="true">SM</div>
+            <div class="t"><small>Selamat pagi,</small><b>Toko Sumber Makmur</b></div>
+            <a class="icon-btn press" aria-label="Notifikasi, 2 baru"><svg class="i"><use href="#i-bell"/></svg><span class="dot"></span></a>
+          </div>
+
+          <div class="stage">
+            <div class="mcard" id="mcard" tabindex="0" aria-label="Kartu member. 128 poin siap ditukar.">
+              <svg class="corn" aria-hidden="true"><use href="#i-coin"/></svg>
+              <div class="body">
+                <div class="mc-hd">
+                  <span class="logo"><img src="assets/egafood-logo.webp" alt=""></span>
+                  <b>Membership</b>
+                  <span class="verified"><svg class="i s16"><use href="#i-shield"/></svg>Terverifikasi</span>
+                </div>
+                <div class="mc-lbl">Poin siap ditukar</div>
+                <div class="mc-num"><strong class="tab">128</strong><span>poin</span></div>
+                <div class="mc-stats">
+                  <div class="st"><svg class="i"><use href="#i-hourglass"/></svg><div><small>Tertunda</small><b class="tab">2</b></div></div>
+                  <span class="sep"></span>
+                  <div class="st"><svg class="i"><use href="#i-calendar"/></svg><div><small>Akan kedaluwarsa</small><b class="tab">0</b></div></div>
+                  <svg class="i s20" style="color:var(--on-card-2)"><use href="#i-chev-r"/></svg>
+                </div>
+              </div>
+              <div class="mc-band"><span>Member Distributor</span><b class="tab">EGA-0012-4471</b></div>
+            </div>
+          </div>
+
+          <div class="raised save">
+            <div class="hd">
+              <span class="coin"><svg class="i"><use href="#i-wallet"/></svg></span>
+              <div><h3>Tabungan poin</h3><div class="sub">Rp5.000.000 belanja = 1 poin</div></div>
+              <span class="badge tab">65%</span>
+            </div>
+            <div class="track" role="progressbar" aria-label="Tabungan menuju poin berikutnya" aria-valuemin="0" aria-valuemax="5000000" aria-valuenow="3250000"><div class="fill" style="--p:65%"></div></div>
+            <div class="foot"><span><b class="tab">Rp3.250.000</b> / Rp5.000.000</span><span class="tab">Kurang Rp1.750.000</span></div>
+          </div>
+
+          <div class="qa">
+            <a href="#" class="press-none"><span class="tile"><svg class="i"><use href="#i-receipt"/></svg></span>Transaksi</a>
+            <a href="#"><span class="tile"><svg class="i"><use href="#i-history"/></svg></span>Riwayat poin</a>
+            <a href="#"><span class="tile"><svg class="i"><use href="#i-redeem"/></svg></span>Tukar poin</a>
+            <a href="#"><span class="tile"><svg class="i"><use href="#i-idcard"/></svg></span>Akun pelanggan</a>
+          </div>
+
+          <div class="raised goal press">
+            <span class="thumb"><svg aria-hidden="true"><use href="#ill-stove"/></svg></span>
+            <div class="t">
+              <span class="over">Target berikutnya</span>
+              <b>Kompor gas 2 tungku</b>
+              <div class="track"><div class="fill" style="--p:64%"></div></div>
+              <div class="meta"><span>Kurang <b class="tab" style="color:var(--n-900)">72</b></span><span class="tab">dari 200</span></div>
+            </div>
+            <svg class="i s20" style="color:var(--n-500)"><use href="#i-chev-r"/></svg>
+          </div>
+
+          <div class="sec-hd"><h3>Transaksi terbaru</h3><a href="#">Lihat semua</a></div>
+          <div class="card list">
+            <div class="row"><span class="lead"><svg class="i s20"><use href="#i-receipt"/></svg></span>
+              <div class="t"><b class="tab">SI-2026-00231</b><small>28 Nov · PT Cipta Pangan</small></div>
+              <div class="pts tab">+1<small><span class="chip ok"><svg class="i"><use href="#i-check"/></svg>Siap</span></small></div></div>
+            <div class="row"><span class="lead"><svg class="i s20"><use href="#i-receipt"/></svg></span>
+              <div class="t"><b class="tab">SI-2026-00219</b><small>21 Nov · PT Cipta Pangan</small></div>
+              <div class="pts tab" style="color:var(--n-600)">+0<small>ditabung</small></div></div>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Navigasi utama">
+          <a href="#" aria-current="page"><span class="pill"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a>
+          <a href="#"><span class="pill"><svg class="i"><use href="#i-receipt"/></svg></span>Transaksi</a>
+          <a href="#"><span class="pill"><svg class="i"><use href="#i-gift"/></svg></span>Reward</a>
+          <a href="#"><span class="pill"><svg class="i"><use href="#i-bell"/></svg></span>Notifikasi</a>
+          <a href="#"><span class="pill"><svg class="i"><use href="#i-user"/></svg></span>Profil</a>
+        </nav>
+      </div></div>
+    </div>
+
+    <!-- ================= DETAIL TRANSAKSI ================= -->
+    <div>
+      <p class="ph-l">M-13 Detail transaksi</p>
+      <div class="phone"><div class="screen">
+        <div class="sb"><span class="tab">09.41</span><span><svg class="i"><use href="#sb-cell"/></svg><svg class="i"><use href="#sb-wifi"/></svg><svg class="i"><use href="#sb-batt"/></svg></span></div>
+        <div class="scroll" style="padding-bottom:28px">
+          <div class="bar">
+            <a class="icon-btn press" aria-label="Kembali"><svg class="i"><use href="#i-arrow-l"/></svg></a>
+            <h1>Detail transaksi</h1>
+          </div>
+          <div class="raised hero">
+            <span class="chip ok"><svg class="i"><use href="#i-check"/></svg>Siap ditukar</span>
+            <div class="big tab">+1 poin</div>
+            <small class="tab">Faktur SI-2026-00231 · 28 Nov 2026</small>
+            <small>PT Cipta Pangan</small>
+          </div>
+
+          <div class="card" style="margin-top:14px">
+            <ol class="tl">
+              <li><span class="dot"><svg class="i"><use href="#i-check"/></svg></span><div><b>Faktur terbit</b><small>28 Nov 2026</small></div></li>
+              <li><span class="dot"><svg class="i"><use href="#i-check"/></svg></span><div><b>Poin siap ditukar</b><small>28 Nov 2026, 10.12</small></div></li>
+            </ol>
+          </div>
+
+          <div class="card receipt">
+            <span class="over">Rincian</span>
+            <div class="ln"><span>Maizenaku 1 kg × 300</span><b class="tab">Rp3.000.000</b></div>
+            <div class="ln"><span>Maizenaku 500 g × 200</span><b class="tab">Rp1.050.000</b></div>
+            <div class="dash"></div>
+            <div class="ln"><span>Nilai pembelian</span><b class="tab">Rp4.050.000</b></div>
+            <div class="ln neg"><span>Diskon barang</span><b class="tab">−Rp50.000</b></div>
+            <div class="ln"><span style="color:var(--n-900);font-weight:600">Nilai yang dihitung</span><b class="tab">Rp4.000.000</b></div>
+            <div class="calc">
+              <div class="t"><small>Tabungan · setiap Rp5.000.000 = 1 poin</small><b>Poin dari faktur ini</b></div>
+              <strong class="tab">1</strong>
+            </div>
+          </div>
+          <div style="height:18px"></div>
+          <button class="btn sec" type="button"><svg class="i s20"><use href="#i-copy"/></svg>Salin nomor faktur</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ================= KATALOG REWARD ================= -->
+    <div>
+      <p class="ph-l">M-15 Katalog reward</p>
+      <div class="phone"><div class="screen">
+        <div class="sb"><span class="tab">09.41</span><span><svg class="i"><use href="#sb-cell"/></svg><svg class="i"><use href="#sb-wifi"/></svg><svg class="i"><use href="#sb-batt"/></svg></span></div>
+        <div class="scroll">
+          <div class="bar"><h1 style="font-size:22px;line-height:30px">Reward</h1>
+            <span class="chip" style="background:var(--or-50);color:var(--or-700);box-shadow:inset 0 0 0 1px #F7D5B0;height:32px;padding:0 12px"><svg class="i"><use href="#i-sparkle"/></svg><span class="tab">128 poin</span></span></div>
+          <div class="seg" role="tablist"><a aria-current="true" role="tab">Semua</a><a role="tab">Bisa ditukar</a><a role="tab">Riwayat</a></div>
+          <div class="grid">
+            <div class="raised rw press" tabindex="0"><div class="img"><svg aria-hidden="true"><use href="#ill-rice"/></svg></div><b>Rice cooker 1,8 L</b><div class="p"><span class="tab">40 poin</span><small>Bisa</small></div></div>
+            <div class="raised rw press" tabindex="0"><div class="img"><svg aria-hidden="true"><use href="#ill-voucher"/></svg></div><b>Voucher belanja Rp100.000</b><div class="p"><span class="tab">60 poin</span><small>Bisa</small></div></div>
+            <div class="raised rw press lock" tabindex="0"><div class="img"><svg aria-hidden="true"><use href="#ill-stove"/></svg></div><b>Kompor gas 2 tungku</b><div class="p"><span class="tab">200 poin</span><small class="tab">Kurang 72</small></div></div>
+            <div class="raised rw press lock" tabindex="0"><div class="img"><svg aria-hidden="true"><use href="#ill-fridge"/></svg></div><b>Kulkas 1 pintu</b><div class="p"><span class="tab">900 poin</span><small class="tab">Kurang 772</small></div></div>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Navigasi utama">
+          <a href="#"><span class="pill"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a>
+          <a href="#"><span class="pill"><svg class="i"><use href="#i-receipt"/></svg></span>Transaksi</a>
+          <a href="#" aria-current="page"><span class="pill"><svg class="i"><use href="#i-gift"/></svg></span>Reward</a>
+          <a href="#"><span class="pill"><svg class="i"><use href="#i-bell"/></svg></span>Notifikasi</a>
+          <a href="#"><span class="pill"><svg class="i"><use href="#i-user"/></svg></span>Profil</a>
+        </nav>
+      </div></div>
+    </div>
+
+    <!-- ================= KONFIRMASI TUKAR ================= -->
+    <div>
+      <p class="ph-l">M-17 Konfirmasi tukar (lembar bawah)</p>
+      <div class="phone"><div class="screen">
+        <div class="sb"><span class="tab">09.41</span><span><svg class="i"><use href="#sb-cell"/></svg><svg class="i"><use href="#sb-wifi"/></svg><svg class="i"><use href="#sb-batt"/></svg></span></div>
+        <div class="scroll" aria-hidden="true">
+          <div class="bar"><h1>Rice cooker 1,8 L</h1></div>
+          <div class="raised" style="height:220px;display:grid;place-items:center;background:radial-gradient(110% 100% at 30% 20%,#FFF9F1,#F3DFC4)"><svg style="width:140px;height:140px;filter:drop-shadow(0 12px 10px rgba(74,29,13,.25))"><use href="#ill-rice"/></svg></div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-label="Konfirmasi tukar">
+          <div class="grab"></div>
+          <h2>Tukar poin?</h2>
+          <div class="sum">
+            <span class="thumb"><svg aria-hidden="true"><use href="#ill-rice"/></svg></span>
+            <div><b style="display:block;font:600 15px/22px Inter,sans-serif">Rice cooker 1,8 L</b><small style="color:var(--n-600)">Diambil di distributor terdekat</small></div>
+          </div>
+          <div class="bal">
+            <div class="ln"><span>Poin siap ditukar</span><b class="tab">128</b></div>
+            <div class="ln neg"><span>Dipakai</span><b class="tab">−40</b></div>
+            <div class="dash"></div>
+            <div class="ln"><span style="color:var(--n-900);font-weight:600">Sisa poin</span><b class="tab" style="color:var(--or-700)">88</b></div>
+          </div>
+          <div class="note"><svg class="i"><use href="#i-info"/></svg><span>Penukaran tidak bisa dibatalkan setelah diproses admin.</span></div>
+          <div class="two">
+            <button class="btn sec" type="button">Batal</button>
+            <button class="btn pri" type="button"><svg class="i s20"><use href="#i-redeem"/></svg>Tukar 40 poin</button>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <h2 class="sec">2. Skala kedalaman</h2>
+  <p class="sec">Empat tingkat saja, semua dari cahaya atas dan bayangan cokelat hangat. Semakin penting dan semakin bisa disentuh, semakin tinggi. Isi teks tidak pernah di atas bayangan atau gradien yang menurunkan kontras.</p>
+  <div class="spec">
+    <div class="lv" style="box-shadow:var(--hi),var(--d1),0 0 0 1px rgba(74,29,13,.05)"><b>D1 · Diam</b><small>Daftar, kartu isi</small><code>--d1</code></div>
+    <div class="lv" style="box-shadow:var(--hi),var(--d2),0 0 0 1px rgba(74,29,13,.05)"><b>D2 · Timbul</b><small>Bisa disentuh: pintasan, reward, tabungan</small><code>--d2</code></div>
+    <div class="lv" style="box-shadow:var(--hi),var(--d3)"><b>D3 · Melayang</b><small>Kartu member, navigasi bawah</small><code>--d3</code></div>
+    <div class="lv" style="background:var(--n-50);box-shadow:var(--well)"><b>Cekung</b><small>Progres, ringkasan angka, kolom isian</small><code>--well</code></div>
+  </div>
+
+  <h2 class="sec">3. Tombol dan keadaan sentuh</h2>
+  <p class="sec">Tombol utama punya bibir bawah dan turun 2 px saat ditekan (120 ms), sehingga terasa fisik tanpa animasi berlebihan. Coba tekan.</p>
+  <div class="cmp">
+    <figure><figcaption>Utama</figcaption><div style="width:260px"><button class="btn pri" type="button"><svg class="i s20"><use href="#i-redeem"/></svg>Tukar 40 poin</button></div></figure>
+    <figure><figcaption>Kedua</figcaption><div style="width:200px"><button class="btn sec" type="button">Batal</button></div></figure>
+    <figure><figcaption>Pintasan</figcaption><div class="qa" style="width:90px;margin:0;grid-template-columns:1fr"><a href="#"><span class="tile"><svg class="i"><use href="#i-redeem"/></svg></span>Tukar poin</a></div></figure>
+    <figure><figcaption>Fokus keyboard</figcaption><div style="width:200px"><button class="btn sec" type="button" style="outline:3px solid var(--or-500);outline-offset:3px">Lihat semua</button></div></figure>
+  </div>
+
+  <h2 class="sec">4. Aturan pakai</h2>
+  <div class="rules">
+    <div class="card"><h4>Yang dilakukan</h4><ul>
+      <li>Satu sumber cahaya dari atas: tepi atas terang, bayangan jatuh ke bawah.</li>
+      <li>Maksimal satu elemen D3 per layar (kartu member atau lembar bawah) agar fokus jelas.</li>
+      <li>Kartu member miring maks. 6° mengikuti sentuhan/kursor, kembali datar saat dilepas.</li>
+      <li>Progres tabungan dan target memakai jalur cekung + isian timbul agar terbaca sebagai "wadah yang terisi".</li>
+      <li>Area sentuh minimal 44 × 44 dp; tombol 52 dp.</li>
+    </ul></div>
+    <div class="card"><h4>Yang dijaga</h4><ul>
+      <li>Kontras teks tetap ≥ 4,5:1 (warna teks v2 tidak berubah).</li>
+      <li>"Kurangi gerakan" di perangkat mematikan kemiringan dan animasi; kedalaman statis tetap ada.</li>
+      <li>Tidak ada blur berat atau objek 3D sungguhan, supaya ringan di Android kelas bawah.</li>
+      <li>Status tetap memakai ikon + teks, bukan warna atau bayangan saja.</li>
+      <li>Di Flutter: token D1–D3 dan well menjadi <code>EgShadow</code>; komponen Surface, tombol, dan kartu memakai token ini.</li>
+    </ul></div>
+  </div>
+</div>
+
+<script>
+// Kemiringan kartu member mengikuti kursor/sentuhan. Mati bila pengguna memilih kurangi gerakan.
+(function () {
+  const c = document.getElementById('mcard');
+  if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const MAX = 6;
+  function move(e) {
+    const r = c.getBoundingClientRect();
+    const p = e.touches ? e.touches[0] : e;
+    const x = (p.clientX - r.left) / r.width - .5, y = (p.clientY - r.top) / r.height - .5;
+    c.style.setProperty('--ry', (x * MAX * 2).toFixed(2) + 'deg');
+    c.style.setProperty('--rx', (-y * MAX * 2).toFixed(2) + 'deg');
+    c.style.setProperty('--sheen', (x * 60).toFixed(1) + '%');
+  }
+  function reset() { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); c.style.setProperty('--sheen', '0%'); }
+  c.addEventListener('pointermove', move);
+  c.addEventListener('touchmove', move, { passive: true });
+  c.addEventListener('pointerleave', reset);
+  c.addEventListener('touchend', reset);
+})();
+document.querySelectorAll('a[href="#"]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+</script>
+</body>
+</html>

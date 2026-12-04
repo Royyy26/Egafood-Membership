@@ -8,6 +8,7 @@ import (
 
 	"egafood-membership/backend/internal/members"
 	"egafood-membership/backend/internal/platform/httpx"
+	"egafood-membership/backend/internal/points"
 )
 
 // Saldo poin member (GET /membership/points, skema PointSummary). Dipakai header katalog reward dan konfirmasi
@@ -23,7 +24,14 @@ type pointSummary struct {
 	LifetimeRedeemed int64          `json:"lifetime_redeemed"`
 	CanRedeem        bool           `json:"can_redeem"`
 	BlockedReason    *string        `json:"redeem_blocked_reason"`
+	Savings          *savingsView   `json:"savings"`
 	DataAsOf         time.Time      `json:"data_as_of"`
+}
+
+// savingsView: tabungan menuju poin berikutnya (V1-8, dokumen 48 §6). null bila belum ada program/aturan aktif.
+type savingsView struct {
+	TowardNext     string `json:"toward_next"`      // Rupiah yang sudah terkumpul
+	RupiahPerPoint string `json:"rupiah_per_point"` // Rupiah per 1 poin yang berlaku hari ini
 }
 
 type expiringLots struct {
@@ -66,6 +74,13 @@ func (s *Service) handlePoints(w http.ResponseWriter, r *http.Request) error {
 		if err != nil {
 			return err
 		}
+	}
+	sv, err := points.MemberSavings(ctx, s.pool, m.MembershipID, now)
+	if err != nil {
+		return err
+	}
+	if sv.RupiahPerPoint != nil {
+		out.Savings = &savingsView{TowardNext: points.Dec2(sv.Toward), RupiahPerPoint: points.Dec2(sv.RupiahPerPoint)}
 	}
 	switch {
 	case !v.verified:

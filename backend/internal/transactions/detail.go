@@ -48,7 +48,7 @@ type calculation struct {
 	EligibleBefore     string  `json:"eligible_before_returns"`
 	ReturnedAmount     *string `json:"returned_amount"`
 	EligibleAmount     string  `json:"eligible_amount"`
-	Percentage         string  `json:"percentage"`
+	RupiahPerPoint     string  `json:"rupiah_per_point"`
 	TargetPoints       int64   `json:"target_points"`
 	Rounding           string  `json:"rounding"`
 }
@@ -327,7 +327,7 @@ func (s *Service) lines(ctx context.Context, q db.Q, doID int64) ([]lineView, er
 
 // calcOf: blok "Perhitungan poin" (Phase 1 §B7). Hanya bila mesin menghasilkan nilai (bukan NEEDS_REVIEW).
 func calcOf(ev *points.Evaluation, lines []lineView, inclusive *bool) *calculation {
-	if ev.Eligible == "" || ev.RulePercent == "" {
+	if ev.Eligible == "" || ev.RupiahPerPoint == "" {
 		return nil
 	}
 	gross, net, alloc, tax := new(big.Rat), new(big.Rat), new(big.Rat), new(big.Rat)
@@ -348,7 +348,7 @@ func calcOf(ev *points.Evaluation, lines []lineView, inclusive *bool) *calculati
 	}
 	c := &calculation{GrossAmount: points.Dec2(gross), LineDiscountAmount: points.Dec2(new(big.Rat).Sub(gross, net)),
 		HeaderDiscAlloc: points.Dec2(alloc), EligibleBefore: ev.EligibleBefore, EligibleAmount: ev.Eligible,
-		Percentage: ev.RulePercent, TargetPoints: ev.Target, Rounding: "FLOOR_PER_DO"}
+		RupiahPerPoint: ev.RupiahPerPoint, TargetPoints: ev.Target, Rounding: "SAVINGS"} // V1-6: tabungan member
 	if inclusive != nil && *inclusive {
 		t := points.Dec2(tax)
 		c.TaxExcludedAmount = &t
@@ -401,26 +401,8 @@ func (s *Service) ledger(ctx context.Context, q db.Q, doID int64) ([]ledgerView,
 
 func (s *Service) related(ctx context.Context, q db.Q, doID int64) ([]relatedDoc, error) {
 	out := []relatedDoc{}
-	rows, err := q.Query(ctx, `SELECT DISTINCT i.id, i.invoice_number, to_char(i.trans_date, 'YYYY-MM-DD'), i.is_paid,
-		  i.total_amount::text, i.deleted_in_source
-		FROM sales_invoices i JOIN sales_invoice_lines l ON l.sales_invoice_id = i.id
-		WHERE l.delivery_order_id = $1 ORDER BY 3, 1`, doID)
-	if err != nil {
-		return nil, err
-	}
-	for rows.Next() {
-		d := relatedDoc{Type: "SALES_INVOICE"}
-		var id int64
-		if err := rows.Scan(&id, &d.Number, &d.TransDate, &d.IsPaid, &d.TotalAmount, &d.Deleted); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		out = append(out, d)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	rows, err = q.Query(ctx, `SELECT id, return_number, to_char(trans_date, 'YYYY-MM-DD'), deleted_in_source,
+	// Sejak V-1 dokumen poin adalah faktur itu sendiri; dokumen terkait tinggal retur.
+	rows, err := q.Query(ctx, `SELECT id, return_number, to_char(trans_date, 'YYYY-MM-DD'), deleted_in_source,
 		  delivery_order_id IS NULL, review_status
 		FROM sales_returns WHERE COALESCE(delivery_order_id, linked_delivery_order_id) = $1 ORDER BY trans_date, id`, doID)
 	if err != nil {

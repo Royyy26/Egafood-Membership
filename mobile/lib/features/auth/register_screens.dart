@@ -1,7 +1,7 @@
-// M-05 Pilih kategori dan M-06 Lengkapi profil (tiga kategori). Pemetaan kolom ke kontrak /auth/register
-// adalah usulan I4b-6 (dokumen 36): Agen = nama toko → company_name, pemilik → name; Distributor = perusahaan →
-// company_name, PIC → name dan pic_name, wilayah → distribution_area; Pelanggan = nama → name. Email tidak diminta
-// karena belum ada di kontrak. Kategori final tetap ditentukan admin (G-18).
+// M-06 Lengkapi profil. V3-1 (dokumen 48 §8): member tidak memilih kategori (layar M-05 dihapus); akun baru
+// berkategori Customer sampai ditetapkan admin. Kolom: Nama lengkap (wajib), Nama usaha/toko (opsional), Alamat (wajib),
+// kata sandi (V-2, dipakai untuk masuk berikutnya tanpa OTP).
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,65 +13,21 @@ import '../../core/session.dart';
 import '../../design/theme.dart';
 import '../../design/widgets.dart';
 import 'auth_flow.dart';
+import 'password_screens.dart';
 
-class _Cat {
-  const _Cat(this.value, this.icon, this.title, this.desc);
-  final MembershipCategory value;
-  final String icon;
-  final String title;
-  final String desc;
-}
-
-const _cats = [
-  _Cat(MembershipCategory.distributor, 'i-truck', 'Distributor', 'Membeli dalam jumlah besar dan menyalurkan ke agen atau toko.'),
-  _Cat(MembershipCategory.agent, 'i-store', 'Agen', 'Membeli untuk dijual kembali ke pelanggan.'),
-  _Cat(MembershipCategory.customer, 'i-user', 'Pelanggan', 'Membeli Maizenaku langsung dari Egafood.'),
-];
-
-/// Nama kategori member yang sama dengan pilihan di M-05 (dipakai juga di Detail Reward, M-16).
-String memberCategoryLabel(MembershipCategory c) =>
-    _cats.firstWhere((x) => x.value == c, orElse: () => _Cat(c, '', c.json, '')).title;
+/// Nama kategori member (ditetapkan admin), dipakai di Detail Reward (M-16).
+String memberCategoryLabel(MembershipCategory c) => switch (c) {
+      MembershipCategory.distributor => 'Distributor',
+      MembershipCategory.agent => 'Agen',
+      MembershipCategory.customer => 'Pelanggan',
+      _ => c.json,
+    };
 
 void _guard(BuildContext context, WidgetRef ref) {
   // Setelah akun dibuat, sesi sudah masuk dan alur direset; jangan dialihkan ke M-03.
   if (ref.read(sessionProvider).status == SessionStatus.signedIn) return;
   if (ref.read(authFlowProvider).otpToken == null) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => context.go('/masuk'));
-  }
-}
-
-class CategoryScreen extends ConsumerWidget {
-  const CategoryScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    _guard(context, ref);
-    final sel = ref.watch(authFlowProvider).category;
-    return EgPage(
-      top: Column(children: [
-        EgTopBar(step: 'Langkah 1 dari 2', onBack: () => context.go('/masuk')),
-        const EgStepBar(value: .5, label: 'Langkah pendaftaran 1 dari 2'),
-      ]),
-      children: [
-        const SizedBox(height: EgSpace.s6),
-        Semantics(header: true, child: Text('Anda mendaftar sebagai', style: EgText.head)),
-        Lede.text('Pilih yang paling sesuai. Tim Egafood akan memastikan kategori Anda.'),
-        const SizedBox(height: EgSpace.s6),
-        for (final c in _cats) ...[
-          PickCard(
-            selected: sel == c.value,
-            icon: c.icon,
-            title: c.title,
-            subtitle: c.desc,
-            onTap: () => ref.read(authFlowProvider.notifier).category(c.value),
-          ),
-          const SizedBox(height: EgSpace.s3),
-        ],
-      ],
-      footer: [
-        EgButton('Lanjut', onPressed: sel == null ? null : () => context.push('/daftar/profil')),
-      ],
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => context.go('/daftar'));
   }
 }
 
@@ -85,30 +41,12 @@ class _Spec {
   final String? hint;
 }
 
-List<_Spec> _fields(MembershipCategory c) => switch (c) {
-      MembershipCategory.agent => const [
-          _Spec('company_name', 'Nama agen / toko', max: RegisterRequest.companyNameMaxLength),
-          _Spec('name', 'Nama pemilik', max: RegisterRequest.nameMaxLength),
-          _Spec('address', 'Alamat', area: true, max: RegisterRequest.addressMaxLength),
-          _Spec('distributor_name_text', 'Distributor', required: false, max: RegisterRequest.distributorNameTextMaxLength, hint: 'Nama distributor tempat Anda membeli'),
-        ],
-      MembershipCategory.distributor => const [
-          _Spec('company_name', 'Nama perusahaan', max: RegisterRequest.companyNameMaxLength),
-          _Spec('name', 'Nama PIC', max: RegisterRequest.nameMaxLength),
-          _Spec('address', 'Alamat', area: true, max: RegisterRequest.addressMaxLength),
-          _Spec('distribution_area', 'Wilayah distribusi', max: RegisterRequest.distributionAreaMaxLength, hint: 'Contoh: Karawang dan Bekasi'),
-        ],
-      _ => const [
-          _Spec('name', 'Nama lengkap', max: RegisterRequest.nameMaxLength),
-          _Spec('address', 'Alamat', area: true, max: RegisterRequest.addressMaxLength),
-        ],
-    };
-
-String _heading(MembershipCategory c) => switch (c) {
-      MembershipCategory.agent => 'Data toko Anda',
-      MembershipCategory.distributor => 'Data perusahaan Anda',
-      _ => 'Data diri Anda',
-    };
+const _fields = [
+  _Spec('name', 'Nama lengkap', max: RegisterRequest.nameMaxLength),
+  _Spec('company_name', 'Nama usaha / toko', required: false, max: RegisterRequest.companyNameMaxLength,
+      hint: 'Isi bila Anda membeli atas nama usaha'),
+  _Spec('address', 'Alamat', area: true, max: RegisterRequest.addressMaxLength),
+];
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -121,6 +59,12 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
   final _f = <String, FocusNode>{};
   final _keys = <String, GlobalKey>{};
   final _err = <String, String>{};
+  final _pw = TextEditingController();
+  final _pw2 = TextEditingController();
+  final _pwKey = GlobalKey();
+  final _fPw = FocusNode();
+  String? _pwErr;
+  String? _pw2Err;
   bool _agree = false;
   bool _agreeErr = false;
   bool _busy = false;
@@ -137,6 +81,9 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
     for (final f in _f.values) {
       f.dispose();
     }
+    _pw.dispose();
+    _pw2.dispose();
+    _fPw.dispose();
     super.dispose();
   }
 
@@ -151,16 +98,23 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _submit() async {
-    final cat = ref.read(authFlowProvider).category!;
-    final specs = _fields(cat);
+    const specs = _fields;
     setState(() {
       _err.clear();
       for (final s in specs) {
         final e = _check(s);
         if (e != null) _err[s.key] = e;
       }
+      _pwErr = newPasswordError(_pw.text);
+      _pw2Err = _pwErr == null && _pw.text != _pw2.text ? 'Kedua kata sandi tidak sama' : null;
       _agreeErr = !_agree;
     });
+    if (_err.isEmpty && (_pwErr != null || _pw2Err != null)) {
+      final ctx = _pwKey.currentContext;
+      if (ctx != null) await Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 200), alignment: .1);
+      if (_pwErr != null) _fPw.requestFocus();
+      return;
+    }
     if (_err.isNotEmpty || !_agree) {
       // Fokus dan gulir ke kolom galat pertama (hi-fi M-06 · error validasi).
       final first = specs.firstWhere((s) => _err.containsKey(s.key), orElse: () => specs.last);
@@ -188,15 +142,13 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
             otpToken: flow.otpToken!,
             device: await s.device(),
             name: v('name')!,
-            category: cat,
+            password: _pw.text,
             companyName: v('company_name'),
-            picName: cat == MembershipCategory.distributor ? v('name') : null,
             address: v('address'),
-            distributionArea: v('distribution_area'),
-            distributorNameText: cat == MembershipCategory.agent ? v('distributor_name_text') : null,
             consents: RegisterRequestConsents(
                 tncVersion: AppConfig.tncVersion, privacyVersion: AppConfig.privacyVersion, marketingOptIn: false),
           ));
+      TextInput.finishAutofillContext();
       await s.signIn(r.data);
       ref.read(authFlowProvider.notifier).reset();
       if (mounted) context.go('/akun-pelanggan?awal=1');
@@ -211,9 +163,10 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
               for (final s in specs) {
                 if (f[s.key] != null) _err[s.key] = '${s.label} tidak valid';
               }
+              if (f['password'] != null) _pwErr = 'Kata sandi tidak valid. $newPasswordHint';
             }
           });
-          if (_err.isEmpty) showEgSnack(context, 'Periksa kembali data Anda.', icon: 'i-alert', error: true);
+          if (_err.isEmpty && _pwErr == null) showEgSnack(context, 'Periksa kembali data Anda.', icon: 'i-alert', error: true);
         case ErrorCode.otpTokenInvalid:
         case ErrorCode.phoneAlreadyRegistered:
           await showEgDialog<void>(context,
@@ -236,19 +189,15 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     _guard(context, ref);
-    final cat = ref.watch(authFlowProvider).category;
-    if (cat == null) return const Scaffold(backgroundColor: EgColors.bg);
-    final specs = _fields(cat);
+    const specs = _fields;
     return EgPage(
-      top: Column(children: [
-        EgTopBar(step: 'Langkah 2 dari 2', onBack: () => context.pop()),
-        const EgStepBar(value: 1, label: 'Langkah pendaftaran 2 dari 2'),
-      ]),
+      top: EgTopBar(onBack: () => context.go('/daftar')),
       footerStyle: FooterStyle.bar,
       children: [
-        const SizedBox(height: EgSpace.s6),
-        Semantics(header: true, child: Text(_heading(cat), style: EgText.head)),
         const SizedBox(height: EgSpace.s4),
+        Semantics(header: true, child: Text('Lengkapi data Anda', style: EgText.head)),
+        Lede.text('Data ini membantu tim Egafood mengenali akun Anda.'),
+        const SizedBox(height: EgSpace.s6),
         for (final s in specs) ...[
           EgField(
             key: _key(s.key),
@@ -271,6 +220,33 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
           ),
           const SizedBox(height: EgSpace.s4),
         ],
+        AutofillGroup(
+          child: Column(key: _pwKey, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            PasswordField(
+              label: 'Kata sandi',
+              controller: _pw,
+              focusNode: _fPw,
+              error: _pwErr,
+              hint: newPasswordHint,
+              newPassword: true,
+              onChanged: (_) {
+                if (_pwErr != null) setState(() => _pwErr = null);
+              },
+            ),
+            const SizedBox(height: EgSpace.s4),
+            PasswordField(
+              label: 'Ulangi kata sandi',
+              controller: _pw2,
+              error: _pw2Err,
+              newPassword: true,
+              textInputAction: TextInputAction.done,
+              onChanged: (_) {
+                if (_pw2Err != null) setState(() => _pw2Err = null);
+              },
+            ),
+          ]),
+        ),
+        const SizedBox(height: EgSpace.s2),
         Semantics(
           checked: _agree,
           child: InkWell(

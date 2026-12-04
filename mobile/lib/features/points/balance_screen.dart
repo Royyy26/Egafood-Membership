@@ -123,10 +123,11 @@ class BalanceScreen extends ConsumerWidget {
             Semantics(header: true, child: Text('Cara poin dihitung', style: EgText.title)),
             const SizedBox(height: 4),
             Text(
-              'Poin dihitung dari nilai pembelian produk program setelah diskon, dari Delivery Order atas nama akun '
-              'pelanggan Anda. Poin tertunda menjadi siap ditukar setelah syarat program terpenuhi. Perubahan poin '
-              'mengikuti sinkronisasi Accurate perusahaan; aplikasi memperbarui saldo otomatis saat dibuka kembali '
-              'dan setiap lima menit saat aktif. Persentase tercantum di rincian setiap transaksi.',
+              'Poin dihitung dari nilai pembelian produk program setelah diskon, dari faktur atas nama akun '
+              'pelanggan Anda. Nilai faktur dikumpulkan seperti tabungan: setiap kelipatan nilai yang ditentukan '
+              'program menjadi 1 poin, sisanya disimpan untuk faktur berikutnya. Perubahan poin mengikuti '
+              'sinkronisasi Accurate perusahaan; aplikasi memperbarui saldo otomatis saat dibuka kembali dan setiap '
+              'lima menit saat aktif.',
               style: EgText.lede,
             ),
           ]),

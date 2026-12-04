@@ -107,7 +107,7 @@ func (rq *reportQuery) months() (labels []string, startTS, endTS []time.Time, st
 }
 
 var (
-	categoryLabels = map[string]string{"DISTRIBUTOR": "Distributor", "AGENT": "Agen", "CUSTOMER": "Customer"}
+	categoryLabels = map[string]string{"DISTRIBUTOR": "Distributor", "AGENT": "Agen", "CUSTOMER": "Pelanggan"}
 	accountLabels  = map[string]string{"INVITED": "Diundang", "REGISTERED": "Terdaftar", "PENDING_VERIFICATION": "Menunggu verifikasi",
 		"VERIFIED": "Terverifikasi", "REJECTED": "Ditolak", "SUSPENDED": "Ditangguhkan", "INACTIVE": "Tidak aktif"}
 	linkLabels   = map[string]string{"LINKED": "Terhubung", "UNLINKED": "Tidak terhubung lagi"}
@@ -194,7 +194,7 @@ func reportDefs() []*reportDef {
 		},
 		{
 			Type: "CUSTOMER_ACTIVITY", Group: "MEMBER", Label: "Aktivitas customer", Period: true,
-			Description: "Customer Accurate dengan DO dihitung dalam periode, beserta member pemilik poinnya.",
+			Description: "Customer Accurate dengan faktur dihitung dalam periode, beserta member pemilik poinnya.",
 			Filters: []filterDef{{"category", "Kategori member", opts(categoryLabels, catOrder...)},
 				{"mapping_status", "Status mapping", opts(linkLabels, "LINKED", "UNLINKED")}},
 			Columns: []column{
@@ -204,10 +204,10 @@ func reportDefs() []*reportDef {
 				{Key: "member", Label: "Member", Kind: kText},
 				{Key: "category", Label: "Kategori", Kind: kStatus, Options: categoryLabels},
 				{Key: "mapping_status", Label: "Mapping", Kind: kStatus, Options: linkLabels},
-				{Key: "delivery_orders", Label: "DO", Kind: kInt, Total: true},
+				{Key: "delivery_orders", Label: "Faktur", Kind: kInt, Total: true},
 				{Key: "counted_amount", Label: "Nilai dihitung", Kind: kMoney, Total: true},
 				{Key: "points", Label: "Poin terbit", Kind: kInt, Total: true},
-				{Key: "last_do", Label: "DO terakhir", Kind: kDate},
+				{Key: "last_do", Label: "Faktur terakhir", Kind: kDate},
 			},
 			order: "t.counted_amount DESC, t._db, t._cust",
 			query: func(rq *reportQuery) (string, []any) {
@@ -235,13 +235,13 @@ func reportDefs() []*reportDef {
 			},
 		},
 		{
-			Type: "DELIVERY_ORDERS", Group: "TRANSACTION", Label: "Transaksi DO", Period: true,
-			Description: "DO dihitung dalam periode (tanggal DO) dengan poin dan status poinnya.",
+			Type: "DELIVERY_ORDERS", Group: "TRANSACTION", Label: "Transaksi faktur", Period: true,
+			Description: "Faktur dihitung dalam periode (tanggal faktur) dengan poin dan status poinnya.",
 			Filters:     []filterDef{{"point_status", "Status poin", opts(pointLabels, "PENDING", "AVAILABLE", "ADJUSTED", "ON_HOLD")}},
 			Columns: []column{
-				{Key: "trans_date", Label: "Tanggal DO", Kind: kDate},
+				{Key: "trans_date", Label: "Tanggal faktur", Kind: kDate},
 				{Key: "company", Label: "Perusahaan", Kind: kText},
-				{Key: "do_number", Label: "No. DO", Kind: kText},
+				{Key: "do_number", Label: "No. faktur", Kind: kText},
 				{Key: "customer_no", Label: "No. pelanggan", Kind: kText},
 				{Key: "customer_name", Label: "Nama customer", Kind: kText},
 				{Key: "member", Label: "Member", Kind: kText},
@@ -267,11 +267,11 @@ func reportDefs() []*reportDef {
 		},
 		{
 			Type: "SALES", Group: "TRANSACTION", Label: "Penjualan", Period: true,
-			Description: "Jumlah DO dan nilai dihitung per bulan.",
+			Description: "Jumlah faktur dan nilai dihitung per bulan.",
 			Chart:       &chartSpec{X: "month", Series: []string{"counted_amount"}},
 			Columns: []column{
 				{Key: "month", Label: "Bulan", Kind: kMonth},
-				{Key: "delivery_orders", Label: "DO", Kind: kInt, Total: true},
+				{Key: "delivery_orders", Label: "Faktur", Kind: kInt, Total: true},
 				{Key: "counted_amount", Label: "Nilai dihitung", Kind: kMoney, Total: true},
 			},
 			order: "t._ord",
@@ -287,14 +287,14 @@ func reportDefs() []*reportDef {
 		},
 		{
 			Type: "PRODUCT_PERFORMANCE", Group: "TRANSACTION", Label: "Performa produk", Period: true,
-			Description: "Produk program pada revisi terakhir DO dihitung dalam periode, setelah retur (sama dengan mesin poin).",
+			Description: "Produk program pada revisi terakhir faktur dihitung dalam periode, setelah retur (sama dengan mesin poin).",
 			Columns: []column{
 				{Key: "company", Label: "Perusahaan", Kind: kText},
 				{Key: "item_no", Label: "Kode produk", Kind: kText},
 				{Key: "item_name", Label: "Nama produk", Kind: kText},
 				{Key: "quantity", Label: "Jumlah", Kind: kNumber},
 				{Key: "unit", Label: "Satuan", Kind: kText},
-				{Key: "delivery_orders", Label: "DO", Kind: kInt},
+				{Key: "delivery_orders", Label: "Faktur", Kind: kInt},
 				{Key: "counted_amount", Label: "Nilai dihitung", Kind: kMoney, Total: true},
 			},
 			order: "t.counted_amount DESC, t._db, t._item",
@@ -334,11 +334,11 @@ func reportDefs() []*reportDef {
 		},
 		{
 			Type: "POINT_DISTRIBUTION", Group: "POINT_REWARD", Label: "Distribusi poin", Period: true,
-			Description: "Per perusahaan: DO dan poin terbit menurut tanggal DO, poin tertunda saat ini, dan poin dibatalkan dalam periode.",
+			Description: "Per perusahaan: faktur dan poin terbit menurut tanggal faktur, poin tertunda saat ini, dan poin dibatalkan dalam periode.",
 			Chart:       &chartSpec{X: "company", Series: []string{"points_issued"}, Horizontal: true},
 			Columns: []column{
 				{Key: "company", Label: "Perusahaan", Kind: kText},
-				{Key: "delivery_orders", Label: "DO", Kind: kInt, Total: true},
+				{Key: "delivery_orders", Label: "Faktur", Kind: kInt, Total: true},
 				{Key: "counted_amount", Label: "Nilai dihitung", Kind: kMoney, Total: true},
 				{Key: "points_issued", Label: "Poin terbit", Kind: kInt, Total: true},
 				{Key: "points_pending", Label: "Poin tertunda", Kind: kInt, Total: true},

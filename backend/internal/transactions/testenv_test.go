@@ -47,9 +47,8 @@ func TestMain(m *testing.M) {
 
 func testConfig() *config.Config {
 	return &config.Config{Env: config.EnvTest, JWTSigningKey: bytes.Repeat([]byte{3}, 32),
-		DataEncryptionKey: bytes.Repeat([]byte{5}, 32), AdminWebBaseURL: "http://admin.uji.local", TOTPIssuer: "Membership Uji",
-		AccurateMode: "fixture", AdminAccessTTL: 10 * time.Minute, AdminRefreshTTL: 12 * time.Hour,
-		AdminChallengeTTL: 5 * time.Minute, AdminInvitationTTL: 72 * time.Hour, AdminLoginMaxFailure: 5,
+		DataEncryptionKey: bytes.Repeat([]byte{5}, 32), AdminWebBaseURL: "http://admin.uji.local", AccurateMode: "fixture", AdminAccessTTL: 10 * time.Minute, AdminRefreshTTL: 12 * time.Hour,
+		AdminInvitationTTL: 72 * time.Hour, AdminPasswordResetTTL: 24 * time.Hour, AdminLoginMaxFailure: 5,
 		AdminLockDuration: 15 * time.Minute, AuthRateLimitPerMin: 100000}
 }
 
@@ -189,9 +188,9 @@ func (e *env) dbPub(alias string) string {
 func (e *env) program() {
 	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO loyalty_programs (public_id, code, name, status, effective_from, effective_to,
 		  claim_window_days, activation_basis, value_source, expiry_policy)
-		VALUES ($1, $2, 'Program Uji', 'ACTIVE', $3, $4, 90, 'INVOICE_ISSUED', 'DELIVERY_ORDER', 'NONE') RETURNING id`,
+		VALUES ($1, $2, 'Program Uji', 'ACTIVE', $3, $4, 90, 'INVOICE_ISSUED', 'SALES_INVOICE', 'NONE') RETURNING id`,
 		uuid.New(), fmt.Sprintf("UJI_%d", rand.Int64N(1<<62)), e.base, e.base.AddDate(0, 0, 2)).Scan(&e.progID))
-	_, err := e.pool.Exec(e.ctx, `INSERT INTO point_rule_versions (program_id, version_no, percentage, effective_from, created_by_admin_id)
+	_, err := e.pool.Exec(e.ctx, `INSERT INTO point_rule_versions (program_id, version_no, rupiah_per_point, effective_from, created_by_admin_id)
 		VALUES ($1, 1, 10, $2, $3)`, e.progID, e.base, e.adminID)
 	e.must(err)
 }
@@ -247,12 +246,6 @@ func (e *env) deliveryOrder(db, label, number string, customer int64, qty, price
 	}
 	_, err := e.pool.Exec(e.ctx, `INSERT INTO delivery_order_lines (revision_id, line_no, accurate_item_id, item_no, item_name,
 		quantity, unit_price) VALUES ($1, 1, $2, 'IT-A', 'Barang A', $3::numeric, $4::numeric)`, revID, e.item(db, "A"), qty, p)
-	e.must(err)
-	var inv int64
-	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO sales_invoices (accurate_database_id, accurate_invoice_id, invoice_number,
-		trans_date) VALUES ($1, $2, $3, $4) RETURNING id`, e.dbs[db], rand.Int64N(1<<40), "INV-"+number, e.base).Scan(&inv))
-	_, err = e.pool.Exec(e.ctx, `INSERT INTO sales_invoice_lines (sales_invoice_id, line_no, delivery_order_number,
-		delivery_order_id) VALUES ($1, 1, $2, $3)`, inv, number, doID)
 	e.must(err)
 	e.dos[label] = doID
 	return doID
@@ -324,8 +317,8 @@ func (e *env) seedAdmin(perms []string, dbAliases ...string) (int64, string) {
 	pub, sess := uuid.New(), uuid.New()
 	var id, roleID int64
 	all := len(dbAliases) == 0
-	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO admin_users (public_id, email, name, password_hash, totp_enabled_at, all_databases)
-		VALUES ($1, $2, 'Admin Uji', 'x', now(), $3) RETURNING id`, pub, uniq("admin")+"@uji.local", all).Scan(&id))
+	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO admin_users (public_id, email, name, password_hash, all_databases)
+		VALUES ($1, $2, 'Admin Uji', 'x', $3) RETURNING id`, pub, uniq("admin")+"@uji.local", all).Scan(&id))
 	e.must(e.pool.QueryRow(e.ctx, `INSERT INTO roles (public_id, code, name) VALUES ($1, $2, 'Role Uji') RETURNING id`,
 		uuid.New(), strings.ToUpper(uniq("UJI_"))).Scan(&roleID))
 	_, err := e.pool.Exec(e.ctx, `INSERT INTO role_permissions (role_id, permission_code) SELECT $1, unnest($2::text[])`, roleID, perms)

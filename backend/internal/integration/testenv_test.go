@@ -117,9 +117,8 @@ func newEnv(t *testing.T) *env {
 func testConfig() *config.Config {
 	return &config.Config{
 		Env: config.EnvTest, JWTSigningKey: bytes.Repeat([]byte{3}, 32), DataEncryptionKey: bytes.Repeat([]byte{5}, 32),
-		AdminWebBaseURL: "http://admin.uji.local", TOTPIssuer: "Membership Uji", AccurateMode: "fixture",
-		AdminAccessTTL: 10 * time.Minute, AdminRefreshTTL: 12 * time.Hour, AdminChallengeTTL: 5 * time.Minute,
-		AdminInvitationTTL: 72 * time.Hour, AdminLoginMaxFailure: 5, AdminLockDuration: 15 * time.Minute,
+		AdminWebBaseURL: "http://admin.uji.local", AccurateMode: "fixture",
+		AdminAccessTTL: 10 * time.Minute, AdminRefreshTTL: 12 * time.Hour, AdminInvitationTTL: 72 * time.Hour, AdminPasswordResetTTL: 24 * time.Hour, AdminLoginMaxFailure: 5, AdminLockDuration: 15 * time.Minute,
 		AuthRateLimitPerMin: 100000,
 	}
 }
@@ -132,8 +131,8 @@ func (e *env) seedAdmin(perms []string, all bool, dbIDs ...int64) (int64, string
 	ctx := context.Background()
 	pub, sess := uuid.New(), uuid.New()
 	var id, roleID int64
-	if err := e.pool.QueryRow(ctx, `INSERT INTO admin_users (public_id, email, name, password_hash, totp_enabled_at, all_databases)
-		VALUES ($1, $2, 'Admin Uji', 'x', now(), $3) RETURNING id`, pub, uniq("admin")+"@uji.local", all).Scan(&id); err != nil {
+	if err := e.pool.QueryRow(ctx, `INSERT INTO admin_users (public_id, email, name, password_hash, all_databases)
+		VALUES ($1, $2, 'Admin Uji', 'x', $3) RETURNING id`, pub, uniq("admin")+"@uji.local", all).Scan(&id); err != nil {
 		e.t.Fatal(err)
 	}
 	if err := e.pool.QueryRow(ctx, `INSERT INTO roles (public_id, code, name) VALUES ($1, $2, 'Role Uji') RETURNING id`,

@@ -135,8 +135,8 @@ func TestActivationNeedsChecker(t *testing.T) {
 		d.data()["point_processing_pause_reason"] != "NOT_ACTIVATED" || d.data()["pending_approval"] != nil {
 		t.Fatalf("detail setelah disetujui: %s", d.Raw)
 	}
-	if n := e.one(`SELECT count(*) FROM river_job WHERE kind = 'accurate.sync' AND (args->>'database_id')::bigint = $1`, id); n != 5 {
-		t.Fatalf("job sinkron %d, harap 5", n)
+	if n := e.one(`SELECT count(*) FROM river_job WHERE kind = 'accurate.sync' AND (args->>'database_id')::bigint = $1`, id); n != int64(len(accurate.Entities)) {
+		t.Fatalf("job sinkron %d, harap %d", n, len(accurate.Entities))
 	}
 	if n := e.one(`SELECT count(*) FROM river_job WHERE kind = 'accurate.resync_range' AND args->>'trigger' = 'BACKFILL'
 		AND (args->>'database_id')::bigint = $1 AND args->>'from' = '2026-11-01'`, id); n != 1 {
@@ -184,18 +184,14 @@ func TestSyncAllEntities(t *testing.T) {
 	}
 	// DO tanpa harga tetap tersimpan (mesin poin I-3 yang menandai NEEDS_REVIEW).
 	if n := e.one(`SELECT count(*) FROM delivery_orders d JOIN delivery_order_revisions r ON r.delivery_order_id = d.id
-		JOIN delivery_order_lines l ON l.revision_id = r.id WHERE d.accurate_database_id = $1 AND d.do_number = 'DO-2026-00244'
+		JOIN delivery_order_lines l ON l.revision_id = r.id WHERE d.accurate_database_id = $1 AND d.do_number = 'SI-2026-00244'
 		AND l.unit_price IS NULL`, id); n != 1 {
 		t.Fatal("DO tanpa harga tidak tersimpan apa adanya")
 	}
-	// Faktur: baris dengan nomor DO dikenal → terhubung; nomor tidak ada → kosong.
-	if n := e.one(`SELECT count(*) FROM sales_invoice_lines l JOIN sales_invoices i ON i.id = l.sales_invoice_id
-		WHERE i.accurate_database_id = $1 AND l.delivery_order_id IS NOT NULL`, id); n != 3 {
-		t.Fatalf("baris faktur terhubung DO %d, harap 3", n)
-	}
-	if n := e.one(`SELECT count(*) FROM sales_invoice_lines l JOIN sales_invoices i ON i.id = l.sales_invoice_id
-		WHERE i.accurate_database_id = $1 AND l.delivery_order_number = 'DO-TIDAK-ADA' AND l.delivery_order_id IS NULL`, id); n != 1 {
-		t.Fatal("nomor DO tidak dikenal harus dibiarkan tanpa DO")
+	// Status bayar faktur ikut tersimpan (V1-2).
+	if n := e.one(`SELECT count(*) FROM delivery_orders WHERE accurate_database_id = $1 AND prime_owing = 0
+		AND last_payment_date IS NOT NULL AND is_paid IS NULL`, id); n != 1 {
+		t.Fatalf("faktur dengan data pembayaran %d, harap 1", n)
 	}
 	if n := e.one(`SELECT count(*) FROM sales_returns WHERE accurate_database_id = $1 AND review_status = 'PENDING_REVIEW'
 		AND delivery_order_id IS NULL`, id); n != 1 {
@@ -203,12 +199,12 @@ func TestSyncAllEntities(t *testing.T) {
 	}
 	if n := e.one(`SELECT count(*) FROM sales_returns WHERE accurate_database_id = $1 AND review_status = 'NOT_REQUIRED'
 		AND delivery_order_id IS NOT NULL`, id); n != 1 {
-		t.Fatal("retur dengan nomor DO harus terhubung")
+		t.Fatal("retur dengan nomor faktur harus terhubung")
 	}
-	// Nomor DO dicocokkan per database: DO bernomor sama di database lain tidak dipakai (EC-R9).
-	if n := e.one(`SELECT count(*) FROM sales_invoice_lines l JOIN sales_invoices i ON i.id = l.sales_invoice_id
-		JOIN delivery_orders d ON d.id = l.delivery_order_id WHERE i.accurate_database_id = $1 AND d.accurate_database_id <> $1`, id); n != 0 {
-		t.Fatal("resolusi nomor DO lintas database")
+	// Nomor faktur dicocokkan per database (EC-R9).
+	if n := e.one(`SELECT count(*) FROM sales_returns r JOIN delivery_orders d ON d.id = r.delivery_order_id
+		WHERE r.accurate_database_id = $1 AND d.accurate_database_id <> $1`, id); n != 0 {
+		t.Fatal("resolusi nomor faktur lintas database")
 	}
 	rev := e.one(`SELECT count(*) FROM delivery_order_revisions r JOIN delivery_orders d ON d.id = r.delivery_order_id
 		WHERE d.accurate_database_id = $1`, id)
@@ -231,15 +227,15 @@ func TestSyncAllEntities(t *testing.T) {
 	// Perubahan status saja → revisi STATUS; perubahan baris → UPDATED.
 	later := time.Date(2026, 11, 23, 9, 0, 0, 0, time.UTC)
 	e.fx.Mutate(func(d *fixture.Dataset) {
-		x := &d.Databases[0].DeliveryOrders[2]
+		x := &d.Databases[0].SalesInvoices[2]
 		x.Status, x.LastUpdate = "INVOICED", later
-		y := &d.Databases[0].DeliveryOrders[3]
+		y := &d.Databases[0].SalesInvoices[3]
 		y.Lines[0].Quantity, y.LastUpdate = "12", later
 	})
-	if err := e.s.SyncEntity(ctx, id, accurate.DeliveryOrder, "MANUAL", nil); err != nil {
+	if err := e.s.SyncEntity(ctx, id, accurate.SalesInvoice, "MANUAL", nil); err != nil {
 		t.Fatal(err)
 	}
-	for num, want := range map[string]string{"DO-2026-01233": "STATUS", "DO-2026-01234": "UPDATED"} {
+	for num, want := range map[string]string{"SI-2026-01233": "STATUS", "SI-2026-01234": "UPDATED"} {
 		var ct string
 		if err := e.pool.QueryRow(ctx, `SELECT r.change_type FROM delivery_order_revisions r JOIN delivery_orders d
 			ON d.id = r.delivery_order_id WHERE d.accurate_database_id = $1 AND d.do_number = $2 AND r.revision_no = 2`,
@@ -250,15 +246,15 @@ func TestSyncAllEntities(t *testing.T) {
 	// Watermark = lastUpdate terbesar yang terproses.
 	var wm time.Time
 	if err := e.pool.QueryRow(ctx, `SELECT watermark_last_update FROM sync_cursors WHERE accurate_database_id = $1
-		AND entity = 'DELIVERY_ORDER'`, id).Scan(&wm); err != nil || !wm.Equal(later) {
+		AND entity = 'SALES_INVOICE'`, id).Scan(&wm); err != nil || !wm.Equal(later) {
 		t.Fatalf("watermark %v (%v)", wm, err)
 	}
 
-	// Detail A-02: cursor lima entitas, run terakhir ber-ID buram.
+	// Detail A-02: cursor empat entitas, run terakhir ber-ID buram.
 	_, pub := e.db(aCipta)
 	d := e.do("GET", "/admin/integrations/accurate/databases/"+pub.String(), tok, nil)
 	e.expect(d, 200, "")
-	if len(d.data()["cursors"].([]any)) != 5 || len(d.data()["recent_runs"].([]any)) == 0 || d.data()["last_error"] != nil {
+	if len(d.data()["cursors"].([]any)) != len(accurate.Entities) || len(d.data()["recent_runs"].([]any)) == 0 || d.data()["last_error"] != nil {
 		t.Fatalf("detail: %s", d.Raw)
 	}
 	if d.data()["last_success_sync_at"] == nil || d.data()["display_status"] != "POINTS_PAUSED" {
@@ -266,25 +262,21 @@ func TestSyncAllEntities(t *testing.T) {
 	}
 }
 
-func TestLateDOResolvesInvoiceAndReturn(t *testing.T) {
+func TestLateInvoiceResolvesReturn(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
 	_, tok := e.seedAdmin(allPerms, true)
 	e.connect(tok)
 	id := e.activate(aTepung)
-	// Faktur dan retur lebih dulu, DO menyusul (urutan entitas tidak saling menunggu).
-	for _, ent := range []accurate.Entity{accurate.SalesInvoice, accurate.SalesReturn, accurate.DeliveryOrder} {
+	// Retur lebih dulu, faktur menyusul (urutan entitas tidak saling menunggu).
+	for _, ent := range []accurate.Entity{accurate.SalesReturn, accurate.SalesInvoice} {
 		if err := e.s.SyncEntity(ctx, id, ent, "MANUAL", nil); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if n := e.one(`SELECT count(*) FROM sales_invoice_lines l JOIN sales_invoices i ON i.id = l.sales_invoice_id
-		WHERE i.accurate_database_id = $1 AND l.delivery_order_id IS NOT NULL`, id); n != 3 {
-		t.Fatalf("baris faktur terhubung setelah DO datang: %d", n)
-	}
 	if n := e.one(`SELECT count(*) FROM sales_returns WHERE accurate_database_id = $1 AND delivery_order_id IS NOT NULL
 		AND review_status = 'NOT_REQUIRED'`, id); n != 1 {
-		t.Fatal("retur tidak terhubung setelah DO datang")
+		t.Fatal("retur tidak terhubung setelah faktur datang")
 	}
 }
 
@@ -296,7 +288,7 @@ func TestErrorClasses(t *testing.T) {
 
 	// Sesi gagal dibuka → SESSION_ERROR, run FAILED, Bermasalah dengan saran muat ulang sesi.
 	eg := e.activate(aEgafood)
-	err := e.s.SyncEntity(ctx, eg, accurate.DeliveryOrder, "SCHEDULED", nil)
+	err := e.s.SyncEntity(ctx, eg, accurate.SalesInvoice, "SCHEDULED", nil)
 	if !errors.Is(err, accurate.ErrSession) {
 		t.Fatalf("harap ErrSession, dapat %v", err)
 	}
@@ -336,11 +328,11 @@ func TestErrorClasses(t *testing.T) {
 	}
 
 	// Data rusak satu dokumen → sync_record_errors, run PARTIAL, dokumen lain tetap masuk.
-	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].DeliveryOrders[1].TransDate = "23-11-2026" })
-	if err := e.s.SyncEntity(ctx, ci, accurate.DeliveryOrder, "MANUAL", nil); err != nil {
+	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].SalesInvoices[1].TransDate = "23-11-2026" })
+	if err := e.s.SyncEntity(ctx, ci, accurate.SalesInvoice, "MANUAL", nil); err != nil {
 		t.Fatal(err)
 	}
-	if n := e.one(`SELECT count(*) FROM sync_runs WHERE accurate_database_id = $1 AND entity = 'DELIVERY_ORDER' AND status = 'PARTIAL'
+	if n := e.one(`SELECT count(*) FROM sync_runs WHERE accurate_database_id = $1 AND entity = 'SALES_INVOICE' AND status = 'PARTIAL'
 		AND failed_count = 1`, ci); n != 1 {
 		t.Fatal("run harus PARTIAL dengan satu dokumen gagal")
 	}
@@ -439,8 +431,8 @@ func TestReconcileAndRange(t *testing.T) {
 	}
 	var doID int64
 	e.fx.Mutate(func(x *fixture.Dataset) {
-		doID = x.Databases[0].DeliveryOrders[0].ID
-		x.Databases[0].DeletedDeliveryOrders = []int64{doID}
+		doID = x.Databases[0].SalesInvoices[0].ID
+		x.Databases[0].DeletedSalesInvoices = []int64{doID}
 	})
 	if err := e.s.Reconcile(ctx, id, 30); err != nil {
 		t.Fatal(err)
@@ -490,15 +482,15 @@ func TestManualSyncAndDispatch(t *testing.T) {
 	path := "/admin/integrations/accurate/databases/" + pub.String() + "/sync"
 
 	e.expect(e.do("POST", path+"?entity=APA", tok, nil), 422, "VALIDATION_FAILED")
-	r := e.do("POST", path+"?entity=DELIVERY_ORDER", tok, nil)
+	r := e.do("POST", path+"?entity=SALES_INVOICE", tok, nil)
 	e.expect(r, 202, "")
-	if q := r.data()["queued_entities"].([]any); len(q) != 1 || q[0] != "DELIVERY_ORDER" {
+	if q := r.data()["queued_entities"].([]any); len(q) != 1 || q[0] != "SALES_INVOICE" {
 		t.Fatalf("antrean: %s", r.Raw)
 	}
 	// Job yang sama masih antre → tidak diantrekan dua kali (kunci unik database + entitas).
 	r = e.do("POST", path, tok, nil)
 	e.expect(r, 202, "")
-	if q := r.data()["queued_entities"].([]any); len(q) != 4 {
+	if q := r.data()["queued_entities"].([]any); len(q) != len(accurate.Entities)-1 {
 		t.Fatalf("antrean kedua: %s", r.Raw)
 	}
 	// Belum aktif → 409.
@@ -513,8 +505,8 @@ func TestManualSyncAndDispatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	if n := e.one(`SELECT count(*) FROM river_job WHERE kind = 'accurate.sync' AND (args->>'database_id')::bigint = $1
-		AND state = 'available'`, id); n != 5 {
-		t.Fatalf("job sinkron antre %d, harap 5", n)
+		AND state = 'available'`, id); n != int64(len(accurate.Entities)) {
+		t.Fatalf("job sinkron antre %d, harap %d", n, len(accurate.Entities))
 	}
 }
 
@@ -563,8 +555,8 @@ func TestWorkerEndToEnd(t *testing.T) {
 		t.Fatalf("backfill selesai %d, harap 1", n)
 	}
 	if n := e.one(`SELECT count(DISTINCT entity) FROM sync_runs WHERE accurate_database_id = $1 AND trigger_type = 'SCHEDULED'
-		AND status IN ('SUCCEEDED', 'PARTIAL') AND entity <> 'DELIVERY_ORDER'`, id); n != 4 {
-		t.Fatalf("entitas terjadwal selesai %d, harap 4", n)
+		AND status IN ('SUCCEEDED', 'PARTIAL') AND entity <> 'SALES_INVOICE'`, id); n != int64(len(accurate.Entities)-1) {
+		t.Fatalf("entitas terjadwal selesai %d, harap %d", n, len(accurate.Entities)-1)
 	}
 	if n := e.one(`SELECT count(*) FROM delivery_orders WHERE accurate_database_id = $1`, id); n != 5 {
 		t.Fatalf("DO setelah worker %d", n)

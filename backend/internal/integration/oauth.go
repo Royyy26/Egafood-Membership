@@ -217,6 +217,29 @@ func (s *Service) saveAccount(ctx context.Context, adminID int64, t accurate.Tok
 	})
 }
 
+// ConnectFixture menghubungkan akun data contoh dan menemukan database-nya tanpa alur OAuth di browser. Hanya untuk
+// perintah seed-demo (dokumen 49 P-1); ditolak bila adapter bukan data contoh. Konfigurasi sudah menolak data contoh
+// di produksi.
+func (s *Service) ConnectFixture(ctx context.Context, adminID int64) (int64, error) {
+	if s.ad.Source() != "FIXTURE" {
+		return 0, errors.New("ConnectFixture hanya untuk ACCURATE_MODE=fixture")
+	}
+	t, err := s.ad.ExchangeCode(ctx, "fixture-code", s.redirectURI())
+	if err != nil {
+		return 0, err
+	}
+	if err := s.saveAccount(ctx, adminID, t); err != nil {
+		return 0, err
+	}
+	var id int64
+	if err := s.pool.QueryRow(ctx, `SELECT id FROM accurate_accounts WHERE auth_type = 'OAUTH' AND accurate_user_id = $1`,
+		t.UserID).Scan(&id); err != nil {
+		return 0, err
+	}
+	_, err = s.discover(ctx, id, &adminID)
+	return id, err
+}
+
 func scopesOf(t accurate.Tokens) []string {
 	if t.Scopes == nil {
 		return []string{}

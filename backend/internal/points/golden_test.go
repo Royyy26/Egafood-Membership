@@ -246,7 +246,7 @@ func (e *env) apply(label, ownerName string, target int64, state string) []Row {
 	case "ON_HOLD":
 		dc.holdReason = ptr("DATABASE_DEACTIVATED")
 	}
-	prog := &program{id: e.progID, valueSource: "DELIVERY_ORDER", expiryPolicy: "NONE"}
+	prog := &program{id: e.progID, valueSource: "SALES_INVOICE", expiryPolicy: "NONE"}
 	d := doRow{id: doID, dbID: e.dbID, revisionNo: 1}
 	rows, err := e.s.post(e.ctx, tx, d, prog, acc, o, nil, dc, target, nil, nil, e.clock)
 	if err != nil {

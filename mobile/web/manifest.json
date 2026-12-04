@@ -1,11 +1,11 @@
 {
-    "name": "egafood_membership",
-    "short_name": "egafood_membership",
+    "name": "Program Loyalitas",
+    "short_name": "Loyalitas",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F6F4F1",
     "theme_color": "#3A160A",
-    "description": "Aplikasi member Egafood Membership",
+    "description": "Aplikasi member program loyalitas",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

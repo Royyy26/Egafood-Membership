@@ -108,6 +108,16 @@ func TestUnclaimedByCustomer(t *testing.T) {
 	}
 	e.expect(e.do("GET", "/admin/unclaimed?database_id="+e.dbPub("B"), onlyA, nil), 404, "NOT_FOUND")
 
+	// AU-1 (dokumen 49): accrual yang sudah lewat batas klaim tidak tampil walau tugas harian belum mengubahnya.
+	_, err = e.pool.Exec(e.ctx, `UPDATE point_accruals SET claim_deadline = current_date - 1 WHERE delivery_order_id = $1`,
+		e.dos["U5"])
+	e.must(err)
+	r = e.do("GET", "/admin/unclaimed?database_id="+e.dbPub("B"), all, nil)
+	e.expect(r, 200, "")
+	if len(r.list()) != 0 || r.meta()["summary"].(map[string]any)["delivery_orders"] != float64(0) {
+		t.Fatalf("lewat batas klaim masih tampil: %s", r.Raw)
+	}
+
 	// HD-7: setelah pengaturan diisi, ringkasan dekat batas ikut dihitung. Tanggal DO uji jauh di masa depan, jadi
 	// cukup diperiksa bahwa angkanya ada.
 	_, err = e.pool.Exec(e.ctx, `INSERT INTO system_settings (key, value) VALUES ('unclaimed.deadline_warning_days', '14')

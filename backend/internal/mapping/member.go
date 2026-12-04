@@ -9,7 +9,6 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -272,84 +271,7 @@ func (s *Service) handleLinkByPhone(w http.ResponseWriter, r *http.Request) erro
 	return nil
 }
 
-// ---- Jalur B: No. Pelanggan (M-07b) ----
-
-func (s *Service) handleLinkByCustomerNo(w http.ResponseWriter, r *http.Request) error {
-	var in struct {
-		No   string  `json:"customer_no"`
-		DBID *string `json:"database_id"`
-	}
-	if err := httpx.Decode(r, &in); err != nil {
-		return err
-	}
-	no := strings.TrimSpace(in.No)
-	f := httpx.Fields{}
-	if !validCustomerNo(no) {
-		f.Add("customer_no", "LENGTH")
-	}
-	var dbPub *uuid.UUID
-	if in.DBID != nil {
-		u, err := uuid.Parse(*in.DBID)
-		if err != nil {
-			f.Add("database_id", "INVALID")
-		}
-		dbPub = &u
-	}
-	if err := f.Err(); err != nil {
-		return err
-	}
-	ctx := r.Context()
-	m := members.MemberFrom(ctx)
-	if err := s.lookupAllowed(ctx, m); err != nil {
-		return err
-	}
-	var out *linkResult
-	err := db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
-		rows, err := tx.Query(ctx, `SELECT `+customerCols+customerFrom+`WHERE db.integration_status = 'ACTIVE'
-			AND NOT c.deleted_in_source AND upper(btrim(c.customer_no)) = upper($1)
-			AND ($2::uuid IS NULL OR db.public_id = $2) ORDER BY db.alias, c.id`, no, dbPub)
-		if err != nil {
-			return err
-		}
-		cs, err := collectCustomers(rows)
-		if err != nil {
-			return err
-		}
-		switch {
-		case len(cs) == 0:
-			out = &linkResult{Result: resNotFound}
-			return nil
-		case len(cs) > 1:
-			// EC-C2: nomor sama di beberapa perusahaan → member memilih perusahaan.
-			out = &linkResult{Result: "NEEDS_DATABASE_CHOICE"}
-			seenDB := map[int64]bool{}
-			for _, c := range cs {
-				if !seenDB[c.DBID] {
-					seenDB[c.DBID] = true
-					out.Choices = append(out.Choices, admin.CompanyRef{DatabaseID: c.DBPublic, Name: c.DBName})
-				}
-			}
-			if len(out.Choices) > 1 {
-				return nil
-			}
-			out = &linkResult{Result: resNotFound} // nomor ganda dalam satu database: tidak bisa dipastikan
-			return nil
-		}
-		o, err := s.submit(ctx, tx, m, cs[0], submitIn{via: viaNumber})
-		if err != nil {
-			return err
-		}
-		out, err = s.result(ctx, tx, m, o)
-		return err
-	})
-	if err != nil {
-		return err
-	}
-	httpx.Data(w, 200, out, nil)
-	return nil
-}
-
-// ---- Jalur C: verifikasi manual dengan foto (M-07c, RG-9) ----
+// ---- Bukti foto untuk dokumen tambahan (M-09b) ----
 
 func uploadIDs(f httpx.Fields, ids []string) []uuid.UUID {
 	if len(ids) < 1 || len(ids) > 3 {
@@ -368,96 +290,6 @@ func uploadIDs(f httpx.Fields, ids []string) []uuid.UUID {
 		out = append(out, u)
 	}
 	return out
-}
-
-// handleCompanies: perusahaan (database Accurate aktif) untuk pilihan di M-07c (keputusan I4b-2, dokumen 36). Hanya
-// ID publik dan alias; database nonaktif tidak tampil karena pengajuan ke database itu pasti ditolak.
-func (s *Service) handleCompanies(w http.ResponseWriter, r *http.Request) error {
-	rows, err := s.pool.Query(r.Context(), `SELECT public_id, alias FROM accurate_databases
-		WHERE integration_status = 'ACTIVE' ORDER BY alias, id`)
-	if err != nil {
-		return err
-	}
-	out, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (admin.CompanyRef, error) {
-		var c admin.CompanyRef
-		return c, row.Scan(&c.DatabaseID, &c.Name)
-	})
-	if err != nil {
-		return err
-	}
-	httpx.Data(w, 200, out, nil)
-	return nil
-}
-
-func (s *Service) handleManualRequest(w http.ResponseWriter, r *http.Request) error {
-	var in struct {
-		DBID    string   `json:"database_id"`
-		No      *string  `json:"customer_no"`
-		Note    *string  `json:"note"`
-		Uploads []string `json:"upload_ids"`
-	}
-	if err := httpx.Decode(r, &in); err != nil {
-		return err
-	}
-	f := httpx.Fields{}
-	dbPub, err := uuid.Parse(in.DBID)
-	if err != nil {
-		f.Add("database_id", "INVALID")
-	}
-	no := trimmed(in.No)
-	// I4a-4 (dokumen 34): skema mewajibkan customer pada setiap mapping, jadi No. Pelanggan wajib sampai ada desain
-	// pengajuan tanpa customer (admin memilih customer di A-03).
-	if no == "" {
-		f.Add("customer_no", "REQUIRED")
-	} else if !validCustomerNo(no) {
-		f.Add("customer_no", "LENGTH")
-	}
-	note := optNote(f, "note", in.Note, 500)
-	ups := uploadIDs(f, in.Uploads)
-	if err := f.Err(); err != nil {
-		return err
-	}
-	ctx := r.Context()
-	m := members.MemberFrom(ctx)
-	if err := s.lookupAllowed(ctx, m); err != nil {
-		return err
-	}
-	var out *Link
-	var fail error
-	err = db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
-		c, err := scanCustomer(tx.QueryRow(ctx, `SELECT `+customerCols+customerFrom+`WHERE db.public_id = $1
-			AND db.integration_status = 'ACTIVE' AND NOT c.deleted_in_source AND upper(btrim(c.customer_no)) = upper($2)
-			ORDER BY c.id LIMIT 1`, dbPub, no))
-		if errors.Is(err, pgx.ErrNoRows) {
-			return httpx.Fields{"customer_no": "NOT_FOUND"}.Err()
-		}
-		if err != nil {
-			return err
-		}
-		o, err := s.submit(ctx, tx, m, c, submitIn{via: viaManual, uploads: ups, note: note})
-		if err != nil {
-			return err
-		}
-		switch {
-		case o.result == resNotFound:
-			return httpx.Fields{"customer_no": "NOT_FOUND"}.Err()
-		case o.conflict:
-			// I4a-6: pengajuan kedua untuk customer yang sudah dipegang member lain belum bisa disimpan (SK-6, A-10).
-			// Transaksi tetap di-commit agar catatan audit percobaan tersimpan.
-			fail = httpx.ErrConflict("customer sedang diproses").With("reason", "CUSTOMER_UNAVAILABLE")
-			return nil
-		}
-		out, err = s.linkByID(ctx, tx, m, o.mappingID)
-		return err
-	})
-	if err != nil {
-		return err
-	}
-	if fail != nil {
-		return fail
-	}
-	httpx.Data(w, 201, out, nil)
-	return nil
 }
 
 // handleSubmitDocuments: hanya saat menunggu dokumen (RM-4). Pengajuan kembali ke antrean admin.

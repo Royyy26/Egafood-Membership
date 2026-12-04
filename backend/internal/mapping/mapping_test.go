@@ -129,87 +129,35 @@ func TestAutoLinkGuards(t *testing.T) {
 	}
 }
 
-// Jalur B (M-07b) dan pemeriksaan B4.2: nomor ganda lintas perusahaan, customer milik member lain, tidak ditemukan.
-func TestLinkByCustomerNo(t *testing.T) {
+// V3-3 (dokumen 48 §8): jalur No. Pelanggan, ajukan manual, dan daftar perusahaan sudah dihapus.
+func TestRemovedLinkPaths(t *testing.T) {
 	e := newEnv(t)
 	e.database("A", "ACTIVE")
-	e.database("B", "ACTIVE")
-	e.database("OFF", "INACTIVE")
-	no := uniq("CN-")
-	e.customer("A", cust{no: no})
-	e.customer("B", cust{no: no})
 	m := e.member()
-
-	r := e.do("POST", "/membership/link-customer", m.token, map[string]any{"customer_no": strings.ToLower(no)})
-	e.expect(r, 200, "")
-	if r.data()["result"] != "NEEDS_DATABASE_CHOICE" || len(r.data()["database_choices"].([]any)) != 2 {
-		t.Fatalf("harap pilihan perusahaan: %s", r.Raw)
-	}
-	r = e.do("POST", "/membership/link-customer", m.token, map[string]any{"customer_no": no, "database_id": e.dbPub("A")})
-	e.expect(r, 200, "")
-	link := r.data()["link"].(map[string]any)
-	if r.data()["result"] != "PENDING" || link["status"] != "PENDING_VERIFICATION" {
-		t.Fatalf("HP tidak cocok harap antre verifikasi: %s", r.Raw)
-	}
-	if e.text(`SELECT match_method FROM membership_customer_mappings WHERE public_id = $1`, link["id"]) != "MANUAL" {
-		t.Fatal("match_method harap MANUAL")
-	}
-	// Member lain mencoba customer yang sama: PENDING tanpa mapping baru, tercatat di audit.
-	other := e.member()
-	r = e.do("POST", "/membership/link-customer", other.token, map[string]any{"customer_no": no, "database_id": e.dbPub("A")})
-	e.expect(r, 200, "")
-	if r.data()["result"] != "PENDING" || r.data()["link"] != nil {
-		t.Fatalf("konflik harap PENDING tanpa link: %s", r.Raw)
-	}
-	if e.one(`SELECT count(*) FROM audit_logs WHERE action = 'customer_mapping.conflict_attempt' AND actor_id = $1`, other.userID) != 1 {
-		t.Fatal("percobaan konflik tidak tercatat")
-	}
-	// Jalur C untuk customer yang sama: 409 CUSTOMER_UNAVAILABLE, tetap tercatat.
-	up := e.upload(other)
-	r = e.do("POST", "/membership/customer-mapping/manual-request", other.token, map[string]any{"database_id": e.dbPub("A"),
-		"customer_no": no, "upload_ids": []string{up}})
-	e.expect(r, 409, "STATE_CONFLICT")
-	if r.detail("reason") != "CUSTOMER_UNAVAILABLE" {
-		t.Fatalf("alasan konflik: %s", r.Raw)
-	}
-	if e.one(`SELECT count(*) FROM audit_logs WHERE action = 'customer_mapping.conflict_attempt' AND actor_id = $1`, other.userID) != 2 {
-		t.Fatal("percobaan konflik manual tidak tercatat")
-	}
-	// Pengajuan ulang member yang sama: mapping yang sama dikembalikan.
-	r = e.do("POST", "/membership/link-customer", m.token, map[string]any{"customer_no": no, "database_id": e.dbPub("A")})
-	if r.data()["link"].(map[string]any)["id"] != link["id"] {
-		t.Fatalf("pengajuan ulang membuat mapping baru: %s", r.Raw)
-	}
-	// Tidak ditemukan seragam: nomor tak ada, database tidak aktif, customer terhapus, customer dikecualikan.
-	offNo, delNo, exNo := uniq("CN-"), uniq("CN-"), uniq("CN-")
-	e.customer("OFF", cust{no: offNo})
-	e.customer("A", cust{no: delNo, deleted: true})
-	ex := e.customer("A", cust{no: exNo})
-	_, err := e.pool.Exec(e.ctx, `INSERT INTO excluded_customers (accurate_database_id, accurate_customer_id, reason, created_by_admin_id,
-		effective_from) VALUES ($1, $2, 'internal', $3, $4)`, e.dbs["A"], ex.id, e.adminID, e.base)
-	e.must(err)
-	for _, n := range []string{uniq("TIDAK-ADA-"), offNo, delNo, exNo} {
-		r = e.do("POST", "/membership/link-customer", m.token, map[string]any{"customer_no": n})
-		e.expect(r, 200, "")
-		if r.data()["result"] != "NOT_FOUND" || r.data()["link"] != nil {
-			t.Fatalf("%s harap NOT_FOUND: %s", n, r.Raw)
+	for _, c := range []struct{ method, path string }{
+		{"POST", "/membership/link-customer"},
+		{"POST", "/membership/customer-mapping/manual-request"},
+		{"GET", "/membership/companies"},
+	} {
+		r := e.do(c.method, c.path, m.token, map[string]any{"customer_no": "X-1"})
+		if r.Status != 404 && r.Status != 405 {
+			t.Fatalf("%s %s masih tersedia: %d %s", c.method, c.path, r.Status, r.Raw)
 		}
 	}
 }
 
-// Batas pencarian per member per jam (anti-enumerasi, B4.3).
 func TestLookupRateLimit(t *testing.T) {
 	e := newEnv(t)
 	e.database("A", "ACTIVE")
 	e.setSetting("mapping.lookup_max_per_hour", "2")
 	m := e.member()
-	e.expect(e.do("POST", "/membership/link-customer", m.token, map[string]any{"customer_no": "X-1"}), 200, "")
 	e.expect(e.do("POST", "/membership/link-customer/phone-candidates", m.token, nil), 200, "")
-	e.expect(e.do("POST", "/membership/link-customer", m.token, map[string]any{"customer_no": "X-2"}), 429, "RATE_LIMITED")
-	e.expect(e.do("POST", "/membership/link-customer", e.member().token, map[string]any{"customer_no": "X-3"}), 200, "")
+	e.expect(e.do("POST", "/membership/link-customer/phone-candidates", m.token, nil), 200, "")
+	e.expect(e.do("POST", "/membership/link-customer/phone-candidates", m.token, nil), 429, "RATE_LIMITED")
+	e.expect(e.do("POST", "/membership/link-customer/phone-candidates", e.member().token, nil), 200, "")
 }
 
-// Jalur C, bukti foto, antrean admin, data scope, minta dokumen, kirim dokumen, tolak.
+// Pengajuan HP yang menunggu verifikasi, antrean admin, data scope, minta dokumen, bukti foto, kirim dokumen, tolak.
 func TestManualRequestAndAdminReview(t *testing.T) {
 	e := newEnv(t)
 	e.database("A", "ACTIVE")
@@ -241,21 +189,11 @@ func TestManualRequestAndAdminReview(t *testing.T) {
 	}
 	up := tk.data()["upload_id"].(string)
 
-	e.expectField(e.do("POST", "/membership/customer-mapping/manual-request", m.token, map[string]any{"database_id": e.dbPub("A"),
-		"upload_ids": []string{up}}), "customer_no", "REQUIRED")
-	e.expectField(e.do("POST", "/membership/customer-mapping/manual-request", m.token, map[string]any{"database_id": e.dbPub("A"),
-		"customer_no": c.no}), "upload_ids", "COUNT")
-	r := e.do("POST", "/membership/customer-mapping/manual-request", m.token, map[string]any{"database_id": e.dbPub("A"),
-		"customer_no": c.no, "note": "Toko saya di Jl. Uji", "upload_ids": []string{up}})
-	e.expect(r, 201, "")
-	link := r.data()
-	if link["status"] != "PENDING_VERIFICATION" {
-		t.Fatalf("manual harap PENDING_VERIFICATION: %s", r.Raw)
+	link := map[string]any{"id": e.pendingLink(m, "A", c)}
+	if e.mappingStatus(link["id"].(string)) != "PENDING_VERIFICATION" {
+		t.Fatal("pengajuan HP harap PENDING_VERIFICATION")
 	}
-	// Tiket yang sudah terpakai tidak bisa dipakai lagi.
-	c2 := e.customer("A", cust{})
-	e.expectField(e.do("POST", "/membership/customer-mapping/manual-request", m.token, map[string]any{"database_id": e.dbPub("A"),
-		"customer_no": c2.no, "upload_ids": []string{up}}), "upload_ids.0", "INVALID")
+	var r resp
 
 	// Admin: antrean, data scope, detail.
 	_, tokA := e.seedAdmin(makerPerms, "A")
@@ -275,31 +213,16 @@ func TestManualRequestAndAdminReview(t *testing.T) {
 	d := e.do("GET", "/admin/customer-mappings/"+link["id"].(string), tokA, nil)
 	e.expect(d, 200, "")
 	dd := d.data()
-	if dd["member_data"].(map[string]any)["note"] != "Toko saya di Jl. Uji" || len(dd["evidence"].([]any)) != 1 {
-		t.Fatalf("detail: %s", d.Raw)
-	}
 	checks := map[string]string{}
 	for _, x := range dd["checks"].([]any) {
 		c := x.(map[string]any)
 		checks[c["code"].(string)] = c["result"].(string)
 	}
-	if checks["PHONE_MATCH"] != "WARN" || checks["NAME_SIMILARITY"] != "PASS" || checks["CUSTOMER_EXCLUDED"] != "PASS" {
+	if checks["PHONE_MATCH"] != "PASS" || checks["NAME_SIMILARITY"] != "PASS" || checks["CUSTOMER_EXCLUDED"] != "PASS" {
 		t.Fatalf("pemeriksaan: %v", checks)
 	}
 	if strings.Contains(string(d.Raw), m.phone) {
 		t.Fatal("HP member tidak disamarkan di detail")
-	}
-	// Bukti: URL lihat berumur pendek; setiap akses tercatat.
-	evID := dd["evidence"].([]any)[0].(map[string]any)["id"].(string)
-	e.expect(e.do("GET", "/admin/mapping-evidence/"+evID+"/url", tokB, nil), 404, "NOT_FOUND")
-	u := e.do("GET", "/admin/mapping-evidence/"+evID+"/url", tokA, nil)
-	e.expect(u, 200, "")
-	st, img := e.raw("GET", u.data()["url"].(string), "", nil)
-	if st != 200 || !bytes.Equal(img, body) {
-		t.Fatalf("lihat bukti: %d", st)
-	}
-	if e.one(`SELECT count(*) FROM audit_logs WHERE action = 'mapping_evidence.view' AND entity_id = $1`, link["id"]) != 1 {
-		t.Fatal("akses bukti tidak tercatat")
 	}
 
 	// Minta dokumen → member melihat pesan → kirim dokumen → kembali ke antrean (ronde 2).
@@ -317,13 +240,34 @@ func TestManualRequestAndAdminReview(t *testing.T) {
 		t.Fatalf("member tidak melihat permintaan dokumen: %s", ml.Raw)
 	}
 	e.expect(e.do("POST", "/admin/customer-mappings/"+id+"/approve", tokA, map[string]any{}, idem()...), 409, "STATE_CONFLICT")
-	up2 := e.upload(m)
+	up2 := up
 	r = e.do("POST", "/membership/customer-mapping/"+id+"/documents", m.token, map[string]any{"upload_ids": []string{up2}})
 	e.expect(r, 200, "")
 	if e.mappingStatus(id) != "PENDING_VERIFICATION" ||
 		e.one(`SELECT max(submission_round) FROM mapping_evidence me JOIN membership_customer_mappings x ON x.id = me.mapping_id
 			WHERE x.public_id = $1`, id) != 2 {
 		t.Fatal("kirim dokumen tidak kembali ke antrean ronde 2")
+	}
+	// Bukti: URL lihat berumur pendek; setiap akses tercatat; admin di luar cakupan tidak bisa melihat.
+	d = e.do("GET", "/admin/customer-mappings/"+id, tokA, nil)
+	evs := d.data()["evidence"].([]any)
+	if len(evs) != 1 {
+		t.Fatalf("bukti dokumen: %s", d.Raw)
+	}
+	evID := evs[0].(map[string]any)["id"].(string)
+	e.expect(e.do("GET", "/admin/mapping-evidence/"+evID+"/url", tokB, nil), 404, "NOT_FOUND")
+	u := e.do("GET", "/admin/mapping-evidence/"+evID+"/url", tokA, nil)
+	e.expect(u, 200, "")
+	st, img := e.raw("GET", u.data()["url"].(string), "", nil)
+	if st != 200 || !bytes.Equal(img, body) {
+		t.Fatalf("lihat bukti: %d", st)
+	}
+	if e.one(`SELECT count(*) FROM audit_logs WHERE action = 'mapping_evidence.view' AND entity_id = $1`, id) != 1 {
+		t.Fatal("akses bukti tidak tercatat")
+	}
+	// Tiket yang sudah terpakai ditandai consumed_at (tidak bisa dipakai lagi: pencarian tiket mensyaratkan consumed_at IS NULL).
+	if e.one(`SELECT count(*) FROM upload_tickets WHERE public_id = $1 AND consumed_at IS NOT NULL AND mapping_evidence_id IS NOT NULL`, up) != 1 {
+		t.Fatal("tiket bukti tidak ditandai terpakai")
 	}
 	// HD-13: kiriman ulang dengan upload_ids yang sama dijawab 200 tanpa menulis apa pun; foto lain tetap 409.
 	evBefore := e.one(`SELECT count(*) FROM mapping_evidence me JOIN membership_customer_mappings x ON x.id = me.mapping_id
@@ -367,10 +311,8 @@ func TestManualRequestAndAdminReview(t *testing.T) {
 		}
 	}
 	// Setelah ditolak, customer bisa diajukan lagi.
-	r = e.do("POST", "/membership/link-customer", m.token, map[string]any{"customer_no": c.no, "database_id": e.dbPub("A")})
-	e.expect(r, 200, "")
-	if r.data()["result"] != "PENDING" || r.data()["link"].(map[string]any)["id"] == id {
-		t.Fatalf("pengajuan ulang setelah ditolak: %s", r.Raw)
+	if again := e.pendingLink(m, "A", c); again == id {
+		t.Fatal("pengajuan ulang setelah ditolak memakai mapping lama")
 	}
 }
 
@@ -387,8 +329,8 @@ func TestApproveThresholdMakerChecker(t *testing.T) {
 	// Di bawah ambang.
 	m1 := e.member()
 	small := e.customer("A", cust{})
-	r := e.do("POST", "/membership/link-customer", m1.token, map[string]any{"customer_no": small.no})
-	id1 := r.data()["link"].(map[string]any)["id"].(string)
+	id1 := e.pendingLink(m1, "A", small)
+	var r resp
 	e.expect(e.do("POST", "/admin/customer-mappings/"+id1+"/approve", e.mustToken(nil), map[string]any{}, idem()...), 403, "")
 	r = e.do("POST", "/admin/customer-mappings/"+id1+"/approve", maker, map[string]any{"note": "sesuai papan nama"}, idem()...)
 	e.expect(r, 200, "")
@@ -399,7 +341,7 @@ func TestApproveThresholdMakerChecker(t *testing.T) {
 		WHERE o.event_type = 'customer_link.linked' AND x.public_id::text = $1 AND o.payload->>'mapping_id' = $1`, id1) != 1 {
 		t.Fatal("event customer_link.linked tidak tercatat")
 	}
-	if e.text(`SELECT match_method FROM membership_customer_mappings WHERE public_id = $1`, id1) != "MANUAL" {
+	if e.text(`SELECT match_method FROM membership_customer_mappings WHERE public_id = $1`, id1) != "AUTO_PHONE" {
 		t.Fatal("match_method berubah")
 	}
 
@@ -407,8 +349,7 @@ func TestApproveThresholdMakerChecker(t *testing.T) {
 	m2 := e.member()
 	big := e.customer("A", cust{})
 	doID := e.deliveryOrder("A", big.id, 3)
-	r = e.do("POST", "/membership/link-customer", m2.token, map[string]any{"customer_no": big.no})
-	id2 := r.data()["link"].(map[string]any)["id"].(string)
+	id2 := e.pendingLink(m2, "A", big)
 	d := e.do("GET", "/admin/customer-mappings/"+id2, maker, nil)
 	imp := d.data()["impact"].(map[string]any)
 	if imp["claimable_points"] != float64(3000) || imp["requires_second_approval"] != true {
@@ -527,8 +468,7 @@ func TestDocumentDueAndUploadCleanup(t *testing.T) {
 	_, admin := e.seedAdmin(makerPerms, "A")
 	m := e.member()
 	c := e.customer("A", cust{})
-	r := e.do("POST", "/membership/link-customer", m.token, map[string]any{"customer_no": c.no})
-	id := r.data()["link"].(map[string]any)["id"].(string)
+	id := e.pendingLink(m, "A", c)
 	e.expect(e.do("POST", "/admin/customer-mappings/"+id+"/request-documents", admin, map[string]any{"message": "Mohon foto toko"}), 200, "")
 	e.setToday(13) // batas 7 hari dari hari ke-5
 	n, err := e.s.ExpireDocumentRequests(e.ctx)
@@ -552,27 +492,5 @@ func TestDocumentDueAndUploadCleanup(t *testing.T) {
 	if e.one(`SELECT count(*) FROM upload_tickets WHERE public_id = $1`, old) != 0 ||
 		e.one(`SELECT count(*) FROM upload_tickets WHERE public_id = $1`, fresh) != 1 {
 		t.Fatal("pembersihan tiket")
-	}
-}
-
-// I4b-2: daftar perusahaan untuk M-07c hanya database aktif, hanya ID publik dan alias, butuh token member.
-func TestMemberCompanies(t *testing.T) {
-	e := newEnv(t)
-	e.database("Aktif", "ACTIVE")
-	e.database("Mati", "DEACTIVATED")
-	m := e.member()
-	e.expect(e.do("GET", "/membership/companies", "", nil), 401, "")
-	r := e.do("GET", "/membership/companies", m.token, nil)
-	e.expect(r, 200, "")
-	seen := map[string]bool{}
-	for _, it := range r.list() {
-		c := it.(map[string]any)
-		if len(c) != 2 || c["database_id"] == nil || c["name"] == nil {
-			t.Fatalf("kolom perusahaan: %v", c)
-		}
-		seen[c["database_id"].(string)] = true
-	}
-	if !seen[e.dbPub("Aktif")] || seen[e.dbPub("Mati")] {
-		t.Fatalf("hanya database aktif: %s", r.Raw)
 	}
 }

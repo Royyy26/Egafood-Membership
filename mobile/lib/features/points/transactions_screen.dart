@@ -196,7 +196,7 @@ class _TxListState extends ConsumerState<_TxList> {
               : EmptyState(
                   art: 'ill-empty-receipt',
                   title: 'Belum ada transaksi',
-                  body: 'Poin muncul setelah Delivery Order dari akun pelanggan Anda tercatat di sistem.',
+                  body: 'Poin muncul setelah faktur dari akun pelanggan Anda tercatat di sistem.',
                   action: 'Cara poin dihitung',
                   icon: 'i-info',
                   onAction: () => showHowPointsWork(context)));

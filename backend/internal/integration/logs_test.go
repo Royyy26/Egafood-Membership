@@ -59,8 +59,8 @@ func TestSyncLogsErrorsRetryIgnore(t *testing.T) {
 	_, scoped := e.seedAdmin(logPerms, false, eg)
 
 	// Satu DO rusak → run PARTIAL, error tercatat dengan payload mentah (RAL-5).
-	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].DeliveryOrders[1].TransDate = "23-11-2026" })
-	if err := e.s.SyncEntity(ctx, ci, accurate.DeliveryOrder, "MANUAL", nil); err != nil {
+	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].SalesInvoices[1].TransDate = "23-11-2026" })
+	if err := e.s.SyncEntity(ctx, ci, accurate.SalesInvoice, "MANUAL", nil); err != nil {
 		t.Fatal(err)
 	}
 	if err := e.s.SyncEntity(ctx, ci, accurate.Customer, "SCHEDULED", nil); err != nil {
@@ -71,7 +71,7 @@ func TestSyncLogsErrorsRetryIgnore(t *testing.T) {
 	}
 
 	// ---- daftar job ----
-	runs := e.do("GET", logBase+"/sync-runs?database_id="+ciPub.String()+"&entity=DELIVERY_ORDER", viewer, nil)
+	runs := e.do("GET", logBase+"/sync-runs?database_id="+ciPub.String()+"&entity=SALES_INVOICE", viewer, nil)
 	e.expect(runs, 200, "")
 	if len(runs.list()) != 1 {
 		t.Fatalf("run DO: %s", runs.Raw)
@@ -109,7 +109,7 @@ func TestSyncLogsErrorsRetryIgnore(t *testing.T) {
 	}
 	e1 := errs.list()[0].(map[string]any)
 	if e1["error_code"] != "INVALID_DATE" || e1["has_payload"] != true || e1["can_retry"] != true || e1["status"] != "OPEN" ||
-		e1["entity"] != "DELIVERY_ORDER" {
+		e1["entity"] != "SALES_INVOICE" {
 		t.Fatalf("error: %v", e1)
 	}
 	e1ID := e1["id"].(string)
@@ -161,7 +161,7 @@ func TestSyncLogsErrorsRetryIgnore(t *testing.T) {
 	cursor := func() string {
 		var v string
 		if err := e.pool.QueryRow(ctx, `SELECT concat(watermark_last_update, '|', last_run_id, '|', updated_at) FROM sync_cursors
-			WHERE accurate_database_id = $1 AND entity = 'DELIVERY_ORDER'`, ci).Scan(&v); err != nil {
+			WHERE accurate_database_id = $1 AND entity = 'SALES_INVOICE'`, ci).Scan(&v); err != nil {
 			t.Fatal(err)
 		}
 		return v
@@ -188,7 +188,7 @@ func TestSyncLogsErrorsRetryIgnore(t *testing.T) {
 	e.expect(e.do("POST", logBase+"/sync-errors/"+e1ID+"/retry", tok, nil, "Idempotency-Key", uniq("idem-key-")), 409, "STATE_CONFLICT")
 
 	// Dokumen sudah diperbaiki di Accurate → RESOLVED, DO masuk, cursor tidak bergeser (RAL-4).
-	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].DeliveryOrders[1].TransDate = "2026-11-23" })
+	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].SalesInvoices[1].TransDate = "2026-11-23" })
 	if err := e.s.RetryDocument(ctx, e2Int, adminID); err != nil {
 		t.Fatal(err)
 	}
@@ -277,8 +277,8 @@ func TestAccountDisconnectAndSingleAccount(t *testing.T) {
 	}
 
 	// Error terbuka untuk uji retry setelah akun diputus.
-	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].DeliveryOrders[1].TransDate = "23-11-2026" })
-	if err := e.s.SyncEntity(ctx, ci, accurate.DeliveryOrder, "MANUAL", nil); err != nil {
+	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].SalesInvoices[1].TransDate = "23-11-2026" })
+	if err := e.s.SyncEntity(ctx, ci, accurate.SalesInvoice, "MANUAL", nil); err != nil {
 		t.Fatal(err)
 	}
 	var errInt int64
@@ -401,11 +401,11 @@ func TestOneOpenErrorPerDocument(t *testing.T) {
 	defer e.s.SetClock(time.Now)
 
 	// Tanggal rusak yang tetap masuk rentang rekonsiliasi data contoh (perbandingan teks).
-	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].DeliveryOrders[1].TransDate = "2026-11-23x" })
+	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].SalesInvoices[1].TransDate = "2026-11-23x" })
 	t.Cleanup(func() {
-		e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].DeliveryOrders[1].TransDate = "2026-11-23" })
+		e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].SalesInvoices[1].TransDate = "2026-11-23" })
 	})
-	if err := e.s.SyncEntity(ctx, ci, accurate.DeliveryOrder, "MANUAL", nil); err != nil {
+	if err := e.s.SyncEntity(ctx, ci, accurate.SalesInvoice, "MANUAL", nil); err != nil {
 		t.Fatal(err)
 	}
 	count := func(status string) int64 {
@@ -448,7 +448,7 @@ func TestOneOpenErrorPerDocument(t *testing.T) {
 
 	// I3-8: dokumen diperbaiki di Accurate → run berikutnya menutup error terbukanya tanpa admin.
 	third := e.one(`SELECT id FROM sync_record_errors WHERE accurate_database_id = $1 AND status = 'OPEN'`, ci)
-	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].DeliveryOrders[1].TransDate = "2026-11-23" })
+	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].SalesInvoices[1].TransDate = "2026-11-23" })
 	if err := e.s.Reconcile(ctx, ci, 30); err != nil {
 		t.Fatal(err)
 	}
@@ -461,21 +461,21 @@ func TestOneOpenErrorPerDocument(t *testing.T) {
 	// tersimpan hanya dibaca ulang lewat sinkron biasa, jadi last_update dimajukan melewati watermark.
 	var orig time.Time
 	e.fx.Mutate(func(x *fixture.Dataset) {
-		d := &x.Databases[0].DeliveryOrders[1]
+		d := &x.Databases[0].SalesInvoices[1]
 		orig, d.TransDate = d.LastUpdate, "2026-11-23x"
-		for _, o := range x.Databases[0].DeliveryOrders {
+		for _, o := range x.Databases[0].SalesInvoices {
 			if o.LastUpdate.After(d.LastUpdate) {
 				d.LastUpdate = o.LastUpdate
 			}
 		}
 		d.LastUpdate = d.LastUpdate.Add(time.Minute)
 	})
-	t.Cleanup(func() { e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].DeliveryOrders[1].LastUpdate = orig }) })
-	if err := e.s.SyncEntity(ctx, ci, accurate.DeliveryOrder, "MANUAL", nil); err != nil {
+	t.Cleanup(func() { e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].SalesInvoices[1].LastUpdate = orig }) })
+	if err := e.s.SyncEntity(ctx, ci, accurate.SalesInvoice, "MANUAL", nil); err != nil {
 		t.Fatal(err)
 	}
 	fourth := e.one(`SELECT id FROM sync_record_errors WHERE accurate_database_id = $1 AND status = 'OPEN'`, ci)
-	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].DeliveryOrders[1].TransDate = "2026-11-23" })
+	e.fx.Mutate(func(x *fixture.Dataset) { x.Databases[0].SalesInvoices[1].TransDate = "2026-11-23" })
 	if err := e.s.RetryDocument(ctx, fourth, adminID); err != nil {
 		t.Fatal(err)
 	}

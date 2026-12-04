@@ -12,7 +12,7 @@ import {
   type AdminRef, type CompanyRef, EmptyCard, errText, fdate, fdty, FilterSelect, Frame, Hint, num, type Option, reasonErr,
   type Toast, useAuthFail, useSubmit, useToast,
 } from "../../accurate/common";
-import { ACTIVATION_BASIS, addDays, approvalHref, EXPIRY, notifyApprovals, pctText, PROGRAM_FIELD, VALUE_SOURCE } from "../../poin/common";
+import { ACTIVATION_BASIS, addDays, approvalHref, EXPIRY, notifyApprovals, rpText, PROGRAM_FIELD, VALUE_SOURCE } from "../../poin/common";
 import { CATEGORY, fsigned, notifyReview, trxErr } from "../../transaksi/common";
 import { SkeletonRows, SkeletonCard } from "@/components/ui";
 
@@ -34,11 +34,11 @@ type Page = { data: Approval[]; meta: Meta };
 
 // Label jenis (AP-12). Jenis baru yang belum punya label tampil dengan kodenya.
 export const TYPE: Record<string, string> = {
-  POINT_ADJUSTMENT: "Adjustment poin", DO_POINT_ADJUSTMENT: "Adjustment poin DO", UNMAPPING: "Lepas mapping",
+  POINT_ADJUSTMENT: "Adjustment poin", DO_POINT_ADJUSTMENT: "Adjustment poin faktur", UNMAPPING: "Lepas mapping",
   POINT_RULE_CHANGE: "Aturan poin", BULK_PENDING_REVERSAL: "Pembatalan poin tertunda massal",
   MAPPING_CLAIM_ABOVE_THRESHOLD: "Klaim mapping di atas ambang", DATABASE_ACTIVATION: "Aktivasi database",
   DATABASE_DEACTIVATION: "Nonaktifkan database", DATABASE_RESYNC_RANGE: "Sinkron ulang rentang",
-  ACCURATE_ACCOUNT_DISCONNECT: "Putuskan akun Accurate", DO_REVIEW_IGNORE: "Abaikan DO berpoin", RETURN_LINK: "Tautkan retur",
+  ACCURATE_ACCOUNT_DISCONNECT: "Putuskan akun Accurate", DO_REVIEW_IGNORE: "Abaikan faktur berpoin", RETURN_LINK: "Tautkan retur",
   PROGRAM_CHANGE: "Program", ELIGIBLE_PRODUCTS_CHANGE: "Produk program",
 };
 const typeLabel = (t: string) => TYPE[t] ?? t;
@@ -76,12 +76,12 @@ function decidedBy(a: Approval): string {
 // ---------- perbandingan (dokumen 31 §3 keputusan 7, AP-10) ----------
 
 const FIELD: Record<string, string> = {
-  member_available_points: "Poin siap ditukar member", do_manual_adjustment_points: "Adjustment manual DO",
+  member_available_points: "Poin siap ditukar member", do_manual_adjustment_points: "Adjustment manual faktur",
   integration_status: "Status integrasi", sync_interval_minutes: "Jadwal sinkron", backfill_from_date: "Ambil dokumen sejak",
-  processing_status: "Status poin DO", frozen_points: "Poin dibekukan", delivery_order: "DO asal", do_target_points: "Poin DO",
+  processing_status: "Status poin faktur", frozen_points: "Poin dibekukan", delivery_order: "Faktur asal", do_target_points: "Poin faktur",
   point_processing_status: "Perhitungan poin", range: "Rentang tanggal", connection_status: "Status koneksi",
   active_databases_stopped: "Database aktif yang berhenti", review_reason: "Alasan tinjauan",
-  general_percentage: "Umum · belum diklaim", ...PROGRAM_FIELD,
+  general_rupiah_per_point: "Rupiah per poin · umum", ...PROGRAM_FIELD,
 };
 const ENUM: Record<string, string> = {
   ACTIVE: "Aktif", INACTIVE: "Nonaktif", NEW: "Baru", PAUSED: "Dijeda", RUNNING: "Berjalan", CONNECTED: "Terhubung",
@@ -93,15 +93,15 @@ const ENUM: Record<string, string> = {
 function fieldLabel(f: string, a: Approval): React.ReactNode {
   if (f.startsWith("item:")) return f.slice(5);
   if (f.startsWith("categories.")) return CATEGORY[f.slice(11)] ?? <span className="a-mono">{f}</span>;
-  if (a.action_type === "POINT_RULE_CHANGE" && f === "effective_from") return "Berlaku untuk DO mulai";
+  if (a.action_type === "POINT_RULE_CHANGE" && f === "effective_from") return "Berlaku untuk faktur mulai";
   if (a.action_type === "PROGRAM_CHANGE" && f === "status") return "Status program";
   return FIELD[f] ?? <span className="a-mono">{f}</span>;
 }
 
 function fval(f: string, v: unknown): React.ReactNode {
-  const pct = f === "general_percentage" || f.startsWith("categories.");
+  const pct = f === "general_rupiah_per_point" || f.startsWith("categories.");
   if (v == null || v === "") return pct ? "ikut umum" : "—";
-  if (pct) return pctText(String(v));
+  if (pct) return rpText(String(v));
   if (typeof v === "boolean") return v ? "Ya" : "Tidak";
   if (typeof v === "number") {
     if (f === "sync_interval_minutes") return `Setiap ${v} menit`;
@@ -160,7 +160,7 @@ function entityLink(a: Approval): { icon: string; title: string; href: string; g
   const co = a.company?.name ?? "Semua perusahaan";
   if (!e) return null;
   switch (e.type) {
-    case "delivery_order": return { icon: "i-receipt", title: "Delivery order", href: `/transaksi/do/${e.id}`, go: "Buka DO" };
+    case "delivery_order": return { icon: "i-receipt", title: "Faktur", href: `/transaksi/do/${e.id}`, go: "Buka faktur" };
     case "accurate_database":
       return a.action_type === "ELIGIBLE_PRODUCTS_CHANGE"
         ? { icon: "i-wallet", title: `Produk program ${co}`, href: `/poin/produk-program?database_id=${e.id}`, go: "Buka produk program" }
@@ -173,7 +173,7 @@ function entityLink(a: Approval): { icon: string; title: string; href: string; g
     case "sales_return": {
       // Retur belum punya halaman sendiri (dokumen 31 §3 keputusan 12): tautan ke DO asal di payload.
       const doId = typeof a.payload?.delivery_order_id === "string" ? a.payload.delivery_order_id : null;
-      return doId ? { icon: "i-receipt", title: "DO asal retur", href: `/transaksi/do/${doId}`, go: "Buka DO" }
+      return doId ? { icon: "i-receipt", title: "Faktur asal retur", href: `/transaksi/do/${doId}`, go: "Buka faktur" }
         : { icon: "i-receipt", title: "Retur", href: "/transaksi/perlu-ditinjau", go: "Buka Perlu ditinjau" };
     }
   }
@@ -187,36 +187,36 @@ function Impact({ a }: { a: Approval }) {
   switch (a.action_type) {
     case "DATABASE_ACTIVATION":
       items = [
-        ["i-server", `Sistem membuka sesi database ini di Accurate, lalu menyinkronkan customer, item, DO, faktur, dan retur${since}.`],
+        ["i-server", `Sistem membuka sesi database ini di Accurate, lalu menyinkronkan customer, item, faktur, dan retur${since}.`],
         ["i-wallet", <><b>Belum ada poin.</b> Perhitungan poin tetap dijeda sampai produk program database ini disetujui dan perhitungan poin dinyalakan.</>],
       ];
       break;
     case "DATABASE_DEACTIVATION":
       items = [
-        ["i-refresh", "Sinkron berhenti. DO baru tidak diproses sampai diaktifkan lagi."],
+        ["i-refresh", "Sinkron berhenti. Faktur baru tidak diproses sampai diaktifkan lagi."],
         ["i-wallet", "Poin siap ditukar member tidak berubah."],
         ["i-server", "Data yang sudah tersimpan tetap ada. Saat diaktifkan lagi, sinkron melanjutkan dari titik terakhir."],
       ];
       break;
     case "DATABASE_RESYNC_RANGE":
-      items = [["i-refresh", "Dokumen pada rentang ini diambil ulang dari Accurate. DO yang berubah dihitung ulang."]];
+      items = [["i-refresh", "Dokumen pada rentang ini diambil ulang dari Accurate. Faktur yang berubah dihitung ulang."]];
       break;
     case "ACCURATE_ACCOUNT_DISCONNECT":
       items = [["i-wifi-off", "Sinkron semua database yang memakai akun ini berhenti sampai akun dihubungkan lagi."]];
       break;
     case "POINT_RULE_CHANGE":
       items = [
-        ["i-receipt", <>Berlaku untuk DO bertanggal mulai <b>{typeof p.effective_from === "string" ? fdate(p.effective_from) : "—"}</b>.</>],
-        ["i-info", "DO yang sudah dihitung tidak berubah. Versi sebelumnya berakhir sehari sebelum versi ini berlaku."],
+        ["i-receipt", <>Berlaku untuk faktur bertanggal mulai <b>{typeof p.effective_from === "string" ? fdate(p.effective_from) : "—"}</b>.</>],
+        ["i-info", "Faktur yang sudah dihitung tidak berubah. Versi sebelumnya berakhir sehari sebelum versi ini berlaku."],
       ];
       break;
     case "ELIGIBLE_PRODUCTS_CHANGE":
-      items = [["i-receipt", <>Berlaku untuk DO bertanggal mulai <b>{typeof p.effective_from === "string" ? fdate(p.effective_from) : "—"}</b>. DO sebelumnya tetap dihitung dengan produk program pada tanggal DO-nya.</>]];
+      items = [["i-receipt", <>Berlaku untuk faktur bertanggal mulai <b>{typeof p.effective_from === "string" ? fdate(p.effective_from) : "—"}</b>. Faktur sebelumnya tetap dihitung dengan produk program pada tanggal fakturnya.</>]];
       break;
     case "PROGRAM_CHANGE":
       items = p.activate
         ? [["i-check-circle", "Program berstatus Berlaku. Kode, tanggal mulai, aktivasi poin, masa tunggu, klaim transaksi lama, dan sumber nilai terkunci."],
-          ["i-receipt", "DO dalam periode program di database yang perhitungan poinnya berjalan dihitung ulang."]]
+          ["i-receipt", "Faktur dalam periode program di database yang perhitungan poinnya berjalan dihitung ulang."]]
         : [["i-info", "Perubahan masa berlaku poin hanya berlaku untuk poin yang menjadi siap ditukar setelah disetujui."]];
       break;
   }

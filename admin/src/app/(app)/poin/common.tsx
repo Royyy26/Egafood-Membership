@@ -44,7 +44,7 @@ export type Program = ProgramSummary & {
 export type VersionStatus = "PENDING" | "SCHEDULED" | "ACTIVE" | "ENDED";
 export type Version = {
   version_no: number; status: VersionStatus; effective_from: string; effective_to: string | null;
-  general_percentage: string | null; categories: Record<string, string | null>; reason: string | null;
+  general_rupiah_per_point: string | null; categories: Record<string, string | null>; reason: string | null;
   created_by: AdminRef | null; approved_by: AdminRef | null; approved_at: string | null; approval: PendingRef | null;
 };
 
@@ -77,11 +77,11 @@ export type Excluded = {
 // ---------- label (teks UI; nilai enum berasal dari backend) ----------
 
 export const ACTIVATION_BASIS: Record<string, [string, string]> = {
-  INVOICE_ISSUED: ["Saat faktur terbit", "Poin tertunda menjadi siap ditukar setelah faktur DO terbit."],
-  INVOICE_PAID: ["Saat faktur lunas", "Poin tertunda menjadi siap ditukar setelah faktur DO lunas."],
+  INVOICE_ISSUED: ["Saat faktur terbit", "Poin langsung siap ditukar begitu faktur tersinkron dari Accurate."],
+  INVOICE_PAID: ["Saat faktur lunas", "Poin tertunda menjadi siap ditukar setelah faktur lunas."],
   MANUAL: ["Validasi manual oleh Finance", "Poin tertunda menjadi siap ditukar setelah divalidasi Finance."],
 };
-export const VALUE_SOURCE: Record<string, string> = { DELIVERY_ORDER: "Delivery order", SALES_INVOICE: "Faktur" };
+export const VALUE_SOURCE: Record<string, string> = { DELIVERY_ORDER: "Pengiriman (tidak didukung)", SALES_INVOICE: "Faktur penjualan" };
 export const EXPIRY: Record<string, string> = { NONE: "Tidak kedaluwarsa", MONTHS_FROM_ACTIVATION: "Kedaluwarsa setelah sejumlah bulan" };
 export const PROGRAM_FIELD: Record<string, string> = {
   code: "Kode program", name: "Nama program", effective_from: "Mulai berlaku", effective_to: "Berlaku sampai",
@@ -112,7 +112,9 @@ export const tomorrow = () => {
 /** effective_to eksklusif (aturan, produk, pengecualian) → hari terakhir berlaku. */
 export const lastDay = (to: string | null) => (to ? addDays(to, -1) : null);
 
-export const pctText = (v: string | null | undefined) => (v == null || v === "" ? null : `${v.replace(".", ",")}%`);
+/** Rupiah per 1 poin (pola tabungan, V1-5 dokumen 48), mis. "5000000.00" → "Rp5.000.000". */
+export const rpText = (v: string | null | undefined) =>
+  v == null || v === "" ? null : `Rp${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(Number(v))}`;
 
 // ---------- error ----------
 

@@ -15,7 +15,7 @@ import {
 } from "../common";
 import { SkeletonCard } from "@/components/ui";
 
-const LOCK_T = "Terkunci sejak program berlaku, karena mengubahnya ikut mengubah DO yang sudah dihitung (PP-8).";
+const LOCK_T = "Terkunci sejak program berlaku, karena mengubahnya ikut mengubah faktur yang sudah dihitung.";
 const SUB = "Aturan program poin: kapan poin aktif, masa berlaku, dan sumber nilai.";
 
 type Form = {
@@ -52,7 +52,7 @@ export function SettingsScreen({ canEdit, initialProgram, tabs }: { canEdit: boo
   const head = (acts?: React.ReactNode, chip?: React.ReactNode, name?: string) => (
     <><div className="a-pagehd">
       <div className="t">
-        <h1 className="a-h1">Pengaturan poin</h1>
+        <h1 className="a-h1">Program poin</h1>
         <p className="a-sm">{name ? <>{name} {chip && <span className="in-chip">{chip}</span>}</> : SUB}</p>
       </div>
       {acts && <div className="a-acts">{acts}</div>}
@@ -164,12 +164,12 @@ function Cards({ p }: { p: Program }) {
       </Card>
       <Card title="Klaim transaksi lama">
         <p className="p-val">{p.claim_window_days != null ? `${num.format(p.claim_window_days)} hari` : "Belum diisi"}
-          <small>{p.claim_window_days != null ? `DO customer sampai ${num.format(p.claim_window_days)} hari sebelum customer terhubung ke member ikut diklaim.` : ""}</small></p>
+          <small>{p.claim_window_days != null ? `Faktur customer sampai ${num.format(p.claim_window_days)} hari sebelum customer terhubung ke member ikut diklaim.` : ""}</small></p>
         <Lock p={p} field="claim_window_days" />
       </Card>
       <Card title="Sumber nilai">
         <p className="p-val">{p.value_source ? VALUE_SOURCE[p.value_source] ?? p.value_source : "Belum diisi"}
-          <small>Nilai dihitung dari baris DO. Nilai dari faktur belum didukung (menunggu verifikasi P-11).</small></p>
+          <small>Nilai dihitung dari baris faktur penjualan Accurate, dikurangi retur.</small></p>
         <Lock p={p} field="value_source" />
       </Card>
       <Card title="Ambang persetujuan">
@@ -223,7 +223,7 @@ function EditDrawer({ p, onAuth, onClose, onDone }: { p: Program; onAuth: (e: un
         <Hint code={sub.fields.name} />
       </div>
       <div className="a-field">
-        <label htmlFor="pe-t">Berlaku untuk DO sampai tanggal</label>
+        <label htmlFor="pe-t">Berlaku untuk faktur sampai tanggal</label>
         <div className={"a-in" + (sub.fields.effective_to ? " err" : "")} style={{ width: 220 }}>
           <input id="pe-t" type="date" value={to} min={tomorrow()} onChange={(e) => setTo(e.target.value)} />
         </div>
@@ -346,7 +346,7 @@ function DraftForm({ program, canEdit, setToast, onAuth, onSaved, onCancel, head
             <div className="p-pin">
               {text("code", "Kode", { req: true, hint: "Huruf besar, angka, dan garis bawah", max: 40 })}
               {text("name", "Nama", { req: true, max: 100 })}
-              {text("effective_from", "Mulai berlaku untuk DO bertanggal", { req: true, type: "date" })}
+              {text("effective_from", "Mulai berlaku untuk faktur bertanggal", { req: true, type: "date" })}
               {text("effective_to", "Berlaku sampai", { type: "date", hint: "Opsional", min: f.effective_from || undefined })}
             </div>
           </Card>
@@ -391,7 +391,7 @@ function DraftForm({ program, canEdit, setToast, onAuth, onSaved, onCancel, head
             </Card>
           </div>
           <Card title="Sumber nilai">
-            {radios("value_source", "Sumber nilai", [["DELIVERY_ORDER", VALUE_SOURCE.DELIVERY_ORDER], ["SALES_INVOICE", VALUE_SOURCE.SALES_INVOICE, "Belum didukung, menunggu P-11"]], true)}
+            {radios("value_source", "Sumber nilai", [["SALES_INVOICE", VALUE_SOURCE.SALES_INVOICE, "Nilai baris faktur dikurangi retur"]], true)}
           </Card>
         </div>
         <div className="c-col">
@@ -468,7 +468,7 @@ function ActivateDialog({ p, onAuth, onClose, onDone }: { p: Program; onAuth: (e
         <button type="submit" className="a-btn pri" disabled={sub.sending}>{sub.sending ? "Mengajukan…" : "Ajukan"}</button>
       </>}>
         <ul className="b-imp">
-          <li><Icon id="i-receipt" /><span>Setelah disetujui, program berlaku untuk DO bertanggal mulai <b>{fdate(p.effective_from)}</b>{p.effective_to ? ` sampai ${fdate(p.effective_to)}` : ""}.</span></li>
+          <li><Icon id="i-receipt" /><span>Setelah disetujui, program berlaku untuk faktur bertanggal mulai <b>{fdate(p.effective_from)}</b>{p.effective_to ? ` sampai ${fdate(p.effective_to)}` : ""}.</span></li>
           <li><Icon id="i-lock" /><span>Kode, tanggal mulai, aktivasi poin, masa tunggu, klaim transaksi lama, dan sumber nilai terkunci setelah berlaku.</span></li>
           <li><Icon id="i-server" /><span>Perhitungan poin tiap database tetap dinyalakan terpisah di Database setelah produk programnya disetujui.</span></li>
         </ul>

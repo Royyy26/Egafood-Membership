@@ -236,9 +236,9 @@ export function VerifyDetailScreen({ id, can }: { id: string; can: DetailCan }) 
 
           {dos && (
             <div className="a-card">
-              <div className="v-hd"><h2 className="a-h3">DO belum diklaim</h2><span className="a-xs">{fpts(dos.length)} DO · {acc?.customer_no}</span></div>
+              <div className="v-hd"><h2 className="a-h3">Faktur belum diklaim</h2><span className="a-xs">{fpts(dos.length)} faktur · {acc?.customer_no}</span></div>
               {dos.length === 0 ? (
-                <p className="a-sm" style={{ padding: "12px 16px", margin: 0 }}>Customer ini tidak punya DO yang belum diklaim.</p>
+                <p className="a-sm" style={{ padding: "12px 16px", margin: 0 }}>Customer ini tidak punya faktur yang belum diklaim.</p>
               ) : (
                 <div className="v-dos pt8">
                   <table><tbody>
@@ -311,12 +311,12 @@ export function VerifyDetailScreen({ id, can }: { id: string; can: DetailCan }) 
                   <>
                     <span className="a-xs">Dampak jika disetujui hari ini</span>
                     <ul className="v-imp">
-                      <li><Icon id="i-receipt" /><span><b>{fpts(imp.claimable_delivery_orders)} DO</b> dalam masa klaim ikut diklaim</span></li>
+                      <li><Icon id="i-receipt" /><span><b>{fpts(imp.claimable_delivery_orders)} faktur</b> dalam masa klaim ikut diklaim</span></li>
                       <li><Icon id="i-hourglass" /><span><b>+{fpts(imp.claimable_points)} poin</b> berpindah ke member, lalu mengikuti aturan aktivasi biasa</span></li>
                       {imp.outside_claim_window_delivery_orders > 0 && (
-                        <li><Icon id="i-clock" /><span>{fpts(imp.outside_claim_window_delivery_orders)} DO di luar masa klaim tidak ikut diklaim</span></li>
+                        <li><Icon id="i-clock" /><span>{fpts(imp.outside_claim_window_delivery_orders)} faktur di luar masa klaim tidak ikut diklaim</span></li>
                       )}
-                      <li><Icon id="i-calendar" /><span>Mapping berlaku sejak disetujui. DO berikutnya langsung menjadi poin member</span></li>
+                      <li><Icon id="i-calendar" /><span>Mapping berlaku sejak disetujui. Faktur berikutnya langsung menjadi poin member</span></li>
                     </ul>
                   </>
                 )}

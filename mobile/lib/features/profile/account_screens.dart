@@ -1,6 +1,6 @@
 // Layar pelengkap Profil (dokumen 46): Data profil (M-23b), Keamanan & akun (bagian M-25), Bantuan (M-26), dan
 // Syarat & Ketentuan (M-27). Data profil dari GET /membership/profile, perangkat dari GET/DELETE /auth/devices.
-// Teks resmi S&K (CL-6), kontak layanan (L-9), PIN, dan hapus akun (L-10) menunggu keputusan bisnis; layar menulis
+// Teks resmi S&K (CL-6), kontak layanan (L-9), dan PIN (L-10) menunggu keputusan bisnis; hapus akun: dokumen 49 P-4; layar menulis
 // keadaannya apa adanya, tanpa isi karangan.
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +15,7 @@ import '../../core/session.dart';
 import '../../design/theme.dart';
 import '../../design/widgets.dart';
 import '../home/home_screen.dart' show categoryLabel;
+import '../home/promotions.dart' show SupportContactCard;
 
 void _back(BuildContext context) => context.canPop() ? context.pop() : context.go('/profil');
 
@@ -196,11 +197,23 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
       Surface(
         child: Column(children: [
           _Kv('PIN aplikasi', 'Belum tersedia', first: true),
-          _Kv('Hapus akun', 'Belum tersedia'),
+          MergeSemantics(
+            child: InkWell(
+              onTap: () => context.push('/profil/hapus-akun'),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s3, EgSpace.s3, EgSpace.s3),
+                decoration: const BoxDecoration(border: Border(top: BorderSide(color: EgColors.line))),
+                child: Row(children: [
+                  Expanded(child: Text('Hapus akun', style: inter(600, 14, 20, color: EgColors.err))),
+                  const EgIcon('i-chev-r', size: 20, color: EgColors.iconMuted),
+                ]),
+              ),
+            ),
+          ),
         ]),
       ),
-      const InfoNote('PIN aplikasi dan penghapusan akun dari aplikasi menunggu keputusan aturannya. Untuk menghapus '
-          'akun, hubungi layanan member lewat Bantuan.', icon: 'i-info'),
+      const InfoNote('PIN aplikasi menunggu keputusan aturannya. Hapus akun membuat poin hangus dan melepas akun '
+          'pelanggan; riwayat transaksi tetap disimpan tanpa data pribadi.', icon: 'i-info'),
     ]);
   }
 }
@@ -210,7 +223,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
 const _faq = <(String, String)>[
   (
     'Bagaimana poin saya dihitung?',
-    'Poin dihitung otomatis dari Delivery Order akun pelanggan yang sudah terhubung ke akun Anda, sesuai aturan program '
+    'Poin dihitung otomatis dari faktur akun pelanggan yang sudah terhubung ke akun Anda, sesuai aturan program '
         'yang berlaku. Rincian perhitungan setiap transaksi ada di halaman detail transaksi.'
   ),
   (
@@ -243,7 +256,6 @@ class HelpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final contact = AppConfig.supportContact;
     return EgPage(top: EgTopBar(title: 'Bantuan', onBack: () => context.canPop() ? context.pop() : context.go('/profil')), children: [
       if (transaction != null) ...[
         const SizedBox(height: EgSpace.s2),
@@ -264,36 +276,7 @@ class HelpScreen extends StatelessWidget {
         ),
       ],
       _section('Hubungi kami'),
-      Surface(
-        padding: const EdgeInsets.all(EgSpace.s4),
-        child: contact.isEmpty
-            ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const LeadIcon('i-headset'),
-                const SizedBox(width: EgSpace.s3),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Kontak layanan member menyusul', style: inter(600, 14, 20, color: EgColors.text)),
-                    Text('Saluran dan jam layanan sedang ditetapkan. Sementara itu, lihat pertanyaan umum di bawah.',
-                        style: inter(400, 13, 18, color: EgColors.text2)),
-                  ]),
-                ),
-              ])
-            : Row(children: [
-                const LeadIcon('i-headset'),
-                const SizedBox(width: EgSpace.s3),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(contact, style: inter(600, 14, 20, color: EgColors.text)),
-                    if (AppConfig.supportHours.isNotEmpty)
-                      Text(AppConfig.supportHours, style: inter(400, 13, 18, color: EgColors.text2)),
-                  ]),
-                ),
-                EgIconButton('i-copy', label: 'Salin kontak', onPressed: () {
-                  Clipboard.setData(ClipboardData(text: contact));
-                  showEgSnack(context, 'Kontak disalin', icon: 'i-check');
-                }),
-              ]),
-      ),
+      const SupportContactCard(),
       _section('Pertanyaan umum'),
       Surface(
         child: Column(children: [

@@ -8,7 +8,7 @@
 //   design/egafood-ui.css   token warna (hex/rgba), spasi (--sN) dan radius (--r-*) dari blok :root
 //   design/egafood-v2.css   token v2 (dokumen 47) menimpa nilai di atas; variabel khusus admin (--a-*, --code-*) dilewati
 //   design/egafood-icons.js simbol SVG ikon (i-*) dan ilustrasi (ill-*); style CSS diubah menjadi atribut SVG
-//   design/assets/          logo dan foto kemasan
+//   design/assets/          logo
 import 'dart:io';
 
 final root = Directory.current.path.replaceAll('\\', '/');
@@ -19,7 +19,7 @@ void main(List<String> args) {
   final outputs = <String, List<int>>{
     'lib/design/generated/tokens.g.dart': tokens().codeUnits,
     'lib/design/generated/icons.g.dart': icons().codeUnits,
-    for (final a in ['egafood-logo.webp', 'maizenaku-box.png'])
+    for (final a in ['egafood-logo.webp'])
       'assets/images/$a': File('$design/assets/$a').readAsBytesSync(),
   };
   var stale = 0;

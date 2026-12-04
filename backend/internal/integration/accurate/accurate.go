@@ -16,15 +16,17 @@ import (
 type Entity string
 
 const (
-	Customer      Entity = "CUSTOMER"
-	Item          Entity = "ITEM"
+	Customer Entity = "CUSTOMER"
+	Item     Entity = "ITEM"
+	// DeliveryOrder: entitas sebelum V-1 (dokumen 48). Tidak disinkron lagi; tersisa di riwayat log sinkron.
 	DeliveryOrder Entity = "DELIVERY_ORDER"
-	SalesInvoice  Entity = "SALES_INVOICE"
-	SalesReturn   Entity = "SALES_RETURN"
+	// SalesInvoice: dokumen poin sejak V-1 (dokumen 48 §6, V1-1).
+	SalesInvoice Entity = "SALES_INVOICE"
+	SalesReturn  Entity = "SALES_RETURN"
 )
 
-// Entities dalam urutan sinkron per database (dokumen 20 §5.1).
-var Entities = []Entity{Customer, Item, DeliveryOrder, SalesInvoice, SalesReturn}
+// Entities dalam urutan sinkron per database (dokumen 20 §5.1; DO diganti faktur di V-1).
+var Entities = []Entity{Customer, Item, SalesInvoice, SalesReturn}
 
 func (e Entity) Valid() bool {
 	for _, x := range Entities {
@@ -110,25 +112,28 @@ type ItemDoc struct {
 	LastUpdate time.Time `json:"last_update"`
 }
 
-// DeliveryOrderDoc: kolom bertanda [P-01] boleh kosong sampai POC memastikan sumbernya (dokumen 18 0004).
-type DeliveryOrderDoc struct {
-	ID                 int64     `json:"id"`
-	Number             string    `json:"number"`
-	TransDate          string    `json:"trans_date"` // YYYY-MM-DD
-	CustomerID         int64     `json:"customer_id"`
-	CustomerNo         string    `json:"customer_no"`
-	Status             string    `json:"status"`
-	ApprovalStatus     string    `json:"approval_status"`
-	Currency           string    `json:"currency_code"`
-	InclusiveTax       *bool     `json:"inclusive_tax"`
-	Taxable            *bool     `json:"taxable"`
-	HeaderCashDiscount *string   `json:"header_cash_discount"`
-	Lines              []DOLine  `json:"lines"`
-	LastUpdate         time.Time `json:"last_update"`
+// SalesInvoiceDoc: Faktur Penjualan, dokumen poin sejak V-1 (sales-invoice/detail.do). Kolom bertanda [P-01]
+// boleh kosong sampai POC memastikan sumbernya (dokumen 18 0004); status bayar [P-12] dipakai basis INVOICE_PAID.
+type SalesInvoiceDoc struct {
+	ID                 int64         `json:"id"`
+	Number             string        `json:"number"`
+	TransDate          string        `json:"trans_date"` // YYYY-MM-DD
+	CustomerID         int64         `json:"customer_id"`
+	CustomerNo         string        `json:"customer_no"`
+	Status             string        `json:"status"`
+	ApprovalStatus     string        `json:"approval_status"`
+	Currency           string        `json:"currency_code"`
+	InclusiveTax       *bool         `json:"inclusive_tax"`
+	Taxable            *bool         `json:"taxable"`
+	HeaderCashDiscount *string       `json:"header_cash_discount"`
+	PrimeOwing         *string       `json:"prime_owing"`       // [P-12] sisa piutang
+	LastPaymentDate    *string       `json:"last_payment_date"` // [P-12] YYYY-MM-DD
+	Lines              []InvoiceLine `json:"lines"`
+	LastUpdate         time.Time     `json:"last_update"`
 }
 
 // Angka desimal dikirim sebagai string agar tidak kehilangan presisi (SK-9).
-type DOLine struct {
+type InvoiceLine struct {
 	LineID       *int64  `json:"line_id"`
 	ItemID       int64   `json:"item_id"`
 	ItemNo       string  `json:"item_no"`
@@ -140,26 +145,6 @@ type DOLine struct {
 	CashDiscount *string `json:"cash_discount"`
 	TaxAmount    *string `json:"tax_amount"`
 	TaxBase      *string `json:"tax_base_amount"`
-}
-
-type SalesInvoiceDoc struct {
-	ID              int64     `json:"id"`
-	Number          string    `json:"number"`
-	TransDate       string    `json:"trans_date"`
-	CustomerID      int64     `json:"customer_id"`
-	StatusName      string    `json:"status_name"`
-	TotalAmount     *string   `json:"total_amount"`
-	PrimeOwing      *string   `json:"prime_owing"`
-	LastPaymentDate *string   `json:"last_payment_date"`
-	Lines           []SILine  `json:"lines"`
-	LastUpdate      time.Time `json:"last_update"`
-}
-
-type SILine struct {
-	ItemID   *int64  `json:"item_id"`
-	Quantity *string `json:"quantity"`
-	Amount   *string `json:"amount"`
-	DONumber string  `json:"delivery_order_number"` // [P-11]
 }
 
 type SalesReturnDoc struct {
@@ -193,11 +178,10 @@ type Adapter interface {
 	ListCustomersChangedSince(ctx context.Context, c Conn, since time.Time, page int) (Page[Fetched[CustomerDoc]], error)
 	ListItems(ctx context.Context, c Conn, page int) (Page[Fetched[ItemDoc]], error)
 	ListChangedSince(ctx context.Context, c Conn, e Entity, since time.Time, page int) (Page[Ref], error)
-	GetDeliveryOrder(ctx context.Context, c Conn, id int64) (Fetched[DeliveryOrderDoc], error)
 	GetSalesInvoice(ctx context.Context, c Conn, id int64) (Fetched[SalesInvoiceDoc], error)
 	GetSalesReturn(ctx context.Context, c Conn, id int64) (Fetched[SalesReturnDoc], error)
-	// ListDeliveryOrderIDs: DO dengan trans_date dalam [from, to] (rekonsiliasi, backfill).
-	ListDeliveryOrderIDs(ctx context.Context, c Conn, from, to time.Time, page int) (Page[int64], error)
+	// ListSalesInvoiceIDs: faktur dengan trans_date dalam [from, to] (rekonsiliasi, backfill).
+	ListSalesInvoiceIDs(ctx context.Context, c Conn, from, to time.Time, page int) (Page[int64], error)
 }
 
 // Kelas error (Phase 1 A §4.10, dokumen 20 §5.7).

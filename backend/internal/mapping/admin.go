@@ -652,6 +652,9 @@ func (s *Service) handleReject(w http.ResponseWriter, r *http.Request) error {
 		if err := history(ctx, tx, x.ID, strp(x.Status), "REJECTED", "ADMIN", &aid, note, now); err != nil {
 			return err
 		}
+		if err := settleAccountStatus(ctx, tx, x.Membership); err != nil {
+			return err
+		}
 		if err := admin.Audit(ctx, tx, admin.AuditEntry{ActorType: "ADMIN", ActorID: &aid, Action: "customer_mapping.reject",
 			EntityType: entityMapping, EntityID: x.PublicID.String(), DBID: &x.DBID, Before: map[string]any{"status": x.Status},
 			After: map[string]any{"status": "REJECTED", "reason_code": in.Code, "note": note}}); err != nil {
@@ -805,4 +808,15 @@ func (s *Service) handleEvidenceURL(w http.ResponseWriter, r *http.Request) erro
 	}
 	httpx.Data(w, 200, map[string]any{"url": u, "expires_at": exp}, nil)
 	return nil
+}
+
+// settleAccountStatus: akun "Menunggu verifikasi" kembali "Terdaftar" bila tidak ada lagi pengajuan yang berjalan
+// dan belum ada akun pelanggan yang terhubung (dokumen 49 AU-2, disetujui 3 Des 2026). Akun yang sudah terverifikasi
+// tidak berubah.
+func settleAccountStatus(ctx context.Context, tx pgx.Tx, membershipID int64) error {
+	_, err := tx.Exec(ctx, `UPDATE member_users SET account_status = 'REGISTERED'
+		WHERE id = (SELECT member_user_id FROM memberships WHERE id = $1) AND account_status = 'PENDING_VERIFICATION'
+		  AND NOT EXISTS (SELECT 1 FROM membership_customer_mappings WHERE membership_id = $1
+		    AND status IN ('PENDING_VERIFICATION', 'WAITING_MEMBER_DOCUMENT', 'LINKED', 'SUSPENDED'))`, membershipID)
+	return err
 }

@@ -202,7 +202,7 @@ func Compute(d Doc, returns []ReturnLine) Amount {
 		}
 		if remaining.Sign() > 0 {
 			out.Issues = append(out.Issues, Issue{Code: IssueReturnExceeds, ItemID: r.ItemID,
-				Detail: fmt.Sprintf("retur %s melebihi qty DO sebanyak %s", r.ReturnNo, remaining.FloatString(4))})
+				Detail: fmt.Sprintf("retur %s melebihi qty faktur sebanyak %s", r.ReturnNo, remaining.FloatString(4))})
 		}
 	}
 	for _, w := range ws {

@@ -49,7 +49,7 @@ class MemberApi {
     return RegisterResponse.fromJson(r.data as Map<String, dynamic>);
   }
 
-  /// Masuk dengan otp_token
+  /// Masuk dengan nomor HP dan kata sandi (V-2)
   ///
   /// POST /auth/login
   Future<LoginResponse> login(LoginRequest body, {CancelToken? cancelToken}) async {
@@ -60,6 +60,19 @@ class MemberApi {
       cancelToken: cancelToken,
     );
     return LoginResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Lupa kata sandi member (V-2)
+  ///
+  /// POST /auth/reset-password
+  Future<ResetPasswordResponse> resetPassword(ResetPasswordRequest body, {CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/auth/reset-password',
+      data: body.toJson(),
+      options: Options(method: 'POST', extra: {'auth': false}),
+      cancelToken: cancelToken,
+    );
+    return ResetPasswordResponse.fromJson(r.data as Map<String, dynamic>);
   }
 
   /// Perbarui token (refresh token diputar setiap dipakai)
@@ -231,18 +244,6 @@ class MemberApi {
     return ListCustomerLinksResponse.fromJson(r.data as Map<String, dynamic>);
   }
 
-  /// Perusahaan aktif untuk pilihan verifikasi manual (M-07c, I4b-2)
-  ///
-  /// GET /membership/companies (token member)
-  Future<ListCompaniesResponse> listCompanies({CancelToken? cancelToken}) async {
-    final r = await _dio.request<Object?>(
-      '/membership/companies',
-      options: Options(method: 'GET', extra: {'auth': true}),
-      cancelToken: cancelToken,
-    );
-    return ListCompaniesResponse.fromJson(r.data as Map<String, dynamic>);
-  }
-
   /// Status satu pengajuan (M-09, M-09b)
   ///
   /// GET /membership/customer-mapping/{link_id} (token member)
@@ -278,32 +279,6 @@ class MemberApi {
       cancelToken: cancelToken,
     );
     return LinkByPhoneResponse.fromJson(r.data as Map<String, dynamic>);
-  }
-
-  /// Hubungkan dengan No. Pelanggan (M-07b)
-  ///
-  /// POST /membership/link-customer (token member)
-  Future<LinkByCustomerNoResponse> linkByCustomerNo(LinkByCustomerNoRequest body, {CancelToken? cancelToken}) async {
-    final r = await _dio.request<Object?>(
-      '/membership/link-customer',
-      data: body.toJson(),
-      options: Options(method: 'POST', extra: {'auth': true}),
-      cancelToken: cancelToken,
-    );
-    return LinkByCustomerNoResponse.fromJson(r.data as Map<String, dynamic>);
-  }
-
-  /// Ajukan verifikasi manual dengan bukti foto (M-07c)
-  ///
-  /// POST /membership/customer-mapping/manual-request (token member)
-  Future<ManualLinkRequestResponse> manualLinkRequest(ManualLinkRequestRequest body, {CancelToken? cancelToken}) async {
-    final r = await _dio.request<Object?>(
-      '/membership/customer-mapping/manual-request',
-      data: body.toJson(),
-      options: Options(method: 'POST', extra: {'auth': true}),
-      cancelToken: cancelToken,
-    );
-    return ManualLinkRequestResponse.fromJson(r.data as Map<String, dynamic>);
   }
 
   /// Kirim dokumen tambahan yang diminta admin (M-09b, RM-4)
@@ -542,6 +517,30 @@ class MemberApi {
       cancelToken: cancelToken,
     );
     return SetNotificationPreferencesResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Info & Promosi untuk Beranda (V4-3)
+  ///
+  /// GET /membership/promotions (token member)
+  Future<ListPromotionsResponse> listPromotions({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/promotions',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return ListPromotionsResponse.fromJson(r.data as Map<String, dynamic>);
+  }
+
+  /// Kontak layanan member dari Konfigurasi sistem (V4-4)
+  ///
+  /// GET /membership/support (token member)
+  Future<GetSupportResponse> getSupport({CancelToken? cancelToken}) async {
+    final r = await _dio.request<Object?>(
+      '/membership/support',
+      options: Options(method: 'GET', extra: {'auth': true}),
+      cancelToken: cancelToken,
+    );
+    return GetSupportResponse.fromJson(r.data as Map<String, dynamic>);
   }
 
 }

@@ -18,7 +18,7 @@ func TestProgramDraftToActive(t *testing.T) {
 
 	e.expect(e.do("POST", "/admin/programs", viewer, map[string]any{"code": code}), 403, "FORBIDDEN")
 	e.expectField(e.do("POST", "/admin/programs", maker, map[string]any{"code": code, "name": "Program Uji",
-		"effective_from": e.day(0), "value_source": "SALES_INVOICE"}), "value_source", "NOT_SUPPORTED")
+		"effective_from": e.day(0), "value_source": "DELIVERY_ORDER"}), "value_source", "NOT_SUPPORTED")
 	r := e.do("POST", "/admin/programs", maker, map[string]any{"code": code, "name": "Program Uji",
 		"effective_from": e.day(0), "effective_to": e.day(30)})
 	e.expect(r, 201, "")
@@ -34,16 +34,16 @@ func TestProgramDraftToActive(t *testing.T) {
 	e.expect(nr, 422, "PROGRAM_NOT_READY")
 
 	e.expect(e.do("PATCH", "/admin/programs/"+id, maker, map[string]any{"activation_basis": "INVOICE_ISSUED",
-		"value_source": "DELIVERY_ORDER", "claim_window_days": 30, "expiry_policy": "MONTHS_FROM_ACTIVATION"}), 422, "")
+		"value_source": "SALES_INVOICE", "claim_window_days": 30, "expiry_policy": "MONTHS_FROM_ACTIVATION"}), 422, "")
 	e.expect(e.do("PATCH", "/admin/programs/"+id, maker, map[string]any{"activation_basis": "INVOICE_ISSUED",
-		"value_source": "DELIVERY_ORDER", "claim_window_days": 30, "expiry_policy": "MONTHS_FROM_ACTIVATION",
+		"value_source": "SALES_INVOICE", "claim_window_days": 30, "expiry_policy": "MONTHS_FROM_ACTIVATION",
 		"expiry_months": 12}), 200, "")
 	// A-19.4: versi pertama draf langsung, tanggal = mulai program; dikirim ulang mengganti versi pertama.
-	e.expectField(e.do("POST", "/admin/programs/"+id+"/rule-versions", maker, map[string]any{"general_percentage": "0",
-		"reason": "versi pertama"}), "general_percentage", "OUT_OF_RANGE")
-	e.expect(e.do("POST", "/admin/programs/"+id+"/rule-versions", maker, map[string]any{"general_percentage": "10",
+	e.expectField(e.do("POST", "/admin/programs/"+id+"/rule-versions", maker, map[string]any{"general_rupiah_per_point": "0",
+		"reason": "versi pertama"}), "general_rupiah_per_point", "OUT_OF_RANGE")
+	e.expect(e.do("POST", "/admin/programs/"+id+"/rule-versions", maker, map[string]any{"general_rupiah_per_point": "10",
 		"categories": map[string]any{"DISTRIBUTOR": "12.5"}, "reason": "versi pertama"}), 200, "")
-	v := e.do("POST", "/admin/programs/"+id+"/rule-versions", maker, map[string]any{"general_percentage": "10",
+	v := e.do("POST", "/admin/programs/"+id+"/rule-versions", maker, map[string]any{"general_rupiah_per_point": "10",
 		"reason": "versi pertama diganti"})
 	e.expect(v, 200, "")
 	if n := e.one(`SELECT count(*) FROM point_rule_versions r JOIN loyalty_programs p ON p.id = r.program_id
@@ -65,7 +65,7 @@ func TestProgramDraftToActive(t *testing.T) {
 	if !strings.Contains(string(lk.Raw), "ACTIVATION_PENDING") {
 		t.Fatalf("alasan ACTIVATION_PENDING: %s", lk.Raw)
 	}
-	e.expect(e.do("POST", "/admin/programs/"+id+"/rule-versions", maker, map[string]any{"general_percentage": "20",
+	e.expect(e.do("POST", "/admin/programs/"+id+"/rule-versions", maker, map[string]any{"general_rupiah_per_point": "20",
 		"reason": "ubah saat menunggu"}), 409, "STATE_CONFLICT")
 	if a.data()["checker_permission"] != "point_rules:approve" {
 		t.Fatalf("AP-9 checker_permission: %s", a.Raw)
@@ -109,15 +109,15 @@ func TestRuleVersionChange(t *testing.T) {
 	id := e.activeProgram(maker, checker)
 	path := "/admin/programs/" + id + "/rule-versions"
 
-	e.expectField(e.do("POST", path, maker, map[string]any{"effective_from": e.day(2), "general_percentage": "12",
+	e.expectField(e.do("POST", path, maker, map[string]any{"effective_from": e.day(2), "general_rupiah_per_point": "12",
 		"reason": "naik dua persen"}, idem()...), "effective_from", "MIN_TOMORROW")
 	e.expectField(e.do("POST", path, maker, map[string]any{"effective_from": e.day(5), "reason": "tanpa umum"}, idem()...),
-		"general_percentage", "REQUIRED")
-	r := e.do("POST", path, maker, map[string]any{"effective_from": e.day(5), "general_percentage": "12",
+		"general_rupiah_per_point", "REQUIRED")
+	r := e.do("POST", path, maker, map[string]any{"effective_from": e.day(5), "general_rupiah_per_point": "12",
 		"categories": map[string]any{"AGENT": "11"}, "reason": "naik dua persen"}, idem()...)
 	e.expect(r, 202, "")
 	ap1 := r.data()["id"].(string)
-	e.expect(e.do("POST", path, maker, map[string]any{"effective_from": e.day(6), "general_percentage": "13",
+	e.expect(e.do("POST", path, maker, map[string]any{"effective_from": e.day(6), "general_rupiah_per_point": "13",
 		"reason": "versi lain"}, idem()...), 409, "APPROVAL_ALREADY_PENDING")
 	l := e.do("GET", path, maker, nil)
 	if first := l.list()[0].(map[string]any); first["status"] != "PENDING" || first["version_no"] != float64(2) {
@@ -137,7 +137,7 @@ func TestRuleVersionChange(t *testing.T) {
 		t.Fatalf("AP-6: %s", d.Raw)
 	}
 
-	r = e.do("POST", path, maker, map[string]any{"effective_from": e.day(8), "general_percentage": "12",
+	r = e.do("POST", path, maker, map[string]any{"effective_from": e.day(8), "general_rupiah_per_point": "12",
 		"categories": map[string]any{"AGENT": "11"}, "reason": "naik dua persen"}, idem()...)
 	e.expect(r, 202, "")
 	e.expect(e.do("POST", "/admin/approvals/"+r.data()["id"].(string)+"/approve", checker, map[string]any{}), 200, "")
@@ -150,7 +150,7 @@ func TestRuleVersionChange(t *testing.T) {
 	l = e.do("GET", path, maker, nil)
 	v2 := l.list()[0].(map[string]any)
 	cats := v2["categories"].(map[string]any)
-	if v2["status"] != "SCHEDULED" || v2["general_percentage"] != "12" || cats["AGENT"] != "11" || cats["CUSTOMER"] != nil ||
+	if v2["status"] != "SCHEDULED" || v2["general_rupiah_per_point"] != "12" || cats["AGENT"] != "11" || cats["CUSTOMER"] != nil ||
 		v2["approved_by"] == nil {
 		t.Fatalf("versi 2: %s", l.Raw)
 	}
@@ -167,22 +167,22 @@ func TestProgramGuards(t *testing.T) {
 
 	// Versi aturan: harus setelah versi terakhir, dan tidak setelah akhir program.
 	rv := "/admin/programs/" + first + "/rule-versions"
-	r := e.do("POST", rv, maker, map[string]any{"effective_from": e.day(6), "general_percentage": "11", "reason": "naik satu"}, idem()...)
+	r := e.do("POST", rv, maker, map[string]any{"effective_from": e.day(6), "general_rupiah_per_point": "11", "reason": "naik satu"}, idem()...)
 	e.expect(r, 202, "")
 	e.expect(e.do("POST", "/admin/approvals/"+r.data()["id"].(string)+"/approve", checker, map[string]any{}), 200, "")
-	e.expectField(e.do("POST", rv, maker, map[string]any{"effective_from": e.day(5), "general_percentage": "12",
+	e.expectField(e.do("POST", rv, maker, map[string]any{"effective_from": e.day(5), "general_rupiah_per_point": "12",
 		"reason": "lebih awal"}, idem()...), "effective_from", "NOT_AFTER_LATEST")
-	e.expectField(e.do("POST", rv, maker, map[string]any{"effective_from": e.day(31), "general_percentage": "12",
+	e.expectField(e.do("POST", rv, maker, map[string]any{"effective_from": e.day(31), "general_rupiah_per_point": "12",
 		"reason": "setelah akhir"}, idem()...), "effective_from", "AFTER_PROGRAM_END")
 
 	// Program kedua: periode bertumpang ditolak; setelah digeser, aktivasi menghitung ulang DO dalam periodenya saja.
 	code := fmt.Sprintf("%s%d", codePrefix, rand.Int64N(1<<40))
 	d := e.do("POST", "/admin/programs", maker, map[string]any{"code": code, "name": "Program Kedua",
 		"effective_from": e.day(20), "effective_to": e.day(50), "activation_basis": "INVOICE_ISSUED",
-		"value_source": "DELIVERY_ORDER", "claim_window_days": 30, "expiry_policy": "NONE"})
+		"value_source": "SALES_INVOICE", "claim_window_days": 30, "expiry_policy": "NONE"})
 	e.expect(d, 201, "")
 	second := d.data()["id"].(string)
-	e.expect(e.do("POST", "/admin/programs/"+second+"/rule-versions", maker, map[string]any{"general_percentage": "10",
+	e.expect(e.do("POST", "/admin/programs/"+second+"/rule-versions", maker, map[string]any{"general_rupiah_per_point": "10",
 		"reason": "versi pertama"}), 200, "")
 	e.expect(e.do("POST", "/admin/programs/"+second+"/activate", maker, map[string]any{"reason": "mulai program"}, idem()...),
 		409, "PROGRAM_OVERLAP")
@@ -394,7 +394,7 @@ func TestApprovalTabs(t *testing.T) {
 	_, checker := e.seedAdmin(checkerPerms)
 	id := e.activeProgram(maker, checker)
 	r := e.do("POST", "/admin/programs/"+id+"/rule-versions", maker, map[string]any{"effective_from": e.day(5),
-		"general_percentage": "12", "reason": "naik dua persen"}, idem()...)
+		"general_rupiah_per_point": "12", "reason": "naik dua persen"}, idem()...)
 	e.expect(r, 202, "")
 	apID := r.data()["id"].(string)
 

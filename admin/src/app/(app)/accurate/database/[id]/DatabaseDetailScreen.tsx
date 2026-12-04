@@ -23,7 +23,7 @@ type Tab = "ringkasan" | "jadwal" | "log" | "error";
 type Dlg = "activate" | "resync" | "deactivate" | "schedule";
 type Settings = Record<string, unknown>;
 
-const CURSOR_ENTITIES = ["CUSTOMER", "ITEM", "DELIVERY_ORDER", "SALES_INVOICE", "SALES_RETURN"];
+const CURSOR_ENTITIES = ["CUSTOMER", "ITEM", "SALES_INVOICE", "SALES_RETURN"];
 const PAUSE: Record<string, string> = {
   NOT_ACTIVATED: "perhitungan poin belum diaktifkan", NO_ELIGIBLE_PRODUCTS: "produk program belum dipilih",
   DEACTIVATED: "integrasi dinonaktifkan", MANUAL: "dijeda admin",
@@ -244,7 +244,7 @@ export function DatabaseDetailScreen({ id, can }: { id: string; can: DetailCan }
       <div className="c-col">
         <div className="c-stats">
           <div className="a-card c-stat"><small>Customer tersimpan</small><b>{num.format(d.customer_count)}</b><Link href="/mapping/customer-accurate">Customer Accurate</Link></div>
-          <div className="a-card c-stat"><small>DO tersimpan</small><b>{num.format(d.delivery_order_count)}</b><Link href="/transaksi/do">Monitoring DO</Link></div>
+          <div className="a-card c-stat"><small>Faktur tersimpan</small><b>{num.format(d.delivery_order_count)}</b><Link href="/transaksi/do">Monitoring faktur</Link></div>
           <div className="a-card c-stat"><small>Produk program</small><b>{num.format(d.eligible_products_count)}</b><Link href="/poin/produk-program">{d.eligible_products_count ? "Produk program" : "Pilih produk program"}</Link></div>
         </div>
         <Card title="Sinkron terakhir" extra={can.logs && (
@@ -262,7 +262,7 @@ export function DatabaseDetailScreen({ id, can }: { id: string; can: DetailCan }
         )}
         {isActive(d) && !le && d.point_processing_status === "PAUSED" && (
           <div className="a-note warn"><Icon id="i-hourglass" />
-            <span><b>DO tersimpan, poin belum dihitung.</b> Poin dihitung setelah produk program dan tanggal mulai diisi, lalu perhitungan poin diaktifkan. Langkah ini dibangun pada tahap I-3.</span>
+            <span><b>Faktur tersimpan, poin belum dihitung.</b> Poin dihitung setelah produk program dan tanggal mulai diisi, lalu perhitungan poin diaktifkan.</span>
           </div>
         )}
         {le && SUGGEST[le.suggested_action] && (
@@ -318,12 +318,12 @@ export function DatabaseDetailScreen({ id, can }: { id: string; can: DetailCan }
               : " Untuk mengambil ulang periode tertentu, pakai Sinkron ulang rentang tanggal."}
           </p>
         </Card>
-        <Card title="Rekonsiliasi DO">
+        <Card title="Rekonsiliasi faktur">
           <dl className="a-kv">
             <dt>Harian</dt><dd>{winDaily != null ? `${winDaily} hari terakhir` : "rentang dari Konfigurasi sistem"}{can.logs && ` · ${reconText(lastDaily)}`}</dd>
             <dt>Penuh</dt><dd>{everyFull != null && winFull != null ? `setiap ${everyFull} hari, ${winFull} hari ke belakang` : "jarak dan rentang dari Konfigurasi sistem"}{can.logs && winFull && ` · ${reconText(lastFull)}`}</dd>
           </dl>
-          <p className="a-sm" style={{ margin: "10px 0 0" }}>Mencari DO yang dihapus di Accurate. Rentang dan jarak diatur di Konfigurasi sistem.</p>
+          <p className="a-sm" style={{ margin: "10px 0 0" }}>Mencari faktur yang dihapus di Accurate. Rentang dan jarak diatur di Konfigurasi sistem.</p>
         </Card>
       </div>
       <div className="c-col">
@@ -374,7 +374,7 @@ export function DatabaseDetailScreen({ id, can }: { id: string; can: DetailCan }
       {le && tab === "ringkasan" && (
         <div className="a-note err mb16">
           <Icon id="i-wifi-off" />
-          <span><b>{ERR_TITLE[le.code] ?? "Sinkron terakhir gagal."}</b> Tercatat sejak {fsince(d.failing_since ?? le.at)}. DO baru belum masuk, dan tidak ada yang hilang: sinkron melanjutkan dari titik terakhir saat pulih. Database lain tetap berjalan.</span>
+          <span><b>{ERR_TITLE[le.code] ?? "Sinkron terakhir gagal."}</b> Tercatat sejak {fsince(d.failing_since ?? le.at)}. Faktur baru belum masuk, dan tidak ada yang hilang: sinkron melanjutkan dari titik terakhir saat pulih. Database lain tetap berjalan.</span>
         </div>
       )}
 

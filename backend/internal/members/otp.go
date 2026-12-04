@@ -126,9 +126,9 @@ func (s *Service) handleSendOTP(w http.ResponseWriter, r *http.Request) error {
 		f.Add("phone_e164", "INVALID")
 	}
 	switch in.Purpose {
-	case "AUTH":
-	case "CHANGE_PHONE", "DELETE_ACCOUNT":
-		f.Add("purpose", "NOT_AVAILABLE") // ganti nomor dan hapus akun belum dibangun (dokumen 33 §4)
+	case "AUTH", "DELETE_ACCOUNT": // DELETE_ACCOUNT: hapus akun (dokumen 49 P-4, RN-3)
+	case "CHANGE_PHONE":
+		f.Add("purpose", "NOT_AVAILABLE") // ganti nomor belum dibangun (dokumen 33 §4)
 	default:
 		f.Add("purpose", "INVALID")
 	}
@@ -185,6 +185,9 @@ func (s *Service) handleSendOTP(w http.ResponseWriter, r *http.Request) error {
 		}
 		if code, err = randomCode(); err != nil {
 			return err
+		}
+		if s.cfg.MemberDemoPhone != "" && p == s.cfg.MemberDemoPhone {
+			code = s.cfg.MemberDemoOTP // nomor demo lokal (config menolaknya di luar development loopback)
 		}
 		expires, resend = now.Add(time.Duration(set.TTL)*time.Second), now.Add(cool)
 		// Kode lama untuk nomor yang sama tidak berlaku lagi setelah kode baru dibuat.
@@ -328,6 +331,11 @@ func (s *Service) handleVerifyOTP(w http.ResponseWriter, r *http.Request) error 
 	}
 	httpx.Data(w, 200, out, nil)
 	return nil
+}
+
+// UseOTPToken: useOTPToken untuk paket lain (hapus akun, dokumen 49 P-4).
+func (s *Service) UseOTPToken(ctx context.Context, tx pgx.Tx, tok, purpose string) (string, error) {
+	return s.useOTPToken(ctx, tx, tok, purpose)
 }
 
 // useOTPToken memeriksa otp_token dan menandainya terpakai dalam transaksi pemanggil (sekali pakai).

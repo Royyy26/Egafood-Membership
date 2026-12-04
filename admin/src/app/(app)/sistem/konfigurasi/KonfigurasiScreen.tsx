@@ -19,13 +19,14 @@ type Setting = {
 const GROUPS: [string, string][] = [
   ["mapping", "Customer mapping"], ["membership", "Member"], ["otp", "OTP dan keamanan masuk member"],
   ["points", "Poin"], ["unclaimed", "Transaksi belum diklaim"], ["redemption", "Penukaran poin"], ["reward", "Reward"],
-  ["sync", "Sinkron Accurate"], ["overview", "Overview"], ["reports", "Laporan"], ["uploads", "Unggahan berkas"],
+  ["sync", "Sinkron Accurate"], ["overview", "Overview"], ["reports", "Laporan"], ["uploads", "Unggahan berkas"], ["support", "Layanan member"],
 ];
 const groupOf = (k: string) => k.split(".")[0];
 
 const VALUE_ERR: Record<string, string> = {
   REQUIRED: "Wajib diisi.", MUST_BE_INTEGER: "Harus bilangan bulat.", OUT_OF_RANGE: "Di luar batas yang diizinkan.",
   MUST_BE_BOOLEAN: "Pilih Ya atau Tidak.", LENGTH: "Panjang teks tidak sesuai.", MUST_BE_STRING: "Harus berupa teks.",
+  INVALID_FORMAT: "Format nomor tidak valid. Gunakan nomor HP Indonesia, mis. 0812xxxxxxxx.",
 };
 
 /** Deskripsi tanpa rujukan dokumen di akhir, mis. "(RM-3)" atau "(A §4.6)". */
@@ -36,8 +37,20 @@ function label(s: Setting): string {
 function show(s: Setting): React.ReactNode {
   if (!s.is_set || s.value == null) return <span className="mu">Belum diisi</span>;
   if (s.type === "boolean") return s.value ? "Ya" : "Tidak";
-  if (s.type === "integer") return num.format(Number(s.value));
+  if (s.type === "integer") {
+    const d = durationText(s.key, Number(s.value));
+    return <>{num.format(Number(s.value))}{d && <span className="mu"> ({d})</span>}</>;
+  }
   return String(s.value);
+}
+/** Nilai waktu dalam detik/menit ditambah keterangan yang mudah dibaca, mis. 900 detik → "15 menit" (dokumen 49 AU-13). */
+function durationText(key: string, v: number): string | null {
+  const sec = key.endsWith("_seconds") ? v : key.endsWith("_minutes") ? v * 60 : null;
+  if (sec == null || !Number.isFinite(sec) || sec <= 0) return null;
+  if (sec % 86400 === 0) return `${num.format(sec / 86400)} hari`;
+  if (sec % 3600 === 0) return `${num.format(sec / 3600)} jam`;
+  if (sec % 60 === 0) return `${num.format(sec / 60)} menit`;
+  return null;
 }
 
 function range(s: Setting): string | null {

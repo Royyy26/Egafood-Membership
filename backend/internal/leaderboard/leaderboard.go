@@ -122,13 +122,19 @@ WITH score AS (
 	WHERE u.deactivated_at IS NULL AND u.anonymized_at IS NULL
 ) `
 
-func loadPage(ctx context.Context, q db.Q, year, page, size int) ([]Entry, int, error) {
+// loadPage: scoredOnly menyaring member tanpa poin pada tahun itu (daftar di aplikasi member, dokumen 49 AU-11);
+// peringkat tetap dihitung dari semua member, dan posisi member sendiri tetap tampil lewat loadMe.
+func loadPage(ctx context.Context, q db.Q, year, page, size int, scoredOnly bool) ([]Entry, int, error) {
 	start, end := yearRange(year)
+	where := ""
+	if scoredOnly {
+		where = ` WHERE points > 0`
+	}
 	var total int
-	if err := q.QueryRow(ctx, rankedSQL+`SELECT count(*) FROM ranked`, start, end).Scan(&total); err != nil {
+	if err := q.QueryRow(ctx, rankedSQL+`SELECT count(*) FROM ranked`+where, start, end).Scan(&total); err != nil {
 		return nil, 0, err
 	}
-	rows, err := q.Query(ctx, rankedSQL+`SELECT rank, member_id, name, points FROM ranked
+	rows, err := q.Query(ctx, rankedSQL+`SELECT rank, member_id, name, points FROM ranked`+where+`
 		ORDER BY points DESC, joined_at, membership_id LIMIT $3 OFFSET $4`,
 		start, end, size, (page-1)*size)
 	if err != nil {
@@ -177,7 +183,7 @@ func (s *Service) handleMember(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	m := members.MemberFrom(r.Context())
-	entries, total, err := loadPage(r.Context(), s.pool, year, page, size)
+	entries, total, err := loadPage(r.Context(), s.pool, year, page, size, true)
 	if err != nil {
 		return err
 	}
@@ -211,7 +217,7 @@ func (s *Service) handleAdminGet(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	entries, total, err := loadPage(r.Context(), s.pool, year, page, size)
+	entries, total, err := loadPage(r.Context(), s.pool, year, page, size, false)
 	if err != nil {
 		return err
 	}

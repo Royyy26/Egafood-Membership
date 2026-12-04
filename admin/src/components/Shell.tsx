@@ -166,7 +166,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
           <div className="a-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/egafood-logo.webp" alt="Egafood" />
-            <span><b>Membership</b><small>Web admin</small></span>
+            <span><b>Program Loyalitas</b><small>Web admin</small></span>
           </div>
           <nav className="a-nav" aria-label="Menu utama">
             {nav.map((g, gi) => {

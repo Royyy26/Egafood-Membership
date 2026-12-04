@@ -5,7 +5,6 @@ import (
 	"errors"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -90,7 +89,6 @@ const (
 // Jalur pengajuan (B4.1).
 const (
 	viaPhone  = "PHONE"
-	viaNumber = "NUMBER"
 	viaManual = "MANUAL"
 )
 
@@ -267,9 +265,4 @@ func maskNo(n *string) string {
 	}
 	keep := min(3, len(r)-4)
 	return string(r[:keep]) + "•••" + string(r[len(r)-2:])
-}
-
-func validCustomerNo(v string) bool {
-	n := utf8.RuneCountInString(v)
-	return n >= 1 && n <= 60
 }

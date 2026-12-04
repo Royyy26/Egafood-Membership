@@ -56,7 +56,7 @@ func TestMain(m *testing.M) {
 func testConfig() *config.Config {
 	return &config.Config{Env: config.EnvTest, JWTSigningKey: bytes.Repeat([]byte{3}, 32),
 		DataEncryptionKey: bytes.Repeat([]byte{5}, 32), AuthRateLimitPerMin: 100000, OTPSender: "log",
-		MemberAccessTTL: 15 * time.Minute, MemberRefreshTTL: 720 * time.Hour, MemberOTPTokenTTL: 10 * time.Minute,
+		MemberAccessTTL: 15 * time.Minute, MemberRefreshTTL: 720 * time.Hour, MemberOTPTokenTTL: 10 * time.Minute, MemberLoginMaxFailure: 5, MemberLockDuration: 15 * time.Minute,
 		MemberCandidateTTL: 15 * time.Minute}
 }
 
@@ -212,19 +212,89 @@ func (e *env) register(p, dev string) resp {
 		e.t.Fatalf("harap NEW, dapat %s", state)
 	}
 	r := e.do("POST", "/auth/register", "", map[string]any{"otp_token": tok, "device": device(dev), "name": "Toko Uji",
-		"category": "AGENT", "distributor_name_text": "Distributor Uji",
+		"company_name": "Toko Uji Jaya", "address": "Jl. Uji 1", "password": memberPassword,
 		"consents": map[string]any{"tnc_version": "v1", "privacy_version": "v1", "marketing_opt_in": false}})
 	e.expect(r, 201, "")
 	return r
 }
 
+// memberPassword: kata sandi member uji (V-2).
+const memberPassword = "kata sandi uji 1"
+
+// login: nomor HP + kata sandi, tanpa OTP (V-2).
 func (e *env) login(p, dev string) resp {
 	e.t.Helper()
 	e.advance(61 * time.Second)
-	tok, _ := e.otpToken(p)
-	r := e.do("POST", "/auth/login", "", map[string]any{"otp_token": tok, "device": device(dev)})
+	r := e.do("POST", "/auth/login", "", map[string]any{"phone_e164": p, "password": memberPassword, "device": device(dev)})
 	e.expect(r, 200, "")
 	return r
+}
+
+// V-2 (dokumen 48 §12): masuk HP + kata sandi tanpa OTP, kunci sementara, lupa kata sandi lewat OTP.
+func TestPasswordLoginLockoutReset(t *testing.T) {
+	e := newEnv(t)
+	p := newPhone()
+	dev := "perangkat-pw-" + uuid.NewString()[:8]
+	old := e.register(p, dev).data()["access_token"].(string)
+	in := func(phone, pw string) resp {
+		return e.do("POST", "/auth/login", "", map[string]any{"phone_e164": phone, "password": pw, "device": device(dev)})
+	}
+
+	// Nomor tidak terdaftar dan kata sandi salah: pesan sama (tidak membocorkan nomor terdaftar).
+	unknown, wrong := in(newPhone(), "apa saja 123"), in(p, "kata sandi salah")
+	e.expect(unknown, 401, "AUTH_INVALID")
+	e.expect(wrong, 401, "AUTH_INVALID")
+	if unknown.Body["error"].(map[string]any)["message"] != wrong.Body["error"].(map[string]any)["message"] {
+		t.Error("pesan nomor tidak dikenal dan kata sandi salah harus sama")
+	}
+	// Kata sandi saat daftar minimal 8 karakter.
+	e.expect(e.do("POST", "/auth/reset-password", "", map[string]any{"otp_token": "x", "password": "pendek",
+		"device": device(dev)}), 422, "VALIDATION_FAILED")
+
+	// 5 kali gagal → terkunci; kata sandi benar pun ditolak sampai waktu kunci habis.
+	for i := 0; i < 4; i++ {
+		in(p, "kata sandi salah")
+	}
+	e.expect(in(p, memberPassword), 429, "RATE_LIMITED")
+	e.advance(16 * time.Minute)
+	r := in(p, memberPassword)
+	e.expect(r, 200, "")
+	if r.data()["member"] == nil || r.data()["refresh_token"] == nil {
+		t.Fatalf("masuk harus mengembalikan sesi dan profil: %s", r.Raw)
+	}
+
+	// Lupa kata sandi: OTP → kata sandi baru; semua sesi lama dicabut, perangkat ini langsung masuk.
+	e.advance(61 * time.Second)
+	tok, _ := e.otpToken(p)
+	r = e.do("POST", "/auth/reset-password", "", map[string]any{"otp_token": tok, "password": "kata sandi baru 2026",
+		"device": device(dev)})
+	e.expect(r, 200, "")
+	e.expect(e.do("GET", "/membership/profile", old, nil), 401, "AUTH_INVALID")
+	e.expect(e.do("GET", "/membership/profile", r.data()["access_token"].(string), nil), 200, "")
+	e.expect(e.do("POST", "/auth/reset-password", "", map[string]any{"otp_token": tok, "password": "kata sandi lain 2026",
+		"device": device(dev)}), 400, "OTP_TOKEN_INVALID")
+	e.expect(in(p, memberPassword), 401, "AUTH_INVALID")
+	e.expect(in(p, "kata sandi baru 2026"), 200, "")
+
+	// Member lama tanpa kata sandi: masuk ditolak dengan pesan umum, lalu membuat kata sandi lewat lupa kata sandi.
+	q := newPhone()
+	e.register(q, "perangkat-lama-"+uuid.NewString()[:8])
+	_, err := e.pool.Exec(e.ctx, `UPDATE member_users SET password_hash = NULL, password_set_at = NULL WHERE phone_e164 = $1`, q)
+	e.must(err)
+	e.expect(e.do("POST", "/auth/login", "", map[string]any{"phone_e164": q, "password": memberPassword, "device": device(dev)}),
+		401, "AUTH_INVALID")
+	e.advance(61 * time.Second)
+	tok, _ = e.otpToken(q)
+	e.expect(e.do("POST", "/auth/reset-password", "", map[string]any{"otp_token": tok, "password": "kata sandi baru 2026",
+		"device": device(dev)}), 200, "")
+
+	// Audit lupa kata sandi tercatat.
+	var n int
+	e.must(e.pool.QueryRow(e.ctx, `SELECT count(*) FROM audit_logs WHERE action = 'member.password_reset'
+		AND entity_id IN (SELECT public_id::text FROM member_users WHERE phone_e164 IN ($1, $2))`, p, q).Scan(&n))
+	if n != 2 {
+		t.Errorf("audit member.password_reset harap 2, dapat %d", n)
+	}
 }
 
 func TestRegisterLoginProfile(t *testing.T) {
@@ -238,11 +308,12 @@ func TestRegisterLoginProfile(t *testing.T) {
 	if m["account_status"] != "REGISTERED" || strings.Contains(fmt.Sprint(m["phone_masked"]), p[6:10]) {
 		t.Fatalf("profil tidak sesuai: %v", m)
 	}
-	var dist int64
-	e.must(e.pool.QueryRow(e.ctx, `SELECT count(*) FROM distributor_agent_relations d JOIN memberships ms ON ms.id = d.agent_membership_id
-		JOIN member_users u ON u.id = ms.member_user_id WHERE u.phone_e164 = $1`, p).Scan(&dist))
-	if dist != 1 {
-		t.Fatalf("relasi distributor harap 1, dapat %d", dist)
+	// V3-1: member tidak memilih kategori; kategori awal CUSTOMER dengan sumber DEFAULT sampai ditetapkan admin.
+	var cat, src string
+	e.must(e.pool.QueryRow(e.ctx, `SELECT ms.category, ms.category_source FROM memberships ms
+		JOIN member_users u ON u.id = ms.member_user_id WHERE u.phone_e164 = $1`, p).Scan(&cat, &src))
+	if cat != "CUSTOMER" || src != "DEFAULT" || m["category"] != "CUSTOMER" {
+		t.Fatalf("kategori awal %s/%s", cat, src)
 	}
 	access := r.data()["access_token"].(string)
 	e.expect(e.do("GET", "/membership/profile", access, nil), 200, "")
@@ -254,22 +325,24 @@ func TestRegisterLoginProfile(t *testing.T) {
 		t.Fatalf("harap EXISTING, dapat %s", state)
 	}
 	e.expect(e.do("POST", "/auth/register", "", map[string]any{"otp_token": tok, "device": device("perangkat-x-1234"),
-		"name": "Lain", "category": "CUSTOMER", "consents": map[string]any{"tnc_version": "v1", "privacy_version": "v1"}}),
+		"name": "Lain", "password": memberPassword, "consents": map[string]any{"tnc_version": "v1", "privacy_version": "v1"}}),
 		409, "PHONE_ALREADY_REGISTERED")
-	// Daftar gagal → transaksi batal, token belum terpakai: masuk dengan token itu berhasil, lalu token habis.
-	e.expect(e.do("POST", "/auth/login", "", map[string]any{"otp_token": tok, "device": device("perangkat-b-1234")}), 200, "")
-	e.expect(e.do("POST", "/auth/login", "", map[string]any{"otp_token": tok, "device": device("perangkat-b-1234")}),
-		400, "OTP_TOKEN_INVALID")
+	// Daftar gagal → transaksi batal, token belum terpakai: lupa kata sandi dengan token itu berhasil, lalu token habis.
+	reset := map[string]any{"otp_token": tok, "password": memberPassword, "device": device("perangkat-b-1234")}
+	e.expect(e.do("POST", "/auth/reset-password", "", reset), 200, "")
+	e.expect(e.do("POST", "/auth/reset-password", "", reset), 400, "OTP_TOKEN_INVALID")
 
-	// Distributor hanya untuk Agen.
+	// Kategori tidak lagi dikirim member: field lama ditolak.
 	p2 := newPhone()
 	tok2, _ := e.otpToken(p2)
 	r = e.do("POST", "/auth/register", "", map[string]any{"otp_token": tok2, "device": device("perangkat-c-1234"), "name": "Toko",
-		"category": "CUSTOMER", "distributor_name_text": "X", "consents": map[string]any{"tnc_version": "v1", "privacy_version": "v1"}})
-	e.expect(r, 422, "VALIDATION_FAILED")
-	// Login nomor yang belum terdaftar.
-	e.expect(e.do("POST", "/auth/login", "", map[string]any{"otp_token": tok2, "device": device("perangkat-c-1234")}),
-		400, "OTP_TOKEN_INVALID")
+		"category": "AGENT", "password": memberPassword, "consents": map[string]any{"tnc_version": "v1", "privacy_version": "v1"}})
+	if r.Status == 201 {
+		t.Fatalf("field category harap ditolak: %s", r.Raw)
+	}
+	// Lupa kata sandi untuk nomor yang belum terdaftar.
+	e.expect(e.do("POST", "/auth/reset-password", "", map[string]any{"otp_token": tok2, "password": memberPassword,
+		"device": device("perangkat-c-1234")}), 400, "OTP_TOKEN_INVALID")
 }
 
 // Respons kirim OTP sama untuk nomor terdaftar dan belum (RG-6).
@@ -424,7 +497,9 @@ func TestDevicesLogoutAndBlocked(t *testing.T) {
 	if state != "BLOCKED" {
 		t.Fatalf("harap BLOCKED, dapat %s", state)
 	}
-	e.expect(e.do("POST", "/auth/login", "", map[string]any{"otp_token": tok, "device": device(a)}), 403, "ACCOUNT_BLOCKED")
+	_ = tok
+	e.expect(e.do("POST", "/auth/login", "", map[string]any{"phone_e164": p, "password": memberPassword, "device": device(a)}),
+		403, "ACCOUNT_BLOCKED")
 	_, err = e.pool.Exec(e.ctx, `UPDATE member_users SET account_status = 'REGISTERED' WHERE phone_e164 = $1`, p)
 	e.must(err)
 	e.expect(e.do("POST", "/auth/logout", ta, nil), 204, "")
@@ -438,5 +513,19 @@ func TestNumberFormat(t *testing.T) {
 		if ValidNumberFormat(f) != ok {
 			t.Errorf("ValidNumberFormat(%q) harap %v", f, ok)
 		}
+	}
+}
+
+// Nomor demo lokal memakai kode tetap; nomor lain tetap acak.
+func TestDemoOTP(t *testing.T) {
+	e := newEnv(t)
+	demo, other := newPhone(), newPhone()
+	e.s.cfg.MemberDemoPhone, e.s.cfg.MemberDemoOTP = demo, "246810"
+	if e.sendOTP(demo); e.sent.codes[demo] != "246810" {
+		t.Fatalf("kode demo: %s", e.sent.codes[demo])
+	}
+	tok, _ := e.otpToken(other)
+	if tok == "" || e.sent.codes[other] == "246810" {
+		t.Fatal("nomor lain ikut memakai kode demo")
 	}
 }

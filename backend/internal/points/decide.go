@@ -18,8 +18,10 @@ type decision struct {
 	claimDeadline *time.Time
 }
 
-func (s *Service) decideState(ctx context.Context, tx pgx.Tx, d doRow, prog *program, acc *accrualRow, o *owner, target int64,
-	zero, dbActive bool, sameDate bool, now time.Time) (*decision, error) {
+// noValue: faktur tanpa nilai eligible (atau gagal V2–V7) → REVERSED. amount: nilai eligible baru (2 desimal); setelah
+// aktivasi, perubahan nilai menjadikan state ADJUSTED. Perubahan poin karena tabungan bergeser (V1-6) bukan koreksi.
+func (s *Service) decideState(ctx context.Context, tx pgx.Tx, d doRow, prog *program, acc *accrualRow, o *owner,
+	noValue bool, amount string, dbActive bool, sameDate bool, now time.Time) (*decision, error) {
 	dc := &decision{}
 	if acc != nil {
 		dc.eligibleSince, dc.activatedAt, dc.claimDeadline = acc.eligibleSince, acc.activatedAt, acc.claimDeadline
@@ -28,7 +30,7 @@ func (s *Service) decideState(ctx context.Context, tx pgx.Tx, d doRow, prog *pro
 			return dc, nil
 		}
 	}
-	if zero || target == 0 {
+	if noValue {
 		dc.state, dc.eligibleSince = "REVERSED", nil
 		return dc, nil
 	}
@@ -42,8 +44,8 @@ func (s *Service) decideState(ctx context.Context, tx pgx.Tx, d doRow, prog *pro
 	sameOwner := acc != nil && acc.membershipID != nil && *acc.membershipID == *o.member
 	prevAvail := sameOwner && isAvailable(acc.state)
 	keep := func() {
-		// Perubahan target setelah aktivasi → ADJUSTED (dokumen 19 §2.1 "Dikoreksi").
-		if acc.state == "ADJUSTED" || target != acc.target {
+		// Perubahan nilai faktur setelah aktivasi → ADJUSTED (dokumen 19 §2.1 "Dikoreksi").
+		if acc.state == "ADJUSTED" || amount != acc.eligible {
 			dc.state = "ADJUSTED"
 		} else {
 			dc.state = "AVAILABLE"
@@ -90,42 +92,15 @@ func (s *Service) basisMet(ctx context.Context, tx pgx.Tx, d doRow, prog *progra
 	default:
 		return false, nil
 	}
-	if d.status == nil || *d.status != statusInvoiced {
+	// V1-3: dokumen poin adalah faktur itu sendiri. Terbit = ada dan tidak dihapus; lunas = is_paid (P-12, kosong
+	// dianggap belum lunas).
+	if d.deleted {
 		return false, nil
-	}
-	rows, err := tx.Query(ctx, `SELECT i.deleted_in_source, i.is_paid FROM sales_invoices i
-		WHERE EXISTS (SELECT 1 FROM sales_invoice_lines l WHERE l.sales_invoice_id = i.id AND l.delivery_order_id = $1)`, d.id)
-	if err != nil {
-		return false, err
-	}
-	type inv struct {
-		deleted bool
-		paid    *bool
-	}
-	invs, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (inv, error) {
-		var v inv
-		return v, r.Scan(&v.deleted, &v.paid)
-	})
-	if err != nil {
-		return false, err
-	}
-	for _, i := range invs {
-		if i.deleted {
-			return false, nil
-		}
 	}
 	if prog.basis == "INVOICE_ISSUED" {
 		return true, nil
 	}
-	if len(invs) == 0 {
-		return false, nil
-	}
-	for _, i := range invs {
-		if i.paid == nil || !*i.paid { // P-12: kosong dianggap belum lunas
-			return false, nil
-		}
-	}
-	return true, nil
+	return d.isPaid != nil && *d.isPaid, nil
 }
 
 func lotExpiry(prog *program, now time.Time) *time.Time {
@@ -157,8 +132,9 @@ func (s *Service) post(ctx context.Context, tx pgx.Tx, d doRow, prog *program, a
 	if err := b.lockMembers(ctx, deref(oldOwner), deref(newOwner)); err != nil {
 		return nil, err
 	}
+	// Nilai faktur disimpan selama faktur ikut tabungan, termasuk yang poinnya 0 (V1-6).
 	eligible := "0"
-	if amount != nil && len(amount.Issues) == 0 && target > 0 {
+	if amount != nil && len(amount.Issues) == 0 && dc.state != "REVERSED" {
 		eligible = Dec2(amount.Final)
 	}
 	var ruleID *int64
@@ -244,8 +220,9 @@ func (s *Service) post(ctx context.Context, tx pgx.Tx, d doRow, prog *program, a
 		dc.holdReason, dc.claimDeadline, dc.activatedAt, dc.eligibleSince, evalNo, d.revisionNo, now); err != nil {
 		return nil, err
 	}
-	// Notifikasi "poin siap ditukar" (I-6a, dokumen 41 §2): sekali saat accrual pertama kali menjadi AVAILABLE.
-	if newOwner != nil && target > 0 && dc.state == "AVAILABLE" && prevState != "AVAILABLE" && prevState != "ADJUSTED" {
+	// Notifikasi "poin siap ditukar" (I-6a, dokumen 41 §2): saat accrual menjadi siap ditukar dengan poin, termasuk
+	// faktur yang sudah siap ditukar tetapi baru mendapat poin karena tabungan mencapai kelipatan (V1-6).
+	if newOwner != nil && target > 0 && isAvailable(dc.state) && (!isAvailable(prevState) || prevTarget == 0) {
 		if _, err := tx.Exec(ctx, `INSERT INTO outbox_events (event_type, aggregate_type, aggregate_id, payload, created_at)
 			SELECT 'points.available', 'point_accrual', a.id, jsonb_build_object('transaction_id', a.public_id,
 			  'do_number', d.do_number, 'company', db.alias, 'points', a.target_points), $2

@@ -63,7 +63,7 @@ export function ConflictScreen({ canMembers }: { canMembers: boolean }) {
         <FilterSelect label="Perusahaan" value={db} options={dbOpts} onChange={setDb} />
         <FilterSelect label="Jenis" value={kind} options={KIND_OPTS} onChange={setKind} />
       </div>
-      <PendingAction>Satu customer hanya bisa dimiliki satu mapping aktif, jadi pengajuan kedua ditolak otomatis (I4a-6). Penyelesaian kasus dari layar ini (pindah kepemilikan, gabung customer) menunggu keputusan aturannya (dokumen 46 keputusan L-7).</PendingAction>
+      <PendingAction>Satu customer hanya bisa dimiliki satu mapping aktif, jadi pengajuan kedua ditolak otomatis. Penyelesaian kasus dari layar ini (pindah kepemilikan, gabung customer) menunggu keputusan aturannya.</PendingAction>
 
       {error ? <ErrorCard title="Kasus tidak bisa dimuat" text={error} onRetry={() => setReload((n) => n + 1)} />
         : !data ? <SkeletonCard label="Memuat kasus…" />

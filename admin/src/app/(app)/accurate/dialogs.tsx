@@ -36,7 +36,7 @@ export function ActivateDialog({ d, onClose, onAuth, onDone }: DlgProps) {
         <ol className="b-dlg-list">
           <li>Membuka sesi database di Accurate.</li>
           <li>Menyinkronkan customer dan item.</li>
-          <li>Menyinkronkan DO, faktur, dan retur sejak tanggal di bawah.</li>
+          <li>Menyinkronkan faktur dan retur sejak tanggal di bawah.</li>
         </ol>
         <div className="b-row2">
           <div className="a-field">
@@ -59,7 +59,7 @@ export function ActivateDialog({ d, onClose, onAuth, onDone }: DlgProps) {
           <label htmlFor="f-note">Catatan untuk penyetuju</label>
           <div className="a-in area"><textarea id="f-note" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></div>
         </div>
-        <div className="a-note warn"><Icon id="i-alert" /><span><b>Perhitungan poin tetap dijeda</b> sampai produk program untuk database ini dipilih. DO tetap disimpan dan dihitung setelahnya.</span></div>
+        <div className="a-note warn"><Icon id="i-alert" /><span><b>Perhitungan poin tetap dijeda</b> sampai produk program untuk database ini dipilih. Faktur tetap disimpan dan dihitung setelahnya.</span></div>
         <div className="a-note info"><Icon id="i-shield" /><span>Diteruskan ke Super Admin lain untuk disetujui.</span></div>
         {s.error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{s.error}</span></div>}
       </Frame>
@@ -92,7 +92,7 @@ export function ResyncDialog({ d, onClose, onAuth, onDone }: DlgProps) {
         <button type="button" className="a-btn gho" onClick={onClose}>Batal</button>
         <button type="submit" className="a-btn pri" disabled={s.sending}>{s.sending ? "Mengajukan…" : "Ajukan sinkron ulang"}</button>
       </>}>
-        <p>Mengambil ulang DO dalam rentang tanggal dari Accurate, misalnya setelah ada koreksi massal di Accurate.</p>
+        <p>Mengambil ulang faktur dalam rentang tanggal dari Accurate, misalnya setelah ada koreksi massal di Accurate.</p>
         <div className="b-row2">
           <div className="a-field">
             <label htmlFor="f-a">Dari <span className="req">*</span></label>
@@ -110,7 +110,7 @@ export function ResyncDialog({ d, onClose, onAuth, onDone }: DlgProps) {
           <div className={"a-in area" + (fe("note") ? " err" : "")}><textarea id="f-r" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></div>
           <Hint code={fe("note")} text="Tercatat di audit log" />
         </div>
-        <div className="a-note info"><Icon id="i-info" /><span>Aman diulang: DO yang tidak berubah tidak menghasilkan entri. DO yang berubah dihitung ulang, dan poin member bisa bertambah atau berkurang.</span></div>
+        <div className="a-note info"><Icon id="i-info" /><span>Aman diulang: Faktur yang tidak berubah tidak menghasilkan entri. Faktur yang berubah dihitung ulang, dan poin member bisa bertambah atau berkurang.</span></div>
         <div className="a-note info"><Icon id="i-shield" /><span>Diteruskan ke Super Admin lain untuk disetujui.</span></div>
         {s.error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{s.error}</span></div>}
       </Frame>
@@ -137,7 +137,7 @@ export function DeactivateDialog({ d, onClose, onAuth, onDone }: DlgProps) {
         <button type="submit" className="a-btn dan" disabled={s.sending}>{s.sending ? "Mengajukan…" : "Ajukan penonaktifan"}</button>
       </>}>
         <ul className="b-imp">
-          <li><Icon id="i-refresh" /><span>Sinkron berhenti. DO baru tidak diproses sampai diaktifkan lagi.</span></li>
+          <li><Icon id="i-refresh" /><span>Sinkron berhenti. Faktur baru tidak diproses sampai diaktifkan lagi.</span></li>
           <li><Icon id="i-hourglass" /><span>{d.pending_points > 0
             ? <><b>{num.format(d.pending_points)} poin tertunda</b> ditahan dan tidak bisa menjadi siap ditukar.</>
             : "Tidak ada poin tertunda dari database ini."}</span></li>
@@ -193,7 +193,7 @@ export function ScheduleDialog({ d, current, onClose, onAuth, onDone }: DlgProps
           <div className={"a-in area" + (feR ? " err" : "")}><textarea id="f-sr" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></div>
           <Hint code={feR} text="Tercatat di audit log" />
         </div>
-        <div className="a-note info"><Icon id="i-info" /><span>Jadwal lebih jarang membuat DO baru lebih lambat masuk dan poin tertunda lebih lambat muncul di aplikasi member. Tidak ada data yang terlewat.</span></div>
+        <div className="a-note info"><Icon id="i-info" /><span>Jadwal lebih jarang membuat faktur baru lebih lambat masuk dan poin tertunda lebih lambat muncul di aplikasi member. Tidak ada data yang terlewat.</span></div>
         {s.error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{s.error}</span></div>}
       </Frame>
     </form>

@@ -28,10 +28,10 @@ func TestPermissionsAndAntiEscalation(t *testing.T) {
 	}
 	e.expect(e.do("POST", "/admin/users", et, map[string]any{"email": uniq("x") + "@uji.local", "name": "Calon",
 		"role_ids": []any{superRole}, "data_scope": map[string]any{"all_databases": true}}), 403, "FORBIDDEN")
-	e.expect(e.do("POST", "/admin/roles", et, map[string]any{"code": "UJI_" + "ESKALASI", "name": "Eskalasi",
-		"permissions": []any{"settings:edit"}}), 403, "FORBIDDEN")
-	e.expect(e.do("POST", "/admin/roles", et, map[string]any{"code": "UJI_X", "name": "X",
-		"permissions": []any{"tidak:ada"}}), 422, "VALIDATION_FAILED")
+	// V-2: role kustom ditutup; hanya dua role tetap (dokumen 48 §12).
+	if r := e.do("POST", "/admin/roles", et, map[string]any{"code": "UJI_X", "name": "X", "permissions": []any{}}); r.Status != 405 {
+		t.Fatalf("buat role kustom harus ditutup: %d", r.Status)
+	}
 
 	// Admin yang izinnya lebih tinggi tidak bisa diubah atau diambil alih lewat undangan ulang.
 	boss := e.seedAdmin(e.allPerms(), true)

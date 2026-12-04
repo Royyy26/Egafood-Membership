@@ -44,6 +44,8 @@ permissions:
   point_ledger:export: Ekspor ledger poin
   leaderboard:view: Lihat peringkat poin tahunan
   leaderboard:review: Konfirmasi pemenang peringkat poin tahunan
+  promotions:view: Lihat Info & Promosi
+  promotions:edit: Buat, ubah, aktifkan, dan nonaktifkan Info & Promosi
   points.adjustment:create: Ajukan adjustment atau reversal (maker)
   points.adjustment:approve: Setujui adjustment, reversal, reverse massal (checker)
   points.bonus:create: Ajukan bonus poin (maker)
@@ -85,19 +87,14 @@ approval_checker_permission:
   PROGRAM_CHANGE: point_rules:approve  # PP-9, dokumen 28
   ELIGIBLE_PRODUCTS_CHANGE: eligible_products:approve  # PP-5, dokumen 28
 
-# Nama tampilan template role (tahap I-1). Hanya dipakai saat role dibuat pertama kali; sesudahnya diubah lewat A-30.
+# Nama tampilan template role. Sejak V-2 (dokumen 48 §12) hanya dua role tetap; role kustom ditutup.
 role_template_names:
   SUPER_ADMIN: Super Admin
-  MEMBERSHIP_ADMIN: Admin Membership
-  FINANCE: Finance
-  MARKETING: Marketing
-  REWARD_ADMIN: Admin Reward
-  MANAGEMENT: Manajemen
+  ADMIN: Admin
 
-# Template role dari matriks Phase 1 A §8 (AP-6). SUPER_ADMIN memegang semua izin katalog (I1-4, dokumen 21 §6.2):
-# tanpa itu anti-eskalasi menolak Super Admin memberi role yang memuat izin yang tidak ia pegang.
-# Kolom "Sync Logs & Errors" dan baris lain di luar MVP ikut agar
-# template lengkap. Kode role bukan nama perusahaan.
+# SUPER_ADMIN memegang semua izin katalog (I1-4, dokumen 21 §6.2). ADMIN = operasional harian: semua izin kecuali
+# ubah aturan poin/program/produk program/customer dikecualikan, pengguna, ubah konfigurasi, koneksi dan aktivasi
+# Accurate, izin checker maker-checker, dan konfirmasi pemenang peringkat (V2-1). Sama dengan migrasi 0023.
 role_templates:
   SUPER_ADMIN:
     - dashboard:view
@@ -141,6 +138,8 @@ role_templates:
     - point_ledger:export
     - leaderboard:view
     - leaderboard:review
+    - promotions:view
+    - promotions:edit
     - points.adjustment:create
     - points.adjustment:approve
     - points.bonus:create
@@ -164,11 +163,12 @@ role_templates:
     - settings:edit
     - audit_logs:view
     - audit_logs:export
-  MEMBERSHIP_ADMIN:
+  ADMIN:
     - dashboard:view
     - members:view
     - members:create
     - members:edit
+    - members:delete
     - members:approve
     - members:export
     - mappings:view
@@ -176,33 +176,6 @@ role_templates:
     - mappings:approve
     - mappings:export
     - mappings.unlink:create
-    - accurate.databases:view
-    - sync_logs:view
-    - delivery_orders:view
-    - delivery_orders:export
-    - unclaimed:view
-    - unclaimed:approve
-    - unclaimed:export
-    - eligible_products:view
-    - excluded_customers:view
-    - point_rules:view
-    - point_ledger:view
-    - point_ledger:export
-    - points.adjustment:create
-    - points.bonus:create
-    - rewards:view
-    - redemptions:view
-    - redemptions:approve
-    - redemptions:fulfil
-    - redemptions:export
-    - reports:view
-    - reports:export
-    - approvals:view
-    - audit_logs:view
-  FINANCE:
-    - dashboard:view
-    - members:view
-    - mappings:view
     - accurate.account:view
     - accurate.databases:view
     - accurate.databases:sync
@@ -213,43 +186,22 @@ role_templates:
     - delivery_orders:export
     - delivery_orders:sync
     - unclaimed:view
+    - unclaimed:approve
     - unclaimed:export
     - eligible_products:view
-    - eligible_products:edit
-    - eligible_products:approve
     - excluded_customers:view
-    - excluded_customers:edit
     - point_rules:view
-    - point_rules:edit
     - point_ledger:view
     - point_ledger:export
+    - leaderboard:view
+    - promotions:view
+    - promotions:edit
     - points.adjustment:create
-    - points.adjustment:approve
-    - points.bonus:approve
+    - points.bonus:create
     - points.activation:approve
     - rewards:view
-    - reward_stock:view
-    - redemptions:view
-    - redemptions:export
-    - reports:view
-    - reports:export
-    - approvals:view
-    - audit_logs:view
-  MARKETING:
-    - dashboard:view
-    - delivery_orders:view
-    - point_rules:view
-    - points.bonus:create
-    - rewards:view
-    - rewards:edit_content
-    - reports:view
-    - reports:export
-    - approvals:view
-  REWARD_ADMIN:
-    - dashboard:view
-    - members:view
-    - rewards:view
     - rewards:edit
+    - rewards:edit_content
     - reward_stock:view
     - reward_stock:edit
     - redemptions:view
@@ -258,22 +210,7 @@ role_templates:
     - redemptions:export
     - reports:view
     - reports:export
-  MANAGEMENT:
-    - dashboard:view
-    - members:view
-    - mappings:view
-    - accurate.databases:view
-    - delivery_orders:view
-    - delivery_orders:export
-    - unclaimed:view
-    - eligible_products:view
-    - excluded_customers:view
-    - point_rules:view
-    - point_ledger:view
-    - point_ledger:export
-    - rewards:view
-    - reward_stock:view
-    - redemptions:view
-    - reports:view
-    - reports:export
+    - approvals:view
+    - settings:view
     - audit_logs:view
+    - audit_logs:export

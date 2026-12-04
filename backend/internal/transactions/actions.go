@@ -60,7 +60,7 @@ func (s *Service) handleSimulate(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	if ref.Processing == "IGNORED" {
-		return conflict("DO_IGNORED", "DO diabaikan dan tidak dihitung")
+		return conflict("DO_IGNORED", "Faktur diabaikan dan tidak dihitung")
 	}
 	sim, err := s.pts.Simulate(ctx, ref.ID)
 	if err != nil {
@@ -94,7 +94,7 @@ func (s *Service) handleReprocess(w http.ResponseWriter, r *http.Request) error 
 			return err
 		}
 		if ref.Processing == "IGNORED" {
-			return conflict("DO_IGNORED", "DO diabaikan; kembalikan dulu")
+			return conflict("DO_IGNORED", "Faktur diabaikan; kembalikan dulu")
 		}
 		var status string
 		if err := tx.QueryRow(ctx, `SELECT point_processing_status FROM accurate_databases WHERE id = $1`, ref.DBID).
@@ -132,7 +132,7 @@ func (s *Service) handleSync(w http.ResponseWriter, r *http.Request) error {
 		case "ACCURATE_DISCONNECTED":
 			return httpx.E(409, blocked, "akun Accurate tidak terhubung") // RDB-3
 		default:
-			return conflict(blocked, "sinkron ulang DO tidak bisa dijalankan sekarang")
+			return conflict(blocked, "sinkron ulang faktur tidak bisa dijalankan sekarang")
 		}
 		queued, err := s.sync.QueueDOSync(ctx, tx, ref.ID, p.AdminID)
 		if err != nil {
@@ -233,9 +233,9 @@ func (s *Service) handleAdjust(w http.ResponseWriter, r *http.Request) error {
 		switch blocked {
 		case "":
 		case "DO_NEEDS_REVIEW":
-			return httpx.E(409, blocked, "DO sedang ditinjau") // RD-4
+			return httpx.E(409, blocked, "Faktur sedang ditinjau") // RD-4
 		default:
-			return conflict(blocked, "adjustment tidak bisa diajukan untuk DO ini")
+			return conflict(blocked, "adjustment tidak bisa diajukan untuk faktur ini")
 		}
 		if *body.Bucket != bucket {
 			return httpx.Fields{"bucket": "MISMATCH"}.Err()
@@ -263,7 +263,7 @@ func (s *Service) handleAdjust(w http.ResponseWriter, r *http.Request) error {
 			makerNote = &note
 		}
 		return s.submit(w, r, tx, admin.ApprovalInput{ActionType: "DO_POINT_ADJUSTMENT", Payload: pl,
-			Summary: fmt.Sprintf("Adjustment %+d poin untuk DO %s", *body.Points, ref.Number), EntityType: entityDO,
+			Summary: fmt.Sprintf("Adjustment %+d poin untuk faktur %s", *body.Points, ref.Number), EntityType: entityDO,
 			EntityID: &ref.ID, DBID: &ref.DBID, MakerNote: makerNote, IdempotencyKey: key})
 	})
 }
@@ -300,7 +300,7 @@ func (s *Service) handleIgnoreDO(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 		if ref.Processing != "NEEDS_REVIEW" {
-			return httpx.E(409, "DO_NOT_IN_REVIEW", "DO tidak sedang ditinjau")
+			return httpx.E(409, "DO_NOT_IN_REVIEW", "Faktur tidak sedang ditinjau")
 		}
 		var hasLedger bool
 		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM point_ledger WHERE delivery_order_id = $1)`, ref.ID).
@@ -315,7 +315,7 @@ func (s *Service) handleIgnoreDO(w http.ResponseWriter, r *http.Request) error {
 			}
 			return s.submit(w, r, tx, admin.ApprovalInput{ActionType: "DO_REVIEW_IGNORE",
 				Payload: ignorePayload{DeliveryOrderID: ref.PublicID.String(), Reason: reason},
-				Summary: "Abaikan DO " + ref.Number, EntityType: entityDO, EntityID: &ref.ID, DBID: &ref.DBID,
+				Summary: "Abaikan faktur " + ref.Number, EntityType: entityDO, EntityID: &ref.ID, DBID: &ref.DBID,
 				MakerNote: &reason, IdempotencyKey: key})
 		}
 		direct = true
@@ -342,7 +342,7 @@ func (s *Service) ignoreDO(ctx context.Context, tx pgx.Tx, doID, adminID int64, 
 		WHERE id = $1 AND processing_status = 'NEEDS_REVIEW' RETURNING review_reason`, doID, s.now(), adminID, reason).
 		Scan(&reviewReason)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return httpx.E(409, "DO_NOT_IN_REVIEW", "DO tidak sedang ditinjau")
+		return httpx.E(409, "DO_NOT_IN_REVIEW", "Faktur tidak sedang ditinjau")
 	}
 	if err != nil {
 		return err
@@ -371,7 +371,7 @@ func (s *Service) handleRestoreDO(w http.ResponseWriter, r *http.Request) error 
 			FROM (SELECT ignore_reason AS old FROM delivery_orders WHERE id = $1) o
 			WHERE id = $1 AND processing_status = 'IGNORED' RETURNING o.old`, ref.ID, s.now()).Scan(&reason)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return conflict("DO_NOT_IGNORED", "DO tidak sedang diabaikan")
+			return conflict("DO_NOT_IGNORED", "Faktur tidak sedang diabaikan")
 		}
 		if err != nil {
 			return err

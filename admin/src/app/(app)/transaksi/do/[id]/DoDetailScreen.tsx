@@ -11,7 +11,7 @@ import { useCrumb } from "@/components/Shell";
 import { isApiError, request } from "@/lib/client/api";
 import { fdate, fdty, Frame, Hint, PopMenu, type Toast, useAuthFail, useSubmit, useToast } from "../../../accurate/common";
 import {
-  ADJUST_BLOCKED, BASIS_WAIT, type Calculation, type Check, DO_BASE, type DODetail, fmoney, fmoneyShort, fpts, fqty,
+  accStatus, ADJUST_BLOCKED, BASIS_WAIT, type Calculation, type Check, DO_BASE, type DODetail, fmoney, fmoneyShort, fpts, fqty,
   fsigned, issueText, type LedgerRow, notifyReview, REVIEW_REASON, type Simulation, StatusChip, trxErr,
 } from "../../common";
 import { IgnoreDODialog } from "../../dialogs";
@@ -21,10 +21,10 @@ export type DetailCan = { sync: boolean; adjust: boolean; audit: boolean; logs: 
 type Tab = "sum" | "rev" | "led" | "docs" | "raw" | "audit";
 
 const CHECK_LABEL: Record<string, string> = {
-  V1: "Database aktif", V2: "Ada di Accurate", V3: "DO disetujui", V4: "Dalam periode program", V5: "Customer tidak dikecualikan",
+  V1: "Database aktif", V2: "Ada di Accurate", V3: "Faktur disetujui", V4: "Dalam periode program", V5: "Customer tidak dikecualikan",
   V6: "Mata uang IDR", V7: "Ada produk program", V8: "Data nilai lengkap", V9: "Customer terhubung ke member", V10: "Mapping aktif",
 };
-const CHANGE: Record<string, string> = { CREATED: "DO dibuat", UPDATED: "Isi DO berubah", STATUS: "Status DO berubah", DELETED: "Terhapus di Accurate" };
+const CHANGE: Record<string, string> = { CREATED: "Faktur dibuat", UPDATED: "Isi faktur berubah", STATUS: "Status faktur berubah", DELETED: "Terhapus di Accurate" };
 const BUCKET: Record<string, string> = { PENDING: "Tertunda", AVAILABLE: "Siap ditukar", DEBT: "Utang poin" };
 const BY: Record<string, string> = { SYSTEM: "Sistem", ADMIN: "Admin", MEMBER: "Member" };
 const ACTIVE_ON: Record<string, string> = { INVOICE_ISSUED: "Aktif saat faktur terbit", INVOICE_PAID: "Aktif saat faktur lunas", MANUAL: "Aktif setelah validasi" };
@@ -81,14 +81,14 @@ export function DoDetailScreen({ id, can }: { id: string; can: DetailCan }) {
     }
   }
 
-  const back = fromReview ? { href: "/transaksi/perlu-ditinjau", label: "Perlu ditinjau" } : { href: "/transaksi/do", label: "Monitoring DO" };
+  const back = fromReview ? { href: "/transaksi/perlu-ditinjau", label: "Perlu ditinjau" } : { href: "/transaksi/do", label: "Monitoring faktur" };
 
   if (state === "missing") {
     return (
       <div className="d-out">
         <div className="a-empty">
           <span className="d-lock"><Icon id="i-lock" /></span>
-          <h3>DO ini di luar cakupan data Anda</h3>
+          <h3>Faktur ini di luar cakupan data Anda</h3>
           <p>Akun Anda hanya bisa melihat data dari perusahaan yang ditugaskan. Hubungi Super Admin jika Anda membutuhkan akses.</p>
           <div className="a-acts"><Link className="a-btn sec" href={back.href}><Icon id="i-chev-l" />Kembali ke {back.label}</Link></div>
           <p className="ref">Kode: OUT_OF_SCOPE</p>
@@ -99,12 +99,12 @@ export function DoDetailScreen({ id, can }: { id: string; can: DetailCan }) {
   if (state === "error") {
     return (
       <div className="a-card"><div className="a-empty">
-        <Icon id="i-alert" /><h3>Detail DO tidak bisa dimuat</h3><p>Coba lagi; bila berulang, hubungi tim teknis.</p>
+        <Icon id="i-alert" /><h3>Detail faktur tidak bisa dimuat</h3><p>Coba lagi; bila berulang, hubungi tim teknis.</p>
         <div className="a-acts"><button type="button" className="a-btn sec" onClick={() => { setState("load"); void load(); }}>Coba lagi</button></div>
       </div></div>
     );
   }
-  if (!d) return <SkeletonPage label="Memuat DO…" />;
+  if (!d) return <SkeletonPage label="Memuat faktur…" />;
 
   const review = d.processing_status === "NEEDS_REVIEW";
   const ignored = d.processing_status === "IGNORED";
@@ -128,18 +128,18 @@ export function DoDetailScreen({ id, can }: { id: string; can: DetailCan }) {
           <div className="d-acts">
             {can.sync && ignored && (
               <button type="button" className="a-btn sec" disabled={busy}
-                onClick={() => act("restore", () => "DO dikembalikan. Mesin poin menghitungnya lagi.")}>
+                onClick={() => act("restore", () => "Faktur dikembalikan. Mesin poin menghitungnya lagi.")}>
                 <Icon id="i-refresh" />Kembalikan ke perhitungan
               </button>
             )}
             {can.sync && !ignored && (
               <button type="button" className={"a-btn " + (review ? "pri" : "gho")} disabled={busy || !!blocked}
                 title={blocked ? "Sinkron ulang tidak tersedia sampai koneksi perusahaan pulih" : undefined}
-                onClick={() => act("sync", (r) => r.already_queued ? "Sinkron ulang DO ini sudah antre." : "Sinkron ulang dimulai. DO, faktur, dan retur yang terhubung diambil ulang dari Accurate.")}>
+                onClick={() => act("sync", (r) => r.already_queued ? "Sinkron ulang faktur ini sudah antre." : "Sinkron ulang dimulai. Faktur dan retur yang terhubung diambil ulang dari Accurate.")}>
                 <Icon id="i-refresh" />{d.deleted_in_source ? "Periksa ulang di Accurate" : "Sinkron ulang"}
               </button>
             )}
-            <button type="button" className="a-btn sec" disabled={ignored} title={ignored ? "DO ini diabaikan" : undefined} onClick={() => setDlg("sim")}>
+            <button type="button" className="a-btn sec" disabled={ignored} title={ignored ? "Faktur ini diabaikan" : undefined} onClick={() => setDlg("sim")}>
               <Icon id="i-sliders" />Hitung ulang (simulasi)
             </button>
             {can.adjust && (
@@ -159,7 +159,7 @@ export function DoDetailScreen({ id, can }: { id: string; can: DetailCan }) {
         <div className="d-meta">
           <span className="a-co"><Icon id="i-building" /><span>{d.company.name}</span></span>
           {(d.customer_name || d.customer_no) && <><span className="dot" /><span>{d.customer_name}{d.customer_no && <> · <span className="a-mono">{d.customer_no}</span></>}</span></>}
-          <span className="dot" /><span>Tanggal DO {fdate(d.trans_date)}</span>
+          <span className="dot" /><span>Tanggal faktur {fdate(d.trans_date)}</span>
           <span className="dot" /><span>Revisi {d.revision_no}</span>
         </div>
       </div>
@@ -173,7 +173,7 @@ export function DoDetailScreen({ id, can }: { id: string; can: DetailCan }) {
             <>
               <hr />
               <button type="button" className="mi" role="menuitem" onClick={() => { setMenu(null); setDlg("ignore"); }}>
-                <Icon id="i-x" /><span className="tx">Abaikan DO…<small>{d.ledger.length ? `Ada ${fpts(effective)} poin · perlu persetujuan kedua` : "Wajib alasan · DO tidak dihitung lagi"}</small></span>
+                <Icon id="i-x" /><span className="tx">Abaikan faktur…<small>{d.ledger.length ? `Ada ${fpts(effective)} poin · perlu persetujuan kedua` : "Wajib alasan · Faktur tidak dihitung lagi"}</small></span>
               </button>
             </>
           )}
@@ -208,7 +208,7 @@ export function DoDetailScreen({ id, can }: { id: string; can: DetailCan }) {
           frozen={d.ledger.length ? effective : null} onAuth={fail} onClose={() => setDlg(null)}
           onDone={(r) => {
             setDlg(null);
-            setToast({ text: r.approval ? "Pengajuan abaikan DO dikirim ke approver kedua." : "DO diabaikan dan keluar dari antrean Perlu ditinjau." });
+            setToast({ text: r.approval ? "Pengajuan abaikan faktur dikirim ke approver kedua." : "Faktur diabaikan dan keluar dari antrean Perlu ditinjau." });
             notifyReview();
             void load();
           }} />
@@ -229,16 +229,16 @@ function Banners({ d, can }: { d: DODetail; can: DetailCan }) {
       ? <><b>Sinkron {d.company.name} sedang gagal.</b>{last} Sinkron ulang tidak tersedia sampai koneksi pulih.</>
       : b === "ACCURATE_DISCONNECTED"
         ? <><b>Akun Accurate tidak terhubung.</b>{last} Sinkron ulang tersedia lagi setelah akun dihubungkan ulang.</>
-        : <><b>Database {d.company.name} tidak aktif.</b> DO tidak bisa disinkron ulang.</>;
+        : <><b>Database {d.company.name} tidak aktif.</b> Faktur tidak bisa disinkron ulang.</>;
     out.push(
       <div key="sync" className="a-note err"><Icon id="i-wifi-off" /><span>{text}{can.logs && <> <Link href={`/accurate/log-sinkron?database_id=${d.company.database_id}&tab=error`} className="nlink">Lihat log sinkron</Link></>}</span></div>,
     );
   }
   if (d.deleted_in_source) {
-    out.push(<div key="del" className="a-note info"><Icon id="i-info" /><span><b>DO ini tidak ada lagi di Accurate.</b> Poin yang masih tertunda dibatalkan; saldo siap ditukar member tidak berubah. Jika DO muncul lagi, sistem membuat revisi baru dan menghitung ulang.</span></div>);
+    out.push(<div key="del" className="a-note info"><Icon id="i-info" /><span><b>Faktur ini tidak ada lagi di Accurate.</b> Poin yang masih tertunda dibatalkan; saldo siap ditukar member tidak berubah. Jika faktur muncul lagi, sistem membuat revisi baru dan menghitung ulang.</span></div>);
   }
   if (d.ignored) {
-    out.push(<div key="ign" className="a-note info"><Icon id="i-x" /><span><b>DO ini diabaikan {fdty(d.ignored.at)}{d.ignored.by ? ` oleh ${d.ignored.by.name}` : ""}.</b> Alasan: {d.ignored.reason.replace(/[.\s]+$/, "")}. DO tidak dihitung lagi sampai dikembalikan.</span></div>);
+    out.push(<div key="ign" className="a-note info"><Icon id="i-x" /><span><b>Faktur ini diabaikan {fdty(d.ignored.at)}{d.ignored.by ? ` oleh ${d.ignored.by.name}` : ""}.</b> Alasan: {d.ignored.reason.replace(/[.\s]+$/, "")}. Faktur tidak dihitung lagi sampai dikembalikan.</span></div>);
   }
   for (const a of d.pending_approvals) {
     out.push(<div key={a.id} className="a-note info"><Icon id="i-shield" /><span><b>Menunggu persetujuan:</b> {a.summary ?? a.action_type} · diajukan {a.maker.name}, {fdty(a.created_at)}.</span></div>);
@@ -260,15 +260,15 @@ function Summary({ d }: { d: DODetail }) {
   const issue = ev?.issues.find((i) => i.code === d.review_reason) ?? ev?.issues[0];
   const showChecks = open || failed.length > 0;
   const calc = d.calculation;
-  const pct = calc?.percentage ? `${Number(calc.percentage).toLocaleString("id-ID")}%` : null;
+  const pct = calc?.rupiah_per_point && Number(calc.rupiah_per_point) > 0 ? `Rp${fmoney(calc.rupiah_per_point)} per poin` : null;
   const program = d.accrual?.program.name ?? ev?.program;
   return (
     <div className="d-grid">
       <div className="d-col">
         {d.processing_status === "NEEDS_REVIEW" && (
           <div className="a-note warn"><Icon id="i-alert" /><span>
-            <b>{REVIEW_REASON[d.review_reason ?? ""] ?? "DO ini perlu ditinjau"}{issue ? `: ${issueText(issue.code, issue.detail, issue.line)}` : ""}.</b>{" "}
-            Sistem tidak menebak data yang tidak ada, jadi poin belum dihitung ulang dan poin yang sudah ada dibekukan. Perbaiki DO di Accurate, lalu klik Sinkron ulang.
+            <b>{REVIEW_REASON[d.review_reason ?? ""] ?? "Faktur ini perlu ditinjau"}{issue ? `: ${issueText(issue.code, issue.detail, issue.line)}` : ""}.</b>{" "}
+            Sistem tidak menebak data yang tidak ada, jadi poin belum dihitung ulang dan poin yang sudah ada dibekukan. Perbaiki faktur di Accurate, lalu klik Sinkron ulang.
           </span></div>
         )}
         <div className="a-card">
@@ -302,8 +302,8 @@ function Summary({ d }: { d: DODetail }) {
           </table>
           {calc && <CalcList c={calc} pct={pct} />}
           <div className="d-foot"><Icon id="i-info" /><span>{calc?.tax_excluded_amount
-            ? "PPN tidak masuk basis. Harga DO ini termasuk pajak; nilai pajak diambil dari dokumen, bukan dari tarif (TD-28)."
-            : "PPN tidak masuk basis. DO ini tanpa pajak termasuk; jika ada, nilai pajak diambil dari dokumen, bukan dari tarif (TD-28)."}</span></div>
+            ? "PPN tidak masuk basis. Harga faktur ini termasuk pajak; nilai pajak diambil dari dokumen, bukan dari tarif."
+            : "PPN tidak masuk basis. Faktur ini tanpa pajak termasuk; jika ada, nilai pajak diambil dari dokumen, bukan dari tarif."}</span></div>
         </div>
         {d.checks.length > 0 && (showChecks ? (
           <div className="a-card">
@@ -334,7 +334,7 @@ function Summary({ d }: { d: DODetail }) {
           </div>
         ))}
         {!ev && d.processing_status !== "IGNORED" && (
-          <div className="a-note info"><Icon id="i-hourglass" /><span><b>DO ini belum dihitung mesin poin.</b> Pemeriksaan dan perhitungan muncul setelah evaluasi berikutnya.</span></div>
+          <div className="a-note info"><Icon id="i-hourglass" /><span><b>Faktur ini belum dihitung mesin poin.</b> Pemeriksaan dan perhitungan muncul setelah evaluasi berikutnya.</span></div>
         )}
       </div>
       <div className="d-col">
@@ -344,8 +344,8 @@ function Summary({ d }: { d: DODetail }) {
           <dl className="a-kv d-kv">
             <dt>Member</dt>
             <dd>{d.member ? <>{d.member.name} · <span className="a-mono">{d.member.membership_number}</span></> : <span className="c-zero">Belum terhubung</span>}</dd>
-            <dt>Status DO</dt>
-            <dd>{d.accurate_status ?? "—"}{d.revisions[0]?.approval_status ? ` · ${d.revisions[0].approval_status}` : ""}</dd>
+            <dt>Status faktur</dt>
+            <dd>{accStatus(d.accurate_status)}{d.revisions[0]?.approval_status ? ` · ${accStatus(d.revisions[0].approval_status)}` : ""}</dd>
             <dt>Revisi aktif</dt>
             <dd>{d.revision_no}{d.revisions[0] ? ` · ${fdty(d.revisions[0].detected_at)}` : ""}</dd>
             <dt>Dievaluasi</dt>
@@ -370,11 +370,11 @@ function CalcList({ c, pct }: { c: Calculation; pct: string | null }) {
       <div><dt>Nilai dihitung</dt><dd>{fmoney(c.eligible_before_returns)}</dd></div>
       {c.returned_amount && Number(c.returned_amount) !== 0 && (
         <>
-          <div><dt>Nilai retur<small>Dinilai dengan harga neto asli DO (OBD-31)</small></dt><dd>−{fmoney(c.returned_amount)}</dd></div>
+          <div><dt>Nilai retur<small>Dinilai dengan harga neto asli faktur</small></dt><dd>−{fmoney(c.returned_amount)}</dd></div>
           <div><dt>Nilai dihitung setelah retur</dt><dd>{fmoney(c.eligible_amount)}</dd></div>
         </>
       )}
-      <div className="tot"><dt>× {pct ?? "—"}, dibulatkan ke bawah sekali per DO</dt><dd>{fpts(c.target_points)} poin</dd></div>
+      <div className="tot"><dt>Poin faktur ini<small>Tabungan member: setiap {pct ?? "—"} dari total faktur = 1 poin, sisanya ditabung</small></dt><dd>{fpts(c.target_points)} poin</dd></div>
     </dl>
   );
 }
@@ -382,11 +382,10 @@ function CalcList({ c, pct }: { c: Calculation; pct: string | null }) {
 function PointStatusCard({ d }: { d: DODetail }) {
   const a = d.accrual;
   const first = d.revisions[d.revisions.length - 1];
-  const inv = d.related_documents.find((x) => x.type === "SALES_INVOICE" && !x.deleted_in_source);
   const allOk = d.checks.length > 0 && d.checks.every((c) => c.passed === true);
   const failed = d.checks.find((c) => c.passed === false);
   const steps: [string, string, string | null][] = []; // [kelas, judul, keterangan]
-  steps.push(["ok", "DO tercatat", first ? `${fdty(first.detected_at)}${allOk ? " · V1–V10 lolos" : ""}` : null]);
+  steps.push(["ok", "Tersinkron dari Accurate", first ? `${fdty(first.detected_at)}${allOk ? " · V1–V10 lolos" : ""}` : null]);
   if (d.processing_status === "NEEDS_REVIEW") {
     steps.push(["err", "Pemeriksaan data", failed ? `${failedCheck(failed)} (${failed.id})` : REVIEW_REASON[d.review_reason ?? ""] ?? null]);
     steps.push(["off", "Poin tertunda", "Setelah data lengkap"]);
@@ -394,11 +393,10 @@ function PointStatusCard({ d }: { d: DODetail }) {
   } else if (a && (a.state === "PENDING" || a.state === "AVAILABLE" || a.state === "ADJUSTED")) {
     const ready = a.state !== "PENDING";
     if (a.activation_basis !== "MANUAL") {
-      steps.push(inv ? ["ok", "Faktur terbit", `${inv.trans_date ? fdate(inv.trans_date) : ""}${inv.trans_date ? " · " : ""}${inv.number}`]
-        : [ready ? "ok" : "now", ready ? "Faktur terbit" : "Menunggu faktur", null]);
+      steps.push(["ok", "Faktur terbit", fdate(d.trans_date)]);
     }
     if (a.activation_basis === "INVOICE_PAID") {
-      steps.push(ready || inv?.is_paid ? ["ok", "Faktur lunas", null] : ["now", "Menunggu pelunasan", null]);
+      steps.push(ready ? ["ok", "Faktur lunas", null] : ["now", "Menunggu pelunasan", null]);
     }
     if (a.activation_basis === "MANUAL") steps.push(ready ? ["ok", "Divalidasi", null] : ["now", "Menunggu validasi", null]);
     steps.push(ready ? ["ok", "Poin siap ditukar", a.activated_at ? fdty(a.activated_at) : null] : ["off", "Poin siap ditukar", `Otomatis setelah ${BASIS_WAIT[a.activation_basis]?.replace("menunggu ", "") ?? "syarat terpenuhi"}`]);
@@ -415,7 +413,7 @@ function PointStatusCard({ d }: { d: DODetail }) {
       <div className="d-hd"><h2 className="a-h3">Status poin</h2>{a && <span className="a-xs">{ACTIVE_ON[a.activation_basis]}</span>}</div>
       <div className="d-pts"><span className="a-pnum">{big}</span><StatusChip status={d.point_status} /></div>
       {a && a.manual_adjustment_points !== 0 && (
-        <p className="d-mode">Termasuk adjustment manual {fsigned(a.manual_adjustment_points)}. Target mesin tetap {fpts(a.target_points)} (RD-3).</p>
+        <p className="d-mode">Termasuk adjustment manual {fsigned(a.manual_adjustment_points)}. Target mesin tetap {fpts(a.target_points)}.</p>
       )}
       <ul className="a-tl d-tl mt4">
         {steps.map(([c, t, s]) => (
@@ -490,14 +488,14 @@ function Revisions({ d, onAuth, onRaw }: { d: DODetail; onAuth: (e: unknown) => 
                   <td><b>{r.revision_no}</b>{i === 0 && <span className="sub">aktif</span>}</td>
                   <td className="nw">{fdty(r.detected_at)}</td>
                   <td>{CHANGE[r.change_type] ?? r.change_type}</td>
-                  <td><span className="m-mono">{r.accurate_status ?? "—"}</span>{r.approval_status && <span className="sub">{r.approval_status}</span>}</td>
+                  <td>{accStatus(r.accurate_status)}{r.approval_status && <span className="sub">{accStatus(r.approval_status)}</span>}</td>
                   <td>{r.has_payload ? <span className="d-hash">{short(r.payload_hash)}</span> : <span className="a-sm">tidak ada payload</span>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div className="d-foot"><Icon id="i-info" /><span>Setiap revisi menghitung ulang target dari revisi aktif; ledger hanya memposting selisihnya (TD-07). Target per revisi tidak disimpan, jadi entri poin ada di tab Ledger.</span></div>
+        <div className="d-foot"><Icon id="i-info" /><span>Setiap revisi menghitung ulang target dari revisi aktif; ledger hanya memposting selisihnya. Target per revisi tidak disimpan, jadi entri poin ada di tab Ledger.</span></div>
       </div>
       {both && (
         <div className="a-card">
@@ -548,7 +546,7 @@ function Ledger({ d }: { d: DODetail }) {
       </div>
       <div className="a-card">
         {d.ledger.length === 0 ? (
-          <div className="a-empty"><Icon id="i-wallet" /><h3>Belum ada entri poin</h3><p>Entri muncul setelah mesin poin memposting poin untuk DO ini.</p></div>
+          <div className="a-empty"><Icon id="i-wallet" /><h3>Belum ada entri poin</h3><p>Entri muncul setelah mesin poin memposting poin untuk faktur ini.</p></div>
         ) : (
           <div className="a-tbl-wrap">
             <table className="a-tbl compact d-tbl">
@@ -568,7 +566,7 @@ function Ledger({ d }: { d: DODetail }) {
             </table>
           </div>
         )}
-        <div className="d-foot"><Icon id="i-lock" /><span>Entri ledger tidak pernah diubah atau dihapus. Koreksi selalu berupa entri baru. Urutan: terlama dulu, agar terbaca sebagai cerita DO ini.{a && a.manual_adjustment_points !== 0 ? ` Adjustment manual ${fsigned(a.manual_adjustment_points)} tidak dihitung sebagai posting mesin (RD-3).` : ""}</span></div>
+        <div className="d-foot"><Icon id="i-lock" /><span>Entri ledger tidak pernah diubah atau dihapus. Koreksi selalu berupa entri baru. Urutan: terlama dulu, agar terbaca sebagai cerita faktur ini.{a && a.manual_adjustment_points !== 0 ? ` Adjustment manual ${fsigned(a.manual_adjustment_points)} tidak dihitung sebagai posting mesin.` : ""}</span></div>
       </div>
     </>
   );
@@ -580,7 +578,7 @@ function Docs({ d }: { d: DODetail }) {
   const c = d.calculation;
   const counted = new Set(d.evaluation?.returns ?? []);
   if (d.related_documents.length === 0) {
-    return <div className="a-card"><div className="a-empty"><Icon id="i-doc" /><h3>Belum ada faktur atau retur</h3><p>Faktur dan retur yang menunjuk DO ini muncul di sini setelah disinkron dari Accurate.</p></div></div>;
+    return <div className="a-card"><div className="a-empty"><Icon id="i-doc" /><h3>Belum ada faktur atau retur</h3><p>Faktur dan retur yang menunjuk faktur ini muncul di sini setelah disinkron dari Accurate.</p></div></div>;
   }
   return (
     <>
@@ -596,7 +594,7 @@ function Docs({ d }: { d: DODetail }) {
                   <td className="nw">{fdate(x.trans_date)}</td>
                   <td>{x.deleted_in_source ? <span className="a-st neu"><Icon id="i-x" />Dihapus di Accurate</span>
                     : x.type === "SALES_INVOICE" ? (x.is_paid ? <span className="a-st ok"><Icon id="i-check" />Lunas</span> : <span className="a-st wait"><Icon id="i-hourglass" />Belum lunas</span>)
-                    : x.linked_by_admin ? "Ditautkan admin" : "Tercatat · referensi DO ini"}</td>
+                    : x.linked_by_admin ? "Ditautkan admin" : "Tercatat · referensi faktur ini"}</td>
                   <td className="a-sm">{x.type === "SALES_INVOICE"
                     ? (x.total_amount ? `Total Rp${fmoney(x.total_amount)}` : "—")
                     : x.deleted_in_source ? "Tidak dihitung" : counted.has(x.number) ? "Dihitung pada evaluasi terakhir" : "Dihitung pada evaluasi berikutnya"}</td>
@@ -608,12 +606,12 @@ function Docs({ d }: { d: DODetail }) {
       </div>
       {c?.returned_amount && Number(c.returned_amount) !== 0 && (
         <div className="a-card" style={{ maxWidth: 640 }}>
-          <div className="d-hd"><h2 className="a-h3">Perhitungan retur</h2><span className="a-xs">Dinilai dengan harga neto asli DO (OBD-31)</span></div>
+          <div className="d-hd"><h2 className="a-h3">Perhitungan retur</h2><span className="a-xs">Dinilai dengan harga neto asli faktur</span></div>
           <dl className="d-calc">
-            <div><dt>Nilai dihitung DO sebelum retur</dt><dd>{fmoney(c.eligible_before_returns)}</dd></div>
+            <div><dt>Nilai dihitung faktur sebelum retur</dt><dd>{fmoney(c.eligible_before_returns)}</dd></div>
             <div><dt>Nilai retur</dt><dd>−{fmoney(c.returned_amount)}</dd></div>
             <div><dt>Nilai dihitung baru</dt><dd>{fmoney(c.eligible_amount)}</dd></div>
-            <div className="tot"><dt>Target baru (× {Number(c.percentage).toLocaleString("id-ID")}%, dibulatkan ke bawah)</dt><dd>{fpts(c.target_points)} poin</dd></div>
+            <div className="tot"><dt>Poin faktur ini setelah retur (tabungan member)</dt><dd>{fpts(c.target_points)} poin</dd></div>
           </dl>
         </div>
       )}
@@ -643,7 +641,7 @@ function Raw({ d, onAuth, setToast }: { d: DODetail; onAuth: (e: unknown) => boo
   const { p, err } = usePayload(d.id, sel, onAuth);
   const text = useMemo(() => (p ? JSON.stringify(p.payload, null, 2) : ""), [p]);
   if (!revs.length) {
-    return <div className="a-card"><div className="a-empty"><Icon id="i-doc" /><h3>Tidak ada data mentah</h3><p>Revisi DO ini tidak menyimpan payload, misalnya karena DO terhapus di Accurate.</p></div></div>;
+    return <div className="a-card"><div className="a-empty"><Icon id="i-doc" /><h3>Tidak ada data mentah</h3><p>Revisi faktur ini tidak menyimpan payload, misalnya karena faktur terhapus di Accurate.</p></div></div>;
   }
   return (
     <>
@@ -693,7 +691,7 @@ function Audit({ id, onAuth }: { id: string; onAuth: (e: unknown) => boolean }) 
   }, [id, onAuth]);
   if (err) return <div className="a-card"><div className="a-empty"><Icon id="i-alert" /><h3>Audit log tidak bisa dimuat</h3></div></div>;
   if (!rows) return <SkeletonCard card={false} lines={4} label="Memuat audit log…" />;
-  if (!rows.length) return <div className="a-card"><div className="a-empty"><Icon id="i-shield" /><h3>Belum ada aksi admin</h3><p>Simulasi, sinkron ulang, proses ulang, abaikan, dan pembukaan data mentah DO ini tercatat di sini.</p></div></div>;
+  if (!rows.length) return <div className="a-card"><div className="a-empty"><Icon id="i-shield" /><h3>Belum ada aksi admin</h3><p>Simulasi, sinkron ulang, proses ulang, abaikan, dan pembukaan data mentah faktur ini tercatat di sini.</p></div></div>;
   return (
     <div className="a-card">
       <div className="a-tbl-wrap">
@@ -736,18 +734,18 @@ function SimulateDialog({ d, onAuth, onClose }: { d: DODetail; onAuth: (e: unkno
       foot={<button type="button" className="a-btn sec" onClick={onClose}>Tutup</button>}>
       {err ? <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{err}</span></div> : !s ? <p>Menghitung…</p> : (
         <>
-          <p>Dihitung ulang dari revisi {d.revision_no}{rev ? ` (${fdty(rev.detected_at)})` : ""} dengan aturan poin yang tercatat saat DO pertama diproses (TD-10).</p>
+          <p>Dihitung ulang dari revisi {d.revision_no}{rev ? ` (${fdty(rev.detected_at)})` : ""} dengan aturan poin yang tercatat saat faktur pertama diproses.</p>
           <dl className="d-calc" style={{ padding: 0, margin: 0 }}>
             <div><dt>Target poin hasil simulasi</dt><dd>{fpts(s.target_points)}</dd></div>
             <div><dt>Sudah diposting mesin di ledger</dt><dd>{fpts(s.engine_posted_points)}</dd></div>
             <div className="tot"><dt>Selisih</dt><dd>{fsigned(s.delta_points)}</dd></div>
           </dl>
           {s.outcome === "NEEDS_REVIEW" ? (
-            <div className="a-note warn"><Icon id="i-alert" /><span><b>DO masih Perlu ditinjau{issue ? `: ${issueText(issue.code, issue.detail, issue.line)}` : ""}.</b> Poin dibekukan sampai kasusnya selesai.</span></div>
+            <div className="a-note warn"><Icon id="i-alert" /><span><b>Faktur masih Perlu ditinjau{issue ? `: ${issueText(issue.code, issue.detail, issue.line)}` : ""}.</b> Poin dibekukan sampai kasusnya selesai.</span></div>
           ) : s.delta_points === 0 ? (
             <div className="a-note ok"><Icon id="i-check-circle" /><span><b>Ledger sudah sesuai.</b> Tidak ada yang perlu diposting.</span></div>
           ) : (
-            <div className="a-note info"><Icon id="i-info" /><span><b>Ada selisih {fsigned(s.delta_points)} poin{s.bucket ? ` di bucket ${BUCKET[s.bucket]}` : ""}.</b> Mesin memposting selisih ini pada evaluasi berikutnya (Proses ulang). Penyebab umum: data DO, faktur, atau retur berubah sejak evaluasi terakhir.</span></div>
+            <div className="a-note info"><Icon id="i-info" /><span><b>Ada selisih {fsigned(s.delta_points)} poin{s.bucket ? ` di bucket ${BUCKET[s.bucket]}` : ""}.</b> Mesin memposting selisih ini pada evaluasi berikutnya (Proses ulang). Penyebab umum: data faktur, faktur, atau retur berubah sejak evaluasi terakhir.</span></div>
           )}
           <p className="fs13">Simulasi tidak mengubah poin dan tidak membuat entri ledger. Yang tercatat hanya di audit log: siapa menjalankan dan kapan.</p>
         </>
@@ -798,7 +796,7 @@ function AdjustDialog({ d, onAuth, onClose, onDone }: { d: DODetail; onAuth: (e:
         <button type="button" className="a-btn gho" onClick={onClose}>Batal</button>
         <button type="button" className="a-btn pri" onClick={submit} disabled={sending}>{sending ? "Mengirim…" : "Ajukan adjustment"}</button>
       </>}>
-      <div className="a-note warn"><Icon id="i-alert" /><span>Jika penyebabnya bisa dicatat di Accurate (edit DO atau buat retur), lakukan di Accurate. Sistem menghitung ulang otomatis dan jejaknya lebih lengkap.</span></div>
+      <div className="a-note warn"><Icon id="i-alert" /><span>Jika penyebabnya bisa dicatat di Accurate (edit faktur atau buat retur), lakukan di Accurate. Sistem menghitung ulang otomatis dan jejaknya lebih lengkap.</span></div>
       {error && <div className="a-note err" role="alert"><Icon id="i-alert" /><span>{error}</span></div>}
       <div className="d-row2">
         <div className="a-field">
@@ -836,7 +834,7 @@ function AdjustDialog({ d, onAuth, onClose, onDone }: { d: DODetail; onAuth: (e:
         <Hint code={noteErr} text="Tercatat di audit log. Member hanya melihat &quot;Dikoreksi&quot; dengan alasan umum." />
       </div>
       <div className="d-prev">
-        <Icon id="i-receipt" /><span className="f1">Poin DO ini</span>
+        <Icon id="i-receipt" /><span className="f1">Poin faktur ini</span>
         <span className="from">{fpts(now)}</span><Icon id="i-chev-r" /><b>{fpts(now + pts)}</b>
         <span className="a-st ok">Siap ditukar</span>
       </div>
