@@ -76,3 +76,27 @@ Product Owner meminta host backend yang gratis. Pilihan yang cocok untuk backend
 Usulan: **Render Free** untuk demo. Perubahannya: tambah `render.yaml`, dan `start.sh` mengisi `BLOB_BASE_URL` otomatis dari alamat Render. Supabase dan Vercel tidak berubah. Sebelum presentasi, buka alamat backend sekitar 1 menit lebih awal supaya layanan sudah bangun.
 
 **Disetujui** Product Owner 4 Des 2026: backend memakai Render Free, menggantikan Railway. `railway.json` dihapus.
+
+## 7. Perubahan: semua di VPS Hostinger (disetujui 4 Des, "Setujui semua")
+
+Product Owner sudah membeli **VPS Hostinger KVM 2** dan domain **egafood.tech**, dan meminta frontend, backend, dan database semuanya berjalan di sana. Vercel, Render, dan Supabase tidak dipakai lagi. Lingkungan tetap **staging/demo** (DP-1: data contoh Accurate, dummy data, OTP demo), dan aplikasi member tampil sebagai website dulu.
+
+| Kode | Pekerjaan | Isi |
+|---|---|---|
+| HV-1 | Akses server | Kunci SSH dibuat di mesin ini. Anda menambahkan kunci publiknya di hPanel (VPS → SSH keys). Login dengan kata sandi root tidak dipakai. Firewall hanya membuka port 22, 80, dan 443. |
+| HV-2 | Susunan | Satu Docker Compose: PostgreSQL 17, backend Go (`api` + `worker`), web admin (Next.js), web member (Flutter web, file statis), dan **Caddy** sebagai pintu masuk dengan HTTPS otomatis (Let's Encrypt). Database tidak dibuka ke internet. |
+| HV-3 | Alamat | `admin.egafood.tech` untuk web admin, `app.egafood.tech` untuk web member (dengan `/api` diteruskan ke backend), dan `api.egafood.tech` untuk backend (dipakai aplikasi Android nanti). `egafood.tech` dialihkan ke `app.egafood.tech`. |
+| HV-4 | DNS | Record A untuk tiga subdomain dan domain utama diarahkan ke IP VPS, diatur di hPanel. |
+| HV-5 | Data | Migrasi, `provision`, dan `seed-demo` dijalankan ulang di PostgreSQL VPS. Backup harian `pg_dump` disimpan 7 hari di VPS. Gambar dan unggahan disimpan di volume tetap. |
+| HV-6 | Build | Backend dan web admin di-build di VPS dari repo GitHub. Web member di-build di mesin ini (Flutter), lalu dikirim ke VPS. |
+| HV-7 | Bersih-bersih | Proyek Supabase `egafood-staging` tidak dipakai lagi. Penghapusannya menunggu konfirmasi Anda terpisah. File Render dan Vercel di repo dihapus. |
+
+**Disetujui** Product Owner 4 Des 2026: HV-1 sampai HV-7. Bagian 6 (Render) dan rencana Vercel dibatalkan.
+
+### Catatan pelaksanaan VPS
+
+- File deploy ada di `deploy/vps/`: `docker-compose.yml`, `Caddyfile`, `admin.Dockerfile`, `db-init/`, `server-setup.sh`, `deploy.sh`, dan `backup.sh`. Konfigurasi build web member ada di `mobile/config/staging-vps.json`.
+- Kunci pemilik database hanya dipakai saat migrasi (`deploy.sh`) dan tidak disimpan di kontainer backend.
+- Caddy menimpa `X-Forwarded-For` dengan IP asli pengunjung, sehingga `TRUST_PROXY=true` aman dipakai.
+- File Render dan Vercel, serta gambar seed Supabase, sudah dihapus dari repo.
+- Rahasia server disimpan di `dev-local/staging/vps.env` dan kunci SSH di `dev-local/staging/ssh/`. Keduanya tidak di-commit.

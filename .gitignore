@@ -32,3 +32,6 @@ Thumbs.db
 # Cluster PostgreSQL lokal (backend/README.md)
 .pgdev/
 .pgdev.log
+
+# Deploy VPS (dokumen 50 §7)
+/deploy/vps/member-web/
