@@ -1,0 +1,22 @@
+# Backend API staging (dokumen 50 §8, HV-2'). Hanya mendengar di loopback; nginx yang membuka ke luar.
+[Unit]
+Description=Egafood Membership API (staging)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=membership
+Group=membership
+EnvironmentFile=/etc/egafood-membership/backend.env
+ExecStart=/opt/egafood-membership/bin/membership api
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/egafood-membership
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

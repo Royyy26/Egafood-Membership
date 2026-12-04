@@ -95,8 +95,57 @@ Product Owner sudah membeli **VPS Hostinger KVM 2** dan domain **egafood.tech**,
 
 ### Catatan pelaksanaan VPS
 
-- File deploy ada di `deploy/vps/`: `docker-compose.yml`, `Caddyfile`, `admin.Dockerfile`, `db-init/`, `server-setup.sh`, `deploy.sh`, dan `backup.sh`. Konfigurasi build web member ada di `mobile/config/staging-vps.json`.
+- (Digantikan §8) File Docker/Caddy sudah dihapus. Konfigurasi build web member tetap di `mobile/config/staging-vps.json`.
 - Kunci pemilik database hanya dipakai saat migrasi (`deploy.sh`) dan tidak disimpan di kontainer backend.
 - Caddy menimpa `X-Forwarded-For` dengan IP asli pengunjung, sehingga `TRUST_PROXY=true` aman dipakai.
 - File Render dan Vercel, serta gambar seed Supabase, sudah dihapus dari repo.
 - Rahasia server disimpan di `dev-local/staging/vps.env` dan kunci SSH di `dev-local/staging/ssh/`. Keduanya tidak di-commit.
+
+## 8. Penyesuaian: VPS ternyata server produksi aplikasi Egafood lain (disetujui 4 Des, "Setujui semua")
+
+Hasil pemeriksaan baca-saja lewat SSH (tidak ada yang diubah):
+- Server memakai Ubuntu 26.04, 2 vCPU, RAM 7,7 GB (sisa ±6 GB), dan disk 96 GB (terpakai 13 GB).
+- Server sudah menjalankan ERP, HPP, Meeting (LiveKit), Recipe, Aether, dan enam backend Egafood. Semua aplikasi itu ada di `/opt/egafood`, dijalankan lewat **systemd** dengan user `egafood`, dan diproksi oleh **nginx + certbot** di port 80/443.
+- PostgreSQL 17 sudah berjalan (hanya localhost) dan firewall `ufw` sudah aktif.
+- Domain utama `egafood.tech` dan `www` mengarah ke web hosting Hostinger, bukan ke VPS.
+
+Rencana §7 (Docker + Caddy di 80/443, `ufw` diatur ulang) **akan bentrok** dengan aplikasi produksi tersebut. Penggantinya mengikuti cara server ini:
+
+| Kode | Isi |
+|---|---|
+| HV-2' | Tanpa Docker dan tanpa Caddy. Backend Go berupa satu binary yang di-build di mesin ini, dengan dua unit systemd (`api` di `127.0.0.1:8095` dan `worker`). Web admin dijalankan Node 22 di `127.0.0.1:3400`, juga lewat systemd. Web member berupa file statis yang dilayani nginx. Semua berjalan dengan user baru `membership`, di folder `/opt/egafood-membership` yang terpisah dari `/opt/egafood`. |
+| HV-3' | Tiga file situs nginx **baru**: `admin.egafood.tech`, `app.egafood.tech` (dengan `/api` diteruskan ke backend), dan `api.egafood.tech`. Sertifikat dibuat lewat `certbot --nginx` hanya untuk tiga nama itu. Konfigurasi dicek dengan `nginx -t` sebelum `reload`, tanpa restart. Situs yang sudah ada tidak diubah. **Domain utama `egafood.tech` tidak disentuh.** |
+| HV-4' | DNS: hanya record A `admin`, `app`, dan `api` yang diarahkan ke 187.77.119.223. `admin` sudah ada. |
+| HV-5' | Database baru `egafood_membership` di PostgreSQL yang sudah ada, dengan role sendiri (pemilik dan aplikasi). Database lain tidak disentuh. Backup harian `pg_dump` khusus database ini, disimpan 7 hari. |
+| HV-1' | `ufw` tidak diubah, karena 80/443 sudah dibuka oleh aturan "Nginx Full". Kunci SSH `egafood-deploy` sudah ditambahkan; kunci laptop Anda dibiarkan. |
+
+Risiko untuk aplikasi lain kecil: `nginx reload` berjalan mulus tanpa memutus koneksi, dan beban backend Go + Next.js sekitar 300–500 MB RAM.
+
+**Perhatian:** di hPanel, VPS ini tercatat **berakhir 7 Des 2026**. Semua aplikasi Egafood di server ini ikut berhenti bila tidak diperpanjang.
+
+**Disetujui** Product Owner 4 Des 2026: HV-1' sampai HV-5'. File Docker/Caddy dari §7 dihapus dari repo.
+
+### Catatan pelaksanaan §8 (4 Des, selesai)
+
+- **Alamat:** web admin di https://admin.egafood.tech, web member di https://app.egafood.tech, dan API di https://api.egafood.tech. Record DNS A `app` dan `api` ditambahkan di hPanel; `@` tidak diubah.
+- **File di `deploy/vps/`:**
+  - `deploy.sh` dijalankan dari mesin ini: `deploy/vps/deploy.sh dev-local/staging/vps.env`. Skrip ini mem-build backend, mengirim file, menulis env server tanpa mencetaknya, membangun admin di server dengan `nice`, menjalankan migrasi, lalu me-restart layanan.
+  - `server-setup.sh` membuat user, folder, role, dan database.
+  - `systemd/` berisi tiga unit layanan.
+  - `nginx/egafood-membership` adalah konfigurasi situs.
+  - `backup.sh` dijalankan cron setiap pukul 02.30 dan menyimpan backup 7 hari di `/var/backups/egafood-membership`.
+- **Temuan saat pemasangan:** port 443 di server ini dipegang modul *stream* nginx, yang membagi port itu untuk HTTPS dan TURN Meeting.
+  - Situs HTTPS mendengar di `127.0.0.1:8443 ssl proxy_protocol`.
+  - `certbot --nginx` menulis `listen 443 ssl`, sehingga `reload` gagal. nginx tetap memakai konfigurasi lama, jadi situs lain tidak terganggu.
+  - Baris itu sudah diganti. Sertifikat kini dibuat dengan `certbot certonly --nginx -d <nama>`; catatan ini juga ada di file nginx.
+- **Data:** migrasi 26 + River 8 berhasil. Isi seed: 20 member, 15 akun terhubung, 3 menunggu verifikasi, 88 faktur belum diklaim, dan 7 penukaran.
+  - Akun demo disalin ke `dev-local/staging/vps-seed/` dan sudah dihapus dari server.
+  - Kode OTP member (staging) tercatat di log: `journalctl -u membership-api | grep "OTP log-saja"`.
+- **Uji DS-5 (4 Des):**
+  - Halaman masuk admin dan onboarding member tampil tanpa error di console.
+  - `api.egafood.tech/healthz` dan `/readyz` mengembalikan 200, dan HTTP dialihkan ke HTTPS.
+  - Backend menerima IP asli pengunjung, bukan 127.0.0.1.
+  - Backup manual berhasil.
+  - Situs ERP, HPP, Meeting, Resep, dan Aether tetap normal setelah setiap `reload`.
+  - Pemakaian RAM ketiga layanan sekitar 90 MB.
+  - Login admin dan member belum diuji di browser, karena memasukkan kata sandi diserahkan ke Anda.

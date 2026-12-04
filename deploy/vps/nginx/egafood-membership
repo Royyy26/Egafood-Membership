@@ -1,0 +1,106 @@
+# Egafood Membership staging (dokumen 50 §8, HV-3'). Dipasang sebagai /etc/nginx/sites-available/egafood-membership.
+#
+# Port 443 di server ini dipegang modul stream nginx (/etc/nginx/egafood-stream-443.conf) yang meneruskan HTTPS ke
+# 127.0.0.1:8443 dengan PROXY protocol; IP asli pengunjung dipulihkan oleh /etc/nginx/conf.d/egafood-realip.conf.
+# Karena itu situs HTTPS di sini mendengar di 127.0.0.1:8443, bukan 443. Jangan pakai `certbot --nginx` (ia menulis
+# "listen 443 ssl" yang membuat reload gagal); sertifikat dibuat dengan `certbot certonly --nginx -d <nama>`.
+#
+# Semua nama diawali emb_ agar tidak bentrok dengan situs lain. X-Forwarded-For selalu ditimpa IP pengunjung,
+# sehingga backend aman memakai TRUST_PROXY=true.
+
+upstream emb_api   { server 127.0.0.1:8095; keepalive 8; }
+upstream emb_admin { server 127.0.0.1:3400; keepalive 8; }
+
+# HTTP hanya untuk tantangan certbot dan pengalihan ke HTTPS.
+server {
+    listen 80;
+    server_name api.egafood.tech app.egafood.tech admin.egafood.tech;
+    return 301 https://$host$request_uri;
+}
+
+# Backend untuk aplikasi Android nanti.
+server {
+    listen 127.0.0.1:8443 ssl proxy_protocol;
+    server_name api.egafood.tech;
+    ssl_certificate     /etc/letsencrypt/live/api.egafood.tech/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api.egafood.tech/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    client_max_body_size 6m;        # gambar dan foto bukti maks. 5 MB
+    access_log /var/log/nginx/membership-api.access.log;
+    error_log  /var/log/nginx/membership-api.error.log warn;
+
+    location / {
+        proxy_pass http://emb_api;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 120s;
+    }
+}
+
+# Web member (Flutter web, file statis). /api diteruskan ke backend agar satu origin (tanpa CORS).
+server {
+    listen 127.0.0.1:8443 ssl proxy_protocol;
+    server_name app.egafood.tech;
+    ssl_certificate     /etc/letsencrypt/live/app.egafood.tech/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/app.egafood.tech/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    root /opt/egafood-membership/member-web;
+    index index.html;
+    client_max_body_size 6m;
+    access_log /var/log/nginx/membership-app.access.log;
+    error_log  /var/log/nginx/membership-app.error.log warn;
+
+    location /api/ {
+        proxy_pass http://emb_api;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 120s;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+        # Nama file build Flutter tidak memakai hash: browser selalu memeriksa ulang agar versi baru langsung terpakai.
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "no-referrer" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+    }
+}
+
+# Web admin (Next.js). Header keamanan (CSP, HSTS, dll.) dikirim oleh aplikasinya sendiri.
+server {
+    listen 127.0.0.1:8443 ssl proxy_protocol;
+    server_name admin.egafood.tech;
+    ssl_certificate     /etc/letsencrypt/live/admin.egafood.tech/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/admin.egafood.tech/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    client_max_body_size 6m;
+    access_log /var/log/nginx/membership-admin.access.log;
+    error_log  /var/log/nginx/membership-admin.error.log warn;
+
+    location / {
+        proxy_pass http://emb_admin;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 120s;
+    }
+}

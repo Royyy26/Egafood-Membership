@@ -1,0 +1,23 @@
+# Web admin (Next.js) staging (dokumen 50 §8, HV-2'). Hanya mendengar di loopback; nginx yang membuka ke luar.
+[Unit]
+Description=Egafood Membership web admin (staging)
+After=network-online.target membership-api.service
+Wants=network-online.target
+
+[Service]
+User=membership
+Group=membership
+EnvironmentFile=/etc/egafood-membership/admin.env
+WorkingDirectory=/opt/egafood-membership/admin
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3400
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/egafood-membership/admin/.next/cache
+MemoryMax=768M
+
+[Install]
+WantedBy=multi-user.target

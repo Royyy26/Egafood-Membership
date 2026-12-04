@@ -1,0 +1,22 @@
+# Worker antrean (River) staging (dokumen 50 §8, HV-2').
+[Unit]
+Description=Egafood Membership worker (staging)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=membership
+Group=membership
+EnvironmentFile=/etc/egafood-membership/backend.env
+ExecStart=/opt/egafood-membership/bin/membership worker
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/egafood-membership
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

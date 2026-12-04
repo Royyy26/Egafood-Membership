@@ -1,12 +1,9 @@
-#!/bin/sh
-# Backup harian database (dokumen 50 §7, HV-5): pg_dump terkompresi, disimpan 7 hari.
-# Cron (root): 30 2 * * * /opt/egafood/repo/deploy/vps/backup.sh
-set -eu
-cd "$(dirname "$0")"
-DIR=/opt/egafood/backups
-mkdir -p "$DIR"
-chmod 700 "$DIR"
-F="$DIR/egafood-$(date +%Y%m%d-%H%M).sql.gz"
-docker compose exec -T db pg_dump -U egafood_owner -d egafood | gzip > "$F"
-chmod 600 "$F"
-find "$DIR" -name 'egafood-*.sql.gz' -mtime +7 -delete
+#!/bin/bash
+# Backup harian database egafood_membership saja (dokumen 50 §8, HV-5'): pg_dump terkompresi, disimpan 7 hari.
+# Dipasang di /opt/egafood-membership/bin/backup.sh; cron di /etc/cron.d/egafood-membership-backup.
+set -euo pipefail
+umask 077
+DIR=/var/backups/egafood-membership
+F="$DIR/egafood_membership-$(date +%Y%m%d-%H%M).sql.gz"
+runuser -u postgres -- pg_dump -d egafood_membership | gzip > "$F"
+find "$DIR" -name 'egafood_membership-*.sql.gz' -mtime +7 -delete
