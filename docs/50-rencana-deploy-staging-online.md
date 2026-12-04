@@ -47,3 +47,18 @@ Keamanan: semua rahasia (URL database, kunci sesi, kata sandi demo) hanya disimp
 ## 4. Persetujuan
 
 **Disetujui** Product Owner pada 4 Desember 2026 ("Setujui semua"): DS-1 sampai DS-5 dan DV-1 sampai DV-4 sesuai usulan.
+
+## 5. Catatan pelaksanaan
+
+- **DS-1 (selesai, 4 Des):** semua pekerjaan di-commit dan di-push ke `i-1/fondasi`.
+- **DS-2 (selesai, 4 Des):**
+  - Proyek Supabase `egafood-staging` dibuat di Singapura (gratis).
+  - Ada dua role: `membership_owner` untuk migrasi (dijalankan dari mesin lokal) dan `membership_app` untuk aplikasi. Yang dikirim ke Supabase hanya hash SCRAM.
+  - Akses `anon` dan `authenticated` ke skema `public` dicabut, jadi Data API Supabase tidak bisa membaca tabel aplikasi.
+  - Hasil: 26 migrasi, `provision`, dan `seed-demo` (20 member, 219 faktur, 7 penukaran).
+  - Rahasia dan akun demo disimpan di `dev-local/staging/` (tidak di-commit).
+- **DS-3 (disiapkan):**
+  - `backend/Dockerfile`, `backend/deploy/start.sh` (menjalankan `worker` dan `api`), dan `backend/railway.json`.
+  - Gambar demo ada di `backend/deploy/staging-blobs/`, disalin ke volume saat start.
+  - `TRUST_PROXY=false`, karena entri pertama `X-Forwarded-For` bisa dipalsukan.
+  - Menunggu layanan Railway dibuat dari dashboard.
