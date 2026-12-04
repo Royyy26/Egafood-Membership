@@ -89,7 +89,7 @@ Product Owner sudah membeli **VPS Hostinger KVM 2** dan domain **egafood.tech**,
 | HV-4 | DNS | Record A untuk tiga subdomain dan domain utama diarahkan ke IP VPS, diatur di hPanel. |
 | HV-5 | Data | Migrasi, `provision`, dan `seed-demo` dijalankan ulang di PostgreSQL VPS. Backup harian `pg_dump` disimpan 7 hari di VPS. Gambar dan unggahan disimpan di volume tetap. |
 | HV-6 | Build | Backend dan web admin di-build di VPS dari repo GitHub. Web member di-build di mesin ini (Flutter), lalu dikirim ke VPS. |
-| HV-7 | Bersih-bersih | Proyek Supabase `egafood-staging` tidak dipakai lagi. Penghapusannya menunggu konfirmasi Anda terpisah. File Render dan Vercel di repo dihapus. |
+| HV-7 | Bersih-bersih | Proyek Supabase `egafood-staging` tidak dipakai lagi dan sudah dihapus Product Owner 4 Des 2026. File Render dan Vercel di repo dihapus. |
 
 **Disetujui** Product Owner 4 Des 2026: HV-1 sampai HV-7. Bagian 6 (Render) dan rencana Vercel dibatalkan.
 
