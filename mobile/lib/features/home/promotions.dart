@@ -197,11 +197,13 @@ class _BannerCarouselState extends State<_BannerCarousel> {
                 AnimatedContainer(
                   duration: still ? Duration.zero : const Duration(milliseconds: 250),
                   margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: i == _i ? 18 : 6,
+                  width: i == _i ? 22 : 6,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: i == _i ? EgColors.primary : EgColors.cr300,
+                    gradient: i == _i ? EgDepth.primary : null,
+                    color: i == _i ? null : EgColors.cr300,
                     borderRadius: BorderRadius.circular(EgRadius.full),
+                    boxShadow: i == _i ? EgShadow.pill3d : null,
                   ),
                 ),
             ]),
@@ -226,64 +228,88 @@ class _BannerCard extends StatelessWidget {
       button: true,
       label: ['Banner ${index + 1} dari $count', p.title, ?per].join(', '),
       excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(borderRadius: radius, boxShadow: EgShadow.e2),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: Material(
-            color: EgColors.br800,
-            child: InkWell(
-              onTap: () => context.push('/info/${p.id}'),
-              child: Stack(fit: StackFit.expand, children: [
-                _PromoImage(p.imageUrl, iconSize: 40),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [Color(0xE62A0F05), Color(0x992A0F05), Color(0x002A0F05)],
-                      stops: [0, .45, .8],
+      child: EgPressable(
+        depth: 2,
+        builder: (context, down) => DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow: down
+                ? EgShadow.keycapPressed
+                : const [
+                    BoxShadow(color: Color(0xFF1D0902), offset: Offset(0, 3), blurRadius: 0),
+                    ...EgShadow.e3,
+                  ],
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Material(
+              color: EgColors.br800,
+              child: InkWell(
+                onTap: () => context.push('/info/${p.id}'),
+                child: Stack(fit: StackFit.expand, children: [
+                  _PromoImage(p.imageUrl, iconSize: 40),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [Color(0xEB2A0F05), Color(0x9E2A0F05), Color(0x002A0F05)],
+                        stops: [0, .48, .82],
+                      ),
                     ),
                   ),
-                ),
-                // Teks dibatasi 1,3× agar tetap muat di tinggi banner; detail /info menampilkan teks penuh.
-                MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: 1.3,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s3, EgSpace.s3, EgSpace.s3),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Spacer(),
-                      FractionallySizedBox(
-                        widthFactor: .66,
-                        alignment: Alignment.centerLeft,
-                        child: Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                            style: inter(700, 17, 22, color: EgColors.n0)),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                        Expanded(
-                          child: sub == null
-                              ? const SizedBox.shrink()
-                              : Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                  style: inter(500, 12, 16, color: const Color(0xD9FFFFFF))),
+                  // Teks dibatasi 1,3× agar tetap muat di tinggi banner; detail /info menampilkan teks penuh.
+                  MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.3,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s3, EgSpace.s3, EgSpace.s3),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Spacer(),
+                        FractionallySizedBox(
+                          widthFactor: .66,
+                          alignment: Alignment.centerLeft,
+                          child: Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                              style: inter(700, 17, 22, color: EgColors.n0)),
                         ),
-                        const SizedBox(width: EgSpace.s2),
-                        DecoratedBox(
-                          decoration: BoxDecoration(color: EgColors.cr50, borderRadius: BorderRadius.circular(EgRadius.full)),
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
-                            child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              Text('Lihat', style: inter(600, 13, 16, color: EgColors.primaryInk)),
-                              const SizedBox(width: 2),
-                              const EgIcon('i-chev-r', size: 16, color: EgColors.primaryInk),
-                            ]),
+                        const SizedBox(height: 4),
+                        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                          Expanded(
+                            child: sub == null
+                                ? const SizedBox.shrink()
+                                : Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: inter(500, 12, 16, color: const Color(0xD9FFFFFF))),
                           ),
-                        ),
+                          const SizedBox(width: EgSpace.s2),
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: EgDepth.tile,
+                              borderRadius: BorderRadius.circular(EgRadius.full),
+                              border: Border.all(color: EgDepth.specularTop),
+                              boxShadow: EgShadow.keycap,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                Text('Lihat', style: inter(650, 13, 16, color: EgColors.primaryInk)),
+                                const SizedBox(width: 2),
+                                const EgIcon('i-chev-r', size: 16, color: EgColors.primaryInk),
+                              ]),
+                            ),
+                          ),
+                        ]),
                       ]),
-                    ]),
+                    ),
                   ),
-                ),
-              ]),
+                  IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: radius,
+                        border: Border.all(color: const Color(0x47FFE2A8), width: 1.1),
+                      ),
+                    ),
+                  ),
+                ]),
+              ),
             ),
           ),
         ),
@@ -302,26 +328,35 @@ class _InfoCard extends StatelessWidget {
       button: true,
       label: [p.title, ?per].join(', '),
       excludeSemantics: true,
-      child: Material(
-        color: Colors.transparent,
-        child: Ink(
-          decoration: egCard(raised: true),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(EgRadius.lg),
-            onTap: () => context.push('/info/${p.id}'),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SizedBox(
-                height: 118,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                  child: ClipRRect(borderRadius: BorderRadius.circular(12), child: _PromoImage(p.imageUrl)),
+      child: EgPressable(
+        depth: 1.5,
+        builder: (context, down) => Material(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: egCard(raised: !down),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(EgRadius.lg),
+              onTap: () => context.push('/info/${p.id}'),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                SizedBox(
+                  height: 118,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: EgShadow.pill3d,
+                      ),
+                      child: ClipRRect(borderRadius: BorderRadius.circular(12), child: _PromoImage(p.imageUrl)),
+                    ),
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(EgSpace.s3, EgSpace.s2, EgSpace.s3, EgSpace.s3),
-                child: Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: inter(600, 14, 20, color: EgColors.text)),
-              ),
-            ]),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(EgSpace.s3, EgSpace.s2, EgSpace.s3, EgSpace.s3),
+                  child: Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: inter(600, 14, 20, color: EgColors.text)),
+                ),
+              ]),
+            ),
           ),
         ),
       ),
@@ -436,9 +471,15 @@ class InfoDetailScreen extends ConsumerWidget {
         return EgPage(top: EgTopBar(title: 'Info & Promosi', onBack: back), children: [
           const SizedBox(height: EgSpace.s2),
           if (p.imageUrl != null)
-            AspectRatio(
-              aspectRatio: p.kind == MemberPromotionKind.banner ? _bannerRatio : 4 / 3,
-              child: ClipRRect(borderRadius: BorderRadius.circular(EgRadius.lg), child: _PromoImage(p.imageUrl, iconSize: 40)),
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(EgRadius.lg),
+                boxShadow: EgShadow.e3,
+              ),
+              child: AspectRatio(
+                aspectRatio: p.kind == MemberPromotionKind.banner ? _bannerRatio : 4 / 3,
+                child: ClipRRect(borderRadius: BorderRadius.circular(EgRadius.lg), child: _PromoImage(p.imageUrl, iconSize: 40)),
+              ),
             ),
           const SizedBox(height: EgSpace.s4),
           Semantics(header: true, child: Text(p.title, style: EgText.head)),

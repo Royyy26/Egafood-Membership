@@ -303,23 +303,435 @@ class HelpScreen extends StatelessWidget {
   }
 }
 
-// ---------------- M-27 Syarat & Ketentuan ----------------
+// ---------------- M-27 Syarat & Ketentuan + Kebijakan Privasi ----------------
 
-class TermsScreen extends StatelessWidget {
-  const TermsScreen({super.key});
+class _Clause {
+  const _Clause(this.no, this.title, this.body);
+  final String no;
+  final String title;
+  final String body;
+}
+
+const _tncClauses = <_Clause>[
+  _Clause(
+    '01',
+    'Ketentuan Umum & Definisi',
+    'Ega Vaganza adalah aplikasi program loyalitas resmi Egafood bagi pelanggan dan mitra usaha. '
+        'Dengan mendaftar, mengakses, atau menggunakan aplikasi ini, Anda menyatakan telah membaca, memahami, dan menyetujui '
+        'seluruh isi Syarat & Ketentuan ini beserta Kebijakan Privasi yang menjadi satu kesatuan tidak terpisahkan.',
+  ),
+  _Clause(
+    '02',
+    'Pendaftaran & Keamanan Akun',
+    'Setiap anggota wajib memberikan data yang benar, lengkap, dan akurat saat pendaftaran. Satu nomor HP hanya dapat '
+        'digunakan untuk satu akun Ega Vaganza. Anda bertanggung jawab penuh menjaga kerahasiaan kata sandi, kode verifikasi (OTP), '
+        'serta seluruh aktivitas yang terjadi melalui perangkat yang masuk ke akun Anda.',
+  ),
+  _Clause(
+    '03',
+    'Penghubungan & Verifikasi Akun Pelanggan',
+    'Untuk memperoleh poin, Anda perlu menghubungkan akun pelanggan yang sah dengan akun Ega Vaganza Anda. '
+        'Setiap pengajuan penghubungan diperiksa oleh admin. Bila diperlukan, tim dapat meminta dokumen pendukung tambahan '
+        'dan berhak menolak pengajuan yang datanya tidak sesuai atau tidak dapat diverifikasi.',
+  ),
+  _Clause(
+    '04',
+    'Perolehan & Tabungan Poin',
+    'Poin dihitung secara otomatis dari transaksi pembelian/faktur sah milik akun pelanggan yang telah berstatus Terhubung '
+        'dan tercatat pada sistem penjualan sesuai aturan program yang sedang aktif. Nilai transaksi yang belum mencapai kelipatan '
+        '1 poin diakumulasikan ke dalam Tabungan Poin sesuai konfigurasi program yang berlaku.',
+  ),
+  _Clause(
+    '05',
+    'Status, Masa Berlaku & Koreksi Poin',
+    'Poin yang baru tercatat berstatus Tertunda dan menjadi Siap Ditukar setelah syarat aktivasi program terpenuhi. '
+        'Poin memiliki masa berlaku sesuai ketentuan program yang ditampilkan pada rincian saldo aplikasi. '
+        'Apabila terjadi retur barang, pembatalan faktur, atau koreksi transaksi, saldo poin akan disesuaikan secara otomatis '
+        'dan dapat menimbulkan koreksi tertunda hingga tertutup oleh perolehan poin berikutnya.',
+  ),
+  _Clause(
+    '06',
+    'Penukaran Poin (Reward)',
+    'Penukaran reward hanya dapat dilakukan oleh akun yang telah terverifikasi, memiliki saldo poin siap ditukar yang mencukupi, '
+        'tidak memiliki koreksi poin tertunda, serta selama stok reward masih tersedia. Poin tidak dapat diuangkan, dijual, atau '
+        'dipindahtangankan ke akun lain. Poin yang dipotong saat pengajuan akan dikembalikan otomatis jika penukaran dibatalkan atau ditolak.',
+  ),
+  _Clause(
+    '07',
+    'Leaderboard Tahunan & Promosi',
+    'Papan peringkat tahunan menampilkan akumulasi poin bersih anggota pada tahun kalender berjalan; nama tampilan dan '
+        'perolehan poin pada peringkat dapat dilihat oleh sesama anggota. Seluruh informasi promosi dan program khusus berlaku '
+        'sesuai periode tayang dan ketentuan masing-masing kampanye.',
+  ),
+  _Clause(
+    '08',
+    'Larangan & Pencegahan Penyalahgunaan',
+    'Anggota dilarang menyalahgunakan aplikasi, memanipulasi transaksi, mendaftarkan akun pelanggan milik pihak lain tanpa '
+        'wewenang, atau memanfaatkan celah teknis sistem. Egafood berhak melakukan pemeriksaan, menahan atau membatalkan poin/reward, '
+        'serta menonaktifkan akun sementara maupun permanen jika ditemukan indikasi pelanggaran atau kecurangan.',
+  ),
+  _Clause(
+    '09',
+    'Penghapusan Akun',
+    'Anda dapat mengajukan penghapusan akun kapan saja melalui menu Profil → Keamanan & akun → Hapus akun. '
+        'Setelah akun dihapus, seluruh sisa poin aktif maupun tertunda menjadi hangus dan tautan akun pelanggan dilepas. '
+        'Catatan transaksi non-pribadi tetap disimpan untuk keperluan audit dan pembukuan.',
+  ),
+  _Clause(
+    '10',
+    'Perubahan Ketentuan & Hukum yang Berlaku',
+    'Egafood dapat memperbarui Syarat & Ketentuan ini sewaktu-waktu mengikuti perkembangan layanan atau regulasi. '
+        'Versi terbaru akan ditampilkan beserta nomor versinya di halaman ini. Syarat & Ketentuan ini tunduk pada hukum '
+        'yang berlaku di Republik Indonesia.',
+  ),
+];
+
+const _privacyClauses = <_Clause>[
+  _Clause(
+    '01',
+    'Data Pribadi yang Dikumpulkan',
+    'Kami mengumpulkan data yang Anda berikan secara langsung maupun yang timbul saat penggunaan aplikasi, meliputi '
+        'nama lengkap, nomor HP, email (bila diisi), nama usaha/toko, alamat, area distribusi, dokumen pendukung verifikasi '
+        'akun pelanggan, informasi perangkat yang masuk, serta riwayat transaksi, poin, dan penukaran reward.',
+  ),
+  _Clause(
+    '02',
+    'Tujuan Pemrosesan Data',
+    'Data digunakan secara terbatas untuk autentikasi dan keamanan akun, pencocokan serta verifikasi akun pelanggan, '
+        'penghitungan poin dan tabungan poin, pemrosesan dan pemenuhan reward, pengiriman notifikasi status layanan, '
+        'peningkatan kualitas aplikasi, serta pencegahan penyalahgunaan.',
+  ),
+  _Clause(
+    '03',
+    'Keamanan & Perlindungan Data',
+    'Kami menerapkan pengamanan teknis dan operasional, termasuk enkripsi komunikasi, perlindungan kredensial kata sandi, '
+        'pembatasan akses internal berbasis peran, serta fitur pemantauan dan pencabutan sesi perangkat di menu Keamanan & akun.',
+  ),
+  _Clause(
+    '04',
+    'Pengungkapan kepada Pihak Terkait',
+    'Egafood tidak memperjualbelikan data pribadi Anda. Data hanya dapat dibagikan secara terbatas kepada pihak internal '
+        'terkait atau mitra pemenuhan reward/logistik sejauh diperlukan untuk menjalankan layanan, atau apabila diwajibkan '
+        'oleh peraturan perundang-undangan yang berlaku.',
+  ),
+  _Clause(
+    '05',
+    'Masa Simpan & Penghapusan Data',
+    'Data pribadi disimpan selama akun Anda aktif atau selama diperlukan untuk memenuhi tujuan layanan dan kewajiban hukum. '
+        'Bila Anda menghapus akun, identitas pribadi Anda akan dihapus atau dianonimkan, sedangkan data transaksi pembukuan '
+        'tanpa identitas pribadi tetap dipertahankan untuk kepentingan audit.',
+  ),
+  _Clause(
+    '06',
+    'Hak Anggota atas Data Pribadi',
+    'Sesuai ketentuan perlindungan data pribadi yang berlaku di Indonesia, Anda berhak melihat ringkasan data profil Anda, '
+        'meminta pembaruan data melalui layanan member, mengelola perangkat yang aktif, serta mengajukan penghapusan akun.',
+  ),
+  _Clause(
+    '07',
+    'Pembaruan Kebijakan & Kontak',
+    'Perubahan pada Kebijakan Privasi akan diinformasikan melalui pembaruan versi dokumen di halaman ini. '
+        'Jika Anda memiliki pertanyaan terkait privasi atau penggunaan data, silakan hubungi layanan member melalui menu Bantuan.',
+  ),
+];
+
+class TermsScreen extends ConsumerStatefulWidget {
+  const TermsScreen({super.key, this.initialTab = 0});
+  final int initialTab;
+
+  @override
+  ConsumerState<TermsScreen> createState() => _TermsScreenState();
+}
+
+class _TermsScreenState extends ConsumerState<TermsScreen> {
+  late int _tab = widget.initialTab == 1 ? 1 : 0;
+  bool _expandAll = false;
+  int _expandGen = 0;
+
+  @override
+  void didUpdateWidget(TermsScreen old) {
+    super.didUpdateWidget(old);
+    if (old.initialTab != widget.initialTab) {
+      _tab = widget.initialTab == 1 ? 1 : 0;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return EgPage(top: EgTopBar(title: 'Syarat & Ketentuan', onBack: () => context.canPop() ? context.pop() : context.go('/profil')), children: [
-      const SizedBox(height: EgSpace.s2),
-      Surface(
-        child: Column(children: [
-          _Kv('Syarat & Ketentuan', AppConfig.tncVersion.isEmpty ? null : 'Versi ${AppConfig.tncVersion}', first: true),
-          _Kv('Kebijakan Privasi', AppConfig.privacyVersion.isEmpty ? null : 'Versi ${AppConfig.privacyVersion}'),
-        ]),
+    final signedIn = ref.watch(sessionProvider).status == SessionStatus.signedIn;
+    final isPrivacy = _tab == 1;
+    final clauses = isPrivacy ? _privacyClauses : _tncClauses;
+    final tncVer = AppConfig.tncVersion.isEmpty ? 'Berlaku' : 'v${AppConfig.tncVersion}';
+    final privVer = AppConfig.privacyVersion.isEmpty ? 'Berlaku' : 'v${AppConfig.privacyVersion}';
+
+    return EgPage(
+      top: EgTopBar(
+        title: isPrivacy ? 'Kebijakan Privasi' : 'Syarat & Ketentuan',
+        onBack: () => context.canPop() ? context.pop() : context.go(signedIn ? '/profil' : '/masuk'),
       ),
-      const SizedBox(height: EgSpace.s3),
-      const AlertBox('Teks resmi Syarat & Ketentuan dan Kebijakan Privasi sedang disiapkan dan akan tampil di halaman ini. '
-          'Versi yang Anda setujui saat mendaftar tercatat di akun Anda.', title: 'Teks resmi menyusul'),
-    ]);
+      children: [
+        const SizedBox(height: EgSpace.s2),
+        // Hero 3D Legal Banner Ega Vaganza
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(EgRadius.xl),
+            boxShadow: const [
+              BoxShadow(color: Color(0xFF1D0902), offset: Offset(0, 3.5), blurRadius: 0),
+              ...EgShadow.e3,
+            ],
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(EgSpace.s4),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment(-.5, -1),
+                end: Alignment(.5, 1),
+                colors: [Color(0xFF7D391D), EgColors.br700, EgColors.br900],
+              ),
+              borderRadius: BorderRadius.circular(EgRadius.xl),
+              border: Border.all(color: const Color(0x4DFFE2A8), width: 1.2),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    gradient: EgDepth.goldCoin,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xCCFFF2C2), width: 1.6),
+                    boxShadow: EgShadow.glow,
+                  ),
+                  alignment: Alignment.center,
+                  child: EgIcon(isPrivacy ? 'i-shield' : 'i-doc', size: 22, color: EgColors.onAccent),
+                ),
+                const SizedBox(width: EgSpace.s3),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Ega Vaganza', style: inter(700, 16, 20, color: Colors.white, ls: -0.2)),
+                    Text(
+                      isPrivacy ? 'Perlindungan Data & Privasi Anggota' : 'Ketentuan Resmi Program Loyalitas',
+                      style: inter(500, 12.5, 17, color: EgColors.onCard2),
+                    ),
+                  ]),
+                ),
+              ]),
+              const SizedBox(height: EgSpace.s3),
+              Wrap(spacing: EgSpace.s2, runSpacing: EgSpace.s1, children: [
+                _VerPill(label: 'S&K $tncVer', active: !isPrivacy),
+                _VerPill(label: 'Privasi $privVer', active: isPrivacy),
+              ]),
+            ]),
+          ),
+        ),
+        const SizedBox(height: EgSpace.s4),
+
+        // 3D Segmented Switcher (Syarat & Ketentuan | Kebijakan Privasi)
+        EgWell(
+          padding: const EdgeInsets.all(4),
+          radius: EgRadius.lg,
+          child: Row(children: [
+            Expanded(
+              child: _SegTab(
+                label: 'Syarat & Ketentuan',
+                active: !isPrivacy,
+                onTap: () => setState(() {
+                  _tab = 0;
+                  _expandAll = false;
+                  _expandGen++;
+                }),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: _SegTab(
+                label: 'Kebijakan Privasi',
+                active: isPrivacy,
+                onTap: () => setState(() {
+                  _tab = 1;
+                  _expandAll = false;
+                  _expandGen++;
+                }),
+              ),
+            ),
+          ]),
+        ),
+        const SizedBox(height: EgSpace.s4),
+
+        // Ringkasan cepat (scannable points)
+        Surface(
+          raised: true,
+          padding: const EdgeInsets.all(EgSpace.s4),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const EgIcon('i-sparkle', size: 16, color: EgColors.point),
+              const SizedBox(width: 6),
+              Text('Ringkasan penting', style: inter(650, 14, 20, color: EgColors.title)),
+            ]),
+            const SizedBox(height: EgSpace.s2),
+            if (!isPrivacy) ...const [
+              _Bullet('Poin otomatis dihitung dari faktur sah akun pelanggan yang sudah Terhubung.'),
+              _Bullet('Poin tidak dapat diuangkan atau dipindahtangankan, dan mengikuti masa berlaku program.'),
+              _Bullet('Penukaran reward membutuhkan akun terverifikasi tanpa koreksi poin tertunda.'),
+            ] else ...const [
+              _Bullet('Data dipakai terbatas untuk verifikasi akun, perhitungan poin, dan pemenuhan reward.'),
+              _Bullet('Egafood tidak memperjualbelikan data pribadi anggota kepada pihak ketiga.'),
+              _Bullet('Anda bisa memantau sesi perangkat aktif atau menghapus akun kapan saja.'),
+            ],
+          ]),
+        ),
+        const SizedBox(height: EgSpace.s4),
+
+        // Header daftar pasal + tombol buka/tutup semua
+        Row(children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                isPrivacy ? 'Pasal Kebijakan Privasi (${clauses.length})' : 'Pasal Syarat & Ketentuan (${clauses.length})',
+                style: EgText.over,
+              ),
+            ),
+          ),
+          EgButton.text(
+            _expandAll ? 'Tutup semua' : 'Buka semua',
+            onPressed: () => setState(() {
+              _expandAll = !_expandAll;
+              _expandGen++;
+            }),
+          ),
+        ]),
+        const SizedBox(height: EgSpace.s1),
+
+        // Daftar pasal akordeon 3D
+        Surface(
+          raised: true,
+          child: Column(children: [
+            for (var i = 0; i < clauses.length; i++) ...[
+              if (i > 0) const Divider(height: 1, color: EgColors.line),
+              Theme(
+                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  key: ValueKey('clause-$_tab-$_expandGen-$i'),
+                  initiallyExpanded: _expandAll || i == 0,
+                  tilePadding: const EdgeInsets.symmetric(horizontal: EgSpace.s4, vertical: 2),
+                  childrenPadding: const EdgeInsets.fromLTRB(EgSpace.s4, 0, EgSpace.s4, EgSpace.s4),
+                  expandedAlignment: Alignment.centerLeft,
+                  iconColor: EgColors.primary,
+                  collapsedIconColor: EgColors.iconMuted,
+                  leading: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      gradient: EgDepth.tile,
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(color: EgDepth.ring),
+                      boxShadow: EgShadow.pill3d,
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(clauses[i].no,
+                        style: inter(700, 11.5, 14, color: EgColors.primary).copyWith(fontFeatures: tabular)),
+                  ),
+                  title: Text(clauses[i].title, style: inter(600, 14, 20, color: EgColors.title)),
+                  children: [
+                    Text(clauses[i].body, style: inter(400, 13.5, 21, color: EgColors.text2)),
+                  ],
+                ),
+              ),
+            ],
+          ]),
+        ),
+        const SizedBox(height: EgSpace.s4),
+
+        const InfoNote(
+          'Persetujuan Anda terhadap versi Syarat & Ketentuan serta Kebijakan Privasi tercatat secara otomatis pada akun Ega Vaganza Anda.',
+          icon: 'i-check-circle',
+        ),
+        if (signedIn) ...[
+          const SizedBox(height: EgSpace.s3),
+          EgButton.secondary('Butuh penjelasan? Buka Bantuan', icon: 'i-headset', onPressed: () => context.push('/bantuan')),
+        ],
+      ],
+    );
   }
+}
+
+class _VerPill extends StatelessWidget {
+  const _VerPill({required this.label, required this.active});
+  final String label;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 24,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: active ? EgColors.corn300.withValues(alpha: .2) : Colors.black.withValues(alpha: .22),
+          borderRadius: BorderRadius.circular(EgRadius.full),
+          border: Border.all(color: active ? EgColors.corn300.withValues(alpha: .5) : Colors.white.withValues(alpha: .16)),
+        ),
+        alignment: Alignment.center,
+        child: Text(label, style: inter(600, 11.5, 14, color: active ? EgColors.corn300 : EgColors.onCard2).copyWith(fontFeatures: tabular)),
+      );
+}
+
+class _SegTab extends StatelessWidget {
+  const _SegTab({required this.label, required this.active, required this.onTap});
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: active,
+        child: Material(
+          color: Colors.transparent,
+          child: Ink(
+            height: 40,
+            decoration: active
+                ? BoxDecoration(
+                    gradient: EgDepth.tile,
+                    borderRadius: BorderRadius.circular(EgRadius.md),
+                    border: Border.all(color: EgDepth.specularTop),
+                    boxShadow: EgShadow.pill3d,
+                  )
+                : null,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(EgRadius.md),
+              onTap: onTap,
+              child: Center(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: inter(active ? 650 : 500, 13, 18, color: active ? EgColors.primary : EgColors.text2),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _Bullet extends StatelessWidget {
+  const _Bullet(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Container(
+              width: 6,
+              height: 6,
+              decoration: const BoxDecoration(gradient: EgDepth.goldCoin, shape: BoxShape.circle),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: inter(400, 13, 19, color: EgColors.text2))),
+        ]),
+      );
 }

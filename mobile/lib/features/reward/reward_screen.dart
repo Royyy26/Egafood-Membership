@@ -309,55 +309,64 @@ class RewardCard extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        color: Colors.transparent,
-        child: Ink(
-        decoration: egCard(raised: true),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(EgRadius.lg),
-          onTap: () => context.push('/reward/${r.id}'),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            SizedBox(
-              height: 120,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: Stack(fit: StackFit.expand, children: [
-                    RewardImage(r.imageUrl, dim: out),
-                    if (out) const Positioned(left: 6, top: 6, child: _Flag('Habis', dark: true))
-                    else if (low) const Positioned(left: 6, top: 6, child: _Flag('Stok terbatas', red: true, icon: 'i-flame')),
-                  ]),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(EgSpace.s3),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  if (r.category?.name != null)
-                    Text(r.category!.name!, maxLines: 1, overflow: TextOverflow.ellipsis, style: EgText.over),
-                  const SizedBox(height: 2),
-                  SizedBox(
-                    height: 40,
-                    child: Text(r.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: inter(600, 14, 20, color: EgColors.text)),
+      child: EgPressable(
+        depth: 2,
+        builder: (context, down) => Material(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: egCard(raised: !down),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(EgRadius.lg),
+              onTap: () => context.push('/reward/${r.id}'),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                SizedBox(
+                  height: 122,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: EgShadow.pill3d,
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Stack(fit: StackFit.expand, children: [
+                          RewardImage(r.imageUrl, dim: out),
+                          if (out) const Positioned(left: 6, top: 6, child: _Flag('Habis', dark: true))
+                          else if (low) const Positioned(left: 6, top: 6, child: _Flag('Stok terbatas', red: true, icon: 'i-flame')),
+                        ]),
+                      ),
+                    ),
                   ),
-                  const Spacer(),
-                  PointsText(r.requiredPoints),
-                  if (short != null) ...[
-                    const SizedBox(height: 6),
-                    Text('Kurang ${fmtPts(short)}', style: inter(600, 12, 16, color: EgColors.wait).copyWith(fontFeatures: tabular)),
-                    const SizedBox(height: 4),
-                    NeedBar(have: r.requiredPoints - short, need: r.requiredPoints),
-                  ] else if (notFor) ...[
-                    const SizedBox(height: 6),
-                    Text('Bukan untuk kategori Anda', maxLines: 1, overflow: TextOverflow.ellipsis, style: inter(500, 12, 16, color: EgColors.text2)),
-                  ],
-                ]),
-              ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(EgSpace.s3),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      if (r.category?.name != null)
+                        Text(r.category!.name!, maxLines: 1, overflow: TextOverflow.ellipsis, style: EgText.over),
+                      const SizedBox(height: 2),
+                      SizedBox(
+                        height: 40,
+                        child: Text(r.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: inter(600, 14, 20, color: EgColors.text)),
+                      ),
+                      const Spacer(),
+                      PointsText(r.requiredPoints),
+                      if (short != null) ...[
+                        const SizedBox(height: 6),
+                        Text('Kurang ${fmtPts(short)}', style: inter(600, 12, 16, color: EgColors.wait).copyWith(fontFeatures: tabular)),
+                        const SizedBox(height: 4),
+                        NeedBar(have: r.requiredPoints - short, need: r.requiredPoints),
+                      ] else if (notFor) ...[
+                        const SizedBox(height: 6),
+                        Text('Bukan untuk kategori Anda', maxLines: 1, overflow: TextOverflow.ellipsis, style: inter(500, 12, 16, color: EgColors.text2)),
+                      ],
+                    ]),
+                  ),
+                ),
+              ]),
             ),
-          ]),
-        ),
+          ),
         ),
       ),
     );
@@ -372,15 +381,24 @@ class _Flag extends StatelessWidget {
   final String? icon;
   @override
   Widget build(BuildContext context) {
-    final bg = red ? EgColors.err : dark ? EgColors.ink : EgColors.surface;
+    final grad = red
+        ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFD93B32), EgColors.err])
+        : dark
+            ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF47362C), EgColors.ink])
+            : EgDepth.tile;
     final fg = red || dark ? Colors.white : EgColors.primaryInk;
     return Container(
       height: 24,
       padding: EdgeInsets.fromLTRB(icon == null ? 8 : 6, 0, 8, 0),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(EgRadius.sm), boxShadow: EgShadow.e1),
+      decoration: BoxDecoration(
+        gradient: grad,
+        borderRadius: BorderRadius.circular(EgRadius.sm),
+        border: Border.all(color: Colors.white.withValues(alpha: red || dark ? .28 : .8)),
+        boxShadow: EgShadow.e2,
+      ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[EgIcon(icon!, size: 13, stroke: 2.4, color: fg), const SizedBox(width: 4)],
-        Text(text, style: inter(600, 12, 16, color: fg)),
+        Text(text, style: inter(650, 11.5, 16, color: fg)),
       ]),
     );
   }
@@ -585,9 +603,15 @@ class _RedemptionRow extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(EgSpace.s3),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(EgRadius.md),
-              child: SizedBox.square(dimension: 56, child: RewardImage(r.rewardImageUrl, iconSize: 26)),
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(EgRadius.md),
+                boxShadow: EgShadow.pill3d,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(EgRadius.md),
+                child: SizedBox.square(dimension: 56, child: RewardImage(r.rewardImageUrl, iconSize: 26)),
+              ),
             ),
             const SizedBox(width: EgSpace.s3),
             Expanded(

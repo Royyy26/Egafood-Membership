@@ -1,6 +1,7 @@
 // M-06 Lengkapi profil. V3-1 (dokumen 48 §8): member tidak memilih kategori (layar M-05 dihapus); akun baru
 // berkategori Customer sampai ditetapkan admin. Kolom: Nama lengkap (wajib), Nama usaha/toko (opsional), Alamat (wajib),
 // kata sandi (V-2, dipakai untuk masuk berikutnya tanpa OTP).
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -60,6 +61,8 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
   bool _agree = false;
   bool _agreeErr = false;
   bool _busy = false;
+  late final TapGestureRecognizer _tncTap = TapGestureRecognizer()..onTap = () => context.push('/syarat');
+  late final TapGestureRecognizer _privacyTap = TapGestureRecognizer()..onTap = () => context.push('/syarat?tab=privacy');
 
   TextEditingController _ctl(String k) => _c.putIfAbsent(k, TextEditingController.new);
   FocusNode _node(String k) => _f.putIfAbsent(k, FocusNode.new);
@@ -76,6 +79,8 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
     _pw.dispose();
     _pw2.dispose();
     _fPw.dispose();
+    _tncTap.dispose();
+    _privacyTap.dispose();
     super.dispose();
   }
 
@@ -256,10 +261,18 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text.rich(TextSpan(style: inter(400, 14, 20, color: EgColors.text), children: [
                       const TextSpan(text: 'Saya setuju dengan '),
-                      TextSpan(text: 'Syarat & Ketentuan', style: inter(600, 14, 20, color: EgColors.text)),
+                      TextSpan(
+                        text: 'Syarat & Ketentuan',
+                        recognizer: _tncTap,
+                        style: inter(600, 14, 20, color: EgColors.link).copyWith(decoration: TextDecoration.underline),
+                      ),
                       const TextSpan(text: ' dan '),
-                      TextSpan(text: 'Kebijakan Privasi', style: inter(600, 14, 20, color: EgColors.text)),
-                      const TextSpan(text: '.'),
+                      TextSpan(
+                        text: 'Kebijakan Privasi',
+                        recognizer: _privacyTap,
+                        style: inter(600, 14, 20, color: EgColors.link).copyWith(decoration: TextDecoration.underline),
+                      ),
+                      const TextSpan(text: ' Ega Vaganza.'),
                     ])),
                     if (_agreeErr) const Padding(padding: EdgeInsets.only(top: 4), child: HintLine('Centang untuk melanjutkan', error: true)),
                   ]),

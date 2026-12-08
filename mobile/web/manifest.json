@@ -1,11 +1,11 @@
 {
-    "name": "Program Loyalitas",
-    "short_name": "Loyalitas",
+    "name": "Ega Vaganza",
+    "short_name": "Ega Vaganza",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F6F4F1",
     "theme_color": "#3A160A",
-    "description": "Aplikasi member program loyalitas",
+    "description": "Ega Vaganza — Aplikasi member program loyalitas Egafood",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

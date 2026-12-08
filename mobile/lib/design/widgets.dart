@@ -69,7 +69,7 @@ class EgButton extends StatelessWidget {
     final enabled = onPressed != null && !busy;
     return EgPressable(
       enabled: enabled && kind != EgButtonKind.text,
-      depth: kind == EgButtonKind.primary || kind == EgButtonKind.accent ? 2 : 1,
+      depth: kind == EgButtonKind.primary || kind == EgButtonKind.accent ? 2.5 : 1.5,
       builder: (context, down) => _build(context, enabled, down),
     );
   }
@@ -84,16 +84,20 @@ class EgButton extends StatelessWidget {
         bg = EgColors.primary;
         fg = EgColors.onPrimary;
         gradient = down ? EgDepth.primaryPressed : EgDepth.primary;
+        border = Border.all(color: down ? const Color(0x22FFE8C8) : const Color(0x4DFFE8C8), width: 1);
         shadow = down ? EgShadow.lipPressed : EgShadow.lip;
       case EgButtonKind.secondary:
         bg = EgColors.surface;
         fg = EgColors.primaryInk;
-        gradient = EgDepth.tile;
-        border = Border.all(color: down ? EgColors.lineStrong : EgColors.line, width: 1.5);
-        shadow = down ? null : EgShadow.e1;
+        gradient = down ? EgDepth.tilePressed : EgDepth.tile;
+        border = Border.all(color: down ? EgColors.lineStrong : const Color(0xFFD5C8B8), width: 1.2);
+        shadow = down ? EgShadow.keycapPressed : EgShadow.keycap;
       case EgButtonKind.tonal:
         bg = EgColors.surfaceTint;
         fg = EgColors.primaryInk;
+        gradient = EgDepth.tonal;
+        border = Border.all(color: EgDepth.ring, width: 1);
+        shadow = down ? EgShadow.keycapPressed : EgShadow.pill3d;
       case EgButtonKind.text:
         bg = Colors.transparent;
         fg = EgColors.link;
@@ -101,10 +105,14 @@ class EgButton extends StatelessWidget {
         bg = EgColors.accent;
         fg = EgColors.onAccent;
         gradient = EgDepth.band;
-        shadow = down ? null : EgShadow.glow;
+        border = Border.all(color: const Color(0x88FFE6B8), width: 1);
+        shadow = down ? EgShadow.keycapPressed : EgShadow.glow;
       case EgButtonKind.danger:
         bg = EgColors.errBg;
         fg = EgColors.err;
+        gradient = EgDepth.danger;
+        border = Border.all(color: const Color(0x55B3261E), width: 1.1);
+        shadow = down ? EgShadow.keycapPressed : EgShadow.dangerLip;
     }
     if (!enabled && !busy) {
       if (kind == EgButtonKind.text) {
@@ -174,15 +182,25 @@ class EgIconButton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         label: label,
-        child: Material(
-          color: tonal ? EgColors.surface : Colors.transparent,
-          shape: CircleBorder(side: tonal ? const BorderSide(color: EgColors.line) : BorderSide.none),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onPressed,
-            child: SizedBox.square(
-                dimension: 48,
-                child: Center(child: EgIcon(icon, color: onPressed == null ? EgColors.n400 : EgColors.primaryInk))),
+        child: DecoratedBox(
+          decoration: tonal
+              ? BoxDecoration(
+                  gradient: EgDepth.tile,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: EgDepth.ring),
+                  boxShadow: EgShadow.pill3d,
+                )
+              : const BoxDecoration(),
+          child: Material(
+            color: Colors.transparent,
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onPressed,
+              child: SizedBox.square(
+                  dimension: 48,
+                  child: Center(child: EgIcon(icon, color: onPressed == null ? EgColors.n400 : EgColors.primaryInk))),
+            ),
           ),
         ),
       );
@@ -441,50 +459,59 @@ class EgInput extends StatelessWidget {
     OutlineInputBorder b(Color c, double w) =>
         OutlineInputBorder(borderRadius: BorderRadius.circular(EgRadius.lg), borderSide: BorderSide(color: c, width: w));
     final multi = maxLines > 1;
-    return TextField(
-      controller: controller,
-      focusNode: focusNode,
-      keyboardType: keyboardType ?? (multi ? TextInputType.multiline : null),
-      inputFormatters: [
-        if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
-        ...?inputFormatters,
-      ],
-      minLines: multi ? 3 : 1,
-      maxLines: maxLines,
-      textInputAction: textInputAction,
-      onSubmitted: onSubmitted,
-      onChanged: onChanged,
-      autofillHints: autofillHints,
-      textCapitalization: textCapitalization,
-      obscureText: obscureText,
-      enableSuggestions: !obscureText,
-      autocorrect: !obscureText,
-      style: EgText.input.copyWith(fontFeatures: number ? tabular : null),
-      decoration: InputDecoration(
-        isDense: true,
-        filled: true,
-        fillColor: EgColors.surface,
-        hoverColor: Colors.transparent,
-        focusColor: Colors.transparent,
-        hintText: hint,
-        hintStyle: EgText.input.copyWith(color: EgExtra.placeholder),
-        contentPadding: EdgeInsets.symmetric(horizontal: EgSpace.s4, vertical: multi ? 14 : 15),
-        prefixIcon: prefixText != null
-            ? Container(
-                margin: const EdgeInsets.only(left: EgSpace.s4, right: 10),
-                padding: const EdgeInsets.only(right: 10),
-                decoration: const BoxDecoration(border: Border(right: BorderSide(color: EgColors.lineStrong))),
-                child: Text(prefixText!, style: EgText.input.copyWith(color: EgColors.text2, fontFeatures: tabular)),
-              )
-            : prefixIcon != null
-                ? Padding(padding: const EdgeInsets.only(left: EgSpace.s4, right: 10), child: EgIcon(prefixIcon!, size: 20, color: EgColors.iconMuted))
-                : null,
-        prefixIconConstraints: const BoxConstraints(minHeight: 22),
-        suffixIcon: suffix,
-        enabledBorder: b(error ? EgColors.err : EgColors.lineStrong, error ? 2 : 1.5),
-        focusedBorder: b(error ? EgColors.err : EgColors.primary, 2),
-        border: b(EgColors.lineStrong, 1.5),
-        counterText: '',
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: EgDepth.inputWell,
+        borderRadius: BorderRadius.circular(EgRadius.lg),
+        boxShadow: const [
+          BoxShadow(color: Color(0xCCFFFFFF), offset: Offset(0, 1.5), blurRadius: 0),
+        ],
+      ),
+      child: TextField(
+        controller: controller,
+        focusNode: focusNode,
+        keyboardType: keyboardType ?? (multi ? TextInputType.multiline : null),
+        inputFormatters: [
+          if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+          ...?inputFormatters,
+        ],
+        minLines: multi ? 3 : 1,
+        maxLines: maxLines,
+        textInputAction: textInputAction,
+        onSubmitted: onSubmitted,
+        onChanged: onChanged,
+        autofillHints: autofillHints,
+        textCapitalization: textCapitalization,
+        obscureText: obscureText,
+        enableSuggestions: !obscureText,
+        autocorrect: !obscureText,
+        style: EgText.input.copyWith(fontFeatures: number ? tabular : null),
+        decoration: InputDecoration(
+          isDense: true,
+          filled: true,
+          fillColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          hintText: hint,
+          hintStyle: EgText.input.copyWith(color: EgExtra.placeholder),
+          contentPadding: EdgeInsets.symmetric(horizontal: EgSpace.s4, vertical: multi ? 14 : 15),
+          prefixIcon: prefixText != null
+              ? Container(
+                  margin: const EdgeInsets.only(left: EgSpace.s4, right: 10),
+                  padding: const EdgeInsets.only(right: 10),
+                  decoration: const BoxDecoration(border: Border(right: BorderSide(color: EgColors.lineStrong))),
+                  child: Text(prefixText!, style: EgText.input.copyWith(color: EgColors.text2, fontFeatures: tabular)),
+                )
+              : prefixIcon != null
+                  ? Padding(padding: const EdgeInsets.only(left: EgSpace.s4, right: 10), child: EgIcon(prefixIcon!, size: 20, color: EgColors.iconMuted))
+                  : null,
+          prefixIconConstraints: const BoxConstraints(minHeight: 22),
+          suffixIcon: suffix,
+          enabledBorder: b(error ? EgColors.err : EgColors.lineStrong, error ? 2 : 1.4),
+          focusedBorder: b(error ? EgColors.err : EgColors.primary, 2),
+          border: b(EgColors.lineStrong, 1.4),
+          counterText: '',
+        ),
       ),
     );
   }
@@ -555,42 +582,45 @@ class PickCard extends StatelessWidget {
       inMutuallyExclusiveGroup: checkbox ? null : true,
       selected: selected,
       label: semanticLabel,
-      child: Material(
-        color: Colors.transparent,
-        child: Ink(
-          decoration: BoxDecoration(
-            color: selected ? EgColors.surfaceSoft : EgColors.surface,
-            borderRadius: BorderRadius.circular(EgRadius.lg),
-            border: Border.all(color: selected ? EgColors.primary : EgColors.lineStrong, width: selected ? 2 : 1),
-            boxShadow: EgShadow.e1,
-          ),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(EgRadius.lg),
-            child: Padding(
-              padding: EdgeInsets.all(selected ? EgSpace.s4 - 1 : EgSpace.s4),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                if (icon != null) ...[
-                  LeadIcon(icon!, active: selected),
-                  const SizedBox(width: EgSpace.s3),
-                ],
-                Expanded(
-                  child: body ??
-                      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Wrap(spacing: EgSpace.s2, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                          Text(title ?? '', style: inter(600, 15, 22, color: EgColors.text)),
-                          if (badge != null) RecBadge(badge!),
+      child: EgPressable(
+        depth: 1.5,
+        builder: (context, down) => Material(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: selected ? EgDepth.raised : EgDepth.cardSurface,
+              borderRadius: BorderRadius.circular(EgRadius.lg),
+              border: Border.all(color: selected ? EgColors.primary : EgDepth.ring, width: selected ? 2 : 1),
+              boxShadow: down ? EgShadow.keycapPressed : (selected ? EgShadow.e2 : EgShadow.e1),
+            ),
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(EgRadius.lg),
+              child: Padding(
+                padding: EdgeInsets.all(selected ? EgSpace.s4 - 1 : EgSpace.s4),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (icon != null) ...[
+                    LeadIcon(icon!, active: selected),
+                    const SizedBox(width: EgSpace.s3),
+                  ],
+                  Expanded(
+                    child: body ??
+                        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Wrap(spacing: EgSpace.s2, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                            Text(title ?? '', style: inter(600, 15, 22, color: EgColors.text)),
+                            if (badge != null) RecBadge(badge!),
+                          ]),
+                          if (subtitle != null)
+                            Padding(padding: const EdgeInsets.only(top: 2), child: Text(subtitle!, style: inter(400, 13, 18, color: EgColors.text2))),
                         ]),
-                        if (subtitle != null)
-                          Padding(padding: const EdgeInsets.only(top: 2), child: Text(subtitle!, style: inter(400, 13, 18, color: EgColors.text2))),
-                      ]),
-                ),
-                const SizedBox(width: EgSpace.s3),
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: checkbox ? CheckMark(on: selected) : RadioDot(on: selected),
-                ),
-              ]),
+                  ),
+                  const SizedBox(width: EgSpace.s3),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: checkbox ? CheckMark(on: selected) : RadioDot(on: selected),
+                  ),
+                ]),
+              ),
             ),
           ),
         ),
@@ -599,20 +629,21 @@ class PickCard extends StatelessWidget {
   }
 }
 
-/// .lead — kotak ikon 40 dp.
+/// .lead — kotak ikon 3D 42 dp dengan pencahayaan kubah.
 class LeadIcon extends StatelessWidget {
   const LeadIcon(this.icon, {super.key, this.active = false});
   final String icon;
   final bool active;
   @override
   Widget build(BuildContext context) => Container(
-        width: 40,
-        height: 40,
+        width: 42,
+        height: 42,
         decoration: BoxDecoration(
-          color: active ? EgColors.primary : EgColors.bg,
-          gradient: active ? null : EgDepth.wellSoft,
+          color: active ? EgColors.primary : EgColors.surface,
+          gradient: active ? EgDepth.leadActive : EgDepth.tile,
           borderRadius: BorderRadius.circular(EgRadius.md),
-          border: active ? null : Border.all(color: EgDepth.ring),
+          border: Border.all(color: active ? const Color(0x55FFD27A) : EgDepth.ring),
+          boxShadow: active ? EgShadow.e2 : EgShadow.pill3d,
         ),
         alignment: Alignment.center,
         child: EgIcon(icon,
@@ -622,14 +653,19 @@ class LeadIcon extends StatelessWidget {
       );
 }
 
-/// .rec — label "Disarankan".
+/// .rec — label "Disarankan" 3D micro-pill.
 class RecBadge extends StatelessWidget {
   const RecBadge(this.text, {super.key});
   final String text;
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: EgSpace.s2, vertical: 3),
-        decoration: BoxDecoration(color: EgColors.or100, borderRadius: BorderRadius.circular(6)),
+        decoration: BoxDecoration(
+          gradient: EgDepth.pill,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: EgDepth.pillRing),
+          boxShadow: EgShadow.pill3d,
+        ),
         child: Text(text, style: inter(600, 12, 16, color: EgColors.br800, ls: 0.22)),
       );
 }
@@ -643,7 +679,11 @@ class CoChip extends StatelessWidget {
         height: 28,
         padding: const EdgeInsets.fromLTRB(8, 0, 10, 0),
         decoration: BoxDecoration(
-            color: EgColors.bg, borderRadius: BorderRadius.circular(EgRadius.full), border: Border.all(color: EgColors.line)),
+          gradient: EgDepth.tile,
+          borderRadius: BorderRadius.circular(EgRadius.full),
+          border: Border.all(color: EgDepth.ring),
+          boxShadow: EgShadow.pill3d,
+        ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const EgIcon('i-building', size: 16, color: EgColors.link),
           const SizedBox(width: 6),
@@ -652,7 +692,7 @@ class CoChip extends StatelessWidget {
       );
 }
 
-/// .info — catatan kecil berlatar krem dengan ikon.
+/// .info — catatan kecil berlatar krem dengan kedalaman 3D.
 class InfoNote extends StatelessWidget {
   const InfoNote(this.text, {super.key, this.icon = 'i-shield'});
   final String text;
@@ -661,7 +701,12 @@ class InfoNote extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(top: EgSpace.s3),
         padding: const EdgeInsets.all(EgSpace.s3),
-        decoration: BoxDecoration(color: EgColors.bg, borderRadius: BorderRadius.circular(EgRadius.md)),
+        decoration: BoxDecoration(
+          gradient: EgDepth.wellSoft,
+          borderRadius: BorderRadius.circular(EgRadius.md),
+          border: Border.all(color: EgDepth.ring),
+          boxShadow: const [BoxShadow(color: Color(0xCCFFFFFF), offset: Offset(0, 1), blurRadius: 0)],
+        ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(padding: const EdgeInsets.only(top: 1), child: EgIcon(icon, size: 20, color: EgColors.primary)),
           const SizedBox(width: EgSpace.s2),
@@ -672,7 +717,7 @@ class InfoNote extends StatelessWidget {
 
 enum Tone { info, warn, err, ok }
 
-/// .alert.info / .warn / .err / .ok
+/// .alert.info / .warn / .err / .ok — kotak peringatan 3D halus.
 class AlertBox extends StatelessWidget {
   const AlertBox(this.text, {super.key, this.tone = Tone.info, this.title, this.icon});
   final String text;
@@ -689,7 +734,12 @@ class AlertBox extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s3, EgSpace.s3, EgSpace.s3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(EgRadius.md)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(EgRadius.md),
+        border: Border.all(color: ic.withValues(alpha: .24)),
+        boxShadow: EgShadow.pill3d,
+      ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(padding: const EdgeInsets.only(top: 1), child: EgIcon(icon ?? defIcon, size: 20, color: ic)),
         const SizedBox(width: EgSpace.s3),
@@ -706,7 +756,7 @@ class AlertBox extends StatelessWidget {
 
 enum ArtTone { wait, err, ok, neu }
 
-/// .wait-art — ilustrasi status bulat (menunggu, galat, berhasil, netral).
+/// .wait-art — ilustrasi status bulat 3D dengan kubah mengilap.
 class StatusArt extends StatelessWidget {
   const StatusArt({super.key, required this.icon, this.tone = ArtTone.wait, this.small = false, this.badge});
   final String icon;
@@ -731,11 +781,28 @@ class StatusArt extends StatelessWidget {
           dimension: size + 24,
           child: Stack(alignment: Alignment.center, children: [
             CustomPaint(size: Size.square(size + 24), painter: _DashedCircle()),
-            Container(width: size, height: size, decoration: BoxDecoration(color: bg, shape: BoxShape.circle)),
+            Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  center: const Alignment(-.3, -.4),
+                  radius: 1.0,
+                  colors: [Colors.white.withValues(alpha: .75), bg],
+                ),
+                boxShadow: EgShadow.e1,
+              ),
+            ),
             Container(
               width: core,
               height: core,
-              decoration: const BoxDecoration(color: EgColors.surface, shape: BoxShape.circle, boxShadow: EgShadow.e2),
+              decoration: BoxDecoration(
+                gradient: EgDepth.raised,
+                shape: BoxShape.circle,
+                border: Border.all(color: EgDepth.specularTop, width: 1.5),
+                boxShadow: EgShadow.e3,
+              ),
               alignment: Alignment.center,
               child: EgIcon(icon, size: small ? 32 : 38, stroke: 1.5, color: fg, tint: tint),
             ),
@@ -747,7 +814,11 @@ class StatusArt extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                      color: EgColors.primary, shape: BoxShape.circle, border: Border.all(color: EgColors.bg, width: 4)),
+                    gradient: EgDepth.leadActive,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: EgColors.bg, width: 3.5),
+                    boxShadow: EgShadow.e2,
+                  ),
                   alignment: Alignment.center,
                   child: EgIcon(badge!, size: 20, color: EgColors.corn300),
                 ),
@@ -895,7 +966,7 @@ class _DashLine extends CustomPainter {
   bool shouldRepaint(_) => false;
 }
 
-/// .surface / .card — kartu putih radius 16, garis tipis, bayangan D1. [raised]: .raised (gradien + D2).
+/// .surface / .card — kartu keramik 3D radius 16, gradien cahaya atas, bayangan berlapis. [raised]: timbul D2.
 class Surface extends StatelessWidget {
   const Surface({super.key, required this.child, this.padding = EdgeInsets.zero, this.raised = false});
   final Widget child;
@@ -909,16 +980,16 @@ class Surface extends StatelessWidget {
       );
 }
 
-/// Dekorasi kartu soft depth (dipakai juga oleh Material/Ink kartu yang bisa ditekan).
+/// Dekorasi kartu 3D keramik (dipakai juga oleh Material/Ink kartu yang bisa ditekan).
 BoxDecoration egCard({bool raised = false, double radius = EgRadius.lg}) => BoxDecoration(
       color: EgColors.surface,
-      gradient: raised ? EgDepth.raised : null,
+      gradient: raised ? EgDepth.raised : EgDepth.cardSurface,
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: raised ? EgDepth.ring : EgColors.line),
+      border: Border.all(color: raised ? const Color(0x264A1D0D) : EgDepth.ring, width: 1),
       boxShadow: raised ? EgShadow.e2 : EgShadow.e1,
     );
 
-/// .well — area cekung (ringkasan perhitungan, segmen, lintasan progres).
+/// .well — area cekung 3D (ringkasan perhitungan, segmen, lintasan progres).
 class EgWell extends StatelessWidget {
   const EgWell({super.key, required this.child, this.padding = EdgeInsets.zero, this.radius = EgRadius.md, this.soft = false});
   final Widget child;
@@ -932,13 +1003,13 @@ class EgWell extends StatelessWidget {
           gradient: soft ? EgDepth.wellSoft : EgDepth.well,
           borderRadius: BorderRadius.circular(radius),
           border: Border.all(color: EgDepth.ring),
+          boxShadow: const [BoxShadow(color: Color(0xCCFFFFFF), offset: Offset(0, 1), blurRadius: 0)],
         ),
         child: child,
       );
 }
 
-/// .track + .fill — progres: lintasan cekung, isian timbul dengan kenop. Lebar isian beranimasi kecuali saat
-/// "kurangi gerakan".
+/// .track + .fill — progres 3D: lintasan cekung dalam, silinder cair berkilau, kenop mutiara 3D.
 class EgDepthBar extends StatelessWidget {
   const EgDepthBar({super.key, required this.value, this.height = 14});
   final double value;
@@ -953,7 +1024,8 @@ class EgDepthBar extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: EgDepth.well,
         borderRadius: BorderRadius.circular(height / 2),
-        border: Border.all(color: EgDepth.ring, width: .5),
+        border: Border.all(color: EgDepth.ring, width: .8),
+        boxShadow: const [BoxShadow(color: Color(0xCCFFFFFF), offset: Offset(0, 1), blurRadius: 0)],
       ),
       child: LayoutBuilder(builder: (context, c) {
         final w = v <= 0 ? 0.0 : (c.maxWidth * v).clamp(inner, c.maxWidth);
@@ -981,9 +1053,10 @@ class EgDepthBar extends StatelessWidget {
                             decoration: const BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: RadialGradient(
-                                  center: Alignment(-.3, -.4),
+                                  center: Alignment(-.35, -.45),
                                   colors: [Colors.white, EgColors.corn300, EgColors.or500],
-                                  stops: [0, .45, 1]),
+                                  stops: [0, .48, 1]),
+                              boxShadow: [BoxShadow(color: Color(0x597A2E00), offset: Offset(0, 1), blurRadius: 3)],
                             ),
                           )
                         : null,
@@ -1031,7 +1104,7 @@ class _EgPressableState extends State<EgPressable> {
   }
 }
 
-/// .st — chip status dengan ikon.
+/// .st — chip status 3D micro-pill dengan ikon.
 class StatusChip extends StatelessWidget {
   const StatusChip(this.text, {super.key, required this.tone, required this.icon});
   final String text;
@@ -1048,7 +1121,12 @@ class StatusChip extends StatelessWidget {
     return Container(
       height: 24,
       padding: const EdgeInsets.fromLTRB(6, 0, 8, 0),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(EgRadius.full)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(EgRadius.full),
+        border: Border.all(color: fg.withValues(alpha: .22)),
+        boxShadow: EgShadow.pill3d,
+      ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         EgIcon(icon, size: 14, stroke: 2.4, color: fg),
         const SizedBox(width: 4),
@@ -1058,36 +1136,36 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-/// .lockup — logo dan nama aplikasi.
+/// .lockup — emblem 3D dan nama aplikasi Ega Vaganza.
 class Lockup extends StatelessWidget {
   const Lockup({super.key});
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Program Loyalitas Egafood',
+        label: 'Ega Vaganza',
         excludeSemantics: true,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 38,
+            height: 38,
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: EgColors.line),
-              boxShadow: EgShadow.e1,
+              gradient: EgDepth.tile,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: EgDepth.specularTop, width: 1.2),
+              boxShadow: EgShadow.e2,
             ),
             child: Image.asset('assets/images/egafood-logo.webp', fit: BoxFit.contain),
           ),
           const SizedBox(width: 10),
           Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text('Egafood', style: inter(600, 15, 22, color: EgColors.title, ls: -0.15)),
-            Text('PROGRAM LOYALITAS', style: inter(600, 12, 16, color: EgColors.link, ls: 0.88)),
+            Text('Ega Vaganza', style: inter(700, 16, 20, color: EgColors.title, ls: -0.3)),
+            Text('EGAFOOD REWARDS', style: inter(600, 11, 14, color: EgColors.link, ls: 1.05)),
           ]),
         ]),
       );
 }
 
-/// .dlg — dialog 312 dp radius 28. Mengembalikan nilai tombol yang ditekan.
+/// .dlg — dialog 3D keramik 312 dp radius 28. Mengembalikan nilai tombol yang ditekan.
 Future<T?> showEgDialog<T>(
   BuildContext context, {
   String? icon,
@@ -1103,29 +1181,52 @@ Future<T?> showEgDialog<T>(
     barrierColor: EgColors.scrim,
     builder: (c) => Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 312),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(EgSpace.s6, EgSpace.s6, EgSpace.s3, EgSpace.s3),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (icon != null)
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: EgDepth.raised,
+            borderRadius: BorderRadius.circular(EgRadius.sheet),
+            border: Border.all(color: EgDepth.specularTop, width: 1.2),
+            boxShadow: EgShadow.e3,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(EgSpace.s6, EgSpace.s6, EgSpace.s3, EgSpace.s3),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (icon != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: EgSpace.s4, right: EgSpace.s3),
+                  child: Center(
+                    child: Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        gradient: EgDepth.tile,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: EgDepth.ring),
+                        boxShadow: EgShadow.e2,
+                      ),
+                      alignment: Alignment.center,
+                      child: EgIcon(icon, size: 26, color: EgColors.primary),
+                    ),
+                  ),
+                ),
               Padding(
-                padding: const EdgeInsets.only(bottom: EgSpace.s4, right: EgSpace.s3),
-                child: Center(child: EgIcon(icon, size: 28, color: EgColors.primary)),
+                padding: const EdgeInsets.only(right: EgSpace.s3),
+                child: Text(title, textAlign: center ? TextAlign.center : null, style: inter(650, 20, 28, color: EgColors.title)),
               ),
-            Padding(
-              padding: const EdgeInsets.only(right: EgSpace.s3),
-              child: Text(title, textAlign: center ? TextAlign.center : null, style: inter(650, 20, 28, color: EgColors.title)),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: EgSpace.s3, right: EgSpace.s3),
-              child: Text(body, textAlign: center ? TextAlign.center : null, style: inter(400, 14, 20, color: EgColors.text2)),
-            ),
-            const SizedBox(height: EgSpace.s5),
-            Wrap(alignment: WrapAlignment.end, spacing: EgSpace.s1, children: [
-              for (final a in actions) EgButton.text(a.$1, onPressed: () => Navigator.of(c).pop(a.$2)),
+              Padding(
+                padding: const EdgeInsets.only(top: EgSpace.s3, right: EgSpace.s3),
+                child: Text(body, textAlign: center ? TextAlign.center : null, style: inter(400, 14, 20, color: EgColors.text2)),
+              ),
+              const SizedBox(height: EgSpace.s5),
+              Wrap(alignment: WrapAlignment.end, spacing: EgSpace.s1, children: [
+                for (final a in actions) EgButton.text(a.$1, onPressed: () => Navigator.of(c).pop(a.$2)),
+              ]),
             ]),
-          ]),
+          ),
         ),
       ),
     ),
@@ -1206,7 +1307,7 @@ class EgArt extends StatelessWidget {
   }
 }
 
-/// .chip — pilihan tunggal (filter kategori, status).
+/// .chip — pilihan tunggal 3D stadium keycap (filter kategori, status).
 class EgChip extends StatelessWidget {
   const EgChip(this.label, {super.key, required this.on, required this.onTap});
   final String label;
@@ -1218,20 +1319,28 @@ class EgChip extends StatelessWidget {
         child: Semantics(
           button: true,
           selected: on,
-          child: Material(
-            color: on ? EgColors.primary : EgColors.surface,
-            elevation: on ? 3 : 0,
-            shadowColor: const Color(0x992A0F05),
-            shape: StadiumBorder(side: on ? BorderSide.none : const BorderSide(color: EgColors.lineStrong)),
-            child: InkWell(
-              customBorder: const StadiumBorder(),
-              onTap: onTap,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(on ? EgSpace.s3 : EgSpace.s4, 0, EgSpace.s4, 0),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (on) ...[const EgIcon('i-check', size: 16, color: EgColors.corn300), const SizedBox(width: 6)],
-                  Text(label, style: inter(600, 13, 18, color: on ? Colors.white : EgColors.primaryInk)),
-                ]),
+          child: EgPressable(
+            depth: 1.5,
+            builder: (context, down) => Material(
+              color: Colors.transparent,
+              child: Ink(
+                decoration: BoxDecoration(
+                  gradient: on ? (down ? EgDepth.primaryPressed : EgDepth.primary) : (down ? EgDepth.tilePressed : EgDepth.tile),
+                  borderRadius: BorderRadius.circular(EgRadius.full),
+                  border: Border.all(color: on ? const Color(0x47FFE8C8) : EgDepth.ring, width: 1.1),
+                  boxShadow: down ? EgShadow.keycapPressed : (on ? EgShadow.lipPressed : EgShadow.pill3d),
+                ),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: onTap,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(on ? EgSpace.s3 : EgSpace.s4, 0, EgSpace.s4, 0),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      if (on) ...[const EgIcon('i-check', size: 16, color: EgColors.corn300), const SizedBox(width: 6)],
+                      Text(label, style: inter(600, 13, 18, color: on ? Colors.white : EgColors.primaryInk)),
+                    ]),
+                  ),
+                ),
               ),
             ),
           ),

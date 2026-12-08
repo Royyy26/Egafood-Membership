@@ -67,38 +67,50 @@ class MemberProfileScreen extends ConsumerWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(EgSpace.s4, 0, EgSpace.s4, EgSpace.s6),
                 children: [
-                  // .idc — identitas
+                  // .idc — kartu identitas 3D timbul + avatar dome
                   Surface(
-                    padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s4, EgSpace.s2, EgSpace.s2),
+                    raised: true,
+                    padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s4, EgSpace.s4, EgSpace.s4),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Container(
-                          width: 56,
-                          height: 56,
-                          decoration: const BoxDecoration(color: EgColors.primary, shape: BoxShape.circle),
+                          width: 58,
+                          height: 58,
+                          decoration: BoxDecoration(
+                            gradient: EgDepth.leadActive,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: EgColors.corn300.withValues(alpha: .72), width: 1.8),
+                            boxShadow: const [
+                              BoxShadow(color: EgColors.surface, spreadRadius: 2),
+                              BoxShadow(color: EgColors.accent, spreadRadius: 3.5),
+                              ...EgShadow.e2,
+                            ],
+                          ),
                           alignment: Alignment.center,
-                          child: ExcludeSemantics(child: Text(initials(name), style: inter(600, 17, 24, color: EgColors.corn300))),
+                          child: ExcludeSemantics(child: Text(initials(name), style: inter(700, 18, 24, color: EgColors.corn300))),
                         ),
                         const SizedBox(width: EgSpace.s3),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(name, style: inter(600, 17, 24, color: EgColors.title)),
+                            Text(name, style: inter(650, 17, 24, color: EgColors.title)),
                             Text([?pic, if (m != null) categoryLabel(m)].join(' · '),
                                 style: inter(400, 13, 18, color: EgColors.text2)),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 8),
                             verified
                                 ? const StatusChip('Terverifikasi', tone: Tone.ok, icon: 'i-shield')
                                 : const StatusChip('Belum terverifikasi', tone: Tone.warn, icon: 'i-hourglass'),
                           ]),
                         ),
                       ]),
-                      const SizedBox(height: EgSpace.s3),
-                      Container(
-                        decoration: const BoxDecoration(border: Border(top: BorderSide(color: EgColors.line))),
+                      const SizedBox(height: EgSpace.s4),
+                      EgWell(
+                        soft: true,
+                        padding: const EdgeInsets.fromLTRB(EgSpace.s3, 4, 4, 4),
                         child: Row(children: [
-                          Expanded(child: Text('ID member', style: inter(400, 13, 18, color: EgColors.text2))),
-                          Text(m?.membershipNumber ?? '', style: inter(600, 14, 20, color: EgColors.text).copyWith(fontFeatures: tabular)),
-                          EgIconButton('i-copy', label: 'Salin ID member', onPressed: () {
+                          Expanded(child: Text('ID member', style: inter(500, 13, 18, color: EgColors.text2))),
+                          Text(m?.membershipNumber ?? '', style: inter(650, 14, 20, color: EgColors.title).copyWith(fontFeatures: tabular)),
+                          const SizedBox(width: 4),
+                          EgIconButton('i-copy', label: 'Salin ID member', tonal: true, onPressed: () {
                             if (m == null) return;
                             Clipboard.setData(ClipboardData(text: m.membershipNumber));
                             showEgSnack(context, 'ID member disalin', icon: 'i-check');
@@ -172,11 +184,23 @@ class MemberProfileScreen extends ConsumerWidget {
                       label: 'Keluar',
                       excludeSemantics: true,
                       child: InkWell(
+                        borderRadius: BorderRadius.circular(EgRadius.lg),
                         onTap: () => _signOut(context, ref),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: EgSpace.s4, vertical: EgSpace.s3),
                           child: Row(children: [
-                            const EgIcon('i-logout', size: 22, color: EgColors.err),
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                gradient: EgDepth.danger,
+                                borderRadius: BorderRadius.circular(11),
+                                border: Border.all(color: const Color(0x44B3261E)),
+                                boxShadow: EgShadow.pill3d,
+                              ),
+                              alignment: Alignment.center,
+                              child: const EgIcon('i-logout', size: 18, color: EgColors.err),
+                            ),
                             const SizedBox(width: EgSpace.s3),
                             Text('Keluar', style: inter(600, 15, 22, color: EgColors.err)),
                           ]),
@@ -185,7 +209,7 @@ class MemberProfileScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: EgSpace.s4),
-                  Text('Versi ${AppConfig.appVersion}', textAlign: TextAlign.center, style: EgText.cap),
+                  Text('Ega Vaganza · Versi ${AppConfig.appVersion}', textAlign: TextAlign.center, style: EgText.cap),
                 ],
               ),
             ),
@@ -260,7 +284,18 @@ class _MenuRow extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: EgSpace.s4, vertical: EgSpace.s3),
             child: Row(children: [
-              EgIcon(icon, size: 22, color: EgColors.primary),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  gradient: EgDepth.tile,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: EgDepth.ring),
+                  boxShadow: EgShadow.pill3d,
+                ),
+                alignment: Alignment.center,
+                child: EgIcon(icon, size: 19, color: EgColors.primary, tint: EgColors.or100),
+              ),
               const SizedBox(width: EgSpace.s3),
               Expanded(child: Text(title, style: inter(600, 15, 22, color: EgColors.text))),
               const EgIcon('i-chev-r', size: 20, color: EgColors.iconMuted),

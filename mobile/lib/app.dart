@@ -32,7 +32,7 @@ import 'features/status/status_screens.dart';
 
 /// Rute yang boleh dibuka tanpa sesi.
 bool _public(String loc) =>
-    loc == '/onboarding' || loc.startsWith('/masuk') || loc.startsWith('/daftar') || loc.startsWith('/lupa-sandi');
+    loc == '/onboarding' || loc == '/syarat' || loc.startsWith('/masuk') || loc.startsWith('/daftar') || loc.startsWith('/lupa-sandi');
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
@@ -97,7 +97,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/profil/keamanan', builder: (_, _) => const SecurityScreen()),
       GoRoute(path: '/profil/hapus-akun', builder: (_, _) => const DeleteAccountScreen()),
       GoRoute(path: '/bantuan', builder: (_, st) => HelpScreen(transaction: st.uri.queryParameters['transaksi'])),
-      GoRoute(path: '/syarat', builder: (_, _) => const TermsScreen()),
+      GoRoute(
+        path: '/syarat',
+        builder: (_, st) => TermsScreen(initialTab: st.uri.queryParameters['tab'] == 'privacy' ? 1 : 0),
+      ),
       GoRoute(path: '/reward/:id', builder: (_, st) => RewardDetailScreen(id: st.pathParameters['id']!)),
       GoRoute(
         path: '/penukaran/:id',
@@ -141,7 +144,7 @@ class EgApp extends ConsumerWidget {
   const EgApp({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-        title: 'Program Loyalitas',
+        title: 'Ega Vaganza',
         debugShowCheckedModeBanner: false,
         theme: egTheme(),
         routerConfig: ref.watch(routerProvider),
@@ -153,8 +156,32 @@ class EgApp extends ConsumerWidget {
 class _Splash extends StatelessWidget {
   const _Splash();
   @override
-  Widget build(BuildContext context) => const Scaffold(
+  Widget build(BuildContext context) => Scaffold(
         backgroundColor: EgColors.bg,
-        body: Center(child: CircularProgressIndicator(color: EgColors.primary)),
+        body: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 84,
+              height: 84,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                gradient: EgDepth.raised,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: EgDepth.specularTop, width: 1.5),
+                boxShadow: EgShadow.e3,
+              ),
+              child: Image.asset('assets/images/egafood-logo.webp', fit: BoxFit.contain),
+            ),
+            const SizedBox(height: EgSpace.s4),
+            Text('Ega Vaganza', style: inter(700, 22, 28, color: EgColors.title, ls: -0.4)),
+            const SizedBox(height: 2),
+            Text('EGAFOOD REWARDS', style: inter(600, 11, 16, color: EgColors.link, ls: 1.4)),
+            const SizedBox(height: EgSpace.s6),
+            const SizedBox.square(
+              dimension: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.5, color: EgColors.primary),
+            ),
+          ]),
+        ),
       );
 }

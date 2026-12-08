@@ -84,12 +84,17 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
                 child: Row(children: [
                   for (var k = 0; k < _slides.length; k++)
                     AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
+                      duration: const Duration(milliseconds: 220),
+                      curve: EgDepth.curve,
                       margin: const EdgeInsets.only(right: 6),
-                      width: k == _i ? 18 : 6,
-                      height: 6,
+                      width: k == _i ? 22 : 7,
+                      height: 7,
                       decoration: BoxDecoration(
-                          color: k == _i ? EgColors.br900 : const Color(0x473A160A), borderRadius: BorderRadius.circular(3)),
+                        gradient: k == _i ? EgDepth.primary : null,
+                        color: k == _i ? null : const Color(0x473A160A),
+                        borderRadius: BorderRadius.circular(4),
+                        boxShadow: k == _i ? EgShadow.pill3d : null,
+                      ),
                     ),
                 ]),
               ),
@@ -106,63 +111,129 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
   }
 }
 
-/// Panel cokelat .onb-art dengan lingkaran dekoratif.
+/// Panel panggung 3D cokelat .onb-art dengan spotlight radial emas dan rim metalik.
 class _ArtPanel extends StatelessWidget {
   const _ArtPanel({required this.children});
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
         child: Container(
-          height: 340,
-          clipBehavior: Clip.antiAlias,
+          height: 344,
           decoration: BoxDecoration(
-              color: EgColors.primary, borderRadius: BorderRadius.circular(EgRadius.sheet), boxShadow: EgShadow.e3),
-          child: Stack(children: [
-            Positioned(
-                right: -130,
-                top: -120,
+            borderRadius: BorderRadius.circular(EgRadius.sheet),
+            boxShadow: const [
+              BoxShadow(color: Color(0xFF1D0902), offset: Offset(0, 4), blurRadius: 0),
+              ...EgShadow.e3,
+            ],
+          ),
+          child: Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment(-.5, -1),
+                end: Alignment(.5, 1),
+                colors: [Color(0xFF7D391D), EgColors.br700, EgColors.br900, Color(0xFF210B03)],
+                stops: [0, .3, .7, 1],
+              ),
+              borderRadius: BorderRadius.circular(EgRadius.sheet),
+              border: Border.all(color: const Color(0x47FFE2A8), width: 1.3),
+            ),
+            child: Stack(children: [
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment(-.4, -.85),
+                      radius: 1.15,
+                      colors: [Color(0x40FFD685), Color(0x00FFD685)],
+                      stops: [0, .6],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: -120,
+                top: -115,
                 child: Container(
-                    width: 300,
-                    height: 300,
-                    decoration: BoxDecoration(color: EgColors.br600.withValues(alpha: .6), shape: BoxShape.circle))),
-            Positioned(
+                  width: 300,
+                  height: 300,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [EgColors.br600.withValues(alpha: .72), EgColors.br800.withValues(alpha: .15)],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
                 left: -90,
                 bottom: -120,
                 child: Container(
-                    width: 240,
-                    height: 240,
-                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0x33FFD27A), width: 1.5)))),
-            ...children,
-          ]),
+                  width: 244,
+                  height: 244,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0x40FFD27A), width: 1.5),
+                  ),
+                ),
+              ),
+              ...children,
+            ]),
+          ),
         ),
       );
 }
 
-Widget _whiteCard({required Widget child, double width = 168}) => Container(
-      width: width,
-      padding: const EdgeInsets.all(EgSpace.s3),
-      decoration: BoxDecoration(
-        color: EgColors.surface,
-        borderRadius: BorderRadius.circular(EgRadius.lg),
-        boxShadow: const [BoxShadow(color: Color(0x99140602), offset: Offset(0, 14), blurRadius: 26, spreadRadius: -12)],
+Widget _whiteCard({required Widget child, double width = 168, double tiltY = -0.08, double tiltX = 0.05}) => Transform(
+      alignment: Alignment.center,
+      transform: Matrix4.identity()
+        ..setEntry(3, 2, .0014)
+        ..rotateX(tiltX)
+        ..rotateY(tiltY),
+      child: Container(
+        width: width,
+        padding: const EdgeInsets.all(EgSpace.s3),
+        decoration: BoxDecoration(
+          gradient: EgDepth.raised,
+          borderRadius: BorderRadius.circular(EgRadius.lg),
+          border: Border.all(color: EgDepth.specularTop, width: 1.3),
+          boxShadow: const [
+            BoxShadow(color: Color(0x4D2A0F05), offset: Offset(0, 3), blurRadius: 0),
+            BoxShadow(color: Color(0xB3140602), offset: Offset(0, 18), blurRadius: 30, spreadRadius: -10),
+          ],
+        ),
+        child: child,
       ),
-      child: child,
     );
 
-/// Koin poin dekoratif (pengganti foto kemasan produk).
-Widget _coin(double h) => Transform.rotate(
-      angle: -0.122,
+/// Koin emas metalik 3D berketebalan (ekstrusi bawah + cincin emboss + specular highlight).
+Widget _coin(double h) => Transform(
+      alignment: Alignment.center,
+      transform: Matrix4.identity()
+        ..setEntry(3, 2, .0016)
+        ..rotateZ(-0.12)
+        ..rotateY(0.18),
       child: Container(
         width: h * .66,
         height: h * .66,
-        alignment: Alignment.center,
+        padding: const EdgeInsets.all(9),
         decoration: BoxDecoration(
-          color: EgColors.accent,
+          gradient: EgDepth.goldCoin,
           shape: BoxShape.circle,
-          border: Border.all(color: EgColors.corn300.withValues(alpha: .55), width: 3),
-          boxShadow: const [BoxShadow(color: Color(0x99140602), offset: Offset(0, 18), blurRadius: 30, spreadRadius: -12)],
+          border: Border.all(color: const Color(0xCCFFF2C2), width: 3),
+          boxShadow: const [
+            BoxShadow(color: Color(0xFF8C3B05), offset: Offset(-4, 6), blurRadius: 0),
+            BoxShadow(color: Color(0xB3140602), offset: Offset(0, 22), blurRadius: 34, spreadRadius: -10),
+          ],
         ),
-        child: EgIcon('i-coin', size: h * .4, stroke: 1.3, color: EgColors.corn300),
+        child: Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0x88FFF6D6), width: 1.5),
+          ),
+          alignment: Alignment.center,
+          child: EgIcon('i-coin', size: h * .36, stroke: 1.45, color: const Color(0xFFFFF5D1)),
+        ),
       ),
     );
 
@@ -200,20 +271,24 @@ class _ArtDo extends StatelessWidget {
             height: 48,
             padding: const EdgeInsets.fromLTRB(EgSpace.s2, 0, EgSpace.s4, 0),
             decoration: BoxDecoration(
-              color: EgColors.accent,
+              gradient: EgDepth.band,
               borderRadius: BorderRadius.circular(EgRadius.full),
-              boxShadow: const [BoxShadow(color: Color(0x99140602), offset: Offset(0, 12), blurRadius: 22, spreadRadius: -10)],
+              border: Border.all(color: const Color(0x99FFF2C2), width: 1.2),
+              boxShadow: const [
+                BoxShadow(color: Color(0xFF964006), offset: Offset(0, 3), blurRadius: 0),
+                BoxShadow(color: Color(0xB3140602), offset: Offset(0, 14), blurRadius: 24, spreadRadius: -8),
+              ],
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Container(
                 width: 32,
                 height: 32,
-                decoration: const BoxDecoration(color: EgColors.br900, shape: BoxShape.circle),
+                decoration: const BoxDecoration(gradient: EgDepth.leadActive, shape: BoxShape.circle),
                 alignment: Alignment.center,
                 child: const EgIcon('i-coin', size: 18, color: EgColors.corn300),
               ),
               const SizedBox(width: EgSpace.s2),
-              Text('Poin', style: inter(600, 17, 24, color: EgColors.onAccent)),
+              Text('Poin', style: inter(700, 17, 24, color: EgColors.onAccent)),
             ]),
           ),
         ),
@@ -276,6 +351,8 @@ class _ArtReward extends StatelessWidget {
           bottom: 28,
           child: _whiteCard(
             width: 120,
+            tiltY: 0.1,
+            tiltX: -0.04,
             child: const EgArt('ill-stove', width: 96, height: 72),
           ),
         ),

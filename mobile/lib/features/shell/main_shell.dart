@@ -82,7 +82,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
     return Scaffold(
       backgroundColor: EgColors.bg,
       body: shell,
-      // R-7: navigasi mengambang (kartu D3 radius 24) di atas latar krem; isi tidak tertutup karena tetap di slot bawah.
+      // 3D Floating Ceramic Dock (kartu D3 radius 26 dengan bevel specular atas & shadow berlapis).
       bottomNavigationBar: ColoredBox(
         color: EgColors.bg,
         child: SafeArea(
@@ -91,13 +91,16 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
             child: Container(
-              height: 70,
+              height: 72,
               padding: const EdgeInsets.symmetric(horizontal: 6),
               decoration: BoxDecoration(
-                gradient: EgDepth.raised,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: EgDepth.ring),
-                boxShadow: EgShadow.e3,
+                gradient: EgDepth.dockSurface,
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: EgDepth.specularTop, width: 1.4),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x264A1D0D), offset: Offset(0, 2.5), blurRadius: 0),
+                  ...EgShadow.e3,
+                ],
               ),
               child: Row(children: [
                 for (var i = 0; i < MainShell._tabs.length; i++)
@@ -119,7 +122,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
       label: badge > 0 ? '$label, $badge belum dibaca' : label,
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         onTap: () {
           ref.invalidate(unreadCountProvider);
           widget.shell.goBranch(i, initialLocation: i == widget.shell.currentIndex);
@@ -128,15 +131,15 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
           AnimatedContainer(
             duration: egReduceMotion(context) ? Duration.zero : EgDepth.liftDur,
             curve: EgDepth.curve,
-            width: 52,
-            height: 32,
-            transform: Matrix4.translationValues(0, on ? -1 : 0, 0),
+            width: 54,
+            height: 34,
+            transform: Matrix4.translationValues(0, on ? -2.5 : 0, 0),
             decoration: BoxDecoration(
               gradient: on ? EgDepth.pill : null,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: on ? EgDepth.pillRing : Colors.transparent),
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(color: on ? EgDepth.pillRing : Colors.transparent, width: 1.1),
               boxShadow: on
-                  ? const [BoxShadow(color: Color(0x73B54A0A), offset: Offset(0, 4), blurRadius: 10, spreadRadius: -4)]
+                  ? EgShadow.pillActive
                   : const [BoxShadow(color: Color(0x00B54A0A), offset: Offset(0, 4), blurRadius: 10, spreadRadius: -4)],
             ),
             alignment: Alignment.center,
@@ -145,18 +148,23 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
               if (badge > 0)
                 Positioned(
                   left: 14,
-                  top: -6,
+                  top: -7,
                   child: Container(
-                    constraints: const BoxConstraints(minWidth: 18),
-                    height: 18,
+                    constraints: const BoxConstraints(minWidth: 19),
+                    height: 19,
                     padding: const EdgeInsets.symmetric(horizontal: 5),
                     decoration: BoxDecoration(
-                      color: EgColors.err,
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: EgColors.surface, width: 2),
+                      gradient: const RadialGradient(
+                        center: Alignment(-.35, -.45),
+                        radius: 1.1,
+                        colors: [Color(0xFFFF6E61), Color(0xFFD92E26), Color(0xFF991913)],
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: EgColors.surface, width: 1.8),
+                      boxShadow: EgShadow.badge3d,
                     ),
                     alignment: Alignment.center,
-                    child: Text(badge > 99 ? '99+' : '$badge', style: inter(600, 12, 16, color: Colors.white)),
+                    child: Text(badge > 99 ? '99+' : '$badge', style: inter(650, 11, 14, color: Colors.white)),
                   ),
                 ),
             ]),
