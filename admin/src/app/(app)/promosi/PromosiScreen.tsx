@@ -264,7 +264,7 @@ function ImageField({ p, onAuth, setToast, onChanged }: {
   return (
     <div className="a-field">
       <label>Gambar{banner && <> <span className="req">*</span></>}</label>
-      <div style={{ aspectRatio: banner ? "16 / 7" : "4 / 3", maxWidth: banner ? "100%" : 240, borderRadius: 12, overflow: "hidden",
+      <div style={{ aspectRatio: banner ? "16 / 7" : "4 / 3", maxWidth: banner ? undefined : 240, borderRadius: 12, overflow: "hidden",
         background: "var(--bg)", display: "grid", placeItems: "center", boxShadow: "inset 0 0 0 1px var(--line)" }}>
         {p.has_image
           ? <img src={imgSrc(p)} alt={`Gambar ${p.title}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />

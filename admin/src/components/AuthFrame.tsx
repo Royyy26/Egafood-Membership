@@ -1,5 +1,5 @@
 /** Kerangka layar masuk, undangan, dan halaman publik (komponen a-card dari fondasi admin). */
-export function AuthFrame({ children, wide, sub = "Web admin", foot }: {
+export function AuthFrame({ children, wide, sub = "Admin · Loyalitas", foot }: {
   children: React.ReactNode;
   wide?: boolean;
   sub?: string;
@@ -11,8 +11,8 @@ export function AuthFrame({ children, wide, sub = "Web admin", foot }: {
         <div className={"a-card auth-card" + (wide ? " wide" : "")}>
           <div className="auth-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/egafood-logo.webp" alt="Egafood" />
-            <span><b>Program Loyalitas</b><small>{sub}</small></span>
+            <img src="/egavaganza-mark.svg" alt="Ega Vaganza" />
+            <span><b>Ega Vaganza</b><small>{sub}</small></span>
           </div>
           {children}
         </div>
