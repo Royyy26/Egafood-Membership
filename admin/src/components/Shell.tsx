@@ -165,7 +165,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
         <aside className="a-side">
           <div className="a-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/egafood-logo.webp" alt="Ega Vaganza" />
+            <img src="/egavaganza-mark.svg" alt="Ega Vaganza" />
             <span><b>Ega Vaganza</b><small>Admin · Loyalitas</small></span>
           </div>
           <nav className="a-nav" aria-label="Menu utama">

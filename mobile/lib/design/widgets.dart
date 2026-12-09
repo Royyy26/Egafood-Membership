@@ -1136,7 +1136,7 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-/// .lockup — emblem 3D dan nama aplikasi Ega Vaganza.
+/// .lockup — emblem 3D V-Leaf dan nama aplikasi Ega Vaganza.
 class Lockup extends StatelessWidget {
   const Lockup({super.key});
   @override
@@ -1147,14 +1147,14 @@ class Lockup extends StatelessWidget {
           Container(
             width: 38,
             height: 38,
-            padding: const EdgeInsets.all(3),
+            padding: const EdgeInsets.all(5),
             decoration: BoxDecoration(
               gradient: EgDepth.tile,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: EgDepth.specularTop, width: 1.2),
               boxShadow: EgShadow.e2,
             ),
-            child: Image.asset('assets/images/egafood-logo.webp', fit: BoxFit.contain),
+            child: SvgPicture.asset('assets/images/egavaganza-mark.svg', fit: BoxFit.contain),
           ),
           const SizedBox(width: 10),
           Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -1533,4 +1533,288 @@ class RowSkeleton extends StatelessWidget {
       )),
     );
   }
+}
+
+// ---------------------------------------------------------------- Panduan Interaktif (Spotlight Coach Tour)
+
+/// Satu langkah panduan sorotan interaktif untuk pengguna baru (mendukung pindah tab otomatis).
+class CoachStep {
+  const CoachStep({
+    this.targetKey,
+    this.fixedRect,
+    this.onEnter,
+    required this.icon,
+    required this.title,
+    required this.body,
+    this.radius = 20,
+  });
+
+  /// Kunci widget target yang disorot (otomatis digulir agar terlihat).
+  final GlobalKey? targetKey;
+
+  /// Area sorotan manual bila target berada di luar pohon layar (mis. tombol tab di dock bawah).
+  final Rect Function(Size screen, EdgeInsets padding)? fixedRect;
+
+  /// Aksi otomatis sebelum langkah ditampilkan (mis. pindah tab ke Transaksi / Reward / Notifikasi).
+  final Future<void> Function()? onEnter;
+  final String icon;
+  final String title;
+  final String body;
+  final double radius;
+}
+
+/// Menampilkan overlay panduan sorotan 3D interaktif penuh layar (bisa Lewati / Kembali / Lanjut).
+Future<void> showEgCoachTour(BuildContext context, {required List<CoachStep> steps}) {
+  if (steps.isEmpty) return Future.value();
+  return showGeneralDialog<void>(
+    context: context,
+    useRootNavigator: true,
+    barrierDismissible: false,
+    barrierColor: Colors.transparent,
+    barrierLabel: 'Panduan Ega Vaganza',
+    transitionDuration: egReduceMotion(context) ? Duration.zero : const Duration(milliseconds: 240),
+    pageBuilder: (dialogContext, _, _) => _CoachTourOverlay(steps: steps),
+    transitionBuilder: (_, anim, _, child) => FadeTransition(opacity: anim, child: child),
+  );
+}
+
+class _CoachTourOverlay extends StatefulWidget {
+  const _CoachTourOverlay({required this.steps});
+  final List<CoachStep> steps;
+
+  @override
+  State<_CoachTourOverlay> createState() => _CoachTourOverlayState();
+}
+
+class _CoachTourOverlayState extends State<_CoachTourOverlay> {
+  int _index = 0;
+  Rect? _rect;
+  bool _measuring = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _focusStep(0));
+  }
+
+  Future<void> _focusStep(int i) async {
+    if (!mounted || i < 0 || i >= widget.steps.length) return;
+    setState(() {
+      _index = i;
+      _measuring = true;
+    });
+    final step = widget.steps[i];
+    if (step.onEnter != null) {
+      try {
+        await step.onEnter!();
+      } catch (_) {}
+      await Future<void>.delayed(const Duration(milliseconds: 220));
+    }
+    if (!mounted) return;
+    if (step.targetKey?.currentContext != null) {
+      final ro = step.targetKey!.currentContext!.findRenderObject();
+      if (ro is RenderBox && ro.hasSize && ro.size.height > 8) {
+        try {
+          await Scrollable.ensureVisible(
+            step.targetKey!.currentContext!,
+            duration: egReduceMotion(context) ? Duration.zero : const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+            alignment: .2,
+          );
+        } catch (_) {}
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    }
+    if (!mounted) return;
+    final mq = MediaQuery.of(context);
+    Rect? r;
+    if (step.fixedRect != null) {
+      r = step.fixedRect!(mq.size, mq.padding);
+    } else if (step.targetKey?.currentContext != null) {
+      final ro = step.targetKey!.currentContext!.findRenderObject();
+      if (ro is RenderBox && ro.hasSize && ro.size.width > 8 && ro.size.height > 8) {
+        final pos = ro.localToGlobal(Offset.zero);
+        r = (pos & ro.size).inflate(6);
+      }
+    }
+    setState(() {
+      _rect = r;
+      _measuring = false;
+    });
+  }
+
+  void _close() => Navigator.of(context, rootNavigator: true).pop();
+
+  @override
+  Widget build(BuildContext context) {
+    final step = widget.steps[_index];
+    final last = _index == widget.steps.length - 1;
+    final mq = MediaQuery.of(context);
+    final screen = mq.size;
+    final pad = mq.padding;
+    final r = _rect;
+
+    // Hitung posisi vertikal (top) yang selalu aman dan tidak pernah melompat antar-null.
+    const estCardH = 236.0;
+    final minTop = pad.top + 16.0;
+    final maxTop = (screen.height - pad.bottom - estCardH - 16.0).clamp(minTop, screen.height);
+    double cardTop;
+    if (r == null) {
+      cardTop = ((screen.height - estCardH) / 2).clamp(minTop, maxTop);
+    } else {
+      final spaceBelow = screen.height - pad.bottom - r.bottom;
+      final spaceAbove = r.top - pad.top;
+      if (spaceBelow >= estCardH + 20 || spaceBelow >= spaceAbove) {
+        cardTop = (r.bottom + 16).clamp(minTop, maxTop);
+      } else {
+        cardTop = (r.top - estCardH - 16).clamp(minTop, maxTop);
+      }
+    }
+
+    return Material(
+      type: MaterialType.transparency,
+      child: Stack(children: [
+        // Lapisan gelap dengan lubang sorotan + ring cahaya emas
+        Positioned.fill(
+          child: CustomPaint(
+            painter: _SpotlightPainter(rect: r, radius: step.radius),
+          ),
+        ),
+        // Kartu tooltip 3D melayang
+        AnimatedPositioned(
+          duration: egReduceMotion(context) ? Duration.zero : const Duration(milliseconds: 260),
+          curve: EgDepth.curve,
+          left: 16,
+          right: 16,
+          top: cardTop,
+          child: AnimatedOpacity(
+            opacity: _measuring ? .65 : 1,
+            duration: const Duration(milliseconds: 140),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: const [
+                  BoxShadow(color: Color(0xFF240D05), offset: Offset(0, 4), blurRadius: 0),
+                  ...EgShadow.e3,
+                ],
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(EgSpace.s4),
+                decoration: BoxDecoration(
+                  gradient: EgDepth.raised,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: EgDepth.specularTop, width: 1.4),
+                ),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        gradient: EgDepth.goldCoin,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xCCFFF2C2), width: 1.5),
+                        boxShadow: EgShadow.glow,
+                      ),
+                      alignment: Alignment.center,
+                      child: EgIcon(step.icon, size: 20, color: EgColors.onAccent),
+                    ),
+                    const SizedBox(width: EgSpace.s3),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('PANDUAN ${_index + 1} DARI ${widget.steps.length}',
+                            style: inter(700, 11, 14, color: EgColors.point, ls: 0.9).copyWith(fontFeatures: tabular)),
+                        const SizedBox(height: 1),
+                        Text(step.title, style: inter(700, 16, 22, color: EgColors.title)),
+                      ]),
+                    ),
+                    TextButton(
+                      onPressed: _close,
+                      style: TextButton.styleFrom(
+                        foregroundColor: EgColors.text2,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        minimumSize: const Size(0, 34),
+                      ),
+                      child: Text('Lewati', style: inter(600, 13, 16, color: EgColors.text2)),
+                    ),
+                  ]),
+                  const SizedBox(height: EgSpace.s3),
+                  Text(step.body, style: inter(400, 13.5, 20, color: EgColors.text2)),
+                  const SizedBox(height: EgSpace.s4),
+                  Row(children: [
+                    // Indikator titik langkah 3D
+                    Row(children: [
+                      for (var k = 0; k < widget.steps.length; k++)
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          margin: const EdgeInsets.only(right: 4),
+                          width: k == _index ? 16 : 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            gradient: k == _index ? EgDepth.primary : null,
+                            color: k == _index ? null : EgColors.lineStrong,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                    ]),
+                    const Spacer(),
+                    if (_index > 0) ...[
+                      EgButton.secondary(
+                        'Kembali',
+                        medium: true,
+                        onPressed: () => _focusStep(_index - 1),
+                      ),
+                      const SizedBox(width: EgSpace.s2),
+                    ],
+                    EgButton(
+                      last ? 'Selesai' : 'Lanjut',
+                      medium: true,
+                      onPressed: last ? _close : () => _focusStep(_index + 1),
+                    ),
+                  ]),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _SpotlightPainter extends CustomPainter {
+  const _SpotlightPainter({required this.rect, required this.radius});
+  final Rect? rect;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final full = Path()..addRect(Offset.zero & size);
+    final scrimPaint = Paint()..color = const Color(0xBD1A0B05);
+    if (rect == null) {
+      canvas.drawPath(full, scrimPaint);
+      return;
+    }
+    final rr = RRect.fromRectAndRadius(rect!, Radius.circular(radius));
+    final hole = Path()..addRRect(rr);
+    final masked = Path.combine(PathOperation.difference, full, hole);
+    canvas.drawPath(masked, scrimPaint);
+
+    // Cahaya lembut keemasan di sekeliling area sorotan
+    final glow = Paint()
+      ..color = const Color(0x55FFD27A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+    canvas.drawRRect(rr, glow);
+
+    final rim = Paint()
+      ..color = const Color(0xE6FFD88C)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    canvas.drawRRect(rr, rim);
+  }
+
+  @override
+  bool shouldRepaint(_SpotlightPainter old) => old.rect != rect || old.radius != radius;
 }

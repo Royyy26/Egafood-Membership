@@ -15,20 +15,23 @@ import 'config.dart';
 const _kRefresh = 'refresh_token';
 const _kDevice = 'device_id';
 const _kOnboarded = 'onboarding_done';
+const _kTourDone = 'home_tour_done';
 
 enum SessionStatus { loading, signedOut, signedIn }
 
 class SessionState {
-  const SessionState({required this.status, this.member, this.onboarded = false});
+  const SessionState({required this.status, this.member, this.onboarded = false, this.tourDone = false});
   final SessionStatus status;
   final MemberProfile? member;
   final bool onboarded;
+  final bool tourDone;
 
-  SessionState copyWith({SessionStatus? status, MemberProfile? member, bool? onboarded, bool clearMember = false}) =>
+  SessionState copyWith({SessionStatus? status, MemberProfile? member, bool? onboarded, bool? tourDone, bool clearMember = false}) =>
       SessionState(
         status: status ?? this.status,
         member: clearMember ? null : (member ?? this.member),
         onboarded: onboarded ?? this.onboarded,
+        tourDone: tourDone ?? this.tourDone,
       );
 }
 
@@ -101,8 +104,33 @@ class SessionController extends Notifier<SessionState> {
   String? _access;
   DateTime? _accessExp;
   Future<bool>? _refreshing;
+  final _mem = <String, String>{};
 
   FlutterSecureStorage get _store => ref.read(secureStorageProvider);
+
+  Future<String?> _read(String key) async {
+    try {
+      return await _store.read(key: key) ?? _mem[key];
+    } catch (_) {
+      return _mem[key];
+    }
+  }
+
+  Future<void> _write(String key, String value) async {
+    _mem[key] = value;
+    try {
+      await _store.write(key: key, value: value);
+    } catch (_) {
+      // Pada pratinjau web HTTP LAN (non-HTTPS), Web Crypto API tidak tersedia; pakai memori sesi.
+    }
+  }
+
+  Future<void> _delete(String key) async {
+    _mem.remove(key);
+    try {
+      await _store.delete(key: key);
+    } catch (_) {}
+  }
 
   @override
   SessionState build() {
@@ -111,28 +139,29 @@ class SessionController extends Notifier<SessionState> {
   }
 
   Future<void> _init() async {
-    final onboarded = await _store.read(key: _kOnboarded) == '1';
-    final hasRefresh = (await _store.read(key: _kRefresh)) != null;
+    final onboarded = await _read(_kOnboarded) == '1';
+    final tourDone = await _read(_kTourDone) == '1';
+    final hasRefresh = (await _read(_kRefresh)) != null;
     if (hasRefresh && await refresh(force: true)) {
       try {
         final p = await ref.read(memberApiProvider).getProfile();
-        state = SessionState(status: SessionStatus.signedIn, member: p.data, onboarded: true);
+        state = SessionState(status: SessionStatus.signedIn, member: p.data, onboarded: true, tourDone: tourDone);
         return;
       } catch (_) {
         // Profil gagal dibaca (mis. offline): tetap masuk; layar akan memuat ulang sendiri.
-        state = SessionState(status: SessionStatus.signedIn, onboarded: true);
+        state = SessionState(status: SessionStatus.signedIn, onboarded: true, tourDone: tourDone);
         return;
       }
     }
-    state = SessionState(status: SessionStatus.signedOut, onboarded: onboarded);
+    state = SessionState(status: SessionStatus.signedOut, onboarded: onboarded, tourDone: tourDone);
   }
 
   Future<String> deviceId() async {
-    final cur = await _store.read(key: _kDevice);
+    final cur = await _read(_kDevice);
     if (cur != null) return cur;
     final r = Random.secure();
     final id = List.generate(16, (_) => r.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
-    await _store.write(key: _kDevice, value: id);
+    await _write(_kDevice, id);
     return id;
   }
 
@@ -140,16 +169,22 @@ class SessionController extends Notifier<SessionState> {
       DeviceInfo(deviceId: await deviceId(), platform: DeviceInfoPlatform.android, appVersion: AppConfig.appVersion);
 
   Future<void> markOnboarded() async {
-    await _store.write(key: _kOnboarded, value: '1');
+    await _write(_kOnboarded, '1');
     state = state.copyWith(onboarded: true);
+  }
+
+  Future<void> markTourDone() async {
+    await _write(_kTourDone, '1');
+    state = state.copyWith(tourDone: true);
   }
 
   Future<void> signIn(MemberSession s) async {
     _access = s.accessToken;
     _accessExp = s.accessTokenExpiresAt;
-    await _store.write(key: _kRefresh, value: s.refreshToken);
-    await _store.write(key: _kOnboarded, value: '1');
-    state = SessionState(status: SessionStatus.signedIn, member: s.member, onboarded: true);
+    await _write(_kRefresh, s.refreshToken);
+    await _write(_kOnboarded, '1');
+    final tourDone = await _read(_kTourDone) == '1';
+    state = SessionState(status: SessionStatus.signedIn, member: s.member, onboarded: true, tourDone: tourDone);
   }
 
   void setMember(MemberProfile m) => state = state.copyWith(member: m);
@@ -171,13 +206,13 @@ class SessionController extends Notifier<SessionState> {
   }
 
   Future<bool> _doRefresh() async {
-    final rt = await _store.read(key: _kRefresh);
+    final rt = await _read(_kRefresh);
     if (rt == null) return false;
     try {
       final r = await ref.read(publicApiProvider).refresh(RefreshRequest(refreshToken: rt, deviceId: await deviceId()));
       _access = r.data.accessToken;
       _accessExp = r.data.accessTokenExpiresAt;
-      await _store.write(key: _kRefresh, value: r.data.refreshToken);
+      await _write(_kRefresh, r.data.refreshToken);
       return true;
     } catch (e) {
       final x = ApiException.from(e);
@@ -197,7 +232,7 @@ class SessionController extends Notifier<SessionState> {
   Future<void> _clear() async {
     _access = null;
     _accessExp = null;
-    await _store.delete(key: _kRefresh);
+    await _delete(_kRefresh);
     state = SessionState(status: SessionStatus.signedOut, onboarded: true);
   }
 }

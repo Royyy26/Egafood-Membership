@@ -1,6 +1,7 @@
 // Rute aplikasi (go_router). Belum masuk: onboarding (sekali) lalu M-03. Sudah masuk: navigasi bawah lima tab
 // (Beranda, Transaksi, Reward, Notifikasi, Profil; I6-5); layar detail dibuka di atas navigasi bawah.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -161,16 +162,16 @@ class _Splash extends StatelessWidget {
         body: Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
-              width: 84,
-              height: 84,
-              padding: const EdgeInsets.all(10),
+              width: 86,
+              height: 86,
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 gradient: EgDepth.raised,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(26),
                 border: Border.all(color: EgDepth.specularTop, width: 1.5),
                 boxShadow: EgShadow.e3,
               ),
-              child: Image.asset('assets/images/egafood-logo.webp', fit: BoxFit.contain),
+              child: SvgPicture.asset('assets/images/egavaganza-mark.svg', fit: BoxFit.contain),
             ),
             const SizedBox(height: EgSpace.s4),
             Text('Ega Vaganza', style: inter(700, 22, 28, color: EgColors.title, ls: -0.4)),

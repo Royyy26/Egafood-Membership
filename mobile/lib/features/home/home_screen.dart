@@ -4,6 +4,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,12 +34,101 @@ final goalRewardProvider = FutureProvider.autoDispose<MemberReward?>((ref) async
 /// Nama kategori member dari server (dokumen 51 KM-4: kategori diatur Super Admin, bukan daftar tetap di aplikasi).
 String categoryLabel(MemberProfile m) => m.categoryName.trim().isEmpty ? m.category : m.categoryName;
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final _kCard = GlobalKey();
+  final _kSavings = GlobalKey();
+  final _kQuick = GlobalKey();
+  bool _tourTriggered = false;
+
+  /// Menghitung posisi tepat tiap tab (0..4) pada dock navigasi bawah untuk disorot.
+  Rect _dockTabRect(Size screen, EdgeInsets pad, int tabIndex) {
+    final dockLeft = 18.0;
+    final dockWidth = screen.width - 36.0;
+    final slotW = dockWidth / 5;
+    final top = screen.height - pad.bottom - 86.0;
+    return Rect.fromLTWH(dockLeft + slotW * tabIndex, top, slotW, 68).inflate(2);
+  }
+
+  Future<void> _openTour() async {
+    if (!mounted) return;
+    Future<void> go(String path) async {
+      if (mounted) context.go(path);
+    }
+
+    await showEgCoachTour(context, steps: [
+      CoachStep(
+        onEnter: () => go('/beranda'),
+        targetKey: _kCard,
+        icon: 'i-coin',
+        title: 'Kartu Member & Saldo Poin',
+        body: 'Poin siap ditukar bisa langsung dipakai redeem hadiah. Poin Tertunda menunggu aktivasi faktur—ketuk kotak statistik untuk cek rincian saldo & kedaluwarsa.',
+        radius: 24,
+      ),
+      CoachStep(
+        onEnter: () => go('/beranda'),
+        targetKey: _kSavings,
+        icon: 'i-wallet',
+        title: 'Tabungan Poin Otomatis',
+        body: 'Sisa nominal belanja yang belum genap 1 poin disimpan otomatis di sini. Begitu mencapai kelipatan program, otomatis bertambah jadi +1 poin!',
+        radius: 20,
+      ),
+      CoachStep(
+        onEnter: () => go('/beranda'),
+        targetKey: _kQuick,
+        icon: 'i-grid',
+        title: 'Pintasan Cepat & Akun Pelanggan',
+        body: 'Akses Transaksi, Riwayat poin, Tukar poin, atau hubungkan Akun pelanggan Anda di sini agar setiap faktur belanja otomatis menghasilkan poin.',
+        radius: 20,
+      ),
+      CoachStep(
+        onEnter: () => go('/transaksi'),
+        fixedRect: (s, p) => _dockTabRect(s, p, 1),
+        icon: 'i-receipt',
+        title: 'Lihat Transaksi & Riwayat Poin',
+        body: 'Di tab Transaksi ini, pantau semua faktur belanja beserta status poinnya. Geser ke sub-tab Riwayat poin untuk melihat seluruh catatan poin masuk & keluar.',
+        radius: 20,
+      ),
+      CoachStep(
+        onEnter: () => go('/reward'),
+        fixedRect: (s, p) => _dockTabRect(s, p, 2),
+        icon: 'i-gift',
+        title: 'Cara Tukar Poin (Redeem)',
+        body: 'Di tab Reward ini, pilih hadiah atau nyalakan filter "Poin saya cukup", lalu ketuk hadiah → tekan Tukar poin. Status pengiriman hadiah tampil di tab Penukaran saya.',
+        radius: 20,
+      ),
+      CoachStep(
+        onEnter: () => go('/notifikasi'),
+        fixedRect: (s, p) => _dockTabRect(s, p, 3),
+        icon: 'i-bell',
+        title: 'Notifikasi & Update Status',
+        body: 'Semua kabar penting muncul di sini—mulai dari poin aktif, permintaan dokumen verifikasi akun, hingga kabar pengiriman reward Anda.',
+        radius: 20,
+      ),
+      CoachStep(
+        onEnter: () => go('/profil'),
+        fixedRect: (s, p) => _dockTabRect(s, p, 4),
+        icon: 'i-user',
+        title: 'Profil, Bantuan & Pengaturan',
+        body: 'Cek akun pelanggan terhubung, salin ID member, kelola keamanan perangkat, baca Syarat & Ketentuan, atau hubungi layanan member lewat Bantuan.',
+        radius: 20,
+      ),
+    ]);
+    if (mounted) {
+      context.go('/beranda');
+      await ref.read(sessionProvider.notifier).markTourDone();
+    }
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final m = ref.watch(sessionProvider).member;
+  Widget build(BuildContext context) {
+    final session = ref.watch(sessionProvider);
+    final m = session.member;
     final links = ref.watch(customerLinksProvider);
     final recent = ref.watch(recentTransactionsProvider);
     final name = (m?.companyName?.isNotEmpty ?? false) ? m!.companyName! : (m?.name ?? '');
@@ -58,6 +148,13 @@ class HomeScreen extends ConsumerWidget {
       // Sesi dipulihkan tanpa profil (mis. sempat offline): muat profil sekali.
       WidgetsBinding.instance.addPostFrameCallback((_) => reload());
     }
+    if (!_tourTriggered && session.status == SessionStatus.signedIn && !session.tourDone) {
+      _tourTriggered = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 550));
+        if (mounted) await _openTour();
+      });
+    }
 
     return Scaffold(
       backgroundColor: EgColors.bg,
@@ -67,7 +164,7 @@ class HomeScreen extends ConsumerWidget {
           SizedBox(
             height: 76,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(EgSpace.s4, 0, EgSpace.s4, 0),
+              padding: const EdgeInsets.fromLTRB(EgSpace.s4, 0, EgSpace.s3, 0),
               child: Row(children: [
                 Container(
                   width: 46,
@@ -104,10 +201,15 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   alignment: Alignment.center,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const EgIcon('i-sparkle', size: 13, color: EgColors.point),
-                    const SizedBox(width: 4),
+                    SvgPicture.asset('assets/images/egavaganza-mark.svg', width: 14, height: 14),
+                    const SizedBox(width: 5),
                     Text('Ega Vaganza', style: inter(700, 11.5, 14, color: EgColors.br800, ls: -.1)),
                   ]),
+                ),
+                const SizedBox(width: 4),
+                Tooltip(
+                  message: 'Panduan fitur',
+                  child: EgIconButton('i-info', label: 'Buka panduan fitur', tonal: true, onPressed: _openTour),
                 ),
               ]),
             ),
@@ -121,8 +223,8 @@ class HomeScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s2, EgSpace.s4, EgSpace.s6),
                 children: [
                   links.maybeWhen(data: (l) => _LinkSection(links: l), orElse: () => const SizedBox.shrink()),
-                  _MemberCard(member: m),
-                  const _SavingsCard(),
+                  KeyedSubtree(key: _kCard, child: _MemberCard(member: m)),
+                  KeyedSubtree(key: _kSavings, child: const _SavingsCard()),
                   const HomePromotions(),
                   const SizedBox(height: EgSpace.s4),
                   Surface(
@@ -141,7 +243,7 @@ class HomeScreen extends ConsumerWidget {
                     ]),
                   ),
                   const SizedBox(height: EgSpace.s6),
-                  const _QuickActions(),
+                  KeyedSubtree(key: _kQuick, child: const _QuickActions()),
                   const _GoalCard(),
                   const SizedBox(height: EgSpace.s4),
                   SizedBox(
@@ -306,16 +408,16 @@ class _MemberCard extends ConsumerWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Container(
-                        width: 32,
-                        height: 32,
-                        padding: const EdgeInsets.all(2.5),
+                        width: 34,
+                        height: 34,
+                        padding: const EdgeInsets.all(4.5),
                         decoration: BoxDecoration(
                           gradient: EgDepth.tile,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: EgDepth.specularTop, width: 1),
                           boxShadow: const [BoxShadow(color: Color(0x66000000), offset: Offset(0, 3), blurRadius: 8)],
                         ),
-                        child: Image.asset('assets/images/egafood-logo.webp', fit: BoxFit.contain),
+                        child: SvgPicture.asset('assets/images/egavaganza-mark.svg', fit: BoxFit.contain),
                       ),
                       const SizedBox(width: EgSpace.s2),
                       Expanded(

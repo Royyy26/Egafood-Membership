@@ -36,6 +36,7 @@ const outputs = [
   ["src/styles/egafood-v2.css", lf(readFileSync(join(design, "egafood-v2.css")))],
   ["src/components/IconSprite.tsx", Buffer.from(sprite())],
   ["public/egafood-logo.webp", readFileSync(join(design, "assets", "egafood-logo.webp"))],
+  ["public/egavaganza-mark.svg", lf(readFileSync(join(design, "assets", "egavaganza-mark.svg")))],
 ];
 
 const stale = [];
