@@ -1,0 +1,6 @@
+# Salin file ini menjadi mobile/android/key.properties (JANGAN di-commit ke Git).
+# Buat keystore sekali saja dengan perintah keytool (lihat docs/playstore-release.md).
+storePassword=GANTI_DENGAN_PASSWORD_KEYSTORE
+keyPassword=GANTI_DENGAN_PASSWORD_KEY
+keyAlias=upload
+storeFile=../egavaganza-upload-keystore.jks

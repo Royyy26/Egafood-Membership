@@ -2,10 +2,14 @@
 // akun dari aplikasi, data yang dihapus dan disimpan (TD-15, OBD-38), dan kontak layanan member dari Konfigurasi
 // (GET /public/support). Teks akibat mengikuti RN-4 dan masih perlu tinjauan legal sebelum produksi.
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AuthFrame } from "@/components/AuthFrame";
 import { bffConfig } from "@/lib/server/config";
 
-export const metadata: Metadata = { title: "Hapus akun" };
+export const metadata: Metadata = {
+  title: "Hapus akun",
+  robots: { index: true, follow: true },
+};
 export const revalidate = 300;
 
 type Support = { cs_phone: string | null; cs_hours: string | null };
@@ -28,7 +32,7 @@ function fmtPhone(e164: string) {
 }
 
 const steps = [
-  "Buka aplikasi Program Loyalitas dan masuk ke akun Anda.",
+  "Buka aplikasi Ega Vaganza dan masuk ke akun Anda.",
   "Pilih Profil, lalu Keamanan & akun, lalu Hapus akun.",
   "Baca akibat penghapusan, centang pernyataan, lalu pilih Lanjutkan.",
   "Ketik nomor HP akun Anda dan masukkan kode verifikasi yang dikirim. Akun langsung dihapus.",
@@ -51,7 +55,7 @@ const kept = [
 export default async function HapusAkunPage() {
   const s = await loadSupport();
   return (
-    <AuthFrame wide sub="Hapus akun member" foot="Halaman ini menjelaskan penghapusan akun member aplikasi Program Loyalitas.">
+    <AuthFrame wide sub="Hapus akun member" foot="Halaman ini menjelaskan penghapusan akun member aplikasi Ega Vaganza.">
       <h1 className="a-h2">Hapus akun member</h1>
       <p className="a-sm ha-lede">Anda bisa menghapus akun kapan saja langsung dari aplikasi. Penghapusan tidak bisa dibatalkan.</p>
 
@@ -93,6 +97,9 @@ export default async function HapusAkunPage() {
         ) : (
           <p className="a-body">Kontak layanan member belum tersedia. Silakan hapus akun dari aplikasi.</p>
         )}
+        <p className="a-sm" style={{ marginTop: 10 }}>
+          Baca juga <Link className="auth-link" href="/privasi">Kebijakan Privasi &amp; Syarat Ketentuan Ega Vaganza</Link>.
+        </p>
       </section>
     </AuthFrame>
   );

@@ -35,6 +35,6 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   // Semua halaman kecuali API (punya pemeriksaan sendiri), aset Next, halaman masuk/undangan/reset kata sandi, halaman
-  // publik hapus akun (dokumen 49 HA-7), dan file statis.
-  matcher: ["/((?!api/|_next/|masuk|undangan|reset-kata-sandi|hapus-akun|favicon\.ico|.*\.(?:webp|png|svg|ico|woff2?)$).*)"],
+  // publik hapus akun (dokumen 49 HA-7) & kebijakan privasi Google Play, dan file statis.
+  matcher: ["/((?!api/|_next/|masuk|undangan|reset-kata-sandi|hapus-akun|privasi|favicon\\.ico|.*\\.(?:webp|png|svg|ico|woff2?)$).*)"],
 };
