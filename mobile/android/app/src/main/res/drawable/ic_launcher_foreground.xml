@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="27.76"
+        android:translateY="28.7"
+        android:scaleX="0.94"
+        android:scaleY="0.94">
+        <!-- Left Egafood lime-to-forest leaf -->
+        <path android:pathData="M4,6 C14,4 23,11 29,24 L35,38 C37,43 34,49 28,49 C22,49 18,45 15,38 L4,14 C2,10 2,7 4,6 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="2"
+                    android:startY="6"
+                    android:endX="34"
+                    android:endY="49">
+                    <item android:offset="0.0" android:color="#FFBCE02B" />
+                    <item android:offset="0.55" android:color="#FF6CB224" />
+                    <item android:offset="1.0" android:color="#FF176E30" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Right Vaganza orange-to-crimson leaf -->
+        <path android:pathData="M52,6 C42,4 33,11 27,24 L21,38 C19,43 22,49 28,49 C34,49 38,45 41,38 L52,14 C54,10 54,7 52,6 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="26"
+                    android:startY="6"
+                    android:endX="52"
+                    android:endY="49">
+                    <item android:offset="0.0" android:color="#FFF9A630" />
+                    <item android:offset="0.52" android:color="#FFEA581C" />
+                    <item android:offset="1.0" android:color="#FFA61820" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Crisp white diagonal separation fold -->
+        <path
+            android:pathData="M28,24 L35,39"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3"
+            android:strokeLineCap="round" />
+    </group>
+</vector>
