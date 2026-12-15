@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/rand/v2"
 	"net/http"
@@ -65,11 +66,15 @@ type capture struct {
 	mu    sync.Mutex
 	codes map[string]string
 	sends int
+	fail  string // saluran yang dibuat gagal oleh penyedia tiruan (dokumen 52 OT-5)
 }
 
-func (c *capture) Send(_ context.Context, p, code, _ string) (string, error) {
+func (c *capture) Send(_ context.Context, p, code, channel string) (string, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if channel == c.fail {
+		return "", errors.New("penyedia tiruan menolak")
+	}
 	c.codes[p] = code
 	c.sends++
 	return "UJI", nil
@@ -394,6 +399,40 @@ func TestOTPCooldownHourlyAndOldCode(t *testing.T) {
 	e.expect(e.do("POST", "/auth/send-otp", "", map[string]any{"phone_e164": p, "purpose": "AUTH"}), 429, "RATE_LIMITED")
 	e.advance(time.Hour)
 	e.sendOTP(p)
+}
+
+// Dokumen 52: OTP hanya ke +62 (O-4); gagal kirim memberi 503 OTP_SEND_FAILED, kodenya tidak berlaku, tidak memicu
+// jeda kirim ulang (SMS bisa langsung dicoba), tetapi tetap dihitung dalam batas per jam (O-5).
+func TestOTPSendFailedAndCountry(t *testing.T) {
+	e := newEnv(t)
+	r := e.do("POST", "/auth/send-otp", "", map[string]any{"phone_e164": "+6591234567", "purpose": "AUTH"})
+	e.expect(r, 422, "VALIDATION_FAILED")
+	if r.errField("phone_e164") != "COUNTRY_NOT_SUPPORTED" {
+		t.Fatalf("harap COUNTRY_NOT_SUPPORTED: %s", r.Raw)
+	}
+	p := newPhone()
+	e.sent.fail = "PRIMARY"
+	e.expect(e.do("POST", "/auth/send-otp", "", map[string]any{"phone_e164": p, "purpose": "AUTH"}), 503, "OTP_SEND_FAILED")
+	var provider string
+	var live bool
+	e.must(e.pool.QueryRow(e.ctx, `SELECT provider, expires_at > $2 FROM otp_requests WHERE phone_e164 = $1
+		ORDER BY created_at DESC LIMIT 1`, p, e.now).Scan(&provider, &live))
+	if provider != "FAILED" || live {
+		t.Fatalf("kode gagal kirim harap FAILED dan tidak berlaku: %s %v", provider, live)
+	}
+	id := e.do("POST", "/auth/send-otp", "", map[string]any{"phone_e164": p, "purpose": "AUTH", "channel": "SMS"})
+	e.expect(id, 202, "") // tanpa jeda setelah gagal
+	e.expect(e.verify(id.data()["otp_request_id"].(string), e.sent.codes[p]), 200, "")
+	e.sent.fail = ""
+	for range 2 {
+		e.advance(61 * time.Second)
+		e.sendOTP(p)
+	}
+	e.advance(61 * time.Second)
+	// Batas per jam (5) sudah terpakai: 1 gagal + 1 SMS + 2 kirim + 1 di bawah ini = 5.
+	e.sendOTP(p)
+	e.advance(61 * time.Second)
+	e.expect(e.do("POST", "/auth/send-otp", "", map[string]any{"phone_e164": p, "purpose": "AUTH"}), 429, "RATE_LIMITED")
 }
 
 func TestOTPLock(t *testing.T) {

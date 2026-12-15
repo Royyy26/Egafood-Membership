@@ -46,6 +46,19 @@ func NewSender(cfg *config.Config) (OtpSender, error) {
 	return nil, fmt.Errorf("pengirim OTP %q tidak tersedia di %s", cfg.OTPSender, cfg.Env)
 }
 
+// providerFailed: nilai otp_requests.provider untuk kode yang gagal dikirim penyedia (dokumen 52 OT-2).
+const providerFailed = "FAILED"
+
+var errOTPSendFailed = httpx.E(503, "OTP_SEND_FAILED", "kode verifikasi belum terkirim; coba lagi atau pilih saluran lain")
+
+// maskPhone: nomor untuk log, hanya 4 digit terakhir yang terlihat.
+func maskPhone(p string) string {
+	if len(p) <= 4 {
+		return "****"
+	}
+	return strings.Repeat("*", len(p)-4) + p[len(p)-4:]
+}
+
 // codeDigits: panjang kode OTP (Phase 1 §B3.2). Parameter keamanan, bukan data bisnis.
 const codeDigits = 6
 
@@ -110,7 +123,8 @@ func clientIP(r *http.Request) *netip.Addr {
 }
 
 // handleSendOTP: respons sama untuk nomor terdaftar maupun belum (RG-6). Batas: jeda kirim ulang, kirim per jam per
-// nomor, dan kunci setelah salah kode (RG-8). SMS dihitung sebagai kirim ulang (I4-3).
+// nomor, dan kunci setelah salah kode (RG-8). SMS dihitung sebagai kirim ulang (I4-3). Kiriman yang gagal di penyedia
+// tidak memicu jeda kirim ulang tetapi tetap dihitung dalam batas per jam (dokumen 52 O-5).
 func (s *Service) handleSendOTP(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		Phone   string  `json:"phone_e164"`
@@ -122,8 +136,11 @@ func (s *Service) handleSendOTP(w http.ResponseWriter, r *http.Request) error {
 	}
 	f := httpx.Fields{}
 	p, ok := normPhone(in.Phone)
-	if !ok {
+	switch {
+	case !ok:
 		f.Add("phone_e164", "INVALID")
+	case !strings.HasPrefix(p, "+62"):
+		f.Add("phone_e164", "COUNTRY_NOT_SUPPORTED") // dokumen 52 O-4: OTP hanya ke nomor seluler Indonesia
 	}
 	switch in.Purpose {
 	case "AUTH", "DELETE_ACCOUNT": // DELETE_ACCOUNT: hapus akun (dokumen 49 P-4, RN-3)
@@ -166,8 +183,8 @@ func (s *Service) handleSendOTP(w http.ResponseWriter, r *http.Request) error {
 		}
 		var last *time.Time
 		var hour int64
-		if err := tx.QueryRow(ctx, `SELECT max(created_at), count(*) FILTER (WHERE created_at > $2)
-			FROM otp_requests WHERE phone_e164 = $1`, p, now.Add(-time.Hour)).Scan(&last, &hour); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT max(created_at) FILTER (WHERE provider <> $3), count(*) FILTER (WHERE created_at > $2)
+			FROM otp_requests WHERE phone_e164 = $1`, p, now.Add(-time.Hour), providerFailed).Scan(&last, &hour); err != nil {
 			return err
 		}
 		cool := time.Duration(set.Cooldown) * time.Second
@@ -205,7 +222,13 @@ func (s *Service) handleSendOTP(w http.ResponseWriter, r *http.Request) error {
 	}
 	provider, err := s.sender.Send(ctx, p, code, channel)
 	if err != nil {
-		return fmt.Errorf("kirim OTP: %w", err)
+		// Kode yang tidak terkirim langsung tidak berlaku; penyebabnya hanya ke log (tanpa kode, nomor disamarkan).
+		slog.ErrorContext(ctx, "OTP gagal dikirim", "otp_request_id", pub, "phone", maskPhone(p), "channel", channel, "err", err)
+		if _, uerr := s.pool.Exec(ctx, `UPDATE otp_requests SET provider = $2, expires_at = least(expires_at, $3)
+			WHERE public_id = $1`, pub, providerFailed, s.now()); uerr != nil {
+			return uerr
+		}
+		return errOTPSendFailed
 	}
 	if _, err := s.pool.Exec(ctx, `UPDATE otp_requests SET provider = $2 WHERE public_id = $1`, pub, provider); err != nil {
 		return err

@@ -60,7 +60,9 @@ paths:
       summary: Kirim kode OTP (M-03, M-04)
       description: |
         Respons sama untuk nomor yang terdaftar maupun belum (RG-6): status akun baru diketahui setelah OTP benar.
-        Dibatasi laju per nomor dan per IP (Phase 1 A §3.5).
+        Dibatasi laju per nomor dan per IP (Phase 1 A §3.5). Hanya nomor +62 (dokumen 52 O-4; selain itu 422
+        phone_e164 COUNTRY_NOT_SUPPORTED). Kiriman yang gagal di penyedia tidak memicu jeda kirim ulang, tetapi
+        dihitung dalam batas per jam (O-5).
       requestBody:
         required: true
         content:
@@ -95,6 +97,9 @@ paths:
                       resend_available_at: { type: string, format: date-time }
         '422': { $ref: '#/components/responses/ValidationFailed' }
         '429': { $ref: '#/components/responses/RateLimited' }
+        '503':
+          description: Penyedia OTP gagal mengirim kode (OTP_SEND_FAILED); kode itu tidak berlaku. Coba lagi atau pilih SMS.
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
 
   /auth/verify-otp:
     post:
@@ -5315,6 +5320,7 @@ components:
         - OTP_INVALID
         - OTP_EXPIRED
         - OTP_LOCKED
+        - OTP_SEND_FAILED
         - OTP_TOKEN_INVALID
         - PHONE_ALREADY_REGISTERED
         - ACTIVE_REDEMPTION_EXISTS

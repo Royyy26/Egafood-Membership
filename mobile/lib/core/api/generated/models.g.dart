@@ -38,6 +38,7 @@ enum ErrorCode {
   otpInvalid('OTP_INVALID'),
   otpExpired('OTP_EXPIRED'),
   otpLocked('OTP_LOCKED'),
+  otpSendFailed('OTP_SEND_FAILED'),
   otpTokenInvalid('OTP_TOKEN_INVALID'),
   phoneAlreadyRegistered('PHONE_ALREADY_REGISTERED'),
   activeRedemptionExists('ACTIVE_REDEMPTION_EXISTS'),

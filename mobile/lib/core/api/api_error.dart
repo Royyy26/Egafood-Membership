@@ -69,6 +69,8 @@ class ApiException implements Exception {
       case ErrorCode.authRequired:
       case ErrorCode.authInvalid:
         return 'Sesi Anda berakhir. Silakan masuk lagi.';
+      case ErrorCode.otpSendFailed:
+        return 'Kode verifikasi belum terkirim. Coba lagi beberapa saat lagi.';
       case ErrorCode.accountBlocked:
         return 'Akun ini tidak dapat digunakan. Hubungi tim Egafood.';
       default:

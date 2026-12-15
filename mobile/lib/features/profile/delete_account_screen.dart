@@ -119,7 +119,7 @@ class _DeleteAccountState extends ConsumerState<DeleteAccountScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _fPhone.requestFocus());
   }
 
-  Future<void> _send() async {
+  Future<void> _send({bool sms = false}) async {
     final d = nationalDigits(_phone.text);
     var e = phoneError(d);
     final phone = '+62$d';
@@ -132,7 +132,9 @@ class _DeleteAccountState extends ConsumerState<DeleteAccountScreen> {
     setState(() => _sending = true);
     try {
       final r = await ref.read(publicApiProvider).sendOtp(SendOtpRequest(
-          phoneE164: phone, purpose: SendOtpRequestPurpose.deleteAccount, channel: SendOtpRequestChannel.primary));
+          phoneE164: phone,
+          purpose: SendOtpRequestPurpose.deleteAccount,
+          channel: sms ? SendOtpRequestChannel.sms : SendOtpRequestChannel.primary));
       if (!mounted) return;
       _timer?.cancel();
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -152,6 +154,9 @@ class _DeleteAccountState extends ConsumerState<DeleteAccountScreen> {
       if (a.code == ErrorCode.rateLimited || a.code == ErrorCode.otpLocked) {
         showEgSnack(context, w == null ? a.userMessage : 'Terlalu sering meminta kode. Coba lagi dalam ${fmtCountdown(w)}.',
             icon: 'i-clock');
+      } else if (a.code == ErrorCode.otpSendFailed && !sms) {
+        showEgSnack(context, 'Kode belum terkirim lewat WhatsApp.',
+            icon: 'i-alert', error: true, action: 'Kirim lewat SMS', onAction: () => _send(sms: true));
       } else {
         showEgSnack(context, a.userMessage, icon: a.isNetwork ? 'i-wifi-off' : 'i-alert', error: true);
       }

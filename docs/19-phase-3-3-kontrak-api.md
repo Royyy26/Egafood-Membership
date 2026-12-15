@@ -174,6 +174,7 @@ Tanda **(+)** berarti endpoint tidak ada di outline Phase 1 dan ditambahkan kare
 | `OTP_INVALID` | 400 | Kode salah; `details.attempts_left` | M-04 |
 | `OTP_EXPIRED` | 400 | Kode kedaluwarsa | M-04 |
 | `OTP_LOCKED` | 429 | Terlalu banyak salah; durasi kunci dari konfigurasi (RG-8) | M-04 |
+| `OTP_SEND_FAILED` | 503 | Penyedia OTP gagal mengirim kode; kode tidak berlaku, coba lagi atau pilih SMS (dokumen 52) | M-03, M-04 |
 | `OTP_TOKEN_INVALID` | 400 | `otp_token` tidak sah, sudah dipakai, atau purpose-nya tidak cocok | Daftar, masuk, hapus akun |
 | `PHONE_ALREADY_REGISTERED` | 409 | Nomor sudah terdaftar saat daftar | M-05 |
 | `ACTIVE_REDEMPTION_EXISTS` | 409 | Hapus akun ditahan karena ada penukaran berjalan | M-27 |

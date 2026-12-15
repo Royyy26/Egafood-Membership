@@ -38,6 +38,7 @@ class _OtpState extends ConsumerState<OtpScreen> {
   @override
   void initState() {
     super.initState();
+    _viaSms = ref.read(authFlowProvider).viaSms;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
     WidgetsBinding.instance.addPostFrameCallback((_) => _f.requestFocus());
   }
@@ -165,6 +166,9 @@ class _OtpState extends ConsumerState<OtpScreen> {
         context.go('/masuk/terkunci', extra: a.retryAfter);
       } else if (a.code == ErrorCode.rateLimited && a.retryAfter != null) {
         showEgSnack(context, 'Terlalu sering meminta kode. Coba lagi dalam ${fmtCountdown(a.retryAfter!)}.', icon: 'i-clock');
+      } else if (a.code == ErrorCode.otpSendFailed && !sms) {
+        showEgSnack(context, 'Kode belum terkirim lewat WhatsApp.',
+            icon: 'i-alert', error: true, action: 'Kirim lewat SMS', onAction: () => _resend(sms: true));
       } else {
         showEgSnack(context, a.userMessage, icon: a.isNetwork ? 'i-wifi-off' : 'i-alert', error: true);
       }

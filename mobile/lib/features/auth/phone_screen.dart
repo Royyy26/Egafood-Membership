@@ -49,7 +49,7 @@ class _PhoneState extends ConsumerState<PhoneScreen> {
     super.dispose();
   }
 
-  Future<void> _send() async {
+  Future<void> _send({bool sms = false}) async {
     final d = nationalDigits(_c.text);
     final e = phoneError(d);
     setState(() => _err = e);
@@ -61,14 +61,21 @@ class _PhoneState extends ConsumerState<PhoneScreen> {
     setState(() => _busy = true);
     try {
       final r = await ref.read(publicApiProvider).sendOtp(
-          SendOtpRequest(phoneE164: phone, purpose: SendOtpRequestPurpose.auth, channel: SendOtpRequestChannel.primary));
-      ref.read(authFlowProvider.notifier).otpSent(phone, r.data, reset: widget.reset);
+          SendOtpRequest(
+              phoneE164: phone,
+              purpose: SendOtpRequestPurpose.auth,
+              channel: sms ? SendOtpRequestChannel.sms : SendOtpRequestChannel.primary));
+      ref.read(authFlowProvider.notifier).otpSent(phone, r.data, reset: widget.reset, sms: sms);
       if (mounted) context.push('/masuk/kode');
     } catch (x) {
       final a = ApiException.from(x);
       if (!mounted) return;
       if (a.code == ErrorCode.otpLocked) {
         context.push('/masuk/terkunci', extra: a.retryAfter);
+      } else if (a.code == ErrorCode.otpSendFailed && !sms) {
+        // Dokumen 52 OT-4: WhatsApp gagal, tawarkan SMS tanpa menunggu jeda kirim ulang.
+        showEgSnack(context, 'Kode belum terkirim lewat WhatsApp.',
+            icon: 'i-alert', error: true, action: 'Kirim lewat SMS', onAction: () => _send(sms: true));
       } else if (a.code == ErrorCode.validationFailed) {
         setState(() => _err = 'Nomor HP tidak valid. Periksa kembali.');
       } else if (a.code == ErrorCode.rateLimited) {
