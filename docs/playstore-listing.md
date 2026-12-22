@@ -11,7 +11,7 @@ Seluruh teks di bawah sudah disesuaikan dengan kebijakan Google Play Store (baha
 Ega Vaganza
 ```
 
-### Short Description (maks 80 karakter — 74 karakter)
+### Short Description (maks 80 karakter — 73 karakter)
 ```
 Kumpulkan poin otomatis dari belanja Egafood dan tukarkan reward menarik.
 ```
@@ -82,8 +82,8 @@ Di Play Console → **App content → App access**:
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all of the user data collected by your app encrypted in transit? | **Yes** (HTTPS/TLS) |
 | Do you provide a way for users to request that their data is deleted? | **Yes** |
-| Delete account URL | `https://<domain-anda>/hapus-akun` |
-| Privacy policy URL | `https://<domain-anda>/privasi` |
+| Delete account URL | `https://admin.egafood.tech/hapus-akun` |
+| Privacy policy URL | `https://admin.egafood.tech/privasi` |
 
 **Data Types Collected (Shared = No, Collected = Yes):**
 - **Personal info → Name**: Required · Purpose: App functionality, Account management
@@ -109,4 +109,4 @@ Di Play Console → **App content → App access**:
 
 - **App Icon `512 × 512` PNG**: `design/assets/egavaganza-playstore-512.png`
 - **Feature Graphic `1024 × 500` PNG**: `design/assets/egavaganza-feature-1024x500.png`
-- **Phone Screenshots `1080 × 1920` PNG**: `design/assets/playstore-screenshots/` *(akan dibuat pada Tahap D)*
+- **Phone Screenshots `1080 × 1920` PNG**: `design/assets/playstore-screenshots/` (5 gambar dari aplikasi Android asli dengan data contoh)

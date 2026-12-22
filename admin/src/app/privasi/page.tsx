@@ -43,7 +43,7 @@ const privacySections = [
   },
   {
     title: "4. Pembagian Data kepada Pihak Terkait",
-    body: "Egafood tidak memperjualbelikan data pribadi anggota. Data hanya dapat dibagikan secara terbatas kepada pihak internal terkait atau mitra pemenuhan reward/logistik sejauh diperlukan untuk menjalankan layanan, atau apabila diwajibkan oleh peraturan perundang-undangan yang berlaku di Republik Indonesia.",
+    body: "Egafood tidak memperjualbelikan data pribadi anggota. Data hanya dapat dibagikan secara terbatas kepada pihak internal terkait atau mitra pemenuhan reward/logistik sejauh diperlukan untuk menjalankan layanan, atau apabila diwajibkan oleh peraturan perundang-undangan yang berlaku di Republik Indonesia. Nama tampilan dan perolehan poin tahunan Anda pada Leaderboard dapat dilihat oleh sesama anggota.",
   },
   {
     title: "5. Masa Simpan & Penghapusan Data",

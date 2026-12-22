@@ -100,8 +100,8 @@ class _ProfileDataScreenState extends ConsumerState<ProfileDataScreen> {
           _Kv('Area distribusi', m.distributionArea),
         ]),
       ),
-      const InfoNote('Nomor HP dipakai untuk masuk dan mencocokkan akun pelanggan. Perubahan data profil dari aplikasi '
-          'menunggu keputusan alurnya; untuk sementara hubungi layanan member lewat Bantuan.', icon: 'i-info'),
+      const InfoNote('Nomor HP dipakai untuk masuk dan mencocokkan akun pelanggan. Untuk mengubah data '
+          'profil, hubungi layanan member lewat Bantuan.', icon: 'i-info'),
       const SizedBox(height: EgSpace.s3),
       EgButton.secondary('Buka Bantuan', icon: 'i-headset', onPressed: () => context.push('/bantuan')),
     ]);
@@ -191,18 +191,16 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
           ]),
         ),
       ),
-      const InfoNote('Keluarkan perangkat yang tidak Anda kenal. Akun hanya bisa dibuka dengan kode verifikasi yang '
-          'dikirim ke nomor HP Anda.'),
+      const InfoNote('Keluarkan perangkat yang tidak Anda kenal. Setelah itu, ganti kata sandi lewat '
+          'Lupa kata sandi di layar Masuk.'),
       _section('Akun'),
       Surface(
         child: Column(children: [
-          _Kv('PIN aplikasi', 'Belum tersedia', first: true),
           MergeSemantics(
             child: InkWell(
               onTap: () => context.push('/profil/hapus-akun'),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(EgSpace.s4, EgSpace.s3, EgSpace.s3, EgSpace.s3),
-                decoration: const BoxDecoration(border: Border(top: BorderSide(color: EgColors.line))),
                 child: Row(children: [
                   Expanded(child: Text('Hapus akun', style: inter(600, 14, 20, color: EgColors.err))),
                   const EgIcon('i-chev-r', size: 20, color: EgColors.iconMuted),
@@ -212,7 +210,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
           ),
         ]),
       ),
-      const InfoNote('PIN aplikasi menunggu keputusan aturannya. Hapus akun membuat poin hangus dan melepas akun '
+      const InfoNote('Hapus akun membuat poin hangus dan melepas akun '
           'pelanggan; riwayat transaksi tetap disimpan tanpa data pribadi.', icon: 'i-info'),
     ]);
   }

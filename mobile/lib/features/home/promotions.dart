@@ -523,8 +523,8 @@ class SupportContactCard extends ConsumerWidget {
               const SizedBox(width: EgSpace.s3),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Kontak layanan member menyusul', style: inter(600, 14, 20, color: EgColors.text)),
-                  Text('Saluran dan jam layanan sedang ditetapkan. Sementara itu, lihat pertanyaan umum di Bantuan.',
+                  Text('Kontak layanan member belum tersedia', style: inter(600, 14, 20, color: EgColors.text)),
+                  Text('Sementara ini, cek bagian Pertanyaan umum di menu Bantuan.',
                       style: inter(400, 13, 18, color: EgColors.text2)),
                 ]),
               ),

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-// R-7 soft depth: tekan turun 2 dp, diam saat "kurangi gerakan", ketukan tetap jalan, isian progres sesuai nilai.
+// R-7 soft depth: tekan turun 2,5 dp, diam saat "kurangi gerakan", ketukan tetap jalan, isian progres sesuai nilai.
 Widget _app(Widget child, {bool reduce = false}) => MaterialApp(
       home: MediaQuery(
         data: MediaQueryData(disableAnimations: reduce),
@@ -26,7 +26,7 @@ void main() {
     await t.pumpWidget(_app(EgButton('Tukar', onPressed: () => n++)));
     final g = await t.startGesture(t.getCenter(find.text('Tukar')));
     await t.pumpAndSettle();
-    expect(_dy(t), 2);
+    expect(_dy(t), 2.5);
     await g.up();
     await t.pumpAndSettle();
     expect(_dy(t), 0);
@@ -53,8 +53,8 @@ void main() {
     await t.pumpWidget(_app(const EgDepthBar(value: .5), reduce: true));
     final fill = t.widgetList<Container>(find.descendant(of: find.byType(EgDepthBar), matching: find.byType(Container)))
         .firstWhere((c) => (c.decoration as BoxDecoration?)?.gradient == EgDepth.fill);
-    // Lebar lintasan 300 - garis 2×0,5 - padding 2×2 = 295; separuhnya 147,5.
-    expect(fill.constraints?.maxWidth, closeTo(147.5, .01));
+    // Lebar lintasan 300 - garis 2×0,8 - padding 2×2 = 294,4; separuhnya 147,2.
+    expect(fill.constraints?.maxWidth, closeTo(147.2, .01));
   });
 
   testWidgets('kartu reward membuka detail saat diketuk', (t) async {
