@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthFrame } from "@/components/AuthFrame";
+import { privacyClauses, tncClauses } from "@/lib/legal";
 import { bffConfig } from "@/lib/server/config";
 
 export const metadata: Metadata = {
@@ -28,67 +29,33 @@ function fmtPhone(e164: string) {
   return `+62 ${d.slice(0, 3)}-${d.slice(3, 7)}${d.length > 7 ? "-" + d.slice(7) : ""}`;
 }
 
-const privacySections = [
-  {
-    title: "1. Data Pribadi yang Dikumpulkan",
-    body: "Aplikasi Ega Vaganza mengumpulkan data yang Anda berikan secara langsung maupun yang timbul saat penggunaan layanan, meliputi nama lengkap, nomor HP, email (bila diisi), nama usaha/toko, alamat, area distribusi, foto dokumen pendukung verifikasi akun pelanggan, informasi perangkat yang masuk, serta riwayat transaksi, poin, dan penukaran reward.",
-  },
-  {
-    title: "2. Tujuan Penggunaan Data",
-    body: "Data digunakan secara terbatas untuk autentikasi dan keamanan akun, pencocokan serta verifikasi akun pelanggan, penghitungan poin dan tabungan poin, pemrosesan dan pemenuhan reward, pengiriman notifikasi status layanan, peningkatan kualitas aplikasi, serta pencegahan penyalahgunaan.",
-  },
-  {
-    title: "3. Penyimpanan & Keamanan Data",
-    body: "Kami menerapkan perlindungan teknis dan operasional termasuk enkripsi komunikasi (HTTPS/TLS), perlindungan kredensial kata sandi, pembatasan akses internal berbasis peran, serta fitur pemantauan dan pencabutan sesi perangkat di menu Keamanan & akun.",
-  },
-  {
-    title: "4. Pembagian Data kepada Pihak Terkait",
-    body: "Egafood tidak memperjualbelikan data pribadi anggota. Data hanya dapat dibagikan secara terbatas kepada pihak internal terkait atau mitra pemenuhan reward/logistik sejauh diperlukan untuk menjalankan layanan, atau apabila diwajibkan oleh peraturan perundang-undangan yang berlaku di Republik Indonesia. Nama tampilan dan perolehan poin tahunan Anda pada Leaderboard dapat dilihat oleh sesama anggota.",
-  },
-  {
-    title: "5. Masa Simpan & Penghapusan Data",
-    body: "Data pribadi disimpan selama akun Anda aktif atau selama diperlukan untuk memenuhi tujuan layanan dan kewajiban hukum. Anda dapat menghapus akun kapan saja melalui menu Profil → Keamanan & akun → Hapus akun; identitas pribadi Anda akan dihapus atau dianonimkan, sementara catatan transaksi pembukuan non-pribadi tetap disimpan untuk keperluan audit.",
-  },
-  {
-    title: "6. Hak Anggota atas Data Pribadi",
-    body: "Anda berhak mengakses ringkasan data profil, meminta pembaruan data melalui layanan member, mengelola perangkat yang aktif, dan mengajukan penghapusan akun.",
-  },
-];
-
-const tncHighlights = [
-  "Satu nomor HP hanya dapat digunakan untuk satu akun Ega Vaganza; anggota bertanggung jawab menjaga kerahasiaan kata sandi dan kode OTP.",
-  "Poin dihitung otomatis dari transaksi pembelian/faktur sah akun pelanggan yang telah berstatus Terhubung sesuai konfigurasi program yang aktif.",
-  "Poin tidak dapat diuangkan atau dipindahtangankan ke akun lain, dan mengikuti masa berlaku serta mekanisme koreksi program.",
-  "Penukaran reward memerlukan akun terverifikasi, saldo poin siap ditukar yang mencukupi, tanpa koreksi poin tertunda, dan selama stok tersedia.",
-  "Egafood berhak melakukan pemeriksaan, menahan/membatalkan poin atau penukaran, serta menonaktifkan akun bila ditemukan pelanggaran atau kecurangan.",
-];
-
 export default async function PrivasiPage() {
   const s = await loadSupport();
   return (
     <AuthFrame
       wide
       sub="Kebijakan Privasi & Syarat Ketentuan"
-      foot="Dokumen resmi kebijakan privasi dan ringkasan syarat ketentuan aplikasi mobile Ega Vaganza."
+      foot="Kebijakan Privasi dan Syarat & Ketentuan aplikasi Ega Vaganza."
     >
       <h1 className="a-h2">Kebijakan Privasi Ega Vaganza</h1>
       <p className="a-sm ha-lede">
         Halaman ini menjelaskan bagaimana aplikasi mobile Ega Vaganza mengumpulkan, menggunakan, melindungi, dan menghapus data pribadi anggota.
       </p>
 
-      {privacySections.map((sec) => (
+      {privacyClauses.map((sec, i) => (
         <section className="ha-sec" key={sec.title}>
-          <h2 className="a-h3">{sec.title}</h2>
+          <h2 className="a-h3">{i + 1}. {sec.title}</h2>
           <p className="a-body" style={{ marginTop: 4 }}>{sec.body}</p>
         </section>
       ))}
 
-      <section className="ha-sec">
-        <h2 className="a-h3">Ringkasan Syarat &amp; Ketentuan</h2>
-        <ul className="ha-list">
-          {tncHighlights.map((item) => <li key={item}>{item}</li>)}
-        </ul>
-      </section>
+      <h2 className="a-h2 ha-sec" id="syarat">Syarat &amp; Ketentuan Ega Vaganza</h2>
+      {tncClauses.map((sec, i) => (
+        <section className="ha-sec" key={sec.title}>
+          <h2 className="a-h3">{i + 1}. {sec.title}</h2>
+          <p className="a-body" style={{ marginTop: 4 }}>{sec.body}</p>
+        </section>
+      ))}
 
       <section className="ha-sec ha-help">
         <h2 className="a-h3">Kontak Privasi &amp; Penghapusan Akun</h2>

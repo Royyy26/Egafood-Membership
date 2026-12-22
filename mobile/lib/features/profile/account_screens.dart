@@ -1,6 +1,6 @@
 // Layar pelengkap Profil (dokumen 46): Data profil (M-23b), Keamanan & akun (bagian M-25), Bantuan (M-26), dan
 // Syarat & Ketentuan (M-27). Data profil dari GET /membership/profile, perangkat dari GET/DELETE /auth/devices.
-// Teks resmi S&K (CL-6), kontak layanan (L-9), dan PIN (L-10) menunggu keputusan bisnis; hapus akun: dokumen 49 P-4; layar menulis
+// Teks S&K dan privasi masih draf (dokumen 53), naskahnya sama dengan admin/src/lib/legal.ts; hapus akun: dokumen 49 P-4; layar menulis
 // keadaannya apa adanya, tanpa isi karangan.
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -313,123 +313,185 @@ class _Clause {
 const _tncClauses = <_Clause>[
   _Clause(
     '01',
-    'Ketentuan Umum & Definisi',
-    'Ega Vaganza adalah aplikasi program loyalitas resmi Egafood bagi pelanggan dan mitra usaha. '
-        'Dengan mendaftar, mengakses, atau menggunakan aplikasi ini, Anda menyatakan telah membaca, memahami, dan menyetujui '
-        'seluruh isi Syarat & Ketentuan ini beserta Kebijakan Privasi yang menjadi satu kesatuan tidak terpisahkan.',
+    'Ketentuan Umum & Persetujuan',
+    'Ega Vaganza adalah aplikasi program loyalitas Egafood untuk pelanggan dan mitra usahanya. Dengan mendaftar '
+        'atau memakai aplikasi ini, Anda menyatakan telah membaca dan menyetujui Syarat & Ketentuan ini serta '
+        'Kebijakan Privasi. Bila tidak setuju, mohon tidak mendaftar atau memakai aplikasi.',
   ),
   _Clause(
     '02',
-    'Pendaftaran & Keamanan Akun',
-    'Setiap anggota wajib memberikan data yang benar, lengkap, dan akurat saat pendaftaran. Satu nomor HP hanya dapat '
-        'digunakan untuk satu akun Ega Vaganza. Anda bertanggung jawab penuh menjaga kerahasiaan kata sandi, kode verifikasi (OTP), '
-        'serta seluruh aktivitas yang terjadi melalui perangkat yang masuk ke akun Anda.',
+    'Syarat Keanggotaan',
+    'Anggota berusia minimal 18 tahun atau mewakili usaha yang menjadi pelanggan Egafood, dan memberikan data '
+        'yang benar serta terbaru. Satu nomor HP Indonesia hanya dapat dipakai untuk satu akun Ega Vaganza. '
+        'Pendaftaran tidak dipungut biaya oleh Egafood; biaya data internet mengikuti operator Anda.',
   ),
   _Clause(
     '03',
-    'Penghubungan & Verifikasi Akun Pelanggan',
-    'Untuk memperoleh poin, Anda perlu menghubungkan akun pelanggan yang sah dengan akun Ega Vaganza Anda. '
-        'Setiap pengajuan penghubungan diperiksa oleh admin. Bila diperlukan, tim dapat meminta dokumen pendukung tambahan '
-        'dan berhak menolak pengajuan yang datanya tidak sesuai atau tidak dapat diverifikasi.',
+    'Keamanan Akun',
+    'Jaga kerahasiaan kata sandi dan kode verifikasi (OTP). Egafood tidak pernah meminta kata sandi atau kode OTP '
+        'Anda. Bila Anda mencurigai akun dipakai orang lain, keluarkan perangkat tersebut di menu Keamanan & akun, '
+        'ganti kata sandi, lalu hubungi layanan member.',
   ),
   _Clause(
     '04',
-    'Perolehan & Tabungan Poin',
-    'Poin dihitung secara otomatis dari transaksi pembelian/faktur sah milik akun pelanggan yang telah berstatus Terhubung '
-        'dan tercatat pada sistem penjualan sesuai aturan program yang sedang aktif. Nilai transaksi yang belum mencapai kelipatan '
-        '1 poin diakumulasikan ke dalam Tabungan Poin sesuai konfigurasi program yang berlaku.',
+    'Penghubungan & Verifikasi Akun Pelanggan',
+    'Poin hanya diperoleh setelah akun pelanggan Egafood milik Anda terhubung dengan akun Ega Vaganza. Setiap '
+        'pengajuan diperiksa admin, yang dapat meminta dokumen pendukung atau menolak pengajuan yang datanya tidak '
+        'sesuai. Anda hanya boleh menghubungkan akun pelanggan milik Anda atau usaha yang Anda wakili secara sah.',
   ),
   _Clause(
     '05',
-    'Status, Masa Berlaku & Koreksi Poin',
-    'Poin yang baru tercatat berstatus Tertunda dan menjadi Siap Ditukar setelah syarat aktivasi program terpenuhi. '
-        'Poin memiliki masa berlaku sesuai ketentuan program yang ditampilkan pada rincian saldo aplikasi. '
-        'Apabila terjadi retur barang, pembatalan faktur, atau koreksi transaksi, saldo poin akan disesuaikan secara otomatis '
-        'dan dapat menimbulkan koreksi tertunda hingga tertutup oleh perolehan poin berikutnya.',
+    'Perolehan & Tabungan Poin',
+    'Poin dihitung otomatis dari faktur pembelian sah milik akun pelanggan yang berstatus Terhubung, sesuai '
+        'aturan program yang berlaku pada saat itu. Nilai belanja yang belum mencapai kelipatan poin disimpan sebagai '
+        'Tabungan Poin. Produk, pelanggan, dan periode yang diikutkan mengikuti ketentuan program.',
   ),
   _Clause(
     '06',
-    'Penukaran Poin (Reward)',
-    'Penukaran reward hanya dapat dilakukan oleh akun yang telah terverifikasi, memiliki saldo poin siap ditukar yang mencukupi, '
-        'tidak memiliki koreksi poin tertunda, serta selama stok reward masih tersedia. Poin tidak dapat diuangkan, dijual, atau '
-        'dipindahtangankan ke akun lain. Poin yang dipotong saat pengajuan akan dikembalikan otomatis jika penukaran dibatalkan atau ditolak.',
+    'Status, Masa Berlaku & Koreksi Poin',
+    'Poin baru dapat berstatus Tertunda dan menjadi Siap Ditukar setelah syarat program terpenuhi. Bila poin '
+        'memiliki masa berlaku, tanggalnya ditampilkan pada rincian poin. Retur barang, pembatalan faktur, atau '
+        'koreksi transaksi akan menyesuaikan saldo poin; kekurangan poin yang timbul ditutup dari perolehan poin '
+        'berikutnya.',
   ),
   _Clause(
     '07',
-    'Leaderboard Tahunan & Promosi',
-    'Papan peringkat tahunan menampilkan akumulasi poin bersih anggota pada tahun kalender berjalan; nama tampilan dan '
-        'perolehan poin pada peringkat dapat dilihat oleh sesama anggota. Seluruh informasi promosi dan program khusus berlaku '
-        'sesuai periode tayang dan ketentuan masing-masing kampanye.',
+    'Penukaran Reward',
+    'Penukaran memerlukan akun terverifikasi, poin siap ditukar yang mencukupi, tidak ada koreksi poin yang belum '
+        'tertutup, dan stok yang tersedia. Poin dipotong saat pengajuan dan dikembalikan bila penukaran dibatalkan '
+        'atau ditolak. Pastikan data penerima dan alamat pengiriman benar. Bila reward diterima rusak atau tidak '
+        'sesuai, segera hubungi layanan member.',
   ),
   _Clause(
     '08',
-    'Larangan & Pencegahan Penyalahgunaan',
-    'Anggota dilarang menyalahgunakan aplikasi, memanipulasi transaksi, mendaftarkan akun pelanggan milik pihak lain tanpa '
-        'wewenang, atau memanfaatkan celah teknis sistem. Egafood berhak melakukan pemeriksaan, menahan atau membatalkan poin/reward, '
-        'serta menonaktifkan akun sementara maupun permanen jika ditemukan indikasi pelanggaran atau kecurangan.',
+    'Sifat Poin',
+    'Poin adalah penghargaan program loyalitas, bukan uang, uang elektronik, atau simpanan. Poin tidak dapat '
+        'diuangkan, diperjualbelikan, atau dipindahkan ke akun lain.',
   ),
   _Clause(
     '09',
-    'Penghapusan Akun',
-    'Anda dapat mengajukan penghapusan akun kapan saja melalui menu Profil → Keamanan & akun → Hapus akun. '
-        'Setelah akun dihapus, seluruh sisa poin aktif maupun tertunda menjadi hangus dan tautan akun pelanggan dilepas. '
-        'Catatan transaksi non-pribadi tetap disimpan untuk keperluan audit dan pembukuan.',
+    'Leaderboard & Promosi',
+    'Leaderboard menampilkan nama anggota dan perolehan poin pada tahun berjalan, dan dapat dilihat oleh sesama '
+        'anggota. Promosi berlaku sesuai periode dan ketentuan yang tertulis pada masing-masing promosi.',
   ),
   _Clause(
     '10',
-    'Perubahan Ketentuan & Hukum yang Berlaku',
-    'Egafood dapat memperbarui Syarat & Ketentuan ini sewaktu-waktu mengikuti perkembangan layanan atau regulasi. '
-        'Versi terbaru akan ditampilkan beserta nomor versinya di halaman ini. Syarat & Ketentuan ini tunduk pada hukum '
-        'yang berlaku di Republik Indonesia.',
+    'Larangan & Tindakan',
+    'Anggota dilarang memakai data orang lain tanpa hak, memanipulasi transaksi atau poin, mengganggu sistem, '
+        'atau memanfaatkan celah aplikasi. Bila ada indikasi pelanggaran, Egafood dapat memeriksa, menahan atau '
+        'membatalkan poin dan penukaran terkait, atau menonaktifkan akun. Anda dapat menyampaikan keberatan melalui '
+        'layanan member.',
+  ),
+  _Clause(
+    '11',
+    'Ketersediaan Layanan',
+    'Egafood berupaya menjaga aplikasi dapat digunakan dengan baik. Layanan dapat terhenti sementara karena '
+        'pemeliharaan, gangguan jaringan, atau keadaan di luar kendali yang wajar. Bila terjadi kesalahan pencatatan '
+        'poin, laporkan ke layanan member agar diperiksa dan diperbaiki. Ketentuan ini tidak mengurangi hak Anda '
+        'menurut peraturan yang berlaku.',
+  ),
+  _Clause(
+    '12',
+    'Perubahan Program & Ketentuan',
+    'Aturan program, reward, dan ketentuan ini dapat berubah mengikuti perkembangan layanan atau peraturan. Versi '
+        'terbaru beserta nomor versinya ditampilkan di halaman ini, dan perubahan penting diinformasikan melalui '
+        'aplikasi.',
+  ),
+  _Clause(
+    '13',
+    'Pengakhiran & Penghapusan Akun',
+    'Anda dapat menghapus akun melalui Profil → Keamanan & akun → Hapus akun. Penghapusan ditahan selama masih '
+        'ada penukaran yang berjalan. Setelah akun dihapus, sisa poin hangus, akun pelanggan dilepas, dan proses '
+        'tidak dapat dibatalkan.',
+  ),
+  _Clause(
+    '14',
+    'Hukum yang Berlaku & Penyelesaian Masalah',
+    'Syarat & Ketentuan ini tunduk pada hukum Republik Indonesia. Bila ada perselisihan, Anda dan Egafood '
+        'mengutamakan penyelesaian secara musyawarah melalui layanan member sebelum menempuh jalur lain yang tersedia '
+        'menurut hukum.',
   ),
 ];
 
 const _privacyClauses = <_Clause>[
   _Clause(
     '01',
-    'Data Pribadi yang Dikumpulkan',
-    'Kami mengumpulkan data yang Anda berikan secara langsung maupun yang timbul saat penggunaan aplikasi, meliputi '
-        'nama lengkap, nomor HP, email (bila diisi), nama usaha/toko, alamat, area distribusi, dokumen pendukung verifikasi '
-        'akun pelanggan, informasi perangkat yang masuk, serta riwayat transaksi, poin, dan penukaran reward.',
+    'Data yang Kami Kumpulkan',
+    'Data yang Anda berikan: nama, nomor HP, email (bila diisi), kategori anggota, nama usaha, nama PIC, alamat, '
+        'area distribusi, data penerima reward, dan foto dokumen pendukung yang Anda unggah. Data yang tercatat saat '
+        'layanan dipakai: jenis perangkat, versi aplikasi, waktu aktif terakhir, alamat IP, dan aktivitas akun. Data '
+        'dari Egafood: data pelanggan, faktur, dan retur milik akun pelanggan yang terhubung, serta poin dan '
+        'penukaran Anda.',
   ),
   _Clause(
     '02',
-    'Tujuan Pemrosesan Data',
-    'Data digunakan secara terbatas untuk autentikasi dan keamanan akun, pencocokan serta verifikasi akun pelanggan, '
-        'penghitungan poin dan tabungan poin, pemrosesan dan pemenuhan reward, pengiriman notifikasi status layanan, '
-        'peningkatan kualitas aplikasi, serta pencegahan penyalahgunaan.',
+    'Tujuan Penggunaan',
+    'Data dipakai untuk membuat dan mengamankan akun, mengirim kode verifikasi, mencocokkan dan memverifikasi '
+        'akun pelanggan, menghitung poin, memproses dan mengirim reward, menampilkan leaderboard, mengirim notifikasi '
+        'layanan, menangani pertanyaan, mencegah penyalahgunaan, serta memenuhi kewajiban pembukuan dan hukum.',
   ),
   _Clause(
     '03',
-    'Keamanan & Perlindungan Data',
-    'Kami menerapkan pengamanan teknis dan operasional, termasuk enkripsi komunikasi, perlindungan kredensial kata sandi, '
-        'pembatasan akses internal berbasis peran, serta fitur pemantauan dan pencabutan sesi perangkat di menu Keamanan & akun.',
+    'Dasar Pemrosesan',
+    'Kami memproses data berdasarkan persetujuan Anda saat mendaftar, untuk menjalankan program yang Anda ikuti, '
+        'untuk memenuhi kewajiban hukum, dan untuk kepentingan sah seperti menjaga keamanan layanan, sesuai '
+        'Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.',
   ),
   _Clause(
     '04',
-    'Pengungkapan kepada Pihak Terkait',
-    'Egafood tidak memperjualbelikan data pribadi Anda. Data hanya dapat dibagikan secara terbatas kepada pihak internal '
-        'terkait atau mitra pemenuhan reward/logistik sejauh diperlukan untuk menjalankan layanan, atau apabila diwajibkan '
-        'oleh peraturan perundang-undangan yang berlaku.',
+    'Pihak yang Menerima Data',
+    'Kami tidak menjual data pribadi Anda dan tidak menampilkan iklan pihak ketiga. Data hanya diakses petugas '
+        'Egafood yang berwenang dan dibagikan seperlunya kepada penyedia layanan yang membantu kami, seperti penyedia '
+        'server, pengiriman kode verifikasi, sistem penjualan, dan pengiriman reward, atau kepada pihak berwenang '
+        'bila diwajibkan hukum.',
   ),
   _Clause(
     '05',
-    'Masa Simpan & Penghapusan Data',
-    'Data pribadi disimpan selama akun Anda aktif atau selama diperlukan untuk memenuhi tujuan layanan dan kewajiban hukum. '
-        'Bila Anda menghapus akun, identitas pribadi Anda akan dihapus atau dianonimkan, sedangkan data transaksi pembukuan '
-        'tanpa identitas pribadi tetap dipertahankan untuk kepentingan audit.',
+    'Data yang Terlihat Anggota Lain',
+    'Nama tampilan dan perolehan poin tahunan Anda pada Leaderboard dapat dilihat oleh sesama anggota. Nomor HP, '
+        'alamat, faktur, dan saldo poin Anda tidak ditampilkan kepada anggota lain.',
   ),
   _Clause(
     '06',
-    'Hak Anggota atas Data Pribadi',
-    'Sesuai ketentuan perlindungan data pribadi yang berlaku di Indonesia, Anda berhak melihat ringkasan data profil Anda, '
-        'meminta pembaruan data melalui layanan member, mengelola perangkat yang aktif, serta mengajukan penghapusan akun.',
+    'Izin Perangkat',
+    'Aplikasi memakai koneksi internet. Foto hanya diakses saat Anda sendiri memilih gambar untuk diunggah '
+        'sebagai dokumen pendukung. Aplikasi tidak meminta akses lokasi, kontak, atau mikrofon.',
   ),
   _Clause(
     '07',
-    'Pembaruan Kebijakan & Kontak',
-    'Perubahan pada Kebijakan Privasi akan diinformasikan melalui pembaruan versi dokumen di halaman ini. '
-        'Jika Anda memiliki pertanyaan terkait privasi atau penggunaan data, silakan hubungi layanan member melalui menu Bantuan.',
+    'Keamanan Data',
+    'Data dikirim melalui koneksi terenkripsi (HTTPS), kata sandi disimpan dalam bentuk hash, dan akses petugas '
+        'dibatasi sesuai perannya. Anda dapat melihat dan mengeluarkan perangkat yang masuk ke akun. Tidak ada sistem '
+        'yang sepenuhnya bebas risiko; bila terjadi kegagalan pelindungan data, kami akan memberi tahu Anda sesuai '
+        'peraturan yang berlaku.',
+  ),
+  _Clause(
+    '08',
+    'Masa Simpan & Penghapusan',
+    'Data pribadi disimpan selama akun aktif atau selama diperlukan untuk tujuan di atas dan kewajiban hukum. '
+        'Bila akun dihapus, nama, nomor HP, email, data usaha, alamat, dan foto dokumen Anda dihapus. Riwayat faktur, '
+        'poin, dan penukaran disimpan tanpa data pribadi untuk pembukuan, dan catatan audit sistem tetap disimpan.',
+  ),
+  _Clause(
+    '09',
+    'Hak Anda',
+    'Anda berhak mendapat informasi tentang pemrosesan data, melihat dan meminta salinan data, memperbaiki data '
+        'yang keliru, menarik persetujuan, mengajukan keberatan, serta meminta penghapusan data sesuai peraturan. '
+        'Ajukan melalui layanan member; kami dapat memeriksa identitas Anda terlebih dahulu. Penarikan persetujuan '
+        'dapat membuat layanan tidak bisa dilanjutkan.',
+  ),
+  _Clause(
+    '10',
+    'Anak di Bawah Umur',
+    'Ega Vaganza ditujukan bagi pelanggan usaha berusia 18 tahun ke atas dan tidak ditujukan untuk anak-anak. '
+        'Bila kami mengetahui data anak terkumpul tanpa izin yang sah, data tersebut akan dihapus.',
+  ),
+  _Clause(
+    '11',
+    'Perubahan & Kontak',
+    'Kebijakan ini dapat diperbarui. Versi terbaru ditampilkan di halaman ini dan perubahan penting '
+        'diinformasikan melalui aplikasi. Untuk pertanyaan atau permintaan terkait data pribadi, hubungi layanan '
+        'member yang tercantum di menu Bantuan dan di halaman web kebijakan ini.',
   ),
 ];
 
