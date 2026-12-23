@@ -17,6 +17,7 @@ import '../../design/widgets.dart';
 import '../link/link_screens.dart';
 import '../points/points_common.dart';
 import '../reward/reward_common.dart';
+import '../shell/main_shell.dart';
 import 'promotions.dart';
 
 /// Reward terdekat yang belum terjangkau: kekurangan poin paling kecil (null bila tidak ada).
@@ -45,15 +46,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final _kSavings = GlobalKey();
   final _kQuick = GlobalKey();
   bool _tourTriggered = false;
-
-  /// Menghitung posisi tepat tiap tab (0..4) pada dock navigasi bawah untuk disorot.
-  Rect _dockTabRect(Size screen, EdgeInsets pad, int tabIndex) {
-    final dockLeft = 18.0;
-    final dockWidth = screen.width - 36.0;
-    final slotW = dockWidth / 5;
-    final top = screen.height - pad.bottom - 86.0;
-    return Rect.fromLTWH(dockLeft + slotW * tabIndex, top, slotW, 68).inflate(2);
-  }
 
   Future<void> _openTour() async {
     if (!mounted) return;
@@ -88,7 +80,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       CoachStep(
         onEnter: () => go('/transaksi'),
-        fixedRect: (s, p) => _dockTabRect(s, p, 1),
+        targetRect: () => MainShell.tabRect(context, 1),
         icon: 'i-receipt',
         title: 'Lihat Transaksi & Riwayat Poin',
         body: 'Di tab Transaksi ini, pantau semua faktur belanja beserta status poinnya. Geser ke sub-tab Riwayat poin untuk melihat seluruh catatan poin masuk & keluar.',
@@ -96,7 +88,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       CoachStep(
         onEnter: () => go('/reward'),
-        fixedRect: (s, p) => _dockTabRect(s, p, 2),
+        targetRect: () => MainShell.tabRect(context, 2),
         icon: 'i-gift',
         title: 'Cara Tukar Poin (Redeem)',
         body: 'Di tab Reward ini, pilih hadiah atau nyalakan filter "Poin saya cukup", lalu ketuk hadiah → tekan Tukar poin. Status pengiriman hadiah tampil di tab Penukaran saya.',
@@ -104,7 +96,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       CoachStep(
         onEnter: () => go('/notifikasi'),
-        fixedRect: (s, p) => _dockTabRect(s, p, 3),
+        targetRect: () => MainShell.tabRect(context, 3),
         icon: 'i-bell',
         title: 'Notifikasi & Update Status',
         body: 'Semua kabar penting muncul di sini—mulai dari poin aktif, permintaan dokumen verifikasi akun, hingga kabar pengiriman reward Anda.',
@@ -112,7 +104,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       CoachStep(
         onEnter: () => go('/profil'),
-        fixedRect: (s, p) => _dockTabRect(s, p, 4),
+        targetRect: () => MainShell.tabRect(context, 4),
         icon: 'i-user',
         title: 'Profil, Bantuan & Pengaturan',
         body: 'Cek akun pelanggan terhubung, salin ID member, kelola keamanan perangkat, baca Syarat & Ketentuan, atau hubungi layanan member lewat Bantuan.',
@@ -224,7 +216,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 children: [
                   links.maybeWhen(data: (l) => _LinkSection(links: l), orElse: () => const SizedBox.shrink()),
                   KeyedSubtree(key: _kCard, child: _MemberCard(member: m)),
-                  KeyedSubtree(key: _kSavings, child: const _SavingsCard()),
+                  _SavingsCard(surfaceKey: _kSavings),
                   const HomePromotions(),
                   const SizedBox(height: EgSpace.s4),
                   Surface(
@@ -483,7 +475,7 @@ class _MemberCard extends ConsumerWidget {
                       excludeSemantics: true,
                       child: Material(
                         color: Colors.transparent,
-                        child: Ink(
+                        child: EgInk(
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
                               begin: Alignment.topCenter,
@@ -667,7 +659,10 @@ class _QuickActions extends StatelessWidget {
 /// Tabungan poin (V1-8 dokumen 48): nilai faktur yang sudah terkumpul menuju 1 poin berikutnya. Tidak tampil bila
 /// belum ada program atau aturan aktif.
 class _SavingsCard extends ConsumerWidget {
-  const _SavingsCard();
+  const _SavingsCard({required this.surfaceKey});
+
+  /// Kunci kartu saja (tanpa jarak atas) untuk sorotan panduan.
+  final GlobalKey surfaceKey;
 
   static int _cents(String s) => ((double.tryParse(s) ?? 0) * 100).round();
   static String _rp(int cents) => fmtRp('${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}');
@@ -687,6 +682,7 @@ class _SavingsCard extends ConsumerWidget {
         label: 'Tabungan poin: ${_rp(have)} dari ${_rp(rate)}. Kurang ${_rp(left)} lagi untuk 1 poin berikutnya.',
         excludeSemantics: true,
         child: Surface(
+          key: surfaceKey,
           raised: true,
           padding: const EdgeInsets.all(EgSpace.s4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -761,7 +757,7 @@ class _GoalCard extends ConsumerWidget {
           depth: 1.5,
           builder: (context, down) => Material(
             color: Colors.transparent,
-            child: Ink(
+            child: EgInk(
               decoration: egCard(raised: !down),
               child: InkWell(
                 borderRadius: BorderRadius.circular(EgRadius.lg),

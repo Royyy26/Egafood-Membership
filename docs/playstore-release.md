@@ -74,7 +74,7 @@ Uji dulu di HP Android nyata (bisa test dengan `flutter build apk --release --da
 - [ ] **Content Rating (IARC)**: isi kuesioner (target *Semua Umur / 3+*)
 - [ ] **Target Audience**: 18+ (pelanggan/mitra bisnis, bukan aplikasi anak-anak)
 - [ ] **Data Safety Form**:
-  - Data dikumpulkan: *Personal info* (Nama, Alamat, No HP, Email opsional), *Photos* (dokumen verifikasi akun pelanggan — opsional oleh user), *App activity / Device IDs*
+  - Data dikumpulkan: lihat tabel di `docs/playstore-listing.md` bagian 3
   - Enkripsi transit: **Ya (HTTPS/TLS)**
   - Hapus akun tersedia: **Ya** — masukkan Delete Account URL: `https://admin.egafood.tech/hapus-akun`
   - Tidak dibagikan ke pihak ketiga untuk iklan

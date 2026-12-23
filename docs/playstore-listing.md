@@ -55,22 +55,28 @@ Peluncuran perdana Ega Vaganza!
 • Leaderboard tahunan, info & promosi terbaru, notifikasi status, serta panduan interaktif bagi pengguna baru.
 ```
 
+### Release Notes `v1.0.1` (`id-ID`)
+```
+• Sorotan panduan fitur kini pas di setiap tab, di semua ukuran layar.
+• Tampilan tombol, pilihan filter, dan kartu lebih rapi.
+```
+
 ---
 
 ## 2. App Access (Instruksi Reviewer Google Play — Wajib!)
 
-Di Play Console → **App content → App access**:
+Di Play Console → **App content → App access** (bisa juga bernama *Sign-in details*):
 - Pilih: **All or some functionality is restricted**
 - Klik **Add instructions**:
-  - **Name**: `Akun Demo Member`
-  - **Username / Phone**: *(isi nomor HP akun member demo produksi tanpa `+62`, mis. `812xxxxxxxx`)*
-  - **Password**: *(isi kata sandi akun member demo produksi)*
+  - **Name**: `Demo Member Account`
+  - **Username / Phone** dan **Password**: ambil dari `dev-local/akun-demo-playstore.txt` (tidak di-commit). Nomor ditulis tanpa `+62`.
   - **Other instructions**:
     ```
     1. Open the Ega Vaganza app and tap "Lewati" (Skip) on the onboarding screen.
-    2. Enter the demo phone number (prefix +62 is pre-filled) and password above, then tap "Masuk".
+    2. Enter the demo phone number (prefix +62 is pre-filled) and password above, then tap "Masuk" (Sign in). No OTP is needed to sign in.
     3. On the Home screen, you can follow or tap "Lewati" on the interactive feature tour.
     4. Explore all 5 tabs: Beranda (Home & Member Card), Transaksi (Transactions & Point History), Reward (Reward Catalog & My Redemptions), Notifikasi, and Profil (Profile, Security, Help, Terms & Privacy).
+    5. Account deletion is available at Profil > Keamanan & akun > Hapus akun. Please do not complete the deletion on this demo account.
     ```
 
 ---
@@ -81,27 +87,39 @@ Di Play Console → **App content → App access**:
 |---|---|
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all of the user data collected by your app encrypted in transit? | **Yes** (HTTPS/TLS) |
-| Do you provide a way for users to request that their data is deleted? | **Yes** |
+| Which methods of account creation does your app support? | **Username, password and other authentication** (nomor HP + kata sandi + kode OTP) |
 | Delete account URL | `https://admin.egafood.tech/hapus-akun` |
 | Privacy policy URL | `https://admin.egafood.tech/privasi` |
 
-**Data Types Collected (Shared = No, Collected = Yes):**
-- **Personal info → Name**: Required · Purpose: App functionality, Account management
-- **Personal info → Phone number**: Required · Purpose: App functionality, Account management, Fraud prevention & security
-- **Personal info → Address**: Required · Purpose: App functionality (delivery/verification)
-- **Personal info → Email address**: Optional · Purpose: Account management
-- **Photos and videos → Photos**: Optional (user-initiated upload for customer account verification documents) · Purpose: Account management, Fraud prevention & verification
-- **Device or other IDs**: Required · Purpose: App functionality, Fraud prevention & security (active device session list)
+**Jenis data (semua: Collected = Yes, Shared = No, Processed ephemerally = No):**
+
+| Jenis data | Wajib/opsional | Tujuan |
+|---|---|---|
+| Personal info → Name | Required | App functionality, Account management |
+| Personal info → Phone number | Required | App functionality, Account management, Fraud prevention & security |
+| Personal info → Address | Required (wajib saat daftar dan untuk pengiriman reward) | App functionality |
+| Personal info → User IDs | Required (nomor member) | App functionality, Account management |
+| Financial info → Purchase history | Required (penukaran reward dan faktur yang tercatat di akun) | App functionality |
+| Photos and videos → Photos | Optional (dokumen verifikasi yang dipilih pengguna) | Account management, Fraud prevention & security |
+| App activity → Other user-generated content | Optional (catatan pengiriman reward dan catatan dokumen verifikasi) | App functionality |
+| Device or other IDs | Required (ID acak per pemasangan, untuk daftar perangkat aktif) | App functionality, Fraud prevention & security |
+
+Email tidak dicentang: aplikasi hanya menampilkannya di profil, tidak ada kolom untuk mengisinya. Bila nanti ditambah kolom email, perbarui formulir ini.
 
 ---
 
-## 4. Content Rating (IARC) & Target Audience
+## 4. Deklarasi Lain di App Content
 
-- **Category**: Business / Shopping (atau Lifestyle — pilih **Business** atau **Shopping** sesuai segmen mitra B2B/B2C)
-- **Violence / Sexual / Profanity / Gambling / Drugs**: **No** untuk semua
-- **User interaction / Sharing info**: **No** (tidak ada chat antar pengguna; leaderboard hanya menampilkan nama & poin)
-- **Target Age Group**: **18 and over** (bukan aplikasi anak-anak; hindari memilih <13 agar tidak terkena Families Policy)
 - **Ads**: **No, my app does not contain ads**
+- **Advertising ID**: **No** (tidak ada izin `AD_ID` di AAB)
+- **Target audience**: hanya **18 and over**
+- **Content rating (IARC)**: kategori **All other app types**; kekerasan, seksual, kata kasar, narkoba, judi: **No**; interaksi/obrolan antar pengguna: **No**; berbagi lokasi: **No**; pembelian digital: **No**. Bila ditanya hadiah bernilai uang (mis. gift card), jawab **Yes** selama katalog reward memuat voucher belanja.
+- **Government apps**: **No**
+- **Financial features**: **My app doesn't provide any financial features** (poin bukan uang)
+- **Health apps**: **My app does not have any health features**
+- **News app** (bila muncul): **No**
+
+**Store settings**: App · Free · kategori **Shopping** · email kontak wajib diisi (tampil publik) · website dan telepon opsional.
 
 ---
 
@@ -110,3 +128,17 @@ Di Play Console → **App content → App access**:
 - **App Icon `512 × 512` PNG**: `design/assets/egavaganza-playstore-512.png`
 - **Feature Graphic `1024 × 500` PNG**: `design/assets/egavaganza-feature-1024x500.png`
 - **Phone Screenshots `1080 × 1920` PNG**: `design/assets/playstore-screenshots/` (5 gambar dari aplikasi Android asli dengan data contoh)
+- **Video YouTube (opsional)**: unggah `playstore-kit/video/ega-vaganza-demo-landscape.mp4` ke YouTube (Publik atau Tidak Publik, iklan mati, tanpa batasan usia), lalu tempel link-nya di kolom **Video**
+
+---
+
+## 6. Urutan Upload (Pengujian Tertutup)
+
+1. **Create app**: nama `Ega Vaganza`, bahasa Indonesia (`id`), App, Free, centang deklarasi.
+2. **App content**: isi bagian 2, 3, dan 4 di atas.
+3. **Main store listing** dan **Store settings**: teks bagian 1, gambar bagian 5.
+4. **Testing → Closed testing**: pilih negara Indonesia, buat daftar email penguji.
+5. **Create release**: setujui Play App Signing, unggah `mobile/build/app/outputs/bundle/release/app-release.aab` (1.0.1, versionCode 3), tempel release notes bagian 1.
+6. **Review release → Send for review**. Setelah lolos, bagikan link opt-in ke penguji.
+
+Akun developer pribadi yang dibuat setelah 13 Nov 2023 wajib punya minimal 12 penguji yang ikut 14 hari berturut-turut sebelum bisa mengajukan akses Production.

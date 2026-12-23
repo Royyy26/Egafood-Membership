@@ -747,7 +747,7 @@ class _SegTab extends StatelessWidget {
         selected: active,
         child: Material(
           color: Colors.transparent,
-          child: Ink(
+          child: EgInk(
             height: 40,
             decoration: active
                 ? BoxDecoration(

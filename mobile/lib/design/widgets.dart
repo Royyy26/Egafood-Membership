@@ -150,7 +150,7 @@ class EgButton extends StatelessWidget {
       enabled: enabled,
       child: Material(
         color: Colors.transparent,
-        child: Ink(
+        child: EgInk(
           height: h,
           decoration: BoxDecoration(
               color: bg, gradient: gradient, borderRadius: BorderRadius.circular(r), border: border, boxShadow: shadow),
@@ -168,6 +168,21 @@ class EgButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Pengganti [Ink] untuk permukaan berbayangan: [Ink] dipotong pas di batas Material sehingga bibir 3D dan bayangan
+/// bawah hilang. Di sini dekorasi digambar sebagai widget biasa, lalu riak sentuh di Material transparan di atasnya.
+class EgInk extends StatelessWidget {
+  const EgInk({super.key, this.height, this.decoration, required this.child});
+  final double? height;
+  final Decoration? decoration;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Container(
+        height: height,
+        decoration: decoration,
+        child: Material(type: MaterialType.transparency, child: child),
+      );
 }
 
 /// .ibtn — tombol ikon bulat 48 dp.
@@ -586,7 +601,7 @@ class PickCard extends StatelessWidget {
         depth: 1.5,
         builder: (context, down) => Material(
           color: Colors.transparent,
-          child: Ink(
+          child: EgInk(
             decoration: BoxDecoration(
               gradient: selected ? EgDepth.raised : EgDepth.cardSurface,
               borderRadius: BorderRadius.circular(EgRadius.lg),
@@ -1323,7 +1338,7 @@ class EgChip extends StatelessWidget {
             depth: 1.5,
             builder: (context, down) => Material(
               color: Colors.transparent,
-              child: Ink(
+              child: EgInk(
                 decoration: BoxDecoration(
                   gradient: on ? (down ? EgDepth.primaryPressed : EgDepth.primary) : (down ? EgDepth.tilePressed : EgDepth.tile),
                   borderRadius: BorderRadius.circular(EgRadius.full),
@@ -1541,7 +1556,7 @@ class RowSkeleton extends StatelessWidget {
 class CoachStep {
   const CoachStep({
     this.targetKey,
-    this.fixedRect,
+    this.targetRect,
     this.onEnter,
     required this.icon,
     required this.title,
@@ -1552,8 +1567,8 @@ class CoachStep {
   /// Kunci widget target yang disorot (otomatis digulir agar terlihat).
   final GlobalKey? targetKey;
 
-  /// Area sorotan manual bila target berada di luar pohon layar (mis. tombol tab di dock bawah).
-  final Rect Function(Size screen, EdgeInsets padding)? fixedRect;
+  /// Area sorotan yang diukur pemanggil bila target berada di luar layar ini (mis. tombol tab di dock bawah).
+  final Rect? Function()? targetRect;
 
   /// Aksi otomatis sebelum langkah ditampilkan (mis. pindah tab ke Transaksi / Reward / Notifikasi).
   final Future<void> Function()? onEnter;
@@ -1590,6 +1605,8 @@ class _CoachTourOverlayState extends State<_CoachTourOverlay> {
   int _index = 0;
   Rect? _rect;
   bool _measuring = false;
+  final _cardKey = GlobalKey();
+  double _cardH = 236;
 
   @override
   void initState() {
@@ -1626,10 +1643,9 @@ class _CoachTourOverlayState extends State<_CoachTourOverlay> {
       }
     }
     if (!mounted) return;
-    final mq = MediaQuery.of(context);
     Rect? r;
-    if (step.fixedRect != null) {
-      r = step.fixedRect!(mq.size, mq.padding);
+    if (step.targetRect != null) {
+      r = step.targetRect!();
     } else if (step.targetKey?.currentContext != null) {
       final ro = step.targetKey!.currentContext!.findRenderObject();
       if (ro is RenderBox && ro.hasSize && ro.size.width > 8 && ro.size.height > 8) {
@@ -1641,6 +1657,13 @@ class _CoachTourOverlayState extends State<_CoachTourOverlay> {
       _rect = r;
       _measuring = false;
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measureCard());
+  }
+
+  /// Tinggi kartu mengikuti panjang teks dan ukuran huruf perangkat, jadi diukur agar tidak menutupi sorotan.
+  void _measureCard() {
+    final h = _cardKey.currentContext?.size?.height;
+    if (mounted && h != null && (h - _cardH).abs() > .5) setState(() => _cardH = h);
   }
 
   void _close() => Navigator.of(context, rootNavigator: true).pop();
@@ -1655,7 +1678,7 @@ class _CoachTourOverlayState extends State<_CoachTourOverlay> {
     final r = _rect;
 
     // Hitung posisi vertikal (top) yang selalu aman dan tidak pernah melompat antar-null.
-    const estCardH = 236.0;
+    final estCardH = _cardH;
     final minTop = pad.top + 16.0;
     final maxTop = (screen.height - pad.bottom - estCardH - 16.0).clamp(minTop, screen.height);
     double cardTop;
@@ -1691,6 +1714,7 @@ class _CoachTourOverlayState extends State<_CoachTourOverlay> {
             opacity: _measuring ? .65 : 1,
             duration: const Duration(milliseconds: 140),
             child: Container(
+              key: _cardKey,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
                 boxShadow: const [
@@ -1742,22 +1766,28 @@ class _CoachTourOverlayState extends State<_CoachTourOverlay> {
                   Text(step.body, style: inter(400, 13.5, 20, color: EgColors.text2)),
                   const SizedBox(height: EgSpace.s4),
                   Row(children: [
-                    // Indikator titik langkah 3D
-                    Row(children: [
-                      for (var k = 0; k < widget.steps.length; k++)
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          margin: const EdgeInsets.only(right: 4),
-                          width: k == _index ? 16 : 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            gradient: k == _index ? EgDepth.primary : null,
-                            color: k == _index ? null : EgColors.lineStrong,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                    ]),
-                    const Spacer(),
+                    // Indikator titik langkah 3D; mengecil bila tombol butuh ruang (huruf besar, layar sempit).
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          for (var k = 0; k < widget.steps.length; k++)
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              margin: const EdgeInsets.only(right: 4),
+                              width: k == _index ? 16 : 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                gradient: k == _index ? EgDepth.primary : null,
+                                color: k == _index ? null : EgColors.lineStrong,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                            ),
+                        ]),
+                      ),
+                    ),
+                    const SizedBox(width: EgSpace.s2),
                     if (_index > 0) ...[
                       EgButton.secondary(
                         'Kembali',

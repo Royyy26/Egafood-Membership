@@ -332,7 +332,7 @@ class _InfoCard extends StatelessWidget {
         depth: 1.5,
         builder: (context, down) => Material(
           color: Colors.transparent,
-          child: Ink(
+          child: EgInk(
             decoration: egCard(raised: !down),
             child: InkWell(
               borderRadius: BorderRadius.circular(EgRadius.lg),
@@ -412,7 +412,7 @@ class _ListItem extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,
-        child: Ink(
+        child: EgInk(
           decoration: egCard(),
           child: InkWell(
             borderRadius: BorderRadius.circular(EgRadius.lg),

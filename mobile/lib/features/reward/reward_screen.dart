@@ -191,7 +191,7 @@ class _CatalogState extends ConsumerState<_Catalog> with WidgetsBindingObserver 
             padding: const EdgeInsets.only(top: EgSpace.s3),
             child: SizedBox(
               height: 40,
-              child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: EgSpace.s4), children: [
+              child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, padding: const EdgeInsets.symmetric(horizontal: EgSpace.s4), children: [
                 EgChip('Semua', on: _cat == null, onTap: () => _setCat(null)),
                 for (final c in cats) EgChip(c.name, on: _cat == c.id, onTap: () => _setCat(c.id)),
               ]),
@@ -313,7 +313,7 @@ class RewardCard extends StatelessWidget {
         depth: 2,
         builder: (context, down) => Material(
           color: Colors.transparent,
-          child: Ink(
+          child: EgInk(
             decoration: egCard(raised: !down),
             child: InkWell(
               borderRadius: BorderRadius.circular(EgRadius.lg),

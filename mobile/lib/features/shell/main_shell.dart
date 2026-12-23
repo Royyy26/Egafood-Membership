@@ -26,6 +26,12 @@ class MainShell extends ConsumerStatefulWidget {
   ];
   static const _notif = 3;
 
+  /// Posisi tombol tab [i] di layar, diukur dari tombol aslinya (untuk sorotan panduan). Null bila belum tampil.
+  static Rect? tabRect(BuildContext context, int i) {
+    final box = context.findAncestorStateOfType<_MainShellState>()?._tabKeys[i].currentContext?.findRenderObject();
+    return box is RenderBox && box.hasSize ? box.localToGlobal(Offset.zero) & box.size : null;
+  }
+
   @override
   ConsumerState<MainShell> createState() => _MainShellState();
 }
@@ -33,6 +39,7 @@ class MainShell extends ConsumerStatefulWidget {
 class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserver {
   static const _refreshInterval = Duration(minutes: 5);
   Timer? _refreshTimer;
+  final _tabKeys = List.generate(MainShell._tabs.length, (_) => GlobalKey());
 
   @override
   void initState() {
@@ -122,6 +129,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
       label: badge > 0 ? '$label, $badge belum dibaca' : label,
       excludeSemantics: true,
       child: InkWell(
+        key: _tabKeys[i],
         borderRadius: BorderRadius.circular(20),
         onTap: () {
           ref.invalidate(unreadCountProvider);

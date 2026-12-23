@@ -238,7 +238,7 @@ class _TxListState extends ConsumerState<_TxList> {
                   padding: const EdgeInsets.only(top: EgSpace.s3),
                   child: SizedBox(
                     height: 40,
-                    child: ListView(scrollDirection: Axis.horizontal, children: [
+                    child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, children: [
                       for (final (label, s) in chips) EgChip(label, on: _status == s, onTap: () => setStatus(s)),
                     ]),
                   ),
@@ -357,7 +357,7 @@ class _HistoryState extends ConsumerState<_History> {
                 padding: const EdgeInsets.only(top: EgSpace.s3, bottom: EgSpace.s3),
                 child: SizedBox(
                   height: 40,
-                  child: ListView(scrollDirection: Axis.horizontal, children: [
+                  child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, children: [
                     for (final (label, b) in chips) EgChip(label, on: _bucket == b, onTap: () => _set(b)),
                   ]),
                 ),
