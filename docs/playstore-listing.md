@@ -61,6 +61,13 @@ Peluncuran perdana Ega Vaganza!
 • Tampilan tombol, pilihan filter, dan kartu lebih rapi.
 ```
 
+### Release Notes `v1.0.2` (`id-ID`)
+```
+• Halaman Transaksi lebih sederhana: cukup pilih status dan periode.
+• Sorotan panduan fitur kini pas di setiap tab, di semua ukuran layar.
+• Tampilan tombol, pilihan filter, dan kartu lebih rapi.
+```
+
 ---
 
 ## 2. App Access (Instruksi Reviewer Google Play — Wajib!)
@@ -138,7 +145,7 @@ Email tidak dicentang: aplikasi hanya menampilkannya di profil, tidak ada kolom 
 2. **App content**: isi bagian 2, 3, dan 4 di atas.
 3. **Main store listing** dan **Store settings**: teks bagian 1, gambar bagian 5.
 4. **Testing → Closed testing**: pilih negara Indonesia, buat daftar email penguji.
-5. **Create release**: setujui Play App Signing, unggah `mobile/build/app/outputs/bundle/release/app-release.aab` (1.0.1, versionCode 3), tempel release notes bagian 1.
+5. **Create release**: setujui Play App Signing, unggah `mobile/build/app/outputs/bundle/release/app-release.aab` (1.0.2, versionCode 4), tempel release notes bagian 1.
 6. **Review release → Send for review**. Setelah lolos, bagikan link opt-in ke penguji.
 
 Akun developer pribadi yang dibuat setelah 13 Nov 2023 wajib punya minimal 12 penguji yang ikut 14 hari berturut-turut sebelum bisa mengajukan akses Production.

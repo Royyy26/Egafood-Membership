@@ -16,7 +16,7 @@
 **Aplikasi** (`features/points/`, `notifications/`, `profile/`, `home/`, `shell/`):
 - Navigasi bawah lima tab dengan badge belum dibaca (I6-5).
 - M-10 Beranda: kartu member (saldo, Terverifikasi, Tertunda, Akan kedaluwarsa, kategori + ID), pintasan, Target berikutnya, kartu aksi akun pelanggan, transaksi terbaru.
-- M-11 Saldo poin, M-12 Transaksi (chip status, filter perusahaan dan periode, per bulan, muat saat digulir), M-14 Riwayat poin, M-13 Detail transaksi.
+- M-11 Saldo poin, M-12 Transaksi (chip status, filter periode, per bulan, muat saat digulir), M-14 Riwayat poin, M-13 Detail transaksi.
 - M-21 Notifikasi (7 hari terakhir/Lebih lama, tandai dibaca, buka objek terkait), M-23 Profil (identitas, akun pelanggan, distributor/agen, Pengaturan, Keluar), M-25 bagian Pemberitahuan di HP.
 
 ## 2. Keputusan yang perlu persetujuan

@@ -1,5 +1,5 @@
 // M-12 Transaksi dan M-14 Riwayat poin (hi-fi design/hifi-beranda.html, dokumen 08). Satu tab dengan dua bagian.
-// Filter status/perusahaan/periode memakai parameter API (status, database_id, from, to). Riwayat poin hanya bisa
+// Filter status dan periode memakai parameter API (status, from, to). Riwayat poin hanya bisa
 // disaring per bucket (Siap ditukar / Tertunda) karena itu satu-satunya filter di API.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -96,17 +96,16 @@ class _TxList extends ConsumerStatefulWidget {
 
 class _TxListState extends ConsumerState<_TxList> {
   late MemberTransactionStatus? _status = widget.initialStatus;
-  CompanyRef? _company;
   _Period _period = _Period.all;
   final _scroll = ScrollController();
   late final _pages = PageLoader<MemberTransactionSummary>(_fetch);
 
-  bool get _filtered => _status != null || _company != null || _period != _Period.all;
+  bool get _filtered => _status != null || _period != _Period.all;
 
   Future<(List<MemberTransactionSummary>, String?)> _fetch(String? cursor) async {
     final (_, from, to) = _periodRange(_period, DateTime.now());
     final r = await ref.read(memberApiProvider).listTransactions(
-        cursor: cursor, status: _status, databaseId: _company?.databaseId, from: from, to: to);
+        cursor: cursor, status: _status, from: from, to: to);
     return (r.data, r.meta.nextCursor);
   }
 
@@ -132,20 +131,6 @@ class _TxListState extends ConsumerState<_TxList> {
     _pages.reload();
   }
 
-  Future<void> _pickCompany() async {
-    final list = await ref.read(memberCompaniesProvider.future).catchError((_) => <CompanyRef>[]);
-    if (!mounted) return;
-    const all = '';
-    final v = await showOptionSheet<String>(context,
-        title: 'Perusahaan',
-        lede: 'Perusahaan tempat akun pelanggan Anda terhubung.',
-        selected: _company?.databaseId ?? all,
-        options: [('Semua perusahaan', all, null), for (final c in list) (c.name, c.databaseId, 'i-building')]);
-    if (v == null || !mounted) return;
-    setState(() => _company = v == all ? null : list.firstWhere((c) => c.databaseId == v));
-    _pages.reload();
-  }
-
   Future<void> _pickPeriod() async {
     final v = await showOptionSheet<_Period>(context,
         title: 'Periode', selected: _period, options: [for (final p in _Period.values) (_periodLabels[p]!, p, null)]);
@@ -157,7 +142,6 @@ class _TxListState extends ConsumerState<_TxList> {
   void _clear() {
     setState(() {
       _status = null;
-      _company = null;
       _period = _Period.all;
     });
     _pages.reload();
@@ -246,9 +230,6 @@ class _TxListState extends ConsumerState<_TxList> {
                 Padding(
                   padding: const EdgeInsets.only(top: EgSpace.s2),
                   child: Row(children: [
-                    Flexible(child: _FilterButton(icon: 'i-building', label: _company?.name ?? 'Semua perusahaan',
-                        semantics: 'Filter perusahaan: ${_company?.name ?? 'semua'}', onTap: _pickCompany)),
-                    const SizedBox(width: EgSpace.s2),
                     Flexible(child: _FilterButton(icon: 'i-calendar', label: periodLabel,
                         semantics: 'Filter periode: ${_periodLabels[_period]}', onTap: _pickPeriod)),
                   ]),

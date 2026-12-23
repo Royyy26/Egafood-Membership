@@ -14,8 +14,8 @@
 | M-10 | Beranda offline | Banner offline (teks library) + "Diperbarui 10.42" di bawah kartu member (CL-1) |
 | M-11 | Detail saldo | Saldo 885.000, empat baris (Tertunda, Akan kedaluwarsa, Sudah ditukar, Total diperoleh), kartu "Cara poin dihitung", tombol Tukar poin |
 | M-11 | Detail saldo, koreksi tertunda | Banner koreksi tertunda 50.000, saldo 0, tombol Tukar poin nonaktif dengan alasan |
-| M-12 | Transaksi | Tab Transaksi / Riwayat poin, chip status, filter perusahaan dan periode, daftar per bulan |
-| M-12 | Filter perusahaan | Bottom sheet pilihan perusahaan |
+| M-12 | Transaksi | Tab Transaksi / Riwayat poin, chip status, filter periode, daftar per bulan |
+| M-12 | Filter perusahaan | **Dihapus 23 Des 2026** atas permintaan pemilik: member tidak perlu memilih perusahaan. Nama perusahaan tetap tampil di baris transaksi |
 | M-12 | Kosong | Ilustrasi, teks wireframe, tombol "Cara poin dihitung" |
 | M-12 | Memuat | Skeleton berbentuk baris transaksi |
 | M-12 | Error server | Pola library dengan ID referensi |
@@ -64,7 +64,7 @@ Hanya data contoh yang berubah. Tata letak, komponen, dan teks tidak berubah. Do
 |---|---|---|
 | 1 | Daftar transaksi dikelompokkan per bulan, filter periode default "Periode" (semua) | Wireframe menampilkan "Nov 2026" tetapi daftarnya berisi transaksi Oktober. Default semua periode + judul bulan menyelesaikan kontradiksi itu (RB-1) |
 | 2 | Setiap baris transaksi dan riwayat membawa nama perusahaan | Aturan proyek: setiap transaksi membawa sumber database |
-| 3 | Daftar perusahaan di filter dibentuk dari akun pelanggan yang terhubung milik member | Tidak ada daftar perusahaan tetap di aplikasi; jumlah database bisa bertambah |
+| 3 | Daftar perusahaan di filter dibentuk dari akun pelanggan yang terhubung milik member (**tidak berlaku lagi sejak 23 Des 2026**, filter dihapus) | Tidak ada daftar perusahaan tetap di aplikasi; jumlah database bisa bertambah |
 | 4 | "Dikoreksi" dan "Dibatalkan" memakai chip netral dengan ikon berbeda; poin DO yang dibatalkan dicoret | Keduanya bukan kesalahan pengguna. Status tidak hanya dibedakan dengan warna |
 | 5 | Saldo berjalan di Riwayat poin hanya muncul pada entri yang mengubah poin siap ditukar | Entri tertunda belum mengubah saldo; menampilkan saldo di sana akan membingungkan |
 | 6 | Bagian "Riwayat koreksi" di M-13 menjadi "Riwayat poin transaksi ini" + "Poin bersih" | Satu pola untuk dikoreksi dan dibatalkan; angka langsung bisa dijumlahkan |

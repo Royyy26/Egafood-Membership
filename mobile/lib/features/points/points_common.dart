@@ -10,21 +10,10 @@ import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../design/theme.dart';
 import '../../design/widgets.dart';
-import '../link/link_screens.dart';
 
 /// Tiga transaksi terbaru untuk Beranda.
 final recentTransactionsProvider = FutureProvider.autoDispose<List<MemberTransactionSummary>>((ref) async {
   return (await ref.watch(memberApiProvider).listTransactions(limit: 3)).data;
-});
-
-/// Perusahaan untuk filter M-12: dari akun pelanggan member (bukan daftar tetap, keputusan desain 3 dokumen 08).
-final memberCompaniesProvider = FutureProvider.autoDispose<List<CompanyRef>>((ref) async {
-  final links = await ref.watch(customerLinksProvider.future);
-  final seen = <String>{};
-  return [
-    for (final l in links)
-      if (l.status != MemberCustomerLinkStatus.unlinked && seen.add(l.company.databaseId)) l.company,
-  ];
 });
 
 /// Status transaksi untuk member (dokumen 19 §2.1): teks, nada chip, ikon.
